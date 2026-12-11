@@ -719,7 +719,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tr>
 <td class="nw">文档掩码</td>
 <td>一条序列拼接多个文档时，文档之间互不可见</td>
-<td>预训练和 SFT 的样本打包</td>
+<td>预训练和 SFT 的样本 packing</td>
 </tr>
 <tr>
 <td class="nw">交叉注意力</td>
@@ -2480,8 +2480,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tbody>
 </table></div>
 <p><strong>配比随训练阶段变化。</strong> 预训练前期以多样性为主；学习率衰减阶段则大幅提高高质量数据、数学和代码的比例（第 10.6 节、第 12.1 节）。Llama 3 的报告还提到一个用法：在退火阶段混入少量候选数据，观察下游指标的变化，以此低成本地判断一个新数据集是否有价值（<a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama Team, 2024</a>）。</p>
-<h3 id="s-45">9.8 打包与 tokenizer<a class="anchor" href="#s-45" aria-label="链接到本节">#</a></h3>
-<p><strong>打包。</strong> 预训练的样本是定长序列。打包时把文档首尾相连、插入 EOS 后按固定长度切块，以避免 padding 浪费算力，并用文档掩码防止跨文档注意力（第 5.1 节）。</p>
+<h3 id="s-45">9.8 Packing 与 tokenizer<a class="anchor" href="#s-45" aria-label="链接到本节">#</a></h3>
+<p><strong>Packing（序列打包）。</strong> 预训练的样本是定长序列。Packing 把文档首尾相连、插入 EOS 后按固定长度切块，以避免 padding 浪费算力，并用文档掩码防止跨文档注意力（第 5.1 节）。</p>
 <p><strong>训练 tokenizer。</strong> tokenizer 一旦确定就难以更改，需要在主训练前单独训练和评估（算法见第 1 章）：</p>
 <ol type="1">
 <li>按目标配比从语料中抽样，各语种和代码都要覆盖。</li>
@@ -3178,7 +3178,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p><strong>数据配比的关键是在每个领域内部上采样长文档。</strong> <a href="https://arxiv.org/abs/2402.10171" target="_blank" rel="noopener">Fu et al. (2024)</a> 发现，对 7B 级别的模型，用约 5 亿到 50 亿 token 的继续训练就能把检索能力扩展到 128K。但数据要按原有的领域比例，在每个领域内部提高长文档的比例；如果只是简单地多放书籍这类天然的长文本，领域分布会被扭曲，模型的其他能力随之下降。此外，长上下文阶段仍要混入相当比例的短文本，防止短文本任务退化；打包时使用文档掩码，避免模型在不相关的文档之间建立注意力。</p>
+<p><strong>数据配比的关键是在每个领域内部上采样长文档。</strong> <a href="https://arxiv.org/abs/2402.10171" target="_blank" rel="noopener">Fu et al. (2024)</a> 发现，对 7B 级别的模型，用约 5 亿到 50 亿 token 的继续训练就能把检索能力扩展到 128K。但数据要按原有的领域比例，在每个领域内部提高长文档的比例；如果只是简单地多放书籍这类天然的长文本，领域分布会被扭曲，模型的其他能力随之下降。此外，长上下文阶段仍要混入相当比例的短文本，防止短文本任务退化；packing 时使用文档掩码，避免模型在不相关的文档之间建立注意力。</p>
 <p><strong>系统层面</strong>，长序列让单卡的激活显存急剧增加，需要上下文并行（第 21.6 节）和激活重算（第 19.1 节）。百万 token 级的上下文还要依靠稀疏或压缩注意力降低计算量，这类结构可以在已有模型上通过继续训练引入（第 12.5 节）。</p>
 <h3 id="s-62">12.4 长上下文能力的评测<a class="anchor" href="#s-62" aria-label="链接到本节">#</a></h3>
 <p><strong>大海捞针</strong>（needle-in-a-haystack，NIAH）测试把一句话插入长文档的不同位置，让模型把它找出来。它容易构造、结果直观，但只考查单点检索，许多模型很快就能接近满分，区分度有限。</p>
@@ -3252,7 +3252,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 <tr>
 <td class="nw">数据格式</td>
-<td>与预训练一致，按文档打包</td>
+<td>与预训练一致，按文档 packing</td>
 </tr>
 <tr>
 <td class="nw">评测</td>
@@ -3446,7 +3446,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <td>覆盖绝大多数样本；超长样本截断或丢弃</td>
 </tr>
 <tr>
-<td class="nw">打包</td>
+<td class="nw">Packing</td>
 <td>多条样本拼成一条以减少 padding，配合文档掩码</td>
 </tr>
 <tr>
