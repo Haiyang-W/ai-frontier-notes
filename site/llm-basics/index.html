@@ -2452,7 +2452,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <p>合成数据在总数据中占多大比例合适，目前没有公认的答案，需要通过小模型消融确定。</p>
 <h3 id="s-44">9.7 配比<a class="anchor" href="#s-44" aria-label="链接到本节">#</a></h3>
-<p><strong>配比</strong>指各类数据在训练中所占的比例。以 Llama 3 为例，最终配比约为 50% 通用知识、25% 数学与推理、17% 代码、8% 多语种（<a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama Team, 2024</a>）。确定配比的方法大致有三类：</p>
+<p><strong>配比</strong>指各类数据在训练中所占的比例。以 Llama 3 为例，最终配比约为 50% 通用知识、25% 数学与推理、17% 代码、8% 多语种（<a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama Team, 2024</a>）。确定配比的常见方法有两类：</p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 18%" />
@@ -2471,11 +2471,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <td class="nw">经验与单变量消融</td>
 <td>从经验配比出发，每次调整一类数据的比例，训练小模型比较</td>
 <td>直观，实验次数随类别数增长</td>
-</tr>
-<tr>
-<td>DoReMi（<a href="https://arxiv.org/abs/2305.10429" target="_blank" rel="noopener">Xie et al., 2023</a>）</td>
-<td>用一个小的代理模型，以“在各领域上相对参考模型的超额损失”为目标优化领域权重，再用这组权重训练大模型</td>
-<td>在 The Pile 上以约 2.6 倍更少的步数达到基线的下游准确率</td>
 </tr>
 <tr>
 <td>RegMix（<a href="https://arxiv.org/abs/2407.01492" target="_blank" rel="noopener">Liu et al., 2024</a>）</td>
@@ -2513,7 +2508,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>Shumailov et al. <a href="https://www.nature.com/articles/s41586-024-07566-y" target="_blank" rel="noopener">AI Models Collapse When Trained on Recursively Generated Data</a>. Nature 2024.</li>
 <li>Gerstgrasser et al. <a href="https://arxiv.org/abs/2404.01413" target="_blank" rel="noopener">Is Model Collapse Inevitable? Breaking the Curse of Recursion by Accumulating Real and Synthetic Data</a>. 2024.</li>
 <li>Llama Team. <a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">The Llama 3 Herd of Models</a>. 2024.</li>
-<li>Xie et al. <a href="https://arxiv.org/abs/2305.10429" target="_blank" rel="noopener">DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining</a>. NeurIPS 2023.</li>
 <li>Liu et al. <a href="https://arxiv.org/abs/2407.01492" target="_blank" rel="noopener">RegMix: Data Mixture as Regression for Language Model Pre-training</a>. ICLR 2025.</li>
 </ol>
 <hr />
