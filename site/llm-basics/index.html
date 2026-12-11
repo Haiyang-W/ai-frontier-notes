@@ -2168,35 +2168,9 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p>与 DeepSeek-V3 相比，V4 的流程有两处明显变化：</p>
-<div class="table-wrap"><table>
-<colgroup>
-<col style="width: 14%" />
-<col style="width: 42%" />
-<col style="width: 42%" />
-</colgroup>
-<thead>
-<tr>
-<th></th>
-<th>DeepSeek-V3</th>
-<th>DeepSeek-V4</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="nw">上下文扩展</td>
-<td>预训练用 4K 长度；之后单独的扩展阶段扩到 32K、128K</td>
-<td>在预训练中逐步加长：4K → 16K → 64K → 1M</td>
-</tr>
-<tr>
-<td class="nw">后训练算力</td>
-<td>5K H800 GPU 小时，约占总量的 0.2%</td>
-<td>未披露；V3.2 已超过预训练成本的 10%</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>长上下文扩展并入了预训练。</strong> V3 先以 4K 长度完成预训练，再用独立阶段把上下文扩到 32K 和 128K（<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>）。V4 把加长序列写进了预训练本身，并在这个过程中切换注意力：Flash 先用 dense 注意力训练前 1T token，到 64K 长度时改用稀疏注意力。各长度阶段用了多少 token，报告没有披露。学习率、batch 等其余预训练设置见第 10.1 节。</p>
-<p><strong>后训练占用的算力变大了。</strong> V3 的后训练只用了 5K H800 GPU 小时，预训练用了 2664K。到了 V3.2，报告称后训练的算力预算已超过预训练成本的 10%（<a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>）。V4 的后训练沿用 V3.2 的流程，还要训练十余个领域专家，但没有公布算力。推理和 Agent 能力主要靠大规模 RL 获得，而 RL 要反复生成长轨迹，所以后训练已经不只是收尾时的一点微调。</p>
+<p>从这张表里，可以看出 V4 流程的两个特点。</p>
+<p><strong>长上下文在预训练中完成。</strong> V4 没有单独的上下文扩展阶段，而是在预训练中逐步加长序列：从 4K 开始，依次到 16K、64K，最终到 1M。注意力也在这个过程中切换：Flash 先用 dense 注意力训练前 1T token，到 64K 长度时改用稀疏注意力。各长度阶段用了多少 token，报告没有披露。学习率、batch 等其余预训练设置见第 10.1 节。</p>
+<p><strong>后训练是一项大工程。</strong> V4 要先训练十余个领域专家，每个专家都经过 SFT 和 RL，再用在线蒸馏把它们合并成一个模型。报告没有公布这部分的算力。V4 的后训练沿用 V3.2 的流程，而 V3.2 的报告称，后训练的算力预算已超过预训练成本的 10%（<a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>）。推理和 Agent 能力主要靠大规模 RL 获得，RL 又要反复生成长轨迹，所以后训练不再只是收尾时的一点微调。</p>
 <h3 id="s-35">8.2 阶段名称的辨析<a class="anchor" href="#s-35" aria-label="链接到本节">#</a></h3>
 <p>不同团队对同一件事的叫法不同，读技术报告时容易对不上号。判断一个阶段属于哪一类，可以看三件事：<strong>从哪个检查点出发、学习率怎么走、数据换成了什么。</strong></p>
 <div class="table-wrap"><table>
@@ -2261,7 +2235,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p>这几类之间没有清晰的边界。OLMo 2 把预训练之后用高质量数据衰减学习率的阶段单独称为中训练（<a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener">OLMo Team, 2024</a>）。DeepSeek-V3 的报告没有单列这一阶段，相应的工作分布在预训练末段的学习率衰减和独立的长上下文扩展里。V4 的报告只提到在中训练阶段加入了 Agent 数据以增强代码能力，没有把它作为独立阶段展开。继续预训练则常用于在已有模型上迭代，例如 V3.2-Exp 在 V3.1-Terminus 的 Base 检查点上引入稀疏注意力（第 12.5 节）。</p>
+<p>这几类之间没有清晰的边界。OLMo 2 把预训练之后用高质量数据衰减学习率的阶段单独称为中训练（<a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener">OLMo Team, 2024</a>）。DeepSeek-V4 的报告只提到在中训练阶段加入了 Agent 数据以增强代码能力，没有把它作为独立阶段展开。继续预训练则常用于在已有模型上迭代，例如 V3.2-Exp 在 V3.1-Terminus 的 Base 检查点上引入稀疏注意力（第 12.5 节）。</p>
 <h3 id="s-36">8.3 后训练范式的演变<a class="anchor" href="#s-36" aria-label="链接到本节">#</a></h3>
 <p>后训练要把多种能力放进同一个模型：数学与代码推理、Agent、写作与对话、指令遵循、安全。DeepSeek 几代模型的后训练流程，反映了“怎样把多个领域的能力合并起来”这个问题的几种答案。</p>
 <div class="table-wrap"><table>
@@ -2372,7 +2346,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p><strong>表面对齐假说</strong>认为，知识和能力几乎都在预训练中获得，后训练只是教会模型以何种格式调用它们；LIMA 只用 1000 条精选样本做 SFT 就得到了不错的对话模型（<a href="https://arxiv.org/abs/2305.11206" target="_blank" rel="noopener">Zhou et al., 2023</a>）。不过推理模型表明，大规模 RL 后训练也能显著提升推理能力，而不只是调整格式；RL 到底是在激发已有能力还是扩展能力边界，目前仍有争论（第 16.5 节）。</p>
 <h4>参考文献</h4>
 <ol type="1">
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>. 2024.</li>
 <li>DeepSeek-AI. <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models</a>. 2025.</li>
 <li>OLMo Team. <a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener">2 OLMo 2 Furious</a>. 2024.</li>
 <li>DeepSeek-AI. <a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence</a>. 2026.</li>
