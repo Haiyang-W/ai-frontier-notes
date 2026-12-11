@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/**'
       - '.github/workflows/deploy-pages.yml'
+      - 'scripts/stamp-views.mjs'
   workflow_dispatch:
 
 permissions:
@@ -27,12 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      # Give views.js a content-based version, so browsers never keep an outdated copy after it changes.
-      - name: Version views.js links
-        run: |
-          v=$(sha256sum site/views.js | cut -c1-10)
-          grep -rlZ --include='*.html' 'views\.js"' site | xargs -0 -r sed -i "s#views\.js\"#views.js?v=$v\"#g"
-          grep -rho --include='*.html' 'views\.js[^"]*"' site | sort | uniq -c
+      # Make every page count visits and show view counts, with a cache-proof views.js URL.
+      - name: Add view counter to pages
+        run: node scripts/stamp-views.mjs site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
