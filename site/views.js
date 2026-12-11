@@ -15,10 +15,15 @@
   counter.dataset.goatcounter = `${endpoint}/count`;
   document.head.appendChild(counter);
 
+  // GoatCounter 会缓存计数结果，不带日期的查询曾长时间返回过期的 404。
+  // 带上统计区间可绕开旧缓存；end 不含当天，取两天后（UTC），且每天变化，缓存最多滞后一天。
+  const end = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  const range = `?start=2026-12-01&end=${end}`;
+
   const show = () => document.querySelectorAll('[data-views]').forEach(async (el) => {
     const path = normalize(new URL(el.dataset.views, location.href).pathname);
     try {
-      const response = await fetch(`${endpoint}/counter/${encodeURIComponent(path)}.json`);
+      const response = await fetch(`${endpoint}/counter/${encodeURIComponent(path)}.json${range}`);
       // 404 表示这篇文章还没有访问记录
       const count = response.ok ? (await response.json()).count : response.status === 404 ? '0' : null;
       if (count === null) return;
