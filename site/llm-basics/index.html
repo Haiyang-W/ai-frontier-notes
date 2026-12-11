@@ -3456,8 +3456,10 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p><strong>带思考和工具调用的样本。</strong> 推理模型和 Agent 的样本里，assistant 的回答还包含思考过程和工具调用。下面以 Qwen3 的 chat 模板为例：思考内容放在 <code>&lt;think&gt;</code> 和 <code>&lt;/think&gt;</code> 之间；工具调用用 <code>&lt;tool_call&gt;</code> 包裹，内容是工具名和参数组成的 JSON；工具返回没有单独的角色，而是放进一个 user 轮次，用 <code>&lt;tool_response&gt;</code> 包裹。一条“查天气”的样本渲染后如下（system 中的工具说明有删节）：</p>
+<p><strong>带思考和工具调用的样本。</strong> 推理模型和 Agent 的样本里，assistant 的回答还包含思考过程和工具调用。下面以 Qwen4 的 chat 模板为例：system 开头写明推理强度；思考内容放在 <code>&lt;think&gt;</code> 和 <code>&lt;/think&gt;</code> 之间；工具调用用 <code>&lt;tool_call&gt;</code> 包裹，内部用 <code>&lt;function=…&gt;</code> 和 <code>&lt;parameter=…&gt;</code> 标出工具名和各个参数；工具返回单独作为一个 <code>tool</code> 角色的消息。一条“查天气”的样本渲染后如下（system 中的工具说明有删节）：</p>
 <pre class="text"><code>&lt;|im_start|&gt;system
+Reasoning effort is set to high.
+
 # Tools
 …（工具使用说明）
 &lt;tools&gt;
@@ -3467,23 +3469,18 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 &lt;|im_start|&gt;user
 北京今天天气怎么样？&lt;|im_end|&gt;
 &lt;|im_start|&gt;assistant
-&lt;think&gt;
-用户问北京今天的天气，需要调用天气工具。
-&lt;/think&gt;
-
-&lt;tool_call&gt;
-{&quot;name&quot;: &quot;get_weather&quot;, &quot;arguments&quot;: {&quot;city&quot;: &quot;北京&quot;}}
+&lt;think&gt;用户问北京今天的天气，需要调用天气工具。&lt;/think&gt;&lt;tool_call&gt;
+&lt;function=get_weather&gt;
+&lt;parameter=city&gt;
+北京
+&lt;/parameter&gt;
+&lt;/function&gt;
 &lt;/tool_call&gt;&lt;|im_end|&gt;
-&lt;|im_start|&gt;user
-&lt;tool_response&gt;
+&lt;|im_start|&gt;tool
 {&quot;weather&quot;: &quot;晴&quot;, &quot;temperature&quot;: 18}
-&lt;/tool_response&gt;&lt;|im_end|&gt;
+&lt;|im_end|&gt;
 &lt;|im_start|&gt;assistant
-&lt;think&gt;
-工具返回晴、18°C，直接回答即可。
-&lt;/think&gt;
-
-北京今天晴，气温 18°C。&lt;|im_end|&gt;</code></pre>
+&lt;think&gt;工具返回晴、18°C，直接回答即可。&lt;/think&gt;北京今天晴，气温 18°C。&lt;|im_end|&gt;</code></pre>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 42%" />
@@ -3499,7 +3496,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </thead>
 <tbody>
 <tr>
-<td>system（含工具列表）</td>
+<td>system（推理强度、工具列表）</td>
 <td>否</td>
 <td>由开发者提供</td>
 </tr>
@@ -3509,28 +3506,29 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <td>由用户提供</td>
 </tr>
 <tr>
-<td>assistant 角色头（两次）</td>
+<td><code>&lt;|im_start|&gt;assistant</code> 和紧跟的 <code>&lt;think&gt;</code>（两次）</td>
 <td>否</td>
-<td>由模板自动添加</td>
+<td>由模板预先填好</td>
 </tr>
 <tr>
-<td>第 1 次回答：思考 + 工具调用 + <code>&lt;|im_end|&gt;</code></td>
+<td>第 1 次回答：思考 + <code>&lt;/think&gt;</code> + 工具调用 + <code>&lt;|im_end|&gt;</code></td>
 <td><strong>是</strong></td>
 <td>模型要学会何时调用工具、调用哪个、参数怎么填</td>
 </tr>
 <tr>
-<td>工具返回（user 轮次中的 <code>&lt;tool_response&gt;</code>）</td>
+<td>工具返回（<code>tool</code> 角色）</td>
 <td>否</td>
 <td>由工具执行产生，学它会让模型编造工具结果</td>
 </tr>
 <tr>
-<td>第 2 次回答：思考 + 最终回答 + <code>&lt;|im_end|&gt;</code></td>
+<td>第 2 次回答：思考 + <code>&lt;/think&gt;</code> + 最终回答 + <code>&lt;|im_end|&gt;</code></td>
 <td><strong>是</strong></td>
 <td>模型要学会根据工具结果作答</td>
 </tr>
 </tbody>
 </table></div>
-<p>这里有一个容易出错的细节：<strong>训练时的渲染规则要和推理时一致。</strong> 例如 Qwen3 的模板只保留最后一条用户提问之后的思考内容，更早轮次的 <code>&lt;think&gt;</code> 部分在渲染时会被删掉，因为推理时模型也看不到它们。如果训练数据仍按“保留全部历史思考”来渲染，模型训练时看到的上下文就与推理时不同。另外，关闭思考模式时，模板会在 assistant 角色头后直接填入一对空的 <code>&lt;think&gt;</code> 和 <code>&lt;/think&gt;</code>，模型直接作答。</p>
+<p>这张表不是手工约定的。Qwen4 的模板用 <code>{% generation %}</code> 标出了每次回答中需要训练的范围，调用 Hugging Face 的 <code>apply_chat_template(..., return_assistant_tokens_mask=True)</code> 就能直接得到这份掩码。模板注释写明，预先填好的标记不放进 loss 掩码；推理时，这个 <code>&lt;think&gt;</code> 同样由模板写好。</p>
+<p><strong>训练时的渲染规则要和推理时一致。</strong> 一个典型的例子是历史轮次的思考内容要不要保留。Qwen3 的模板只保留最后一条用户消息之后的思考，更早轮次的 <code>&lt;think&gt;</code> 内容在渲染时会被删掉，Qwen3.6 的模型卡把这种模式称为 interleaved thinking，并新增了 <code>preserve_thinking</code> 选项，默认关闭。从 Qwen3.8 起这个选项默认开启，Qwen4 也是如此：所有历史轮次的思考都原样保留，模型在多轮对话中能看到自己完整的推理过程。把它设为关闭时，最后一条用户消息之前的思考会被清空，只留下一对空的 <code>&lt;think&gt;&lt;/think&gt;</code>。无论选哪种，训练数据都要按推理时的设置来渲染，否则模型训练时看到的上下文就与实际使用时不同。另外，关闭思考模式时，Qwen4 的模板会在 assistant 角色头后直接填入 <code>&lt;think&gt;&lt;/think&gt;</code>，模型随即作答。</p>
 <p>几个要点：</p>
 <ul>
 <li><strong>多轮对话</strong>：一条样本中所有 assistant 轮次都计算 loss，一次前向就学到全部轮次。拆成多条“前缀 + 最后一轮”的样本会让计算量成倍增加。</li>
