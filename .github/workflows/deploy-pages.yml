@@ -27,6 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Give views.js a content-based version, so browsers never keep an outdated copy after it changes.
+      - name: Version views.js links
+        run: |
+          v=$(sha256sum site/views.js | cut -c1-10)
+          grep -rlZ --include='*.html' 'views\.js"' site | xargs -0 -r sed -i "s#views\.js\"#views.js?v=$v\"#g"
+          grep -rho --include='*.html' 'views\.js[^"]*"' site | sort | uniq -c
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
