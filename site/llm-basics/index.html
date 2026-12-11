@@ -2172,18 +2172,18 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p><strong>长上下文在预训练中完成。</strong> V4 没有单独的上下文扩展阶段，而是在预训练中逐步加长序列：从 4K 开始，依次到 16K、64K，最终到 1M。注意力也在这个过程中切换：Flash 先用 dense 注意力训练前 1T token，到 64K 长度时改用稀疏注意力。各长度阶段用了多少 token，报告没有披露。学习率、batch 等其余预训练设置见第 10.1 节。</p>
 <p><strong>后训练是一项大工程。</strong> V4 要先训练十余个领域专家，每个专家都经过 SFT 和 RL，再用在线蒸馏把它们合并成一个模型。报告没有公布这部分的算力。V4 的后训练沿用 V3.2 的流程，而 V3.2 的报告称，后训练的算力预算已超过预训练成本的 10%（<a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>）。推理和 Agent 能力主要靠大规模 RL 获得，RL 又要反复生成长轨迹，所以后训练不再只是收尾时的一点微调。</p>
 <h3 id="s-35">8.2 阶段名称的辨析<a class="anchor" href="#s-35" aria-label="链接到本节">#</a></h3>
-<p>不同团队对同一件事的叫法不同，读技术报告时容易对不上号。判断一个阶段属于哪一类，可以看三件事：<strong>从哪个检查点出发、学习率怎么走、数据换成了什么。</strong></p>
+<p>技术报告里的“预训练”“中训练”“后训练”，可以从三件事来区分：<strong>从哪个检查点出发、学习率怎么走、数据换成了什么。</strong>下表按这三项整理 V4 报告披露的内容。</p>
 <div class="table-wrap"><table>
 <colgroup>
-<col style="width: 15%" />
-<col style="width: 15%" />
-<col style="width: 15%" />
+<col style="width: 12%" />
+<col style="width: 14%" />
+<col style="width: 24%" />
 <col style="width: 26%" />
-<col style="width: 26%" />
+<col style="width: 24%" />
 </colgroup>
 <thead>
 <tr>
-<th>名称</th>
+<th>阶段</th>
 <th>起点</th>
 <th>学习率</th>
 <th>数据</th>
@@ -2194,48 +2194,27 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tr>
 <td class="nw">预训练</td>
 <td>随机初始化</td>
-<td>warmup 后保持较大值</td>
-<td>万亿 token 级的通用语料</td>
-<td>积累语言能力和世界知识</td>
+<td>线性 warmup 2000 步，保持峰值，再 cosine 衰减到峰值的十分之一</td>
+<td>Flash 32T、Pro 33T token；数学与代码占比高，长文档优先，过滤模板化网页</td>
+<td>得到支持 1M 上下文的 Base 模型</td>
 </tr>
 <tr>
-<td>退火（annealing）</td>
-<td>预训练末段</td>
-<td>衰减到很小</td>
-<td>提高高质量数据的比例</td>
-<td>在学习率下降时用好数据“收尾”</td>
+<td class="nw">中训练</td>
+<td>报告未说明</td>
+<td>报告未说明</td>
+<td>加入 Agent 数据</td>
+<td>增强代码 Agent 能力</td>
 </tr>
 <tr>
-<td>中训练（mid-training）</td>
-<td>预训练的检查点</td>
-<td>通常衰减</td>
-<td>高质量数据、数学与代码、合成推理数据、少量指令数据</td>
-<td>在后训练前注入特定能力</td>
-</tr>
-<tr>
-<td class="nw">长上下文扩展</td>
-<td>预训练的检查点</td>
-<td>较小</td>
-<td>长文档，混入短文本</td>
-<td>让模型能处理更长的输入</td>
-</tr>
-<tr>
-<td>继续预训练（continued pre-training）</td>
-<td>已发布的 Base 检查点</td>
-<td>重新 warmup</td>
-<td>领域数据或新结构所需的数据</td>
-<td>新领域、新语种或新结构</td>
-</tr>
-<tr>
-<td>后训练（post-training）</td>
+<td class="nw">后训练</td>
 <td>Base 模型</td>
-<td>小</td>
-<td>对话、偏好对、可验证题目、Agent 环境</td>
-<td>指令遵循、推理方式和偏好</td>
+<td>报告未说明</td>
+<td>数学、代码、Agent、指令遵循等各领域的 SFT 数据与 RL 任务</td>
+<td>先训练十余个领域专家，再在线蒸馏成一个模型</td>
 </tr>
 </tbody>
 </table></div>
-<p>这几类之间没有清晰的边界。OLMo 2 把预训练之后用高质量数据衰减学习率的阶段单独称为中训练（<a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener">OLMo Team, 2024</a>）。DeepSeek-V4 的报告只提到在中训练阶段加入了 Agent 数据以增强代码能力，没有把它作为独立阶段展开。继续预训练则常用于在已有模型上迭代，例如 V3.2-Exp 在 V3.1-Terminus 的 Base 检查点上引入稀疏注意力（第 12.5 节）。</p>
+<p>V4 没有单独的长上下文扩展阶段，序列长度在预训练中从 4K 逐步加到 1M（第 8.1 节）。中训练披露得最少：报告只说 Agent 数据放在中训练引入，没有交代这一阶段从哪个检查点开始、用了多少 token、学习率怎么设。</p>
 <h3 id="s-36">8.3 后训练范式的演变<a class="anchor" href="#s-36" aria-label="链接到本节">#</a></h3>
 <p>后训练要把多种能力放进同一个模型：数学与代码推理、Agent、写作与对话、指令遵循、安全。DeepSeek 几代模型的后训练流程，反映了“怎样把多个领域的能力合并起来”这个问题的几种答案。</p>
 <div class="table-wrap"><table>
@@ -3098,7 +3077,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <blockquote class="lead"><p><strong>本章回答</strong>：预训练结束到后训练开始之间，模型还会经历什么训练？中训练加入哪些数据，为什么放在后训练之前？上下文窗口怎样从 4K 扩展到 128K 甚至百万？怎么判断长上下文能力是真的有效？在已有模型上继续预训练要注意什么？</p>
 </blockquote>
 <h3 id="s-59">12.1 什么是中训练<a class="anchor" href="#s-59" aria-label="链接到本节">#</a></h3>
-<p><strong>中训练</strong>（mid-training）指预训练主体结束之后、后训练开始之前，用更高质量、更有针对性的数据继续训练的阶段。它的训练目标仍是下一个 token 预测，所有 token 都计算损失；与预训练不同的是数据分布和学习率。各家对这一阶段的叫法和划分不同（第 8.2 节），但做法大多可以归入下面两类：</p>
+<p><strong>中训练</strong>（mid-training）指预训练主体结束之后、后训练开始之前，用更高质量、更有针对性的数据继续训练的阶段。它的训练目标仍是下一个 token 预测，所有 token 都计算损失；与预训练不同的是数据分布和学习率。各家对这一阶段的叫法和划分不同，但做法大多可以归入下面两类：</p>
 <ul>
 <li><strong>退火</strong>：在学习率衰减阶段，把数据换成质量更高的版本。WSD 调度的衰减阶段天然适合这样做（第 10.6 节）：学习率下降时 loss 会快速下降，这时模型最后看到的数据对最终能力影响很大。Llama 3 在预训练的最后阶段把学习率退火到 0，同时上采样高质量数据（<a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama Team, 2024</a>）。</li>
 <li><strong>能力注入</strong>：在后训练之前，专门加入数学、代码、推理、Agent 等能力所需的数据。OLMo 2 把这一阶段单独列出，使用包含高质量网页、数学（含合成数据）和指令数据的混合数据，学习率线性衰减到 0；它还用不同的数据顺序训练多份，再把权重平均（<a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener">OLMo Team, 2024</a>）。DeepSeek-V4 的报告提到在中训练阶段加入了 Agent 数据，以增强代码能力（<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）。</li>
