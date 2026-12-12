@@ -4361,6 +4361,44 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
+<p><strong>这些改进集中在四个维度。</strong> 把上表按“改的是 GRPO 的哪一部分”归类：</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 44%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr>
+<th>维度</th>
+<th>要解决的问题</th>
+<th>代表方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">优势怎么算</td>
+<td>全对或全错的组没有信号；除以标准差引入难度偏差；多个奖励混在一起后区分不开</td>
+<td>DAPO 动态采样、GPG、Dr.GRPO、GDPO</td>
+</tr>
+<tr>
+<td class="nw">重要性比率与截断</td>
+<td>截断让低概率的关键 token 失去梯度，加速熵坍塌；token 级比率与序列级奖励不匹配，MoE 下噪声更大</td>
+<td>DAPO Clip-Higher、CISPO、SAPO、GSPO、GMPO</td>
+</tr>
+<tr>
+<td>loss 怎样在 token 间平均</td>
+<td>按回答平均或除以长度，使长回答中每个 token 的权重失衡</td>
+<td>DAPO token 级平均、Dr.GRPO</td>
+</tr>
+<tr>
+<td class="nw">回答长度与样本筛选</td>
+<td>截断的超长回答带来奖励噪声；回答越训越长，多出的部分与正确性无关</td>
+<td>DAPO 超长惩罚、GFPO</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些方法大多没有改变“组内比较、去掉 critic”的基本框架，而是修正优势、比率和平均方式这些细节中的偏差。它们针对的问题也常常彼此相关：截断方式影响熵，熵影响探索，探索又决定一组回答里有没有对错之分。所以一个方法往往同时改几处，例如 DAPO 就涉及上表的全部四个维度。</p>
 <p>其他常见的方法还有 RLOO（<a href="https://arxiv.org/abs/2402.14740" target="_blank" rel="noopener">Ahmadian et al., 2024</a>），以“其余回答的平均奖励”为基线；REINFORCE++（<a href="https://arxiv.org/abs/2501.03262" target="_blank" rel="noopener">Hu, 2025</a>），不用 critic，在整个 batch 上做全局优势归一化；VAPO（<a href="https://arxiv.org/abs/2504.05118" target="_blank" rel="noopener">Yue et al., 2025</a>），重新引入价值模型并改进其训练。</p>
 <h3 id="s-83">14.11 KL 散度：放在哪、怎么估计<a class="anchor" href="#s-83" aria-label="链接到本节">#</a></h3>
 <p>序列级 KL 的精确值需要对所有可能的回答求期望，无法计算，实践中用采样到的 token 做单样本估计（<a href="http://joschu.net/blog/kl-approx.html" target="_blank" rel="noopener">Schulman, 2020</a>）。记 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.53em;vertical-align:-0.52em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span><span class="mopen mtight">(</span><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mrel mtight">∣</span><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mclose mtight">)</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span><span class="mopen mtight">(</span><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mrel mtight">∣</span><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.52em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 采样自当前策略：</p>
