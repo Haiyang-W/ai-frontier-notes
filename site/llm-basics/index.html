@@ -71,6 +71,8 @@ article h1.part-title span{display:block}
 article h2{font-family:var(--serif);font-size:27px;line-height:1.35;margin:64px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 article h3{font-size:20px;margin:40px 0 10px;line-height:1.45}
 article h4{font-size:17px;margin:28px 0 8px}
+article h4.subpart{font-size:21px;margin:60px 0 20px;padding:14px 18px;background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:8px;color:var(--accent);display:flex;align-items:baseline;gap:12px}
+article h4.subpart .sp-range{font-size:14px;font-weight:500;color:var(--muted)}
 .anchor{opacity:0;margin-left:8px;font-weight:400;color:var(--muted);font-size:.8em}
 h2:hover .anchor,h3:hover .anchor{opacity:1;text-decoration:none}
 article p{margin:12px 0}
@@ -3842,7 +3844,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tbody>
 </table></div>
 <p>LLM 上最早大规模使用 RL 的是偏好对齐（2022 年的 InstructGPT）；2024 年起，o1、R1 用可验证奖励训练出推理模型，RL 才成为提升能力的主要手段；2025 年起，同样的方法被推广到多轮的 Agent 任务。</p>
-<h4>RL 基础</h4>
+<h4 class="subpart">一、RL 基础 <span class="sp-range">14.1–14.5</span></h4>
 <h3 id="s-73">14.1 基本概念及其在 LLM 中的对应<a class="anchor" href="#s-73" aria-label="链接到本节">#</a></h3>
 <p>强化学习（<a href="http://incompleteideas.net/book/the-book-2nd.html" target="_blank" rel="noopener">Sutton &amp; Barto, 2018</a>）研究智能体如何通过与环境交互、根据奖励来学习决策。把语言模型放进这一框架，各个概念的对应关系如下：</p>
 <div class="table-wrap"><table>
@@ -3997,7 +3999,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>被截断的 token 梯度为 0。这一性质在 LLM 场景下引出了 DAPO 的 Clip-Higher、CISPO 等改进（第 14.10 节）。</p>
 <h3 id="s-77">14.5 探索与熵<a class="anchor" href="#s-77" aria-label="链接到本节">#</a></h3>
 <p>策略的熵 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord">⋅</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.0017em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span> 衡量其随机程度。熵过低时，模型每次都给出几乎相同的回答，无法探索到更好的解，即<strong>熵坍塌</strong>；熵过高则输出混乱。常见的调控手段包括在目标中加入熵奖励，以及调整截断上界和采样温度（第 14.15 节）。</p>
-<h4>偏好对齐</h4>
+<h4 class="subpart">二、偏好对齐 <span class="sp-range">14.6–14.8</span></h4>
 <p>RL 在 LLM 上的第一个大规模应用，是让模型的回答更符合人的偏好：更有帮助、更诚实、更无害。这类任务没有标准答案，奖励只能来自人的判断，或学习人的判断得到的奖励模型。</p>
 <h3 id="s-78">14.6 奖励从哪里来<a class="anchor" href="#s-78" aria-label="链接到本节">#</a></h3>
 <p><strong>奖励的三类来源。</strong> RL 的效果首先取决于奖励是否可靠。按奖励从哪里来，可以分为三类：</p>
@@ -4245,7 +4247,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<h4>Reasoning RL</h4>
+<h4 class="subpart">三、Reasoning RL <span class="sp-range">14.9–14.17</span></h4>
 <p>偏好对齐主要调整回答的风格和取向。推理模型则让 RL 第一次显著提升了模型的能力：数学、代码这类任务的答案可以自动验证，奖励几乎不会被刷分，于是可以放心地做大规模 RL，让模型自己摸索出更长、更有效的思考方式。这种用可验证奖励做 RL 的方法称为 <strong>RLVR</strong>（reinforcement learning with verifiable rewards）。</p>
 <p>推理模型指在给出答案前先生成一段较长思维链的模型。它把第 7.4 节的测试时计算扩展变成了模型自身的能力：模型在一条序列内尝试、检验、回溯，思考得越久，难题上的准确率越高。下面先介绍 GRPO 等常用算法，再以 DeepSeek-R1 为主线介绍推理模型的训练流程。</p>
 <h3 id="s-81">14.9 推理模型之前的探索<a class="anchor" href="#s-81" aria-label="链接到本节">#</a></h3>
@@ -4605,7 +4607,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>蒸馏与 RL。</strong> DeepSeek-R1 的报告发现（<a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>），对小模型而言，直接蒸馏强教师的效果明显好于在小模型上自己做大规模 RL；在蒸馏后的模型上再做 RL，还能继续提升。以 Qwen2.5-32B-Base 为例，在其上直接做 1 万步以上的大规模 RL，AIME 2024 的 pass@1 为 47.0%；用 R1 生成的数据蒸馏得到的 32B 模型为 72.6%。这一对比使用的是 DeepSeek 自己的 RL 配方，DAPO 用改进的配方在同一基座上达到了 50%（<a href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener">Yu et al., 2025</a>），差距有一部分来自配方，但蒸馏的优势仍然明显。</p>
 <p><strong>模板。</strong> DeepSeek-R1-Distill 系列的 chat 模板在 <code>add_generation_prompt=True</code> 时会把 <code>&lt;think&gt;\n</code> 直接写进 prompt，因此模型输出中只出现 <code>&lt;/think&gt;</code>、看不到 <code>&lt;think&gt;</code>。解析思考内容时需要考虑这一点，或修改模板。</p>
 <p><strong>评测。</strong> 除准确率外，还应关注平均输出长度、是否陷入重复，以及非推理任务上的能力是否得以保留。</p>
-<h4>Agentic RL</h4>
+<h4 class="subpart">四、Agentic RL <span class="sp-range">14.18–14.25</span></h4>
 <p>推理模型在一条回答里完成思考；Agent 则要在多轮中反复思考、调用工具、读取结果，直到完成任务，例如搜索资料、修改代码仓库、操作网页。训练 Agent 仍然沿用前面的 RL 框架，但“一个 prompt、一段回答、一个奖励”这一默认设定不再成立，下面几节逐一说明需要改变的地方。</p>
 <h3 id="s-90">14.18 从单轮到多轮：哪些假设变了<a class="anchor" href="#s-90" aria-label="链接到本节">#</a></h3>
 <p>一条 Agent 轨迹由模型生成的内容（方括号内）和环境返回的内容交替组成，奖励通常只在最后给出：</p>
