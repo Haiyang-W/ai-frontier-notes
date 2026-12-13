@@ -4912,12 +4912,64 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>熵为什么会下降。</strong> 对 softmax 策略，一次更新后熵的变化取决于动作的对数概率与其 logit 变化之间的协方差；在策略梯度类算法中，logit 的变化与优势成正比。以自然策略梯度为例：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2052em;vertical-align:-0.3552em;"></span><span class="mord">−</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord"><span class="mord mathrm" style="margin-right:0.0139em;">Cov</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5198em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mrel mtight">∼</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span><span class="mopen mtight">(</span><span class="mord mtight">⋅</span><span class="mrel mtight">∣</span><span class="mord mathnormal mtight">s</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3552em;"><span></span></span></span></span></span></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span></span></p>
 <p>其中 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span> 是学习率。协方差为正，即高概率的动作同时有高优势时，加强它会让分布更尖，熵下降；低概率的动作有高优势时，加强它会让分布更平，熵上升。结合第 14.2 节的核心认知：RL 加强的是好的离群回答，而这些回答大多由模型本来就倾向的 token 组成，所以协方差在训练中几乎一直为正，熵单调下降。</p>
-<p><strong>怎样保住熵。</strong> 直接加熵奖励效果不好：系数大了熵会爆炸，小了又不起作用。论文的做法是只限制少数协方差最大的 token，因为熵的下降主要由它们驱动：</p>
-<ul>
-<li><strong>Clip-Cov</strong>：随机选取一小部分协方差为正的 token，截断它们的梯度。</li>
-<li><strong>KL-Cov</strong>：对协方差最大的一小部分 token 施加 KL 惩罚。</li>
-</ul>
-<p>两种方法都让熵保持在较高水平，训练后期仍能继续提升。DAPO 的 Clip-Higher（第 14.10.1 节）也可以从这个角度理解：放宽上界，让低概率但高优势的 token 能够抬升，正是协方差中让熵上升的那一部分。</p>
+<p><strong>怎样保住熵。</strong> 由上面的机制，熵下降来自“加强模型本来就倾向的回答”。所以思路只有两条：让 rollout 中多出现低概率但答对的回答，同时别让高概率的回答被过度强化。常用的做法如下：</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 40%" />
+<col style="width: 44%" />
+</colgroup>
+<thead>
+<tr>
+<th>手段</th>
+<th>做法</th>
+<th>原理与证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">数据</td>
+<td>题目多样，混合数学、代码、STEM 等多个领域；按通过率去掉过易的题；持续补充新题</td>
+<td>过易的题只会进一步锐化已经会的回答；多样且难度适中的题，才更容易采到低概率但答对的回答</td>
+</tr>
+<tr>
+<td class="nw">冷启动</td>
+<td>冷启动 SFT 不要训练过多轮，数据风格不要过于单一</td>
+<td>SFT 过拟合会让 RL 开始时的熵就很低，可探索的空间先被压缩了</td>
+</tr>
+<tr>
+<td class="nw">采样温度</td>
+<td>rollout 温度取 1.0 左右，有的取到 1.2</td>
+<td>温度 0.6 时约 100 步熵就接近 0，升到 1.0 后初始熵进入合理范围（Skywork-OR1）；但升温只能推迟坍塌，不能根治（ProRL）</td>
+</tr>
+<tr>
+<td class="nw">Clip-Higher</td>
+<td>放宽截断上界，如 0.28</td>
+<td>让低概率、高优势的 token 能够抬升，正是协方差中让熵上升的那部分（第 14.10.1 节）</td>
+</tr>
+<tr>
+<td class="nw">熵正则</td>
+<td>加熵奖励，但用自适应系数：设定目标熵（如 0.2），熵低于目标时才加大系数</td>
+<td>固定系数对数据和超参很敏感，大了熵爆炸，小了不起作用（Skywork-OR1）</td>
+</tr>
+<tr>
+<td class="nw">少做 off-policy 更新</td>
+<td>每批 rollout 只更新一次或少数几次</td>
+<td>同一批数据上更新的次数越多，熵坍塌越快（Skywork-OR1）</td>
+</tr>
+<tr>
+<td class="nw">重视负样本</td>
+<td>保留负样本，适当降低正样本的权重</td>
+<td>只用负样本训练时熵基本保持，只用正样本时熵迅速下降（Zhu et al., 2025）</td>
+</tr>
+<tr>
+<td class="nw">KL 与参考模型重置</td>
+<td>保留较小的 KL 约束，并定期把参考模型和优化器状态重置为当前策略</td>
+<td>防止长时间训练中过早收敛（ProRL）</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中的 Skywork-OR1 见 <a href="https://arxiv.org/abs/2505.22312" target="_blank" rel="noopener">He et al. (2025)</a>，ProRL 见 <a href="https://arxiv.org/abs/2505.24864" target="_blank" rel="noopener">Liu et al. (2025)</a>，负样本的实验见 <a href="https://arxiv.org/abs/2506.01347" target="_blank" rel="noopener">Zhu et al. (2025)</a>。实践中通常先监控熵曲线：熵下降过快时，优先调整数据、温度和 Clip-Higher，再考虑加熵正则。</p>
 <p>对 Agent 来说，保住熵更重要。长任务要靠反复试探工具才能找到可行的做法，熵一旦过早耗尽，模型只会重复同一种调用方式，后续训练几乎没有收益。所以 Agentic RL 中要持续监控熵，必要时配合上面的方法。</p>
 <h3 id="s-95">14.23 奖励设计<a class="anchor" href="#s-95" aria-label="链接到本节">#</a></h3>
 <p>Agent 任务的奖励仍以可验证的结果为主：测试是否通过、答案是否匹配、网页或数据库的最终状态是否正确，再辅以格式奖励（工具调用是否合法）。与单轮任务相比，有三点要特别注意：</p>
@@ -5012,6 +5064,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Yue et al. <a href="https://arxiv.org/abs/2504.05118" target="_blank" rel="noopener">VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks</a>. 2025.</li>
 <li>Schulman. <a href="http://joschu.net/blog/kl-approx.html" target="_blank" rel="noopener">Approximating KL Divergence</a>. 2020.</li>
 <li>Cui et al. <a href="https://arxiv.org/abs/2505.22617" target="_blank" rel="noopener">The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models</a>. 2025.</li>
+<li>He et al. <a href="https://arxiv.org/abs/2505.22312" target="_blank" rel="noopener">Skywork Open Reasoner 1 Technical Report</a>. 2025.</li>
+<li>Liu et al. <a href="https://arxiv.org/abs/2505.24864" target="_blank" rel="noopener">ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models</a>. 2025.</li>
+<li>Zhu et al. <a href="https://arxiv.org/abs/2506.01347" target="_blank" rel="noopener">The Surprising Effectiveness of Negative Reinforcement in LLM Reasoning</a>. 2025.</li>
 <li>Wang et al. <a href="https://arxiv.org/abs/2506.01939" target="_blank" rel="noopener">Beyond the 80/20 Rule: High-Entropy Minority Tokens Drive Effective Reinforcement Learning for LLM Reasoning</a>. 2025.</li>
 <li>Yao et al. <a href="https://fengyao.notion.site/off-policy-rl" target="_blank" rel="noopener">Your Efficient RL Framework Secretly Brings You Off-Policy RL Training</a>. 2025.</li>
 <li>Qi et al. <a href="https://arxiv.org/abs/2510.26788" target="_blank" rel="noopener">Defeating the Training-Inference Mismatch via FP16</a>. 2025.</li>
