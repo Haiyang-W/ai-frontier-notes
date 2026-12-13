@@ -4724,7 +4724,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>蒸馏与 RL。</strong> DeepSeek-R1 的报告发现（<a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>），对小模型而言，直接蒸馏强教师的效果明显好于在小模型上自己做大规模 RL；在蒸馏后的模型上再做 RL，还能继续提升。以 Qwen2.5-32B-Base 为例，在其上直接做 1 万步以上的大规模 RL，AIME 2024 的 pass@1 为 47.0%；用 R1 生成的数据蒸馏得到的 32B 模型为 72.6%。这一对比使用的是 DeepSeek 自己的 RL 配方，DAPO 用改进的配方在同一基座上达到了 50%（<a href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener">Yu et al., 2025</a>），差距有一部分来自配方，但蒸馏的优势仍然明显。</p>
 <p><strong>模板。</strong> DeepSeek-R1-Distill 系列的 chat 模板在 <code>add_generation_prompt=True</code> 时会把 <code>&lt;think&gt;\n</code> 直接写进 prompt，因此模型输出中只出现 <code>&lt;/think&gt;</code>、看不到 <code>&lt;think&gt;</code>。解析思考内容时需要考虑这一点，或修改模板。</p>
 <p><strong>评测。</strong> 除准确率外，还应关注平均输出长度、是否陷入重复，以及非推理任务上的能力是否得以保留。</p>
-<h4 class="subpart">四、Agentic RL <span class="sp-range">14.18–14.25</span></h4>
+<h4 class="subpart">四、Agentic RL <span class="sp-range">14.18–14.28</span></h4>
 <p>推理模型在一条回答里完成思考；Agent 则要在多轮中反复思考、调用工具、读取结果，直到完成任务，例如搜索资料、修改代码仓库、操作网页。训练 Agent 仍然沿用前面的 RL 框架，但“一个 prompt、一段回答、一个奖励”这一默认设定不再成立，下面几节逐一说明需要改变的地方。</p>
 <h3 id="s-90">14.18 从单轮到多轮：哪些假设变了<a class="anchor" href="#s-90" aria-label="链接到本节">#</a></h3>
 <p>一条 Agent 轨迹由模型生成的内容（方括号内）和环境返回的内容交替组成，奖励通常只在最后给出：</p>
@@ -4776,7 +4776,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </tbody>
 </table></div>
-<p>对应地，Agentic RL 要额外处理五个问题：工具返回的 token 不能参与 loss（14.20 节）；几十步共用一个奖励，需要更细的信用分配（14.21 节）；长时间训练中探索容易枯竭（14.22 节）；奖励稀疏，且更容易被钻空子（14.23 节）；rollout 慢、上下文长，需要异步和上下文管理（14.24 节）。</p>
+<p>对应地，Agentic RL 要额外处理以下问题：工具返回的 token 不能参与 loss（14.20 节）；几十步共用一个奖励，需要更细的信用分配（14.21 节）；长时间训练中探索容易枯竭（14.22 节）；奖励稀疏，且更容易被钻空子（14.23 节）；多类任务要在一个 RL 阶段里联合训练（14.24 节）；rollout 慢，需要异步训练并修正 off-policy 偏差（14.25 节）；上下文太长，需要学会管理上下文（14.26 节）；多轮交互还会带来特有的崩溃方式（14.27 节）。</p>
 <h3 id="s-91">14.19 轨迹数据与冷启动<a class="anchor" href="#s-91" aria-label="链接到本节">#</a></h3>
 <p>Agent 的训练样本是一条<strong>多轮轨迹</strong>：</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;messages&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
@@ -4978,14 +4978,132 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>稀疏的终局奖励可以补充过程信号。</strong> <a href="https://arxiv.org/abs/2510.01132" target="_blank" rel="noopener">Wang et al. (2025)</a> 发现，稠密的轮次级奖励能加快多轮 RL 的训练，但效果对算法和超参数比较敏感；常见的做法见第 14.21 节的表格。</li>
 <li><strong>Agent 的奖励 hack 更隐蔽。</strong> 在代码任务中，模型可能修改测试、硬编码答案或绕过检查来“通过”任务。对可能被钻空子的环节，要加入检查和惩罚，并人工抽查轨迹。</li>
 </ul>
-<h3 id="s-96">14.24 rollout 工程与上下文管理<a class="anchor" href="#s-96" aria-label="链接到本节">#</a></h3>
-<p><strong>异步 rollout。</strong> 同步训练时，每一步都要等这一批中最慢的那条轨迹结束；Agent 轨迹长短差别很大，工具调用还有延迟，GPU 大部分时间在空等。异步 RL 让生成和训练解耦：rollout 持续生成轨迹，训练端攒够一批就更新（第 25.4 节）。代价是 rollout 用的是几个版本之前的策略，不再是严格的 on-policy，需要用重要性采样做校正。AReaL 通过平衡生成和训练两端的负载，控制 rollout 数据的陈旧程度（<a href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener">Fu et al., 2025</a>）；ROLL Flash 报告，异步训练在 Agent 任务上带来最高 2.72 倍的加速（<a href="https://arxiv.org/abs/2510.11345" target="_blank" rel="noopener">Lu et al., 2025</a>）。</p>
-<p><strong>在训练中学会管理上下文。</strong> 长任务的轨迹可能远超上下文窗口，一种思路是让模型自己学会压缩上下文：</p>
+<h3 id="s-96a">14.24 混合 RL：多类任务一起训练<a class="anchor" href="#s-96a" aria-label="链接到本节">#</a></h3>
+<p><strong>为什么混合。</strong> 后训练要覆盖推理、代码、Agent、通用对话、安全等多类任务。按任务依次做 RL，后面的阶段会冲掉前面学到的能力。DeepSeek-V3.2 因此把推理、Agent 和人类对齐的训练合并为一个 RL 阶段，报告称这样能平衡各领域的表现，并避免多阶段训练常见的灾难性遗忘（<a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>）。另一条路线是先分领域训练专家，再合并：GLM-4.5 为推理、Agent、通用对话各训练一个专家模型，再用自蒸馏把它们合成一个模型（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。两条路线常组合使用：V3.2 先用各领域的专家模型生成数据训练统一模型，再做混合 RL；MiMo-V2.6（<a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/MiMo_V2_6_technical_report.pdf" target="_blank" rel="noopener">Xiaomi, 2026</a>）先做混合 RL，再用多个领域教师做在线蒸馏（第 15.4 节）。</p>
+<p><strong>混合带来的问题。</strong> 各类任务的奖励、耗时、长度和难度差别都很大，直接混在一起，实际的训练权重会偏离预设的配比：</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 43%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th>差异</th>
+<th>问题</th>
+<th>常见做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">奖励</td>
+<td>可验证任务是 0/1 的规则奖励，通用任务是奖励模型的分数，尺度和噪声都不同</td>
+<td>每类任务用各自的验证器，优势在每道题的组内归一化，不直接比较不同任务的奖励。V3.2 对推理和 Agent 任务用规则奖励加长度惩罚和语言一致性奖励，对通用任务用按题定制评分细则的生成式奖励模型</td>
+</tr>
+<tr>
+<td class="nw">耗时</td>
+<td>MiMo-V2.6 的 25 个数据来源平均耗时相差 66 倍，按完成顺序收集 batch 会偏向快任务；过滤全对全错的组，又会偏向当前能区分成败的题</td>
+<td>按“目标组数 × 耗时 ÷ 过滤后的保留率”为各来源分配并发；记录各来源的保留率和实际训练权重</td>
+</tr>
+<tr>
+<td class="nw">长度</td>
+<td>Agent 轨迹可达数十万 token，按 token 平均时长任务占据大部分权重</td>
+<td>先在每道题的组内平均，再在题目之间平均（MiMo-V2.6）；各任务分别设长度预算</td>
+</tr>
+<tr>
+<td class="nw">难度</td>
+<td>过易或过难的题整组奖励相同，没有梯度</td>
+<td>用当前模型的通过率筛题，按难度分阶段，如 GLM-4.5 的两阶段难度课程</td>
+</tr>
+</tbody>
+</table></div>
+<p>混合也带来迁移：GLM-4.5 报告，在网页搜索和软件工程任务上做 RL，其他任务的表现也随之提升。</p>
+<h3 id="s-96b">14.25 异步训练与 off-policy 修正<a class="anchor" href="#s-96b" aria-label="链接到本节">#</a></h3>
+<p>Agent 轨迹长短差别很大，工具调用还有延迟，同步训练时 GPU 大部分时间在等最慢的那条轨迹，所以 Agentic RL 基本都采用异步训练。系统实现见第 25.4 节，这里讨论它对算法的影响。</p>
+<p><strong>核心认知：异步用 on-policy 换吞吐。</strong> 异步之后，训练用的轨迹由几个版本之前的权重生成。结合第 14.15 节的分解，同一个 token 的重要性比率中叠加了两种偏差：推理引擎与训练引擎的数值差异，以及生成时的策略与当前策略的版本差。轨迹越长，跨越的版本越多，偏差越大。异步算法要做的，就是在吞吐和数据的新鲜程度之间取得平衡，并修正剩下的偏差：</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 52%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr>
+<th>做法</th>
+<th>说明</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">限制陈旧程度</td>
+<td>生成所用的权重最多落后训练端 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span> 个版本，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 即同步训练</td>
+<td>AReaL：数学取 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>，代码取 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span></td>
+</tr>
+<tr>
+<td class="nw">生成中途更新权重</td>
+<td>不等轨迹结束，推理引擎在生成过程中换上新权重继续生成，同一条轨迹的前后部分来自不同版本，越靠后的 token 越接近当前策略</td>
+<td>AReaL 换权重时重算 KV cache；PipelineRL 保留旧的 KV cache，报告学习速度约为常规 RL 的 2 倍，数据仍高度 on-policy</td>
+</tr>
+<tr>
+<td class="nw">解耦的 PPO 目标</td>
+<td>把生成数据的策略和截断时参照的策略分开，见下式</td>
+<td>AReaL</td>
+</tr>
+</tbody>
+</table></div>
+<p>记生成数据的策略为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">behav</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，截断时参照的近端策略为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">prox</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>（取本次更新前的参数），AReaL 的目标为：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathcal" style="margin-right:0.1847em;">J</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3em;vertical-align:-1.25em;"></span><span class="mord"><span class="mord mathbb">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mrel mtight">∼</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0359em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">behav</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2559em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size4">[</span></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.25em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">behav</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">prox</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">min</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">A</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1111em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">clip</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">ϵ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">A</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1111em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="delimsizing size1">)</span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size4">]</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3991em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">prox</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>前一项修正数据来自旧策略的分布差异；后一项仍是 PPO 的信任域，但以最近的策略为参照，而不是以几个版本之前、甚至在一条轨迹内都不一致的生成策略为参照。</p>
+<p><strong>收益与副作用。</strong> AReaL 报告，在相同 GPU 数量下端到端训练时间最多缩短到 1/2.77（<a href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener">Fu et al., 2025</a>）；ROLL Flash 报告，异步训练在 Agent 任务上最高带来 2.72 倍的加速（<a href="https://arxiv.org/abs/2510.11345" target="_blank" rel="noopener">Lu et al., 2025</a>）。副作用是：GRPO 同一组的回答不一定来自同一个策略版本；off-policy 程度越高，熵坍塌越快（第 14.22 节）。所以陈旧程度不是越大越好，通常只允许落后几个版本。</p>
+<h3 id="s-96">14.26 在训练中学会管理上下文<a class="anchor" href="#s-96" aria-label="链接到本节">#</a></h3>
+<p>长任务的轨迹可能远超上下文窗口，一种思路是让模型自己学会压缩上下文：</p>
 <ul>
 <li><strong>FoldGRPO</strong>：给 Agent 两个工具，<code>branch</code> 开一个子分支处理子任务，<code>return</code> 结束分支并只把摘要带回主线。训练时在结果奖励之外加三种 token 级过程惩罚：主线上下文超过工作窗口的 50% 仍不折叠（unfolded token penalty）；分支里做了与子任务无关的事（out-of-scope penalty，由一个小模型判断）；工具调用失败（failure penalty）。论文报告只用 32K 的活跃上下文，在 BrowseComp-Plus 和 SWE-Bench Verified 上分别达到 62.0% 和 58.0%，追平或超过 327K 上下文的 ReAct 基线。</li>
 <li><strong>MemAgent</strong> 等：用 RL 训练模型分段阅读长文本、不断覆写一段固定长度的记忆。</li>
 </ul>
-<h3 id="s-97">14.25 代表性系统与训练框架<a class="anchor" href="#s-97" aria-label="链接到本节">#</a></h3>
+<h3 id="s-96c">14.27 多轮训练特有的崩溃与监控<a class="anchor" href="#s-96c" aria-label="链接到本节">#</a></h3>
+<p>除了第 14.15 节的单轮问题，多轮 Agent RL 还有两类特有的崩溃。它们的根源相同：环境的反馈会把模型带到训练分布之外，而偏差会在轮次之间累积。</p>
+<p><strong>空轮次引发梯度爆炸。</strong> 空轮次（void turn）指模型某一轮的输出既没有完整的代码块，也没有最终答案，例如代码写了一半、重复输出或过早结束。工具的反馈本身就偏离模型的训练分布，模型在其后会给某些 token 赋予极低的概率；这些 token 的重要性比率没有上界，成为梯度尖刺的主要来源，并在后续轮次中逐轮放大。SimpleTIR 的对策是把含有空轮次的整条轨迹从损失中去掉；只过滤低概率 token 或高比率 token，都解决不了梯度爆炸。在 Qwen2.5-7B 基座上，它把 AIME24 从纯文本基线的 22.1 提高到 50.5（<a href="https://arxiv.org/abs/2509.02479" target="_blank" rel="noopener">Xue et al., 2025</a>）。</p>
+<p><strong>回声陷阱。</strong> 模型过度强化局部有效的推理套路，回答逐渐坍缩成固定的模板，探索停止，RAGEN 称之为 Echo Trap。组内奖励的标准差是预警信号：在 FrozenLake 上，它在第 40 步就急剧下降，平均奖励到第 90 步才崩溃；而梯度尖刺出现时，崩溃通常已经不可逆。对策是按组内奖励的标准差筛题，只保留结果最不确定的题训练，并配合 Clip-Higher、去掉 KL（<a href="https://arxiv.org/abs/2504.20073" target="_blank" rel="noopener">Wang et al., 2025</a>）。</p>
+<p><strong>监控速查。</strong></p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 34%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr>
+<th>信号</th>
+<th>先怀疑什么</th>
+<th>怎么处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>梯度范数出现尖刺</td>
+<td>空轮次后低概率 token 的比率爆炸；训推不一致</td>
+<td>过滤含空轮次的轨迹；检查训推概率差（第 14.15 节）</td>
+</tr>
+<tr>
+<td>组内奖励标准差先于均值下降</td>
+<td>回声陷阱，回答趋于模板化</td>
+<td>按标准差筛题，提高采样温度，补充多样的题目</td>
+</tr>
+<tr>
+<td>熵快速下降</td>
+<td>熵坍塌</td>
+<td>见第 14.22 节的表格</td>
+</tr>
+<tr>
+<td>轮数、长度或工具调用次数异常</td>
+<td>奖励 hack、重复调用工具</td>
+<td>抽查轨迹，修补奖励（第 14.23 节）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s-97">14.28 代表性系统与训练框架<a class="anchor" href="#s-97" aria-label="链接到本节">#</a></h3>
 <p><strong>经验：数据和环境比算法更重要。</strong> 通义 DeepResearch 的报告总结说，成功更多取决于数据质量和环境的稳定性，而不是具体用了哪种算法（<a href="https://arxiv.org/abs/2510.24701" target="_blank" rel="noopener">Tongyi DeepResearch Team, 2025</a>）。<a href="https://arxiv.org/abs/2510.01132" target="_blank" rel="noopener">Wang et al. (2025)</a> 的系统实验也发现，PPO 和 RLOO 都能在基座模型上取得提升，作者认为收益主要来自多轮问题的建模方式，而不是算法上的技巧；不过在较难的任务和小模型上，RLOO、GRPO 也会崩溃，PPO 这类带稳定手段的算法表现更好。能用于 RL 的环境需要满足两个条件：可以重置到已知的初始状态，以及能用程序自动判断任务是否完成。</p>
 <p><strong>训练框架。</strong></p>
 <div class="table-wrap"><table>
@@ -5065,7 +5183,6 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Schulman. <a href="http://joschu.net/blog/kl-approx.html" target="_blank" rel="noopener">Approximating KL Divergence</a>. 2020.</li>
 <li>Cui et al. <a href="https://arxiv.org/abs/2505.22617" target="_blank" rel="noopener">The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models</a>. 2025.</li>
 <li>He et al. <a href="https://arxiv.org/abs/2505.22312" target="_blank" rel="noopener">Skywork Open Reasoner 1 Technical Report</a>. 2025.</li>
-<li>Liu et al. <a href="https://arxiv.org/abs/2505.24864" target="_blank" rel="noopener">ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models</a>. 2025.</li>
 <li>Zhu et al. <a href="https://arxiv.org/abs/2506.01347" target="_blank" rel="noopener">The Surprising Effectiveness of Negative Reinforcement in LLM Reasoning</a>. 2025.</li>
 <li>Wang et al. <a href="https://arxiv.org/abs/2506.01939" target="_blank" rel="noopener">Beyond the 80/20 Rule: High-Entropy Minority Tokens Drive Effective Reinforcement Learning for LLM Reasoning</a>. 2025.</li>
 <li>Yao et al. <a href="https://fengyao.notion.site/off-policy-rl" target="_blank" rel="noopener">Your Efficient RL Framework Secretly Brings You Off-Policy RL Training</a>. 2025.</li>
@@ -5091,6 +5208,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Wang et al. <a href="https://arxiv.org/abs/2510.01132" target="_blank" rel="noopener">A Practitioner’s Guide to Multi-turn Agentic Reinforcement Learning</a>. 2025.</li>
 <li>Fu et al. <a href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener">AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning</a>. 2025.</li>
 <li>Lu et al. <a href="https://arxiv.org/abs/2510.11345" target="_blank" rel="noopener">Part II: ROLL Flash -- Accelerating RLVR and Agentic Training with Asynchrony</a>. 2025.</li>
+<li>Piché et al. <a href="https://arxiv.org/abs/2509.19128" target="_blank" rel="noopener">PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation</a>. 2025.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models</a>. 2025.</li>
+<li>GLM-4.5 Team. <a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models</a>. 2025.</li>
+<li>Xiaomi. <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/MiMo_V2_6_technical_report.pdf" target="_blank" rel="noopener">MiMo-V2.6 Technical Report</a>. 2026.</li>
+<li>Xue et al. <a href="https://arxiv.org/abs/2509.02479" target="_blank" rel="noopener">SimpleTIR: End-to-End Reinforcement Learning for Multi-Turn Tool-Integrated Reasoning</a>. 2025.</li>
+<li>Wang et al. <a href="https://arxiv.org/abs/2504.20073" target="_blank" rel="noopener">RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning</a>. 2025.</li>
 <li>Tongyi DeepResearch Team. <a href="https://arxiv.org/abs/2510.24701" target="_blank" rel="noopener">Tongyi DeepResearch Technical Report</a>. 2025.</li>
 </ol>
 <hr />
@@ -8121,7 +8244,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </tbody>
 </table></div>
-<p>AReaL 报告其异步系统相对同步系统最多提速 2.77 倍。异步带来的策略陈旧，与推理引擎和训练引擎之间的数值差异叠加在一起，都会让名义上的 on-policy 训练变成 off-policy，算法层面的修正见第 14.15 节。</p>
+<p>AReaL 报告其异步系统相对同步系统最多提速 2.77 倍。异步带来的策略陈旧，与推理引擎和训练引擎之间的数值差异叠加在一起，都会让名义上的 on-policy 训练变成 off-policy，算法层面的修正见第 14.15 节和第 14.25 节。</p>
 <h3 id="s-172">25.5 训推不一致<a class="anchor" href="#s-172" aria-label="链接到本节">#</a></h3>
 <p>即使完全同步、权重也已更新，推理引擎计算出的 token 概率和训练框架计算的也不会完全一致。来源包括：</p>
 <ul>
@@ -8166,7 +8289,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </tbody>
 </table></div>
-<p>Agent 任务还需要大规模的沙箱和环境服务，见第 14.25 节。</p>
+<p>Agent 任务还需要大规模的沙箱和环境服务，见第 14.28 节。</p>
 <h4>参考文献</h4>
 <ol type="1">
 <li>Sheng et al. <a href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener">HybridFlow: A Flexible and Efficient RLHF Framework</a>. EuroSys 2025.</li>
