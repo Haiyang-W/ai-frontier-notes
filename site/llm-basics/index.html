@@ -5026,7 +5026,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr>
 <td class="nw">策略陈旧</td>
 <td>轨迹由几个版本之前的权重生成；长轨迹生成中途还可能换过权重，前后部分来自不同版本</td>
-<td>限制陈旧程度，最多落后 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span> 个版本（AReaL 数学取 8、代码取 4）；生成中途换上新权重，让数据尽量新（PipelineRL）；修正比率：用训练引擎重算的当前策略概率除以生成时的概率，这个比率同时包含版本差和引擎差，对它截断加权（TIS）或超出阈值就屏蔽（IcePop）（AReaL 的解耦 PPO 目标也属于这一类）</td>
+<td>限制陈旧程度，生成用的权重最多落后几个版本；对重要性比率截断加权（TIS），或超出阈值直接屏蔽（IcePop）</td>
 </tr>
 <tr>
 <td class="nw">训推引擎差异</td>
