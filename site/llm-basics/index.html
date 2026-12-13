@@ -5026,12 +5026,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr>
 <td class="nw">策略陈旧</td>
 <td>轨迹由几个版本之前的权重生成；长轨迹生成中途还可能换过权重，前后部分来自不同版本</td>
-<td>限制陈旧程度，最多落后 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span> 个版本（AReaL 数学取 8、代码取 4）；生成中途换上新权重，让数据尽量新（PipelineRL）；用解耦的 PPO 目标修正，见下式</td>
+<td>限制陈旧程度，最多落后 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span> 个版本（AReaL 数学取 8、代码取 4）；生成中途换上新权重，让数据尽量新（PipelineRL）；修正比率：用训练引擎重算的当前策略概率除以生成时的概率，这个比率同时包含版本差和引擎差，对它截断加权（TIS）或超出阈值就屏蔽（IcePop），AReaL 的解耦 PPO 目标也是这个思路，见下式</td>
 </tr>
 <tr>
 <td class="nw">训推引擎差异</td>
 <td>推理引擎与训练引擎的 kernel、并行方式和精度不同，同一份权重算出的概率有细微差异</td>
-<td>首选：生成完的轨迹用训练引擎重新前向一遍，重算每个 token 的 log 概率，PPO 比率的分子分母都来自训练引擎，代价是多一次前向；剩下的采样偏差再用 TIS（截断后的训推比率加权）或 IcePop（比率超出阈值的 token 不参与梯度）修正；关键层用 FP32，统一精度和 kernel</td>
+<td>首选：生成完的轨迹用训练引擎重新前向一遍，重算每个 token 的 log 概率，PPO 比率的分子分母都来自训练引擎，代价是多一次前向；关键层用 FP32，统一精度和 kernel，从源头减小差异；剩下的差异并入上一行的比率修正</td>
 </tr>
 <tr>
 <td class="nw">MoE 路由</td>
