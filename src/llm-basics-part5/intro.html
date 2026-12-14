@@ -1,0 +1,15 @@
+<blockquote class="lead"><p><strong>第五部分回答</strong>：DeepSeek 之外，国内另外四家开源模型团队（阿里 Qwen、月之暗面 Kimi、智谱 GLM、MiniMax）各自沿什么路线演进？每一代想解决什么问题，最后在哪些地方殊途同归？</p>
+</blockquote>
+<p>第四部分按论文逐篇细读了 DeepSeek。这一部分换一种读法：每家一章，按时间串起各代技术报告和官方博客，重点看<strong>脉络</strong>，即上一代留下了什么问题，下一代怎样解决。细节只保留能说明这条脉络的部分，已在前文讲过的机制直接引用。</p>
+<figure class="viz"><!-- FIG:p5-map --><figcaption>图 73　四家的发布时间线（按技术报告或官方发布的月份；GLM-5.1、5.3 的官方页面未写明日期，按公开报道的月份）。2025 年下半年起，四家的发布节奏都缩短到两到四个月一代。</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>章</th><th>内容</th><th>一句话脉络</th></tr></thead>
+<tbody>
+<tr><td class="nw">第 34 章</td><td>Qwen2 → Qwen4</td><td>先靠数据把稠密模型做大，再统一思考模式，最后彻底改造架构：线性 + 稀疏注意力、查表记忆、宽残差</td></tr>
+<tr><td class="nw">第 35 章</td><td>Kimi k1.5 → K3.1</td><td>押注 Muon 与 token 效率，K2 定型 Agent 训练，Kimi Linear 验证线性注意力，K3 合成 2.8T 的混合架构</td></tr>
+<tr><td class="nw">第 36 章</td><td>GLM-4.5 → GLM-5.3</td><td>架构大量采用已验证的方案（MLA、DSA、mHC），重心放在 Agent RL 基础设施与长程任务的后训练</td></tr>
+<tr><td class="nw">第 37 章</td><td>MiniMax-01 → M4</td><td>注意力三次转向：线性混合 → 全注意力 → 块稀疏，同时持续放大 RL 的算力占比</td></tr>
+<tr><td class="nw">第 38 章</td><td>横向对比</td><td>五家（含 DeepSeek）在架构、优化器、后训练、Agent 基础设施上的共识与分歧</td></tr>
+</tbody>
+</table></div>
+<p>阅读时注意两点。第一，这些报告中的评测数字几乎都是厂商自测，评测框架（harness）也不统一，跨家比较只看大致量级。第二，2026 年下半年的不少版本只有官方博客和模型卡，没有完整的技术报告，本书据此写到的内容会注明来源，缺失的信息不做推测。</p>

@@ -1,0 +1,76 @@
+<h2 id="sec-p5-36">第 36 章 GLM：借用验证过的架构，专注 Agent 工程</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：GLM-4.5 怎样把推理、Agent、代码三种能力合进一个模型？GLM-5 为什么直接采用 DeepSeek 的稀疏注意力，异步 Agent RL 要解决哪些稳定性问题？GLM-5.1 到 5.3 在底座不变的情况下，靠什么持续提升长程任务？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>版本</th><th>时间</th><th>规模</th><th>这一代的主题</th></tr></thead>
+<tbody>
+<tr><td>GLM-4.5</td><td>2025.07</td><td>355B-A32B；Air 106B-A12B</td><td>推理、Agent、代码合一（ARC），专家模型迭代，slime</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td>744B-A40B</td><td>MLA + DSA，异步 Agent RL，国产芯片适配</td></tr>
+<tr><td>GLM-5.1</td><td>2026 春</td><td>同 GLM-5</td><td>长时间、多轮次的 Agent 工程任务</td></tr>
+<tr><td>GLM-5.2</td><td>2026.06</td><td>同 GLM-5</td><td>1M 上下文，基于价值模型的 PPO，在线蒸馏合并专家</td></tr>
+<tr><td>GLM-5.3、5.3-Flash</td><td>2026 下半年</td><td>同 GLM-5；Flash 320B-A18B</td><td>只靠后训练提升；Flash 首次换架构并原生多模态</td></tr>
+</tbody>
+</table></div>
+<p>Qwen 和 Kimi 都在架构上自己探路。智谱的 GLM 更像一个“集成者”：架构部件大多来自已经被验证的方案（Muon、MTP、MLA、DSA、mHC），自己的投入集中在后训练流程和 Agent RL 的基础设施上。这条路线的好处是风险低、迭代快，GLM-5 之后的四个版本共用一个底座。</p>
+
+<h3 id="s-p5-36-1">36.1 GLM-4.5：推理、Agent、代码合一</h3>
+<p><strong>问题。</strong> 2025 年年中，最强的推理模型、Agent 模型和代码模型往往不是同一个。<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5</a>（2025 年 7 月）把目标定为在三类能力（论文称 ARC：Agentic、Reasoning、Coding）上同时做到最好。</p>
+<p><strong>架构上的取舍。</strong> 355B 总参数、32B 激活，与 DeepSeek-V3 相比有两点不同：</p>
+<ul>
+<li><strong>更深更窄。</strong> 减小宽度、增加层数（92 层），论文发现更深的模型推理更好。</li>
+<li><strong>更多注意力头。</strong> 隐藏维度 5120 配 96 个头，约为常规配置的 2.5 倍。多出来的头没有降低训练损失，却提升了 MMLU、BBH 等推理评测。这与 Kimi K2 为省推理成本而减头（第 35.2 节）正好相反。</li>
+</ul>
+<p>其余选择都是已验证的：Muon 优化器、QK-Norm、无辅助损失均衡、1 层 MTP。预训练 23T token，中期训练把上下文扩到 128K，并加入仓库级代码和合成的 Agent 轨迹。</p>
+<p><strong>后训练：专家模型迭代。</strong> 先分别训练推理、Agent、通用对话三个专家模型，再用自蒸馏把它们合成一个同时支持思考和直接回答的模型。RL 用自研框架 slime：推理任务用训推同置的同步模式，Agent 任务用训推分离的异步模式。</p>
+<p><strong>证据。</strong> SWE-bench Verified 64.2，TAU-Bench 70.1，BrowseComp 26.4（Claude Opus 4 为 18.8）。在作者评测的 12 个基准上，综合排第三，Agent 类排第二。</p>
+<p><strong>认知。</strong> “先分别训专家，再蒸馏合并”成了后来各家的通用做法（DeepSeek-V4 的专家 + 在线蒸馏见第 32.7 节，多教师在线蒸馏的一般方法见第 15.5 节）。它把“多种能力互相牵制”的问题，转化成了“怎样无损合并”的问题。</p>
+
+<h3 id="s-p5-36-2">36.2 GLM-5：从 vibe coding 到 Agent 工程</h3>
+<p><a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5</a>（2026 年 2 月）的报告标题是“从 vibe coding 到 agentic engineering”：目标从“按提示写一段代码”变成“像工程师一样在真实仓库里持续完成任务”。这带来两个新问题：长上下文太贵，长程 Agent 任务的 RL 难以稳定训练。</p>
+<p><strong>规模。</strong> 744B 总参数、40B 激活，约为 GLM-4.5 的两倍；256 个专家，层数减到 80 层，以减少专家并行的通信开销。预训练 28.5T token，中期训练把上下文分阶段扩到 200K。</p>
+<p><strong>问题一：长上下文的注意力成本。做法：直接采用 DSA。</strong></p>
+<ul>
+<li>注意力先从 GQA 换成 MLA。为了让 MLA 配 Muon 时追上 GQA 的效果，把各头的上投影矩阵拆开分别正交化（Muon Split）；再把头维从 192 加到 256、头数减少 1/3，降低解码成本。</li>
+<li>中期训练末尾，从稠密模型继续训练，转换成 DeepSeek 的 DSA 稀疏注意力（第 31.3 节）。只用了 20B token 做稀疏适配，而 DeepSeek-V3.2 用了 943.7B。</li>
+<li>效果大体持平（128K 的 SQuAD 79.7 → 86.0，HotpotQA 66.3 → 63.0），长序列下注意力计算约省一半。报告也坦白：DSA 的验证是在较小的 GLM-4.7-Flash 上做的；高效注意力在细粒度检索上有“固有的精度差距”。</li>
+</ul>
+<p><strong>问题二：长程 Agent 任务的 RL。</strong> 一条 SWE 轨迹可能要几十分钟，同步 RL 中一条慢轨迹就会拖住整个 batch。GLM-5 把 slime 改成完全异步、训推解耦的框架（图 76）：</p>
+<figure class="viz"><!-- FIG:ch36-asyncrl --><figcaption>图 76　GLM-5 的异步 Agent RL（示意）。编排器同时运行上千条 Agent 轨迹，推理引擎用略旧的权重生成，训练器拿到样本就训练，权重异步同步回推理引擎。off-policy 的偏差用双边重要性采样修正，太旧的样本直接丢弃。</figcaption></figure>
+<ul>
+<li><strong>编排器</strong>同时管理 1000 条以上的 rollout，环境包括 9 种语言、1 万多个可验证的真实 SWE 仓库。</li>
+<li><strong>token 进、token 出的网关。</strong> Agent 框架和推理引擎之间只传 token ID，不经过文本再分词，避免两边的 token 对不上，导致训练用的概率和生成时不一致。</li>
+<li><strong>off-policy 修正。</strong> 双边截断的重要性采样，对偏差过大的 token 直接屏蔽；过于陈旧的样本丢弃（异步训练的一般问题见第 14.25 节）。</li>
+<li><strong>容错。</strong> 心跳检测，单个环境或引擎出故障不影响整体。</li>
+</ul>
+<p>后训练顺序是推理 RL → Agent RL → 通用 RL，阶段之间用在线蒸馏防止遗忘前一阶段的能力。</p>
+<p><strong>国产芯片。</strong> 报告列出了适配的 7 个国产平台（华为昇腾、摩尔线程、海光、寒武纪、昆仑芯、沐曦、燧原），包括算子和推理引擎的适配。</p>
+<p><strong>证据与局限。</strong> SWE-bench Verified 77.8，BrowseComp 62.0（带上下文管理 75.9），Vending-Bench 2（模拟经营一年的自动售货机）最终资产 4432 美元。报告承认在多步链式任务上与 Claude Opus 4.5 仍有明显差距。</p>
+<p><strong>认知。</strong> GLM-5 说明“借用”也有门槛：DSA 能用 20B token 转换成功，是因为它在 DeepSeek 那里已经被充分验证；但换成 MLA 后与 Muon 不匹配，仍要自己解决。对 Agent RL 来说，异步不是优化而是前提，随之而来的 token 对齐、off-policy 偏差、故障处理才是工作量所在。</p>
+
+<h3 id="s-p5-36-3">36.3 GLM-5.1 到 5.3：底座不动，靠后训练做长程任务</h3>
+<p>GLM-5 之后的三个版本都没有发布新的技术报告，模型卡均引用 GLM-5 的报告。它们共用 GLM-5 的底座，变化集中在上下文长度和后训练。</p>
+<ul>
+<li><strong>GLM-5.1</strong>（<a href="https://huggingface.co/zai-org/GLM-5.1" target="_blank" rel="noopener">模型卡</a>）：定位为 Agent 工程的旗舰，官方称可以在数百轮、数千次工具调用中持续工作。SWE-Bench Pro 58.4，Vending-Bench 2 升到 5634 美元。</li>
+<li><strong>GLM-5.2</strong>（<a href="https://huggingface.co/blog/zai-org/glm-52-blog" target="_blank" rel="noopener">官方博客</a>，2026 年 6 月 17 日）：主题是长程任务。
+  <ul>
+  <li>上下文从 200K 扩到 1M。为此用 IndexShare 让相邻层共享 DSA 的索引器结果，1M 时每 token FLOPs 降为 1/2.9（与 DeepSeek-V4.1 的 CSA2 跨层复用 top-k 思路相同，第 32.13 节）。</li>
+  <li>RL 算法从组内比较（GRPO 类）改为带价值模型的 PPO，每题只采一条轨迹。官方给出的原因是适应长程任务中途的上下文压缩（compaction）；本书的理解是：这类轨迹很长、彼此差异大，同一题采一组轨迹做比较既昂贵又不可比。</li>
+  <li>十多个专家模型用在线蒸馏在约两天内合并；加入防奖励作弊的模块。</li>
+  <li>Terminal-Bench 2.1 从 GLM-5.1 的 63.5 升到 81.0。</li>
+  </ul></li>
+<li><strong>GLM-5.3</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener">模型卡</a>）：与 5.2 同一个基座，官方明确说“所有提升都来自后训练”。Terminal-Bench 2.1 升到 88.2，更难的 Terminal-Bench 3.0 从 4.6 升到 28.3，长程软件任务 SWE-Marathon 从 19.4 升到 42.5。</li>
+<li><strong>GLM-5.3-Flash</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank" rel="noopener">模型卡</a>）：GLM 系列第一次在架构上自己“换代”：320B-A18B，首次采用稀疏注意力与线性注意力的混合，加入 mHC（第 33.3 节），并在 30T token 的多模态数据上预训练，是 GLM-5 系列第一个原生多模态模型。</li>
+</ul>
+<p><strong>认知。</strong> 同一个底座、三个版本，长程任务的分数翻了几倍，说明 2026 年 Agent 能力的主要增量来自后训练：环境、RL 算法和专家合并。另一个值得注意的变化是 RL 算法本身：GRPO 依赖“同一题多条采样”的组内比较，在动辄上百轮、中途压缩上下文的任务上不再划算，GLM-5.2 因此回到了带价值模型的 PPO。</p>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>GLM 的路线是“架构借用，工程自研”。GLM-4.5 用专家模型迭代把推理、Agent、代码合进一个模型；GLM-5 采用 MLA 和 DeepSeek 的 DSA，把精力放在完全异步的 Agent RL 上；GLM-5.1 到 5.3 底座不变，靠后训练把长程任务推上去，并在 RL 算法上从组内比较回到价值模型。直到 GLM-5.3-Flash，才第一次换上线性与稀疏混合的注意力和 mHC。</p></blockquote>
+<p>下一章的 MiniMax 则在注意力上走得最曲折：它最早押注线性注意力，又是唯一公开退回全注意力的一家。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>GLM-4.5 Team. <a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models</a>. 2025.</li>
+<li>GLM-5 Team. <a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5: from Vibe Coding to Agentic Engineering</a>. 2026.</li>
+<li>Z.ai. <a href="https://huggingface.co/zai-org/GLM-5.1" target="_blank" rel="noopener">GLM-5.1 模型卡</a>. 2026.</li>
+<li>Z.ai. <a href="https://huggingface.co/blog/zai-org/glm-52-blog" target="_blank" rel="noopener">GLM-5.2: Built for Long-Horizon Tasks</a>. 2026.</li>
+<li>Z.ai. <a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener">GLM-5.3 模型卡</a>；<a href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank" rel="noopener">GLM-5.3-Flash 模型卡</a>. 2026.</li>
+</ol>

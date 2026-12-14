@@ -304,6 +304,16 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul></li>
 </ul></li>
 <!-- PART4-TOC:END -->
+<!-- PART5-TOC:BEGIN -->
+<li class="toc-part"><a href="#part-5" title="第五部分 · 技术报告解读：Qwen、Kimi、GLM 与 MiniMax">第五部分 · 其他家的技术报告</a><ul>
+<li class="toc-ch"><a href="#sec-p5-34" title="第 34 章 Qwen：从数据规模到架构改造"><span class="tn">34</span><span class="tt">Qwen</span></a></li>
+<li class="toc-ch"><a href="#sec-p5-35" title="第 35 章 Kimi：从优化器到 Agent"><span class="tn">35</span><span class="tt">Kimi</span></a></li>
+<li class="toc-ch"><a href="#sec-p5-36" title="第 36 章 GLM：借用验证过的架构，专注 Agent 工程"><span class="tn">36</span><span class="tt">GLM</span></a></li>
+<li class="toc-ch"><a href="#sec-p5-37" title="第 37 章 MiniMax：注意力的三次转向"><span class="tn">37</span><span class="tt">MiniMax</span></a></li>
+<li class="toc-ch"><a href="#sec-p5-38" title="第 38 章 横向对比：五家的共识与分歧"><span class="tn">38</span><span class="tt">横向对比</span></a></li>
+</ul></li>
+<!-- PART5-TOC:END -->
+
 <li class="toc-ch toc-top"><a href="#sec-31">参考资料</a></li>
     </ul>
   </nav>
@@ -312,7 +322,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
       <span class="kicker">学习笔记</span>
       <h1>LLM 基础</h1>
       <p class="sub">从 Tokenizer、Transformer、MoE，到预训练数据与配方、训练稳定性、mid-training、SFT、强化学习、推理模型与蒸馏，再到 GPU、kernel、FlashAttention、通信、分布式训练、推理部署与 RL 训练系统：逐一说明各项基础技术的定义、设计动机、关键计算与常见问题。第四部分逐篇解读 DeepSeek 的技术报告，看这些技术在真实模型中怎样组合与取舍。</p>
-      <div class="meta"><span><b>4</b> 个部分</span><span><b>33</b> 章</span><span>更新于 2026-12-13</span></div>
+      <div class="meta"><span><b>5</b> 个部分</span><span><b>38</b> 章</span><span>更新于 2026-12-13</span></div>
     </header>
     <article id="content">
 
@@ -361,6 +371,16 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li><a href="#sec-ds-33"><b>33</b>DeepSeek 的其他论文：主干部件的来历与外延</a></li>
 </ul></section>
 <!-- PART4-KMAP:END -->
+<!-- PART5-KMAP:BEGIN -->
+<section class="kpart"><a class="khead" href="#part-5"><span class="kno">第五部分</span>技术报告解读：Qwen、Kimi、GLM、MiniMax</a><ul>
+<li><a href="#sec-p5-34"><b>34</b>Qwen：从数据规模到架构改造</a></li>
+<li><a href="#sec-p5-35"><b>35</b>Kimi：从优化器到 Agent</a></li>
+<li><a href="#sec-p5-36"><b>36</b>GLM：借用验证过的架构，专注 Agent 工程</a></li>
+<li><a href="#sec-p5-37"><b>37</b>MiniMax：注意力的三次转向</a></li>
+<li><a href="#sec-p5-38"><b>38</b>横向对比：五家的共识与分歧</a></li>
+</ul></section>
+<!-- PART5-KMAP:END -->
+
 </div>
 <h1 id="part-1" class="part-title"><span>第一部分 · 模型基础</span></h1>
 <h2 id="sec-2">第 1 章 Tokenizer：文本怎么变成数字<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h2>
@@ -10138,7 +10158,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <blockquote class="key"><p><strong>小结</strong></p>
 <p>主干之外的 27 篇论文可以分成两类。一类是主干部件的试验田：MoE 的分工与均衡、稀疏注意力、mHC、Engram、GRPO、DSpark，都先在专门的论文里讲清“问题是什么、为什么这样解”，再进入下一代主干。另一类把主干的能力延伸到新领域：奖励模型、形式化证明、代码、多模态，以及让模型训得动、跑得起的集群、推理系统和沙箱。贯穿两类的方法是同一个：先找到真正卡住的那一环，再用最直接的办法解开它。</p></blockquote>
-<p>第四部分到此结束。前三部分讲的原理、训练与 Infra，在这些论文里几乎都能找到对应的工程实现：读原理时可以回到这里看它怎样落地，读论文时也可以回到前三部分补上背景。</p>
+<p>第四部分到此结束。前三部分讲的原理、训练与 Infra，在这些论文里几乎都能找到对应的工程实现：读原理时可以回到这里看它怎样落地，读论文时也可以回到前三部分补上背景。下一部分把视线移到另外四家：Qwen、Kimi、GLM 和 MiniMax，看它们怎样回答同样的问题。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
@@ -10172,6 +10192,414 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <!-- PART4:END -->
+<!-- PART5:BEGIN -->
+<h1 id="part-5" class="part-title"><span>第五部分 · 技术报告解读：Qwen、Kimi、GLM 与 MiniMax</span></h1>
+<blockquote class="lead"><p><strong>第五部分回答</strong>：DeepSeek 之外，国内另外四家开源模型团队（阿里 Qwen、月之暗面 Kimi、智谱 GLM、MiniMax）各自沿什么路线演进？每一代想解决什么问题，最后在哪些地方殊途同归？</p>
+</blockquote>
+<p>第四部分按论文逐篇细读了 DeepSeek。这一部分换一种读法：每家一章，按时间串起各代技术报告和官方博客，重点看<strong>脉络</strong>，即上一代留下了什么问题，下一代怎样解决。细节只保留能说明这条脉络的部分，已在前文讲过的机制直接引用。</p>
+<figure class="viz"><svg viewBox="0 0 720 298" role="img" aria-label="Qwen、Kimi、GLM、MiniMax 的发布时间线"><line class="grid" x1="235.5" x2="235.5" y1="20" y2="270"/><text class="tick" x="235.5" y="288.0" text-anchor="middle">2025</text><line class="grid" x1="467.7" x2="467.7" y1="20" y2="270"/><text class="tick" x="467.7" y="288.0" text-anchor="middle">2026</text><text class="tick" x="100.0" y="288.0" text-anchor="middle">2024.06</text><text class="lab" x="86.0" y="62.0" text-anchor="end">Qwen</text><line class="grid" x1="100" x2="700" y1="58" y2="58"/><circle cx="119.4" cy="58" r="5" class="s1f"/><text class="lab2" x="119.4" y="47.0" text-anchor="middle">Qwen2</text><circle cx="216.1" cy="58" r="5" class="s1f"/><text class="lab2" x="216.1" y="79.0" text-anchor="middle">2.5</text><circle cx="312.9" cy="58" r="5" class="s1f"/><text class="lab2" x="312.9" y="47.0" text-anchor="middle">Qwen3</text><circle cx="390.3" cy="58" r="5" class="s1f"/><text class="lab2" x="390.3" y="79.0" text-anchor="middle">3-Next</text><circle cx="487.1" cy="58" r="5" class="s1f"/><text class="lab2" x="487.1" y="47.0" text-anchor="middle">3.5</text><circle cx="603.2" cy="58" r="5" class="s1f"/><text class="lab2" x="603.2" y="79.0" text-anchor="middle">3.8</text><circle cx="680.6" cy="58" r="5" class="s1f"/><text class="lab2" x="680.6" y="47.0" text-anchor="middle">Qwen4</text><text class="lab" x="86.0" y="122.0" text-anchor="end">Kimi</text><line class="grid" x1="100" x2="700" y1="118" y2="118"/><circle cx="235.5" cy="118" r="5" class="s2f"/><text class="lab2" x="235.5" y="107.0" text-anchor="middle">k1.5</text><circle cx="254.8" cy="118" r="5" class="s2f"/><text class="lab2" x="254.8" y="139.0" text-anchor="middle">Moonlight</text><circle cx="351.6" cy="118" r="5" class="s2f"/><text class="lab2" x="351.6" y="107.0" text-anchor="middle">K2</text><circle cx="409.7" cy="118" r="5" class="s2f"/><text class="lab2" x="409.7" y="139.0" text-anchor="middle">Linear</text><circle cx="429.0" cy="118" r="5" class="s2f"/><text class="lab2" x="429.0" y="107.0" text-anchor="middle">K2 Thinking</text><circle cx="487.1" cy="118" r="5" class="s2f"/><text class="lab2" x="487.1" y="139.0" text-anchor="middle">K2.5</text><circle cx="583.9" cy="118" r="5" class="s2f"/><text class="lab2" x="583.9" y="107.0" text-anchor="middle">K3</text><circle cx="641.9" cy="118" r="5" class="s2f"/><text class="lab2" x="641.9" y="139.0" text-anchor="middle">K3.1</text><text class="lab" x="86.0" y="182.0" text-anchor="end">GLM</text><line class="grid" x1="100" x2="700" y1="178" y2="178"/><circle cx="351.6" cy="178" r="5" class="s3f"/><text class="lab2" x="351.6" y="167.0" text-anchor="middle">GLM-4.5</text><circle cx="487.1" cy="178" r="5" class="s3f"/><text class="lab2" x="487.1" y="199.0" text-anchor="middle">GLM-5</text><circle cx="525.8" cy="178" r="5" class="s3f"/><text class="lab2" x="525.8" y="167.0" text-anchor="middle">5.1</text><circle cx="564.5" cy="178" r="5" class="s3f"/><text class="lab2" x="564.5" y="199.0" text-anchor="middle">5.2</text><circle cx="603.2" cy="178" r="5" class="s3f"/><text class="lab2" x="603.2" y="167.0" text-anchor="middle">5.3</text><text class="lab" x="86.0" y="242.0" text-anchor="end">MiniMax</text><line class="grid" x1="100" x2="700" y1="238" y2="238"/><circle cx="235.5" cy="238" r="5" class="s1f"/><text class="lab2" x="235.5" y="227.0" text-anchor="middle">Text-01</text><circle cx="332.3" cy="238" r="5" class="s1f"/><text class="lab2" x="332.3" y="259.0" text-anchor="middle">M1</text><circle cx="409.7" cy="238" r="5" class="s1f"/><text class="lab2" x="409.7" y="227.0" text-anchor="middle">M2</text><circle cx="487.1" cy="238" r="5" class="s1f"/><text class="lab2" x="487.1" y="259.0" text-anchor="middle">M2.5</text><circle cx="506.5" cy="238" r="5" class="s1f"/><text class="lab2" x="506.5" y="227.0" text-anchor="middle">M2.7</text><circle cx="564.5" cy="238" r="5" class="s1f"/><text class="lab2" x="564.5" y="259.0" text-anchor="middle">M3</text><circle cx="680.6" cy="238" r="5" class="s1f"/><text class="lab2" x="680.6" y="227.0" text-anchor="middle">M4</text></svg><figcaption>图 73　四家的发布时间线（按技术报告或官方发布的月份；GLM-5.1、5.3 的官方页面未写明日期，按公开报道的月份）。2025 年下半年起，四家的发布节奏都缩短到两到四个月一代。</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>章</th><th>内容</th><th>一句话脉络</th></tr></thead>
+<tbody>
+<tr><td class="nw">第 34 章</td><td>Qwen2 → Qwen4</td><td>先靠数据把稠密模型做大，再统一思考模式，最后彻底改造架构：线性 + 稀疏注意力、查表记忆、宽残差</td></tr>
+<tr><td class="nw">第 35 章</td><td>Kimi k1.5 → K3.1</td><td>押注 Muon 与 token 效率，K2 定型 Agent 训练，Kimi Linear 验证线性注意力，K3 合成 2.8T 的混合架构</td></tr>
+<tr><td class="nw">第 36 章</td><td>GLM-4.5 → GLM-5.3</td><td>架构大量采用已验证的方案（MLA、DSA、mHC），重心放在 Agent RL 基础设施与长程任务的后训练</td></tr>
+<tr><td class="nw">第 37 章</td><td>MiniMax-01 → M4</td><td>注意力三次转向：线性混合 → 全注意力 → 块稀疏，同时持续放大 RL 的算力占比</td></tr>
+<tr><td class="nw">第 38 章</td><td>横向对比</td><td>五家（含 DeepSeek）在架构、优化器、后训练、Agent 基础设施上的共识与分歧</td></tr>
+</tbody>
+</table></div>
+<p>阅读时注意两点。第一，这些报告中的评测数字几乎都是厂商自测，评测框架（harness）也不统一，跨家比较只看大致量级。第二，2026 年下半年的不少版本只有官方博客和模型卡，没有完整的技术报告，本书据此写到的内容会注明来源，缺失的信息不做推测。</p>
+<h2 id="sec-p5-34">第 34 章 Qwen：从数据规模到架构改造<a class="anchor" href="#sec-p5-34" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：Qwen2 到 Qwen3 主要靠什么变强？Qwen3 为什么把思考和不思考合进一个模型，后来又为什么拆开？从 Qwen3-Next 起，Qwen 为什么转向线性注意力混合架构，到 Qwen4 又加了哪些部件？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>版本</th><th>时间</th><th>旗舰规模</th><th>这一代的主题</th></tr></thead>
+<tbody>
+<tr><td>Qwen2</td><td>2024.07</td><td>72B 稠密；57B-A14B MoE</td><td>7T token，GQA，长上下文</td></tr>
+<tr><td>Qwen2.5</td><td>2024.12</td><td>72B 稠密</td><td>18T token，后训练加入 GRPO</td></tr>
+<tr><td>Qwen3</td><td>2025.05</td><td>235B-A22B MoE</td><td>36T token，思考与不思考合一，蒸馏小模型</td></tr>
+<tr><td>Qwen3-Next</td><td>2025.09</td><td>80B-A3B</td><td>线性注意力混合 + 超稀疏 MoE</td></tr>
+<tr><td>Qwen3.5</td><td>2026.02</td><td>397B-A17B</td><td>同一架构放大，原生多模态，Agent RL</td></tr>
+<tr><td>Qwen3.8 / Qwen4</td><td>2026.08 / 12</td><td>125B-A6B；35B-A3B（Qwen4 首发）</td><td>稀疏注意力 QSA、n-gram 记忆、门控残差、Muon</td></tr>
+</tbody>
+</table></div>
+<p>Qwen 的特点是“全家桶”：每一代都同时发布从 0.5B 到旗舰的一整套尺寸，覆盖从手机到集群的部署场景。这决定了它的很多选择，例如很早就重视小模型的蒸馏。它的演进可以分成三段：先把稠密模型的数据做大（34.1），再在后训练上统一推理模式（34.2），最后从 Qwen3-Next 起改造架构本身（34.3–34.5）。</p>
+
+<h3 id="s-p5-34-1">34.1 Qwen2 与 Qwen2.5：架构不动，数据做大<a class="anchor" href="#s-p5-34-1" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> 2024 年的目标是追上 Llama 3。架构上没有太多可做的：Qwen2 用的是当时已成标配的 GQA、SwiGLU、RoPE、RMSNorm（第 4.3 节），变量主要在数据。</p>
+<p><strong>做法。</strong></p>
+<ul>
+<li><strong>数据量。</strong> <a href="https://arxiv.org/abs/2407.10671" target="_blank" rel="noopener">Qwen2</a> 的预训练数据从 Qwen1.5 的 3T 加到 7T，代码、数学和约 30 种语言的比例提高。<a href="https://arxiv.org/abs/2412.15115" target="_blank" rel="noopener">Qwen2.5</a> 再加到 18T，用 Qwen2-Instruct 做质量过滤，并加入 Qwen2.5-Math、Coder 生成的合成数据。</li>
+<li><strong>长上下文。</strong> 预训练最后阶段从 4K 扩到 32K，RoPE 基数从 1 万调到 100 万，推理时再用 YaRN 和双块注意力（DCA）扩到 128K（第 12.3 节）。这套配方一直沿用到 Qwen3。</li>
+<li><strong>后训练。</strong> Qwen2 用 SFT 加离线、在线 DPO；Qwen2.5 的 SFT 数据超过 100 万条，并在 DPO 之后加入在线 GRPO，奖励来自奖励模型。</li>
+</ul>
+<p><strong>证据。</strong> Qwen2.5-72B 基座在 MMLU（86.1 对 85.2）、MATH（62.1 对 53.8）上超过参数多五倍多的 Llama-3-405B 基座。</p>
+<p><strong>认知。</strong> 数据量要配上质量才有用。Qwen2 报告提到一个容易被忽视的结果：用 12T 数据训练，相比 7T 没有明显提升；Qwen2.5 的 18T 加上了模型过滤和合成数据，才把收益兑现出来。Qwen2.5 报告也记录了 RL 的一个问题：奖励模型基准上的分数不能可靠地预测 RL 之后的效果，单独优化某个基准会损害其他能力。</p>
+
+<h3 id="s-p5-34-2">34.2 Qwen3：思考模式的合与分<a class="anchor" href="#s-p5-34-2" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> R1 之后，推理模型和普通对话模型成了两套模型，部署成本翻倍；用户也希望控制“想多久”。另一个问题是小模型：每个尺寸都单独做 RL 太贵。</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener">Qwen3</a>（2025 年 5 月）在三处同时改动：</p>
+<ul>
+<li><strong>架构与数据。</strong> 旗舰改为 235B-A22B 的 MoE：128 个专家激活 8 个，<strong>去掉了</strong> Qwen2.5-MoE 的共享专家，改用全局 batch 的负载均衡损失（统计负载的范围从单个序列放大到整个 batch，专家更容易按领域分工）。去掉 QKV 偏置、加 QK-Norm 以稳定训练。数据 36T token、119 种语言，是 Qwen2.5 的两倍。</li>
+<li><strong>四阶段后训练。</strong> 长思维链冷启动 → 推理 RL（只用 3995 组题目和验证器，235B 的 AIME'24 在 170 步内从 70.1 升到 85.1）→ 思考模式融合（SFT 中混合两种数据，用 <code>/think</code>、<code>/no_think</code> 切换，不思考时输出空的思考块）→ 通用 RL（20 多类任务）。</li>
+<li><strong>小模型用蒸馏。</strong> 先离线蒸馏大模型两种模式的输出，再在线蒸馏（学生自己采样，按教师的分布打分，第 15.1 节）。Qwen3-8B 上，在线蒸馏只用 RL 约 1/10 的 GPU 时（1800 对 17920），AIME'24 却更高（74.4 对 67.6）。</li>
+</ul>
+<p><strong>一个意外：思考预算。</strong> 融合之后，模型在思考被强行截断时也能给出合理答案。于是可以设定思考预算：思考达到上限就插入一句“停止思考”的指令，让模型直接作答。这个能力没有专门训练，是融合的副产品。</p>
+<p><strong>代价与后续。</strong> 报告承认融合有代价：思考模式融合和通用 RL 之后，数学、代码这类推理任务反而略有下降（Qwen3-32B 思考模式的 AIME'24 从 83.8 降到 81.4）。两个月后的 2507 版改为分别发布 Instruct 与 Thinking 两个模型（<a href="https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507" target="_blank" rel="noopener">模型卡</a>），官方的说法是分开训练质量更好。</p>
+<p><strong>认知。</strong></p>
+<ul>
+<li><strong>小模型蒸馏比自己做 RL 更划算。</strong> 在线蒸馏用十分之一的算力得到更好的结果，并且提高了 pass@64，而 RL 没有。这与 DeepSeek-R1 的蒸馏结论（第 30.6 节）一致。</li>
+<li><strong>一个模型兼顾两种模式会互相牵制。</strong> 之后各家大多用“推理强度档位”（low / high / max）在同一个推理模型里控制思考长度，而不是在思考与不思考之间二选一。</li>
+</ul>
+
+<h3 id="s-p5-34-3">34.3 Qwen3-Next：转向线性注意力混合<a class="anchor" href="#s-p5-34-3" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> Agent 和长文档让上下文长到几十万 token，全注意力的计算随长度平方增长，KV cache 随长度线性增长。DeepSeek 的答案是稀疏注意力（第 31.3 节）；Qwen 选了另一条路：线性注意力。</p>
+<p><strong>关键想法。</strong> 线性注意力把历史压进一个固定大小的状态，每步代价与长度无关（第 2.7 节），但纯线性模型的精确检索能力差。折中是混合：大部分层用线性注意力，每隔几层放一层全注意力负责精确检索。</p>
+<figure class="viz"><svg viewBox="0 0 720 320" role="img" aria-label="Qwen 各代的层结构"><text class="lab" x="20.0" y="34.0" text-anchor="start">Qwen3-235B-A22B</text><text class="lab2" x="20.0" y="52.0" text-anchor="start">94 层，全部为全注意力</text><rect x="330.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="350.0" y="43.0" text-anchor="middle">全</text><rect x="376.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="396.0" y="43.0" text-anchor="middle">全</text><rect x="422.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="442.0" y="43.0" text-anchor="middle">全</text><rect x="468.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="488.0" y="43.0" text-anchor="middle">全</text><rect x="514.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="534.0" y="43.0" text-anchor="middle">全</text><rect x="560.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="580.0" y="43.0" text-anchor="middle">全</text><rect x="606.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="626.0" y="43.0" text-anchor="middle">全</text><rect x="652.0" y="22.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="672.0" y="43.0" text-anchor="middle">全</text><text class="lab2" x="704.0" y="44.0" text-anchor="start">…</text><text class="lab" x="20.0" y="126.0" text-anchor="start">Qwen3-Next / Qwen3.5</text><text class="lab2" x="20.0" y="144.0" text-anchor="start">每 4 层：3 层 Gated DeltaNet + 1 层门控全注意力</text><rect x="330.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="350.0" y="135.0" text-anchor="middle">线性</text><rect x="376.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="396.0" y="135.0" text-anchor="middle">线性</text><rect x="422.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="442.0" y="135.0" text-anchor="middle">线性</text><rect x="468.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="488.0" y="135.0" text-anchor="middle">全</text><rect x="514.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="534.0" y="135.0" text-anchor="middle">线性</text><rect x="560.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="580.0" y="135.0" text-anchor="middle">线性</text><rect x="606.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="626.0" y="135.0" text-anchor="middle">线性</text><rect x="652.0" y="114.0" width="40.0" height="34.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="672.0" y="135.0" text-anchor="middle">全</text><text class="lab2" x="704.0" y="136.0" text-anchor="start">…</text><text class="lab" x="20.0" y="218.0" text-anchor="start">Qwen3.8 / Qwen4</text><text class="lab2" x="20.0" y="236.0" text-anchor="start">每 4 层：3 层 Gated DeltaNet + 1 层 QSA 稀疏注意力</text><rect x="330.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="350.0" y="227.0" text-anchor="middle">线性</text><rect x="376.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="396.0" y="227.0" text-anchor="middle">线性</text><rect x="422.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="442.0" y="227.0" text-anchor="middle">线性</text><rect x="468.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="488.0" y="227.0" text-anchor="middle">稀疏</text><rect x="514.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="534.0" y="227.0" text-anchor="middle">线性</text><rect x="560.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="580.0" y="227.0" text-anchor="middle">线性</text><rect x="606.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="626.0" y="227.0" text-anchor="middle">线性</text><rect x="652.0" y="206.0" width="40.0" height="34.0" rx="5" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="672.0" y="227.0" text-anchor="middle">稀疏</text><text class="lab2" x="704.0" y="228.0" text-anchor="start">…</text><text class="lab2" x="20.0" y="256.0" text-anchor="start">另加：第 2 层的 n-gram 查表嵌入；4 路门控残差（GR）</text><rect x="20.0" y="292.0" width="14.0" height="14.0" rx="3" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="40.0" y="304.0" text-anchor="start">全注意力（复杂度 O(n²)）</text><rect x="230.0" y="292.0" width="14.0" height="14.0" rx="3" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="250.0" y="304.0" text-anchor="start">线性注意力（固定大小状态）</text><rect x="440.0" y="292.0" width="14.0" height="14.0" rx="3" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="460.0" y="304.0" text-anchor="start">稀疏注意力（只读选中的块）</text></svg><figcaption>图 74　Qwen 各代的层结构（示意，只画前 8 层）。Qwen3 每层都是全注意力；Qwen3-Next 和 Qwen3.5 每 4 层中 3 层换成 Gated DeltaNet；Qwen3.8 和 Qwen4 再把剩下的全注意力换成 QSA 稀疏注意力，并加入 n-gram 查表嵌入和 4 路门控残差。</figcaption></figure>
+<p><strong>做法。</strong> <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B</a>（2025 年 9 月）每 4 层中 3 层用 Gated DeltaNet（带门控衰减和 delta 更新规则的线性注意力），1 层用加了输出门的全注意力（图 74）。MoE 也变得更稀疏：512 个专家，每 token 激活 10 个路由专家加 1 个共享专家，总参数 80B 只激活 3B。为了稳定训练，用零中心且带权重衰减的 LayerNorm；并加入 MTP。</p>
+<p><strong>证据。</strong> 官方称，基座模型以 Qwen3-32B 约 10% 的训练成本取得更好的效果，32K 以上上下文的推理吞吐约为其 10 倍。注意这里比较的是 80B-A3B 的 MoE 和 32B 的稠密模型，吞吐提升同时来自混合注意力和更少的激活参数。</p>
+
+<h3 id="s-p5-34-4">34.4 Qwen3.5：同一架构放大，原生多模态<a class="anchor" href="#s-p5-34-4" aria-label="链接到本节">#</a></h3>
+<p><a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noopener">Qwen3.5-397B-A17B</a>（2026 年 2 月）把 Qwen3-Next 的架构放大到 60 层（15 组“3 层 Gated DeltaNet + 1 层门控注意力”），原生上下文 262K，可扩展到约 1M。这一代的新东西不在语言架构，而在两处：</p>
+<ul>
+<li><strong>原生多模态。</strong> 预训练一开始就混入图像 token（早期融合），不再另训一个 VL 模型；官方称语言能力与 Qwen3 持平，视觉能力超过单独训练的 Qwen3-VL。语言覆盖扩到 201 种。</li>
+<li><strong>Agent RL。</strong> 官方只给出定性描述：在“百万级 Agent 环境”上用异步 RL 框架训练。效果最明显的是终端类任务：Terminal Bench 2 从 Qwen3-Max-Thinking 的 22.5 升到 52.5；SWE-bench Verified 76.4。</li>
+</ul>
+<p>这一代说明混合架构经得起放大：从 80B 到 397B，Qwen 没有再改注意力的组合方式。之后的 Qwen3.6、3.7 据官方仓库说明也沿用这套设计，但没有公开技术报告。</p>
+
+<h3 id="s-p5-34-5">34.5 Qwen3.8 与 Qwen4：把剩下的全注意力也换掉<a class="anchor" href="#s-p5-34-5" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> 混合架构里那 1/4 的全注意力层，在 1M 上下文下又成了瓶颈；另一方面，DeepSeek 的 mHC、Engram（第 33.3 节）等新部件说明，残差流和查表记忆也是可以扩展的维度。</p>
+<p><strong>做法。</strong> Qwen 发表了一篇架构论文 <a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">On the Design of Qwen3.8-Next Architecture</a>（2026 年 8 月），对每个改动从三方面评估：损失和下游评测、训练与推理成本、对最优超参数和稳定性的影响。结果是四个改动：</p>
+<ul>
+<li><strong>QSA 稀疏注意力。</strong> 全注意力层换成 Qwen Sparse Attention：一个轻量的 MQA 索引器在按块平均池化后的 key 上打分，每个 query 选出最多 2048 个 token 的块做注意力，思路与 DeepSeek 的 DSA、MiniMax 的 MSA 同类（第 31.3 节）。1M 上下文时 kernel 层面 prefill 快 7.6 倍、decode 快 4.9 倍。</li>
+<li><strong>n-gram 嵌入。</strong> 在第 2 层加一个按局部 n-gram 哈希查表的嵌入，与 Engram 同一思路，表可以放在主机内存中异步预取。</li>
+<li><strong>门控残差（Gated Residual）。</strong> 残差流加宽为 4 路，读写时用动态门控，与 mHC 同一方向。</li>
+<li><strong>Muon。</strong> 二维权重矩阵用 Muon，其余用 AdamW（第 10.5 节）。</li>
+</ul>
+<p><strong>证据。</strong></p>
+<ul>
+<li>在 25B-A3B 的对照实验中，9 项评测平均分：全注意力 49.87，滑动窗口混合 51.15，Gated DeltaNet 混合 53.81。线性混合不只是更省，效果也更好。</li>
+<li>门控残差加 Muon 之后，在 4 倍于最优学习率时旧结构频繁出现 loss spike，新配方保持稳定；正式训练全程没有 spike，也不需要 QK-Clip 这类截断。</li>
+<li>Qwen3.8-Flash-Next（总参数 125B 加 51B n-gram 表，激活 6B）与上一代 397B-A17B 旗舰相比：激活参数 1/3，训练 token 1/3，训练 FLOPs 约 1/9；14 项基座评测中 8 项领先，其余落后不超过 2.6 分。</li>
+<li>论文也如实报告：n-gram 嵌入在<strong>总参数固定</strong>时，相对把参数都给 MoE 没有明显收益；它的价值在于参数可以放到加速器之外。</li>
+</ul>
+<p><strong>Qwen4。</strong> 2026 年 12 月 4 日首发的 <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B</a> 沿用这套设计：40 层，每 4 层 3 层 Gated DeltaNet、1 层 QSA；256 个专家激活 8+1 个；第 2 层 1000 万条目的 n-gram 嵌入（约 20B 参数）；4 路门控残差；原生 1M 上下文。官方称它与旗舰 Qwen4-Max（一个面向长程 Agent 的“超稀疏”模型）共享架构和训练方法，但截至本书写作，Qwen4-Max 的规模和技术报告都没有公开。</p>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Qwen 的路线分三段。2024 年架构不动，靠数据从 7T 加到 18T 把稠密模型做大；2025 年上半年靠后训练统一思考模式，并用在线蒸馏低成本地做小模型，后来发现两种模式互相牵制又拆开；从 2025 年下半年起转向架构：先用 3:1 的线性注意力混合解决长上下文，再把剩下的全注意力换成稀疏注意力，并加入查表记忆、宽残差和 Muon。它和 DeepSeek 的路线越走越近，但在“大部分层用什么”上始终选择线性注意力。</p></blockquote>
+<p>下一章的 Kimi 也走到了线性注意力混合，但起点完全不同：它从优化器出发。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Qwen Team. <a href="https://arxiv.org/abs/2407.10671" target="_blank" rel="noopener">Qwen2 Technical Report</a>. 2024.</li>
+<li>Qwen Team. <a href="https://arxiv.org/abs/2412.15115" target="_blank" rel="noopener">Qwen2.5 Technical Report</a>. 2024.</li>
+<li>Qwen Team. <a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener">Qwen3 Technical Report</a>. 2025.</li>
+<li>Qwen Team. <a href="https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507" target="_blank" rel="noopener">Qwen3-235B-A22B-Instruct-2507 模型卡</a>. 2025.</li>
+<li>Qwen Team. <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B 模型卡</a>. 2025.</li>
+<li>Qwen Team. <a href="https://qwen.ai/blog?id=qwen3.5" target="_blank" rel="noopener">Qwen3.5：迈向原生多模态智能体</a>；<a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noopener">模型卡</a>. 2026.</li>
+<li>Qwen Team. <a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability</a>. 2026.</li>
+<li>Qwen Team. <a href="https://github.com/QwenLM/Qwen4" target="_blank" rel="noopener">Qwen4</a>；<a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B 模型卡</a>. 2026.</li>
+</ol>
+<hr />
+<h2 id="sec-p5-35">第 35 章 Kimi：从优化器到 Agent<a class="anchor" href="#sec-p5-35" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：Kimi 为什么把 token 效率当作核心问题，Muon 带来了什么新的不稳定，QK-Clip 怎样解决？K2 怎样批量造出 Agent 训练数据？Kimi Linear、K2.5 各验证了什么，又怎样在 K3 中汇合成一个 2.8T 的模型？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>版本</th><th>时间</th><th>规模</th><th>这一代的主题</th></tr></thead>
+<tbody>
+<tr><td>k1.5、Moonlight</td><td>2025.01–02</td><td>—；16B-A3B</td><td>长上下文 RL；Muon 可以用于大规模训练</td></tr>
+<tr><td>K2</td><td>2025.07</td><td>1.04T-A32B</td><td>MuonClip，Agent 数据合成，开放式任务的 RL</td></tr>
+<tr><td>K2 Thinking</td><td>2025.11</td><td>同 K2</td><td>思考与工具调用交替，INT4 量化训练</td></tr>
+<tr><td>Kimi Linear</td><td>2025.10</td><td>48B-A3B</td><td>KDA 线性注意力，3:1 混合</td></tr>
+<tr><td>K2.5</td><td>2026.02</td><td>同 K2 + 视觉编码器</td><td>文本与视觉联合预训练，并行 Agent</td></tr>
+<tr><td>K3、K3.1 Pro</td><td>2026.07 / 10</td><td>2.8T-A104B</td><td>KDA 混合、注意力残差、按头 Muon，1M 上下文</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 Qwen 从数据出发，最后改造架构。Kimi 的起点是一个判断：高质量数据的增长慢于算力，所以每个 token 能学到多少（token 效率）会成为扩展的关键系数。顺着这个判断，Kimi 先换优化器，再处理优化器带来的不稳定，然后把省下的力气投向 Agent。</p>
+
+<h3 id="s-p5-35-1">35.1 前史：k1.5 与 Moonlight<a class="anchor" href="#s-p5-35-1" aria-label="链接到本节">#</a></h3>
+<p>两篇 2025 年初的报告为 K2 铺了路。<a href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener">Kimi k1.5</a> 与 DeepSeek-R1 同期，同样用 RL 激发长思维链，也同样不用 MCTS 和价值模型；它的侧重点是把 RL 的上下文拉长到 128K，并用部分 rollout（长轨迹分段生成、跨迭代续写）控制成本。<a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a>（Muon is Scalable for LLM Training）则解决了 Muon 放大时的两个问题：加上权重衰减，并按参数矩阵的形状缩放更新量，使其与 AdamW 的更新幅度对齐，从而可以直接沿用 AdamW 的超参数（Muon 的原理见第 10.5 节）。论文报告在计算最优设定下，Muon 达到同样损失约需 AdamW 一半的算力。</p>
+
+<h3 id="s-p5-35-2">35.2 K2：MuonClip 与 Agent 数据<a class="anchor" href="#s-p5-35-2" aria-label="链接到本节">#</a></h3>
+<p><a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a>（2025 年 7 月）总参数 1.04T，激活 32B，结构与 DeepSeek-V3 基本相同（MLA + 细粒度 MoE），差别都来自成本权衡：专家从 256 个加到 384 个（激活仍是 8 个），注意力头从 128 个减到 64 个。减头的理由是：在 128K 上下文下，头数翻倍会让推理 FLOPs 增加 83%，验证损失却只降低 0.5%–1.2%，不划算。</p>
+<p><strong>问题一：Muon 让注意力 logit 爆炸。</strong> 用 Muon 训练时，注意力的 logit（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>）比用 AdamW 时更容易失控。在 53B 总参数的试验中，最大 logit 超过 1000，随后出现 loss spike。已有的办法（如 QK-Norm）不适用于 MLA，因为推理时 key 不会被完整算出来。</p>
+<figure class="viz"><svg viewBox="0 0 720 230" role="img" aria-label="QK-Clip：只缩放 logit 超过阈值的注意力头"><rect x="20.0" y="70.0" width="150.0" height="60.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="95.0" y="97.0" text-anchor="middle">每个头的最大 logit</text><text class="lab2" x="95.0" y="114.0" text-anchor="middle">S = max q·k / √d</text><line x1="170.0" y1="100.0" x2="212.0" y2="100.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M220.0,100.0 L212.0,96.0 L212.0,104.0 Z" style="fill:var(--muted)"/><rect x="220.0" y="70.0" width="120.0" height="60.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="280.0" y="97.0" text-anchor="middle">S &gt; τ ？</text><text class="lab2" x="280.0" y="114.0" text-anchor="middle">τ = 100</text><line x1="340.0" y1="90.0" x2="393.3" y2="54.4" style="stroke:var(--muted);stroke-width:1.5"/><path d="M400.0,50.0 L391.1,51.1 L395.6,57.8 Z" style="fill:var(--muted)"/><text class="lab2" x="352.0" y="62.0" text-anchor="start">是</text><line x1="340.0" y1="110.0" x2="393.9" y2="154.9" style="stroke:var(--muted);stroke-width:1.5"/><path d="M400.0,160.0 L396.4,151.8 L391.3,158.0 Z" style="fill:var(--muted)"/><text class="lab2" x="352.0" y="150.0" text-anchor="start">否</text><rect x="400.0" y="20.0" width="300.0" height="60.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab" x="550.0" y="47.0" text-anchor="middle">γ = τ / S，W<tspan baseline-shift="sub" style="font-size:72%">q</tspan> 和 W<tspan baseline-shift="sub" style="font-size:72%">k</tspan> 各乘 √γ</text><text class="lab2" x="550.0" y="64.0" text-anchor="middle">只改这个头的权重，logit 回到 τ</text><rect x="400.0" y="130.0" width="300.0" height="60.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="550.0" y="157.0" text-anchor="middle">不做任何改动</text><text class="lab2" x="550.0" y="174.0" text-anchor="middle">大多数头、训练后期的所有头</text><text class="lab2" x="20.0" y="215.0" text-anchor="start">在优化器更新之后执行，不改梯度和优化器状态。K2 训练 15.5T token 全程没有 loss spike。</text></svg><figcaption>图 75　QK-Clip（示意）。每步优化器更新之后检查每个注意力头的最大 logit；只有超过阈值 τ 的头，才把它的 query、key 投影各乘 √γ，让该头的最大 logit 回到 τ。MLA 中共享的 RoPE key 不缩放。</figcaption></figure>
+<p><strong>做法：QK-Clip。</strong> 每步更新后，逐头检查本 batch 中的最大 logit；超过阈值 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span> 的头，把它的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 各乘 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.3369em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7031em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span></span></span><span style="top:-2.6631em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3369em;"><span></span></span></span></span></span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>（图 75）。这是最小的干预：不改梯度和优化器状态，只动出问题的那个头。训练早期少数头的 logit 被压在上限上，约 30% 的训练步之后就自然降到阈值以下，QK-Clip 不再起作用。K2 训练 15.5T token，全程没有 loss spike。稳定性手段的一般讨论见第 11.4 节。</p>
+<p><strong>问题二：高质量数据不够。</strong> 针对 token 效率，K2 对知识类数据做“改写”：把长文分块后逐段改写成不同表述，并检查与原文是否一致。在 SimpleQA 上，原始数据重复 10 轮为 23.76，改写 10 次、每份只训练 1 轮为 28.94。数学数据则改写成“学习笔记”的风格。改写和数据合成的一般方法见第 9.6 节。</p>
+<p><strong>问题三：Agent 数据从哪里来。</strong> K2 搭了一条合成流水线：收集 3000 多个真实的 MCP 工具，再按领域演化出 2 万多个合成工具；为每个任务生成带评分细则（rubric）的 Agent 和任务；用模拟用户和模拟工具生成轨迹，由 LLM 评判按细则筛选。代码任务则用真实沙箱执行。</p>
+<p><strong>问题四：开放式任务没有验证器。</strong> 可验证的任务（数学、代码、指令遵循中可以程序检查的约束）用规则奖励；写作等开放式任务，用 K2 自己当评判：按核心准则、具体准则和人工细则，对多个回答做两两比较。这个评判模型再用可验证任务上的在线 RL 结果持续校准，避免它和策略一起漂移。</p>
+<p><strong>证据。</strong> 不开思考时，SWE-bench Verified 单次 65.8，Tau2 约 66，在当时的开源非推理模型中领先。</p>
+<p><strong>认知。</strong> K2 的几个选择都在平衡训练效率与推理成本：换 Muon 提高 token 效率，用 QK-Clip 补上它的副作用；减注意力头省推理，加专家数提升容量。与之相对，同期的 GLM-4.5 反而把注意力头加到 2.5 倍（第 36.1 节），两家对“头数”的取舍正好相反。</p>
+
+<h3 id="s-p5-35-3">35.3 K2 Thinking：工具调用也是测试时扩展<a class="anchor" href="#s-p5-35-3" aria-label="链接到本节">#</a></h3>
+<p><a href="https://www.kimi.com/en/blog/kimi-k2-thinking" target="_blank" rel="noopener">K2 Thinking</a>（2025 年 11 月）在 K2 上训练思考能力，重点是把思考和工具调用交替进行：模型可以连续 200–300 次调用工具而无需人工干预，测试时同时扩展思考 token 和工具调用步数。另一个工程选择是 INT4：在后训练中做量化感知训练，MoE 部分只存 INT4 权重，生成速度约提高一倍，所有公开成绩都在 INT4 下测得。结果上，带工具的 HLE 44.9，BrowseComp 60.2，SWE-bench Verified 71.3。</p>
+<p><strong>认知。</strong> 对 Agent 来说，“想得更久”不只是写更长的思维链，也包括调用更多次工具。量化放进训练而不是训练后再做，量化就不再是牺牲精度的部署补丁。K3 沿用了这一点（MXFP4 权重）。</p>
+
+<h3 id="s-p5-35-4">35.4 Kimi Linear：线性注意力能否胜过全注意力<a class="anchor" href="#s-p5-35-4" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> Agent 轨迹越来越长，KV cache 和解码速度成为瓶颈。线性注意力省 KV，但普遍认为效果不如全注意力。</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear</a>（2025 年 10 月）提出 Kimi Delta Attention（KDA）：在 Gated DeltaNet（第 2.7 节）的基础上，把按头的标量遗忘门改成按通道的细粒度遗忘门，让状态的每个维度以不同速度遗忘。架构是每 3 层 KDA 配 1 层全注意力（MLA），论文的消融中 3:1 最好。</p>
+<p><strong>证据。</strong> 在 48B-A3B、训练 1.4T token 的同条件对比中，KDA 混合模型不只是更省，效果也更好：MMLU-Pro 51.0 对全 MLA 的 47.2，128K 的 RULER 84.3 对 81.3。KV cache 最多减少 75%，1M 上下文时解码吞吐约为 6 倍。</p>
+<p><strong>认知。</strong> 这与 Qwen3.8 论文的结论（第 34.5 节）一致：在合理的混合比例下，线性注意力混合可以在效果上超过全注意力，而不只是“以质量换速度”。两家都选了 3:1。</p>
+
+<h3 id="s-p5-35-5">35.5 K2.5：视觉与并行 Agent<a class="anchor" href="#s-p5-35-5" aria-label="链接到本节">#</a></h3>
+<p><a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">K2.5</a>（2026 年 1 月发布，报告 2 月）在 K2 基座上做了两件事。</p>
+<p><strong>原生多模态。</strong> 用 MoonViT-3D 编码图像和视频（视频每 4 帧打包压缩），与文本一起继续预训练约 15T token。论文的对照实验得出一个反直觉的结论：在总 token 数固定时，早期加入、比例较低的视觉数据（10%）比晚期加入、比例更高的（50%）效果更好。更有意思的是两个方向的迁移：只用文本做 SFT，模型就学会了调用视觉工具；而视觉 RL 反过来提升了纯文本能力（MMLU-Pro 84.7 → 86.4，GPQA-Diamond 84.3 → 86.4）。</p>
+<p><strong>并行 Agent（Agent Swarm）。</strong> 长程任务串行执行太慢。K2.5 训练一个编排器，把任务拆给多个并行的子 Agent，子 Agent 冻结、不参与训练（PARL）。奖励除了任务结果，还在早期鼓励“真的去并行”和“子任务完成”，这两项权重逐步退火到 0，避免编排器为了拿奖励而无意义地拆分。延迟用关键路径上的步数衡量，最多缩短到约 1/4.5；BrowseComp 从 74.9 升到 78.4。</p>
+
+<h3 id="s-p5-35-6">35.6 K3 与 K3.1：汇合成 2.8T<a class="anchor" href="#s-p5-35-6" aria-label="链接到本节">#</a></h3>
+<p><a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi K3</a>（2026 年 7 月）把前面的探索合到一个 2.8T 总参数、104B 激活的模型里，原生支持视觉和 1M 上下文：</p>
+<ul>
+<li><strong>注意力。</strong> 每 3 层 KDA 配 1 层带门控的 MLA，正是 Kimi Linear 验证过的组合。</li>
+<li><strong>MoE。</strong> 896 个路由专家中每 token 激活 16 个，比 K2 更稀疏；用分位数均衡（Quantile Balancing）做负载均衡。</li>
+<li><strong>残差。</strong> 注意力残差（AttnRes）让每层可以按注意力权重读取前面各层的输出，而不只是加和，与 DeepSeek 的 mHC、Qwen 的门控残差属于同一方向（第 38 章）。</li>
+<li><strong>优化器。</strong> 按头的 Muon（Per-Head Muon）：注意力参数按头分别做正交化。</li>
+<li><strong>精度。</strong> 从 SFT 起做量化感知训练，MXFP4 权重、MXFP8 激活。</li>
+<li><strong>后训练。</strong> RL 分通用、通用 Agent、代码 Agent 三个领域，每个领域三档推理强度，再用多教师在线蒸馏合成一个模型（第 15.5 节）；训练中创建了 5100 多万个沙箱。</li>
+</ul>
+<p><strong>证据与局限。</strong> 官方称，按在留出数据上拟合的扩展曲线，K3 的扩展效率约为 K2 的 2.5 倍（报告没有给出具体的损失与 FLOPs 数字）。BrowseComp 91.2，Terminal-Bench 2.1 88.3。官方博客列出三点局限：对历史思考内容敏感，如果调用框架不回传之前的思考，或中途切换到 K3，生成可能不稳定；在含糊的任务上过于主动；用户体验与 Claude Fable 5、GPT-5.6 Sol 仍有明显差距。</p>
+<p><a href="https://www.kimi.com/en/blog/kimi-k3-1-pro" target="_blank" rel="noopener">K3.1 Pro</a>（2026 年 10 月）架构不变，只是在 K3 上投入多得多的后训练算力，在数百个下游领域联合 RL。最明显的变化是幻觉：在官方的 Hallu Bench Hard 上，按论断统计的幻觉率从 23.4% 降到 8.3%。</p>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Kimi 的路线从“token 效率”这个判断展开：换 Muon，用 QK-Clip 补上它带来的 logit 爆炸，用改写提高数据利用率；K2 定型了 Agent 数据合成和开放式任务的自评奖励；K2 Thinking 把工具调用当作测试时扩展；Kimi Linear 证明 3:1 的线性混合可以胜过全注意力；K2.5 证明视觉与文本可以互相增益。K3 把这些合到 2.8T 的模型里，K3.1 再把增量放在后训练。</p></blockquote>
+<p>Kimi 和 Qwen 都在架构上自己探路。下一章的智谱 GLM 走了另一种路线：架构大多采用已验证的方案，自己的精力集中在 Agent RL 上。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Kimi Team. <a href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener">Kimi k1.5: Scaling Reinforcement Learning with LLMs</a>. 2025.</li>
+<li>Liu et al. <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Muon is Scalable for LLM Training</a>. 2025.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2: Open Agentic Intelligence</a>. 2025.</li>
+<li>Moonshot AI. <a href="https://www.kimi.com/en/blog/kimi-k2-thinking" target="_blank" rel="noopener">Introducing Kimi K2 Thinking</a>. 2025.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear: An Expressive, Efficient Attention Architecture</a>. 2025.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi K2.5: Visual Agentic Intelligence</a>. 2026.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi K3: Open Frontier Intelligence</a>；<a href="https://www.kimi.com/blog/kimi-k3" target="_blank" rel="noopener">官方博客</a>. 2026.</li>
+<li>Moonshot AI. <a href="https://www.kimi.com/en/blog/kimi-k3-1-pro" target="_blank" rel="noopener">Kimi K3.1 Pro</a>. 2026.</li>
+</ol>
+<hr />
+<h2 id="sec-p5-36">第 36 章 GLM：借用验证过的架构，专注 Agent 工程<a class="anchor" href="#sec-p5-36" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：GLM-4.5 怎样把推理、Agent、代码三种能力合进一个模型？GLM-5 为什么直接采用 DeepSeek 的稀疏注意力，异步 Agent RL 要解决哪些稳定性问题？GLM-5.1 到 5.3 在底座不变的情况下，靠什么持续提升长程任务？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>版本</th><th>时间</th><th>规模</th><th>这一代的主题</th></tr></thead>
+<tbody>
+<tr><td>GLM-4.5</td><td>2025.07</td><td>355B-A32B；Air 106B-A12B</td><td>推理、Agent、代码合一（ARC），专家模型迭代，slime</td></tr>
+<tr><td>GLM-5</td><td>2026.02</td><td>744B-A40B</td><td>MLA + DSA，异步 Agent RL，国产芯片适配</td></tr>
+<tr><td>GLM-5.1</td><td>2026 春</td><td>同 GLM-5</td><td>长时间、多轮次的 Agent 工程任务</td></tr>
+<tr><td>GLM-5.2</td><td>2026.06</td><td>同 GLM-5</td><td>1M 上下文，基于价值模型的 PPO，在线蒸馏合并专家</td></tr>
+<tr><td>GLM-5.3、5.3-Flash</td><td>2026 下半年</td><td>同 GLM-5；Flash 320B-A18B</td><td>只靠后训练提升；Flash 首次换架构并原生多模态</td></tr>
+</tbody>
+</table></div>
+<p>Qwen 和 Kimi 都在架构上自己探路。智谱的 GLM 更像一个“集成者”：架构部件大多来自已经被验证的方案（Muon、MTP、MLA、DSA、mHC），自己的投入集中在后训练流程和 Agent RL 的基础设施上。这条路线的好处是风险低、迭代快，GLM-5 之后的四个版本共用一个底座。</p>
+
+<h3 id="s-p5-36-1">36.1 GLM-4.5：推理、Agent、代码合一<a class="anchor" href="#s-p5-36-1" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> 2025 年年中，最强的推理模型、Agent 模型和代码模型往往不是同一个。<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5</a>（2025 年 7 月）把目标定为在三类能力（论文称 ARC：Agentic、Reasoning、Coding）上同时做到最好。</p>
+<p><strong>架构上的取舍。</strong> 355B 总参数、32B 激活，与 DeepSeek-V3 相比有两点不同：</p>
+<ul>
+<li><strong>更深更窄。</strong> 减小宽度、增加层数（92 层），论文发现更深的模型推理更好。</li>
+<li><strong>更多注意力头。</strong> 隐藏维度 5120 配 96 个头，约为常规配置的 2.5 倍。多出来的头没有降低训练损失，却提升了 MMLU、BBH 等推理评测。这与 Kimi K2 为省推理成本而减头（第 35.2 节）正好相反。</li>
+</ul>
+<p>其余选择都是已验证的：Muon 优化器、QK-Norm、无辅助损失均衡、1 层 MTP。预训练 23T token，中期训练把上下文扩到 128K，并加入仓库级代码和合成的 Agent 轨迹。</p>
+<p><strong>后训练：专家模型迭代。</strong> 先分别训练推理、Agent、通用对话三个专家模型，再用自蒸馏把它们合成一个同时支持思考和直接回答的模型。RL 用自研框架 slime：推理任务用训推同置的同步模式，Agent 任务用训推分离的异步模式。</p>
+<p><strong>证据。</strong> SWE-bench Verified 64.2，TAU-Bench 70.1，BrowseComp 26.4（Claude Opus 4 为 18.8）。在作者评测的 12 个基准上，综合排第三，Agent 类排第二。</p>
+<p><strong>认知。</strong> “先分别训专家，再蒸馏合并”成了后来各家的通用做法（DeepSeek-V4 的专家 + 在线蒸馏见第 32.7 节，多教师在线蒸馏的一般方法见第 15.5 节）。它把“多种能力互相牵制”的问题，转化成了“怎样无损合并”的问题。</p>
+
+<h3 id="s-p5-36-2">36.2 GLM-5：从 vibe coding 到 Agent 工程<a class="anchor" href="#s-p5-36-2" aria-label="链接到本节">#</a></h3>
+<p><a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5</a>（2026 年 2 月）的报告标题是“从 vibe coding 到 agentic engineering”：目标从“按提示写一段代码”变成“像工程师一样在真实仓库里持续完成任务”。这带来两个新问题：长上下文太贵，长程 Agent 任务的 RL 难以稳定训练。</p>
+<p><strong>规模。</strong> 744B 总参数、40B 激活，约为 GLM-4.5 的两倍；256 个专家，层数减到 80 层，以减少专家并行的通信开销。预训练 28.5T token，中期训练把上下文分阶段扩到 200K。</p>
+<p><strong>问题一：长上下文的注意力成本。做法：直接采用 DSA。</strong></p>
+<ul>
+<li>注意力先从 GQA 换成 MLA。为了让 MLA 配 Muon 时追上 GQA 的效果，把各头的上投影矩阵拆开分别正交化（Muon Split）；再把头维从 192 加到 256、头数减少 1/3，降低解码成本。</li>
+<li>中期训练末尾，从稠密模型继续训练，转换成 DeepSeek 的 DSA 稀疏注意力（第 31.3 节）。只用了 20B token 做稀疏适配，而 DeepSeek-V3.2 用了 943.7B。</li>
+<li>效果大体持平（128K 的 SQuAD 79.7 → 86.0，HotpotQA 66.3 → 63.0），长序列下注意力计算约省一半。报告也坦白：DSA 的验证是在较小的 GLM-4.7-Flash 上做的；高效注意力在细粒度检索上有“固有的精度差距”。</li>
+</ul>
+<p><strong>问题二：长程 Agent 任务的 RL。</strong> 一条 SWE 轨迹可能要几十分钟，同步 RL 中一条慢轨迹就会拖住整个 batch。GLM-5 把 slime 改成完全异步、训推解耦的框架（图 76）：</p>
+<figure class="viz"><svg viewBox="0 0 720 250" role="img" aria-label="GLM-5 的异步 Agent RL"><rect x="20.0" y="30.0" width="170.0" height="190.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="105.0" y="52.0" text-anchor="middle">环境（1 万+ 个 SWE 仓库等）</text><rect x="40.0" y="66.0" width="130.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="105.0" y="84.0" text-anchor="middle">Agent 任务 1</text><rect x="40.0" y="102.0" width="130.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="105.0" y="120.0" text-anchor="middle">Agent 任务 2</text><rect x="40.0" y="138.0" width="130.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="105.0" y="156.0" text-anchor="middle">Agent 任务 3</text><rect x="40.0" y="174.0" width="130.0" height="28.0" rx="5" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="105.0" y="192.0" text-anchor="middle">Agent 任务 4</text><rect x="250.0" y="70.0" width="170.0" height="110.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="335.0" y="122.0" text-anchor="middle">Rollout 编排器</text><text class="lab2" x="335.0" y="139.0" text-anchor="middle">1000+ 条轨迹并发</text><text class="lab2" x="335.0" y="160.0" text-anchor="middle">token 进、token 出网关</text><rect x="490.0" y="30.0" width="210.0" height="70.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab" x="595.0" y="62.0" text-anchor="middle">推理引擎</text><text class="lab2" x="595.0" y="79.0" text-anchor="middle">用稍旧的权重生成</text><rect x="490.0" y="150.0" width="210.0" height="70.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab" x="595.0" y="182.0" text-anchor="middle">训练器</text><text class="lab2" x="595.0" y="199.0" text-anchor="middle">双边重要性采样 + 丢弃过旧样本</text><line x1="190.0" y1="125.0" x2="242.0" y2="125.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M250.0,125.0 L242.0,121.0 L242.0,129.0 Z" style="fill:var(--muted)"/><line x1="250.0" y1="112.0" x2="198.0" y2="112.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M190.0,112.0 L198.0,116.0 L198.0,108.0 Z" style="fill:var(--muted)"/><line x1="420.0" y1="100.0" x2="482.6" y2="73.2" style="stroke:var(--muted);stroke-width:1.5"/><path d="M490.0,70.0 L481.1,69.5 L484.2,76.8 Z" style="fill:var(--muted)"/><line x1="420.0" y1="150.0" x2="482.6" y2="176.8" style="stroke:var(--muted);stroke-width:1.5"/><path d="M490.0,180.0 L484.2,173.2 L481.1,180.5 Z" style="fill:var(--muted)"/><line x1="595.0" y1="150.0" x2="595.0" y2="108.0" style="stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/><path d="M595.0,100.0 L591.0,108.0 L599.0,108.0 Z" style="fill:var(--muted)"/><text class="lab2" x="605.0" y="130.0" text-anchor="start">异步同步权重</text><text class="lab2" x="20.0" y="242.0" text-anchor="start">生成和训练互不等待：长轨迹不再拖住整个 batch，代价是样本略为 off-policy，需要修正。</text></svg><figcaption>图 76　GLM-5 的异步 Agent RL（示意）。编排器同时运行上千条 Agent 轨迹，推理引擎用略旧的权重生成，训练器拿到样本就训练，权重异步同步回推理引擎。off-policy 的偏差用双边重要性采样修正，太旧的样本直接丢弃。</figcaption></figure>
+<ul>
+<li><strong>编排器</strong>同时管理 1000 条以上的 rollout，环境包括 9 种语言、1 万多个可验证的真实 SWE 仓库。</li>
+<li><strong>token 进、token 出的网关。</strong> Agent 框架和推理引擎之间只传 token ID，不经过文本再分词，避免两边的 token 对不上，导致训练用的概率和生成时不一致。</li>
+<li><strong>off-policy 修正。</strong> 双边截断的重要性采样，对偏差过大的 token 直接屏蔽；过于陈旧的样本丢弃（异步训练的一般问题见第 14.25 节）。</li>
+<li><strong>容错。</strong> 心跳检测，单个环境或引擎出故障不影响整体。</li>
+</ul>
+<p>后训练顺序是推理 RL → Agent RL → 通用 RL，阶段之间用在线蒸馏防止遗忘前一阶段的能力。</p>
+<p><strong>国产芯片。</strong> 报告列出了适配的 7 个国产平台（华为昇腾、摩尔线程、海光、寒武纪、昆仑芯、沐曦、燧原），包括算子和推理引擎的适配。</p>
+<p><strong>证据与局限。</strong> SWE-bench Verified 77.8，BrowseComp 62.0（带上下文管理 75.9），Vending-Bench 2（模拟经营一年的自动售货机）最终资产 4432 美元。报告承认在多步链式任务上与 Claude Opus 4.5 仍有明显差距。</p>
+<p><strong>认知。</strong> GLM-5 说明“借用”也有门槛：DSA 能用 20B token 转换成功，是因为它在 DeepSeek 那里已经被充分验证；但换成 MLA 后与 Muon 不匹配，仍要自己解决。对 Agent RL 来说，异步不是优化而是前提，随之而来的 token 对齐、off-policy 偏差、故障处理才是工作量所在。</p>
+
+<h3 id="s-p5-36-3">36.3 GLM-5.1 到 5.3：底座不动，靠后训练做长程任务<a class="anchor" href="#s-p5-36-3" aria-label="链接到本节">#</a></h3>
+<p>GLM-5 之后的三个版本都没有发布新的技术报告，模型卡均引用 GLM-5 的报告。它们共用 GLM-5 的底座，变化集中在上下文长度和后训练。</p>
+<ul>
+<li><strong>GLM-5.1</strong>（<a href="https://huggingface.co/zai-org/GLM-5.1" target="_blank" rel="noopener">模型卡</a>）：定位为 Agent 工程的旗舰，官方称可以在数百轮、数千次工具调用中持续工作。SWE-Bench Pro 58.4，Vending-Bench 2 升到 5634 美元。</li>
+<li><strong>GLM-5.2</strong>（<a href="https://huggingface.co/blog/zai-org/glm-52-blog" target="_blank" rel="noopener">官方博客</a>，2026 年 6 月 17 日）：主题是长程任务。
+  <ul>
+  <li>上下文从 200K 扩到 1M。为此用 IndexShare 让相邻层共享 DSA 的索引器结果，1M 时每 token FLOPs 降为 1/2.9（与 DeepSeek-V4.1 的 CSA2 跨层复用 top-k 思路相同，第 32.13 节）。</li>
+  <li>RL 算法从组内比较（GRPO 类）改为带价值模型的 PPO，每题只采一条轨迹。官方给出的原因是适应长程任务中途的上下文压缩（compaction）；本书的理解是：这类轨迹很长、彼此差异大，同一题采一组轨迹做比较既昂贵又不可比。</li>
+  <li>十多个专家模型用在线蒸馏在约两天内合并；加入防奖励作弊的模块。</li>
+  <li>Terminal-Bench 2.1 从 GLM-5.1 的 63.5 升到 81.0。</li>
+  </ul></li>
+<li><strong>GLM-5.3</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener">模型卡</a>）：与 5.2 同一个基座，官方明确说“所有提升都来自后训练”。Terminal-Bench 2.1 升到 88.2，更难的 Terminal-Bench 3.0 从 4.6 升到 28.3，长程软件任务 SWE-Marathon 从 19.4 升到 42.5。</li>
+<li><strong>GLM-5.3-Flash</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank" rel="noopener">模型卡</a>）：GLM 系列第一次在架构上自己“换代”：320B-A18B，首次采用稀疏注意力与线性注意力的混合，加入 mHC（第 33.3 节），并在 30T token 的多模态数据上预训练，是 GLM-5 系列第一个原生多模态模型。</li>
+</ul>
+<p><strong>认知。</strong> 同一个底座、三个版本，长程任务的分数翻了几倍，说明 2026 年 Agent 能力的主要增量来自后训练：环境、RL 算法和专家合并。另一个值得注意的变化是 RL 算法本身：GRPO 依赖“同一题多条采样”的组内比较，在动辄上百轮、中途压缩上下文的任务上不再划算，GLM-5.2 因此回到了带价值模型的 PPO。</p>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>GLM 的路线是“架构借用，工程自研”。GLM-4.5 用专家模型迭代把推理、Agent、代码合进一个模型；GLM-5 采用 MLA 和 DeepSeek 的 DSA，把精力放在完全异步的 Agent RL 上；GLM-5.1 到 5.3 底座不变，靠后训练把长程任务推上去，并在 RL 算法上从组内比较回到价值模型。直到 GLM-5.3-Flash，才第一次换上线性与稀疏混合的注意力和 mHC。</p></blockquote>
+<p>下一章的 MiniMax 则在注意力上走得最曲折：它最早押注线性注意力，又是唯一公开退回全注意力的一家。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>GLM-4.5 Team. <a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models</a>. 2025.</li>
+<li>GLM-5 Team. <a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5: from Vibe Coding to Agentic Engineering</a>. 2026.</li>
+<li>Z.ai. <a href="https://huggingface.co/zai-org/GLM-5.1" target="_blank" rel="noopener">GLM-5.1 模型卡</a>. 2026.</li>
+<li>Z.ai. <a href="https://huggingface.co/blog/zai-org/glm-52-blog" target="_blank" rel="noopener">GLM-5.2: Built for Long-Horizon Tasks</a>. 2026.</li>
+<li>Z.ai. <a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener">GLM-5.3 模型卡</a>；<a href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank" rel="noopener">GLM-5.3-Flash 模型卡</a>. 2026.</li>
+</ol>
+<hr />
+<h2 id="sec-p5-37">第 37 章 MiniMax：注意力的三次转向<a class="anchor" href="#sec-p5-37" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：MiniMax 为什么最早押注线性注意力，又为什么在 M2 退回全注意力？M2 系列靠什么在几个月内持续提升 Agent 能力？M3 的块稀疏注意力 MSA 和 DeepSeek 的 DSA 有什么不同？M4 怎样在算力受限的条件下扩展 RL？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>版本</th><th>时间</th><th>规模</th><th>这一代的主题</th></tr></thead>
+<tbody>
+<tr><td>MiniMax-01</td><td>2025.01</td><td>456B-A45.9B</td><td>lightning 线性注意力混合，百万级上下文</td></tr>
+<tr><td>M1</td><td>2025.06</td><td>同上</td><td>线性混合做推理模型，CISPO</td></tr>
+<tr><td>M2</td><td>2025.10</td><td>230B-A10B</td><td>退回全注意力，交错思考</td></tr>
+<tr><td>M2.1 → M2.7</td><td>2025 年底–2026.03</td><td>同 M2</td><td>Agent RL 框架 Forge，模型参与自我改进</td></tr>
+<tr><td>M3</td><td>2026.06</td><td>428B-A23B</td><td>MSA 块稀疏注意力，1M 上下文，原生多模态</td></tr>
+<tr><td>M4</td><td>2026.12</td><td>2.74T-A66B</td><td>MSA2，RL 算力占比扩大，国产芯片部署</td></tr>
+</tbody>
+</table></div>
+<p>前三章的三家在注意力上都是一路向前。MiniMax 的路线最曲折，也最有信息量：它是最早把线性注意力用到数百 B 规模的一家，又是唯一公开说明“为什么退回全注意力”的一家，之后再转向稀疏注意力（图 77）。</p>
+<figure class="viz"><svg viewBox="0 0 720 220" role="img" aria-label="MiniMax 注意力路线的三次转向"><rect x="20.0" y="50.0" width="155.0" height="80.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab" x="97.5" y="87.0" text-anchor="middle">Text-01 / M1</text><text class="lab2" x="97.5" y="104.0" text-anchor="middle">7 层线性 + 1 层 softmax</text><text class="tick" x="97.0" y="40.0" text-anchor="middle">2025.01–06</text><rect x="195.0" y="50.0" width="155.0" height="80.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab" x="272.5" y="87.0" text-anchor="middle">M2</text><text class="lab2" x="272.5" y="104.0" text-anchor="middle">全注意力（GQA）</text><text class="tick" x="272.0" y="40.0" text-anchor="middle">2025.10</text><line x1="175.0" y1="90.0" x2="187.0" y2="90.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M195.0,90.0 L187.0,86.0 L187.0,94.0 Z" style="fill:var(--muted)"/><rect x="370.0" y="50.0" width="155.0" height="80.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="447.5" y="87.0" text-anchor="middle">M3</text><text class="lab2" x="447.5" y="104.0" text-anchor="middle">MSA 块稀疏注意力</text><text class="tick" x="447.0" y="40.0" text-anchor="middle">2026.06</text><line x1="350.0" y1="90.0" x2="362.0" y2="90.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M370.0,90.0 L362.0,86.0 L362.0,94.0 Z" style="fill:var(--muted)"/><rect x="545.0" y="50.0" width="155.0" height="80.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="622.5" y="87.0" text-anchor="middle">M4</text><text class="lab2" x="622.5" y="104.0" text-anchor="middle">MSA2 稀疏注意力</text><text class="tick" x="622.0" y="40.0" text-anchor="middle">2026.12</text><line x1="525.0" y1="90.0" x2="537.0" y2="90.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M545.0,90.0 L537.0,86.0 L537.0,94.0 Z" style="fill:var(--muted)"/><text class="lab2" x="20.0" y="160.0" text-anchor="start">线性 → 全：小规模指标看不出多跳推理的差距；低精度状态、前缀缓存、投机解码等基础设施不成熟。</text><text class="lab2" x="20.0" y="182.0" text-anchor="start">全 → 稀疏：1M 上下文下全注意力太贵；稀疏注意力读的仍是原始 KV，检索能力保得住。</text><text class="lab2" x="20.0" y="204.0" text-anchor="start">每次转向都伴随规模扩大：456B → 230B → 428B → 2.74T 总参数。</text></svg><figcaption>图 77　MiniMax 注意力路线的三次转向。每次转向都写明了理由：线性 → 全，是因为小规模指标掩盖了多跳推理的差距、配套基础设施也不成熟；全 → 稀疏，是因为 1M 上下文下全注意力太贵，而稀疏注意力读的仍是原始 KV。</figcaption></figure>
+
+<h3 id="s-p5-37-1">37.1 MiniMax-01 与 M1：押注线性注意力<a class="anchor" href="#s-p5-37-1" aria-label="链接到本节">#</a></h3>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2501.08313" target="_blank" rel="noopener">MiniMax-01</a>（2025 年 1 月）的 456B 模型每 7 层 lightning attention（一种分块计算的线性注意力）配 1 层 softmax 注意力，训练上下文 1M，推理可外推到 4M。<a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1</a>（2025 年 6 月）在它上面做推理模型，卖点正是线性注意力的长生成优势：生成 10 万 token 时，理论 FLOPs 约为 DeepSeek-R1 的 25%。</p>
+<p><strong>CISPO：别把关键 token 裁掉。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 本来概率低，更新一次后重要性比值就很大，被 PPO/GRPO 的裁剪直接去掉，不再贡献梯度，而它们恰恰是长推理的关键。CISPO 改为裁剪重要性采样权重本身（并停止其梯度），而不是裁掉 token 的更新，所有 token 都保留梯度。在 Qwen2.5-32B 的对照中，CISPO 用一半步数达到 DAPO 的效果（GRPO 的改进见第 14.10 节）。</p>
+<p><strong>精度问题。</strong> M1 还发现训练端和推理端算出的 token 概率相关性只有约 0.9，在小规模稠密模型上没有出现；把输出头（LM head）提高到 FP32 后升到 0.99。RL 全程用 512 张 H800 训练三周，租用成本约 53 万美元。</p>
+
+<h3 id="s-p5-37-2">37.2 M2：为什么退回全注意力<a class="anchor" href="#s-p5-37-2" aria-label="链接到本节">#</a></h3>
+<p><a href="https://www.minimax.io/news/minimax-m2" target="_blank" rel="noopener">MiniMax-M2</a>（2025 年 10 月）是一个 230B 总参数、只激活 10B 的全注意力模型，主打代码与 Agent。官方专门写了一篇<a href="https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model" target="_blank" rel="noopener">博客</a>解释为什么放弃线性混合，理由有三层：</p>
+<ul>
+<li><strong>评测看不出问题。</strong> 小规模实验中，混合模型在 MMLU、BBH、MATH、LongBench 上与全注意力持平；放大后才在复杂的多跳推理上出现明显差距。要在难任务上得到统计显著的信号，所需算力增长得非常快，小规模的代理指标靠不住。</li>
+<li><strong>基础设施不成熟。</strong> 很多线性注意力实现受访存限制，理论上的速度优势要几千 token 以上才显现；线性注意力对数值精度更敏感，低精度存状态困难；前缀缓存、投机解码等推理优化也没有成熟的配套。</li>
+<li><strong>改不回来。</strong> 他们还试过从全注意力模型继续训练出滑动窗口混合，效果随上下文变长而下降：检索头、归纳头在预训练早期就已成形，继续训练很难再调整。</li>
+</ul>
+<p>博客的结论是“效果还不够好”，回到线性或混合架构需要更好的数据、评测和基础设施。M2 的另一个特点是交错思考（interleaved thinking）：每次工具调用之间都可以思考，而且之前的思考内容必须原样回传，否则效果下降。</p>
+<p><strong>认知。</strong> 这篇博客和第 34、35 章的结论看似矛盾（Qwen、Kimi 都报告线性混合效果更好），其实指出的是同一件事的两面：线性混合在<strong>从头训练、比例合适、配套齐全</strong>时可以胜出；但小规模评测不足以证明它在大规模、多跳推理上没有短板。对架构改动，评测体系本身就是瓶颈。</p>
+
+<h3 id="s-p5-37-3">37.3 M2.1 到 M2.7：Agent RL 的快速迭代<a class="anchor" href="#s-p5-37-3" aria-label="链接到本节">#</a></h3>
+<p>M2 之后的五个月里，MiniMax 在同一个底座上发布了 M2.1、M2.5、M2.7，增量都来自后训练：</p>
+<ul>
+<li><strong>M2.1</strong>（<a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.1" target="_blank" rel="noopener">模型卡</a>）：侧重多语言、多任务的代码能力，SWE-bench Verified 74.0。</li>
+<li><strong>M2.5</strong>（<a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.5" target="_blank" rel="noopener">模型卡</a>，2026 年 2 月前后）：RL 环境扩到数十万个。新的 Agent RL 框架 Forge 把底层训练推理引擎与 Agent 框架解耦，官方称训练提速约 40 倍；继续用 CISPO，并加入过程奖励。办公类任务（GDPval）开始成为重点。</li>
+<li><strong>M2.7</strong>（<a href="https://www.minimax.io/news/minimax-m27-en" target="_blank" rel="noopener">官方博客</a>，2026 年 3 月 18 日）：官方称这是第一个“深度参与自身进化”的模型：让它自己迭代优化 Agent 框架（scaffold）100 多轮，效果提升约 30%；MLE Bench Lite 奖牌率 66.6%。</li>
+</ul>
+<p><strong>认知。</strong> 与 GLM-5.1 到 5.3 一样（第 36.3 节），这一阶段的提升主要来自 RL 环境的规模和训练框架的效率，而不是底座。M2.7 让模型改进自己的工作流程，是把“模型帮助训练模型”从数据合成扩展到了框架层面。</p>
+
+<h3 id="s-p5-37-4">37.4 M3：块稀疏注意力 MSA<a class="anchor" href="#s-p5-37-4" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> 全注意力在 1M 上下文下的计算和 KV cache 都太贵。要做到 1M，又不想回到线性注意力的老路，选择就落到了稀疏注意力上：它读的仍是原始 KV，检索能力可以保住。</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2606.13392" target="_blank" rel="noopener">MiniMax Sparse Attention（MSA）</a>（2026 年 6 月）在每个注意力层加一个索引分支：</p>
+<ul>
+<li><strong>索引。</strong> 每个 GQA 组配一个索引 query 头，所有组共享一个索引 key 头。KV 按 128 个 token 分块，块的分数取块内 query·key 的最大值。</li>
+<li><strong>选择。</strong> 每个 GQA 组选 16 个块，外加当前所在的局部块，所以每个 query 最多看 2048 个 token；主分支只在选中的块上做标准 softmax 注意力。</li>
+<li><strong>训练。</strong> 索引分支用 KL 损失向主分支（组内平均）的注意力分布对齐，输入停止梯度，先单独预热索引器。这与 DSA 用 KL 训练闪电索引器（第 31.4 节）的思路相同。</li>
+<li><strong>与 DSA、NSA 的区别。</strong> DSA 逐 token 选择，MSA 按块选择、按 GQA 组选择，读取更连续，更接近 NSA（第 33.2 节）。论文的 kernel 以 KV 块为外层循环，在 1M 上下文、H800 上 prefill 快 14.2 倍、decode 快 7.6 倍。</li>
+</ul>
+<p><strong>证据。</strong> <a href="https://huggingface.co/MiniMaxAI/MiniMax-M3" target="_blank" rel="noopener">M3</a>（2026 年 6 月 1 日）约 428B 总参数、23B 激活，注意力改用 MSA。官方称 1M 上下文时每 token 计算量是 M2 的 1/20，prefill 快 9 倍以上、decode 快 15 倍以上；消融中 MSA 在绝大多数能力上与全注意力持平。M3 从训练第一步就混合多模态数据，支持图像和视频输入，可以操作桌面电脑（OSWorld-Verified 约 70%）。SWE-Bench Pro 59.0。</p>
+
+<h3 id="s-p5-37-5">37.5 M4：算力约束下的扩展<a class="anchor" href="#s-p5-37-5" aria-label="链接到本节">#</a></h3>
+<p><a href="https://www.minimax.io/blog/m4" target="_blank" rel="noopener">MiniMax M4</a>（2026 年 12 月，<a href="https://github.com/MiniMax-AI/MiniMax-M4" target="_blank" rel="noopener">技术报告</a>）总参数 2.74T、激活 66B，原生多模态，1M 上下文。官方博客的标题是“算力约束下的智能前沿”，主线是在有限算力下持续扩展 RL。</p>
+<ul>
+<li><strong>MSA2。</strong> 全部 68 个注意力层用第二版稀疏注意力：KV 共享的 MQA、更细粒度的块稀疏、压缩后的多头索引，以及“两层前瞻”的索引预测（官方博客没有展开细节）。每 token 的 KV cache 再降为 1/4，prefill 吞吐 4.48 倍、decode 8 倍。配套的 MFlashKV 把大部分 KV cache 放到 SSD 上，只在 HBM 中保留热块和索引。</li>
+<li><strong>RL 的算力占比。</strong> 官方称 RL 和评测已占研发总算力的 30%–40%；M4 的 RL 用了相当于预训练 20% 的算力，计划提高到 50%。训练方法是在 28 个领域分别训练专家模型，再合并成一个。</li>
+<li><strong>国产芯片部署。</strong> 官方称，在每用户 100 TPS 的输出速度下，M4 部署在华为 950DT 上的吞吐是 Kimi K3.1 部署在 GB300 上的 3 倍；950DT 的 HBM 容量只有 GB300 的一半，算力只有 13%。这个比较中 Kimi 一侧的数字引自第三方，且两边的软件栈不同，只能说明 M4 的推理效率设计有效，不宜理解为芯片性能对比。</li>
+<li><strong>局限。</strong> 官方承认与海外最强模型仍有“明显差距”；截至本书写作，权重尚未开放（官方称将在数周内完成）。</li>
+</ul>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>MiniMax 的注意力经历了三次转向：01 和 M1 用 7:1 的线性混合，M2 因为大规模多跳推理的差距和基础设施不成熟退回全注意力，M3、M4 改用块稀疏的 MSA 和 MSA2 做到 1M 上下文。贯穿始终的是 RL：M1 的 CISPO 和精度修正、M2.5 的 Forge、M4 把 RL 算力提到预训练的 20% 并计划到 50%。它留下的最重要的教训是，小规模的代理指标不足以判断一个架构在大规模上的优劣。</p></blockquote>
+<p>四家各自讲完了。最后一章把它们和 DeepSeek 放在一起比较。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>MiniMax. <a href="https://arxiv.org/abs/2501.08313" target="_blank" rel="noopener">MiniMax-01: Scaling Foundation Models with Lightning Attention</a>. 2025.</li>
+<li>MiniMax. <a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention</a>. 2025.</li>
+<li>MiniMax. <a href="https://www.minimax.io/news/minimax-m2" target="_blank" rel="noopener">MiniMax M2</a>；<a href="https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model" target="_blank" rel="noopener">Why Did M2 End Up as a Full Attention Model?</a>. 2025.</li>
+<li>MiniMax. <a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.5" target="_blank" rel="noopener">MiniMax-M2.5 模型卡</a>；<a href="https://www.minimax.io/news/minimax-m27-en" target="_blank" rel="noopener">MiniMax M2.7</a>. 2026.</li>
+<li>Lai et al. <a href="https://arxiv.org/abs/2606.13392" target="_blank" rel="noopener">MiniMax Sparse Attention</a>. 2026.</li>
+<li>MiniMax. <a href="https://www.minimax.io/blog/minimax-m3" target="_blank" rel="noopener">MiniMax M3</a>；<a href="https://huggingface.co/MiniMaxAI/MiniMax-M3" target="_blank" rel="noopener">模型卡</a>. 2026.</li>
+<li>MiniMax. <a href="https://www.minimax.io/blog/m4" target="_blank" rel="noopener">MiniMax M4: The Intelligence Frontier Under Compute Constraints</a>；<a href="https://github.com/MiniMax-AI/MiniMax-M4" target="_blank" rel="noopener">技术报告</a>. 2026.</li>
+</ol>
+<hr />
+<h2 id="sec-p5-38">第 38 章 横向对比：五家的共识与分歧<a class="anchor" href="#sec-p5-38" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：把 DeepSeek 和这四家放在一起，2024 到 2026 年国内开源大模型在架构、训练和后训练上形成了哪些共识？还有哪些问题各家的答案不同？</p>
+</blockquote>
+<p>前四章各讲一家。本章换成按问题来读：同一个问题，五家（加上第四部分的 DeepSeek）分别给了什么答案。</p>
+
+<h3 id="s-p5-38-1">38.1 最新旗舰一览<a class="anchor" href="#s-p5-38-1" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>总参数 / 激活</th><th>注意力</th><th>残差与记忆</th><th>优化器</th><th>上下文</th></tr></thead>
+<tbody>
+<tr><td>DeepSeek-V4-Pro / V4.1-Flash</td><td>1.6T / 49B；552B + 196B Engram / 8–16B</td><td>CSA + HCA；V4.1 为 CSA2</td><td>mHC；V4.1 加 Engram</td><td>Muon</td><td>1M</td></tr>
+<tr><td>Qwen4-35B-A3B（旗舰 Qwen4-Max 未公开）</td><td>35B + 20B n-gram / 3B</td><td>3 Gated DeltaNet : 1 QSA</td><td>门控残差 4 路；n-gram 嵌入</td><td>Muon</td><td>1M</td></tr>
+<tr><td>Kimi K3</td><td>2.8T / 104B</td><td>3 KDA : 1 Gated MLA</td><td>注意力残差</td><td>按头 Muon</td><td>1M</td></tr>
+<tr><td>GLM-5.3（Flash）</td><td>744B / 40B（320B / 18B）</td><td>MLA + DSA（Flash：稀疏 + 线性混合）</td><td>—（Flash：mHC）</td><td>Muon</td><td>1M（5.2 起）</td></tr>
+<tr><td>MiniMax M4</td><td>2.74T / 66B</td><td>MSA2 块稀疏</td><td>未公开</td><td>未公开</td><td>1M</td></tr>
+</tbody>
+</table></div>
+<p>表中只列官方公开的信息。两年前，同一张表的答案几乎一样：GQA 全注意力、普通残差、AdamW、128K。现在每一列都变了，而且变化的方向高度一致。</p>
+
+<h3 id="s-p5-38-2">38.2 共识：架构<a class="anchor" href="#s-p5-38-2" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>更大、更稀疏的 MoE。</strong> 激活比例从 V3 的 37B/671B（约 5.5%）降到 K3 的 104B/2.8T（约 3.7%）、M4 的 66B/2.74T（约 2.4%）、Qwen4 的 3B/35B（约 8.6%，但计入 n-gram 表后更低）。专家数从 256 走向 384、512、896。</li>
+<li><strong>不再让每层都对全部历史做稠密注意力。</strong> 1M 上下文成了标配，五家都改了注意力，路线分成两条（图 78）：稀疏（DeepSeek 的 DSA/CSA、GLM 采用的 DSA、MiniMax 的 MSA、Qwen 的 QSA）和线性混合（Qwen 的 Gated DeltaNet、Kimi 的 KDA）。最新的设计开始组合两者：Qwen4 是“线性 + 稀疏”，DeepSeek-V4 是“压缩 + 稀疏”。</li>
+<li><strong>残差流和记忆成为新的扩展维度。</strong> DeepSeek 的 mHC、Qwen 的门控残差、Kimi 的注意力残差都在改造残差连接；DeepSeek 的 Engram 和 Qwen 的 n-gram 嵌入都在加查表记忆。它们共同的吸引力是：几乎不增加 FLOPs，参数还可以放到加速器之外。</li>
+<li><strong>Muon 取代 AdamW。</strong> Kimi 最早大规模使用，随后 GLM-4.5、DeepSeek-V4、Qwen3.8 都改用 Muon；它带来的稳定性问题各家解法不同：Kimi 用 QK-Clip，DeepSeek 在 query 和 KV 上加 RMSNorm，Qwen 说门控残差加 Muon 本身就足够稳定。</li>
+</ul>
+<figure class="viz"><svg viewBox="0 0 720 262" role="img" aria-label="各家最新旗舰的注意力组合"><text class="lab" x="250.0" y="22.0" text-anchor="middle">负责精确选取历史的层</text><text class="lab" x="520.0" y="22.0" text-anchor="middle">负责廉价覆盖全文的层</text><text class="lab" x="20.0" y="58.0" text-anchor="start">DeepSeek-V4.1-Flash</text><rect x="150.0" y="36.0" width="200.0" height="32.0" rx="5" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="250.0" y="56.0" text-anchor="middle">CSA2（压缩后稀疏选择）</text><rect x="420.0" y="36.0" width="200.0" height="32.0" rx="5" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="520.0" y="56.0" text-anchor="middle">HCA（重度压缩后全看）</text><text class="lab" x="20.0" y="98.0" text-anchor="start">Qwen4</text><rect x="150.0" y="76.0" width="200.0" height="32.0" rx="5" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="250.0" y="96.0" text-anchor="middle">QSA 稀疏注意力</text><rect x="420.0" y="76.0" width="200.0" height="32.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="520.0" y="96.0" text-anchor="middle">Gated DeltaNet 线性</text><text class="lab" x="20.0" y="138.0" text-anchor="start">Kimi K3</text><rect x="150.0" y="116.0" width="200.0" height="32.0" rx="5" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="250.0" y="136.0" text-anchor="middle">Gated MLA 全注意力</text><rect x="420.0" y="116.0" width="200.0" height="32.0" rx="5" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="520.0" y="136.0" text-anchor="middle">KDA 线性</text><text class="lab" x="20.0" y="178.0" text-anchor="start">GLM-5.2</text><rect x="150.0" y="156.0" width="200.0" height="32.0" rx="5" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="250.0" y="176.0" text-anchor="middle">DSA 稀疏注意力（全部层）</text><rect x="420.0" y="156.0" width="200.0" height="32.0" rx="5" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="520.0" y="176.0" text-anchor="middle">—</text><text class="lab" x="20.0" y="218.0" text-anchor="start">MiniMax M4</text><rect x="150.0" y="196.0" width="200.0" height="32.0" rx="5" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="250.0" y="216.0" text-anchor="middle">MSA2 稀疏注意力（全部 68 层）</text><rect x="420.0" y="196.0" width="200.0" height="32.0" rx="5" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="520.0" y="216.0" text-anchor="middle">—</text><text class="lab2" x="20.0" y="254.0" text-anchor="start">蓝：稀疏或压缩；橙：全注意力；绿：线性。共同点是不再让每层都对全部历史做稠密注意力。</text></svg><figcaption>图 78　各家最新旗舰的注意力组合（示意）。左列是负责从全部历史中精确选取信息的层，右列是负责以低成本覆盖全文的层；GLM-5.2 和 MiniMax M4 所有注意力层都是同一种稀疏注意力。</figcaption></figure>
+
+<h3 id="s-p5-38-3">38.3 共识：训练与后训练<a class="anchor" href="#s-p5-38-3" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>先训专家，再合并。</strong> GLM-4.5 的专家模型迭代、DeepSeek-V4 的专家 + 在线蒸馏、GLM-5.2 两天合并十多个专家、Kimi K3 的多教师在线蒸馏、MiniMax M4 的 28 个领域专家，都是同一个模式（第 15.5 节）。它把“多种能力在 RL 中互相牵制”转化成“怎样把专家无损合并”。</li>
+<li><strong>小模型用蒸馏，不单独做 RL。</strong> Qwen3 用 1/10 的算力蒸馏出比 RL 更好的小模型（第 34.2 节），与 DeepSeek-R1 的结论一致。</li>
+<li><strong>推理强度用档位控制。</strong> Qwen3 尝试把思考与不思考合进一个模型，后来拆开；之后各家普遍改成在推理模型中设 low / high / max 等档位。</li>
+<li><strong>Agent RL 必须异步，环境规模决定上限。</strong> GLM-5 的异步 slime、MiniMax 的 Forge、Kimi K3 的 5100 万个沙箱、DeepSeek 的 DSec（第 33.10 节）。2026 年下半年，GLM-5.3、K3.1、M2.7 这类“底座不变、只改后训练”的版本仍有大幅提升，说明 Agent 能力的增量主要来自环境和后训练。</li>
+<li><strong>量化进入训练。</strong> Kimi K2 Thinking 的 INT4、K3 的 MXFP4 都是量化感知训练，部署精度在训练时就确定下来。</li>
+</ul>
+
+<h3 id="s-p5-38-4">38.4 分歧：没有统一答案的问题<a class="anchor" href="#s-p5-38-4" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>问题</th><th>不同的答案</th></tr></thead>
+<tbody>
+<tr><td>大部分层用什么注意力</td><td>线性（Qwen、Kimi）；压缩 + 稀疏（DeepSeek）；全部稀疏（GLM、MiniMax）。MiniMax 的教训是：小规模评测不足以判断线性混合在大规模多跳推理上的表现</td></tr>
+<tr><td>注意力头多还是少</td><td>Kimi K2 减到 64 个以省推理成本；GLM-4.5 加到 2.5 倍以提升推理</td></tr>
+<tr><td>Agent RL 用什么算法</td><td>多数沿用 GRPO 类的组内比较；GLM-5.2 为长程任务改回带价值模型的 PPO；MiniMax 用 CISPO</td></tr>
+<tr><td>架构自研还是借用</td><td>DeepSeek、Kimi、Qwen、MiniMax 自研注意力；GLM 直到 5.3-Flash 都以采用已验证方案为主</td></tr>
+<tr><td>硬件</td><td>GLM-5 适配 7 个国产平台；MiniMax M4 在华为 950DT 上部署；DeepSeek 的报告围绕 NVIDIA 硬件写协同设计（第 29 章）</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s-p5-38-5">38.5 几条可迁移的认知<a class="anchor" href="#s-p5-38-5" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>扩展的瓶颈在移动。</strong> 2024 年是数据量（Qwen2 到 Qwen2.5），2025 年是推理与 RL（Qwen3、K2、M1），2026 年是长上下文的成本与 Agent 环境（所有人）。读一份报告时，先问它在解决哪个瓶颈。</li>
+<li><strong>评测是架构研究的瓶颈。</strong> Qwen 和 Kimi 的对照实验说线性混合更好，MiniMax 的经验说小规模看不出问题。两者不矛盾，说明架构结论高度依赖规模和评测。</li>
+<li><strong>好想法会被迅速吸收。</strong> DSA 发布四个多月后进入 GLM-5，mHC 和 Engram 在一年内出现了 Qwen 和 GLM 的同类设计，多教师在线蒸馏成了各家的默认流程。开源报告让整个生态的迭代速度远快于任何一家。</li>
+<li><strong>差距仍被各家自己承认。</strong> GLM-5、Kimi K3、MiniMax M4 的报告或博客都写明与海外最强闭源模型仍有明显差距，主要在长链条任务和用户体验上。</li>
+</ul>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>五家在两年里走向了相近的架构：超稀疏 MoE、不再处处稠密的注意力、加宽的残差流和查表记忆、Muon，以及 1M 上下文；后训练也收敛到“领域专家 + 在线蒸馏合并 + 大规模异步 Agent RL”。分歧集中在大部分层用线性还是稀疏注意力、RL 算法和硬件路线上。理解这些共识和分歧，比记住任何一个模型的分数更有用。</p></blockquote>
+<p>第五部分到此结束。与第四部分逐篇细读 DeepSeek 不同，这里只抓了各家的脉络；想深入某个机制时，可以回到前三部分的原理章节和第四部分对应的 DeepSeek 论文。</p>
+
+<h4>参考文献</h4>
+<p>本章的数据均来自第 32 章、第 34–37 章引用的技术报告、官方博客和模型卡，不再重复列出。</p>
+<hr />
+<!-- PART5:END -->
+
 <h2 id="sec-31">参考资料<a class="anchor" href="#sec-31" aria-label="链接到本节">#</a></h2>
 <p><strong>模型结构</strong></p>
 <ul>
