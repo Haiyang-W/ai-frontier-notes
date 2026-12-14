@@ -5742,9 +5742,36 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 <ul>
 <li><strong>Hopper（H100）的 TMA。</strong> Tensor Memory Accelerator 是专门搬运张量块的硬件单元，一条指令就能把一整块数据在 HBM 与共享内存之间异步搬运，不必由线程逐个元素地读写。Hopper 还引入了 thread block cluster，同一 cluster 内的 block 可以直接读写彼此的共享内存（<a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" target="_blank" rel="noopener">NVIDIA, 2022</a>）。</li>
 <li><strong>异步的矩阵乘指令。</strong> Hopper 的 WGMMA 由 4 个 warp 组成的 warpgroup 共同发起，发出后线程可以继续做别的事，稍后再取结果（<a href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener">Shah et al., 2024</a>）。</li>
-<li><strong>Blackwell（B200）。</strong> 由两块光罩尺寸上限的裸片组成，共 2080 亿个晶体管，片间以 10TB/s 互联，对软件呈现为一块 GPU；Tensor Core 新增 FP4 格式（<a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/" target="_blank" rel="noopener">NVIDIA Blackwell</a>）。</li>
+<li><strong>Blackwell（B200）的 tcgen05。</strong> 矩阵乘做到了完全异步：一个线程就能发起，结果写进新增的 Tensor Memory，不占寄存器（第 16.4.1 节）。</li>
 </ul>
 <p>异步硬件改变了 kernel 的写法：要跑满新一代 GPU，kernel 需要让一部分线程专门搬数据、另一部分专门计算，像流水线一样交替推进（第 17.2 节）。FlashAttention-3 在 H100 上的提升主要就来自这一点（第 18.3 节）。</p>
+<h4 id="s-111-1">16.4.1 Blackwell：双裸片与第五代 Tensor Core</h4>
+<p>B 系列（B200、GB200，以及后续的 B300）用的是 Blackwell 架构。和 Hopper 相比，它的变化不止是规格翻倍：芯片的组成方式变了，矩阵乘的编程模型也变了。Hopper 上写的矩阵乘和注意力 kernel 在 Blackwell 上必须重写。</p>
+<p><strong>两块裸片拼成一块 GPU。</strong> 单块裸片的面积有上限，就是光刻机一次曝光能覆盖的面积（光罩尺寸），H100 已经接近这个上限。B200 的工艺与 H100 同属 4nm 级（台积电 4NP 对 4N），工艺本身没有大的进步，于是把两块各自接近光罩上限的裸片封装在一起，晶体管从 H100 的 800 亿增加到 2080 亿。两块裸片之间用 10TB/s 的 NV-HBI 连接，缓存一致，软件看到的仍是一块 GPU，CUDA 程序不用区分自己跑在哪块裸片上（<a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/" target="_blank" rel="noopener">NVIDIA Blackwell</a>）。显存也随之翻倍：B200 有 8 个 HBM3e 堆栈，每块裸片连 4 个，单卡 180GB、8TB/s（第 16.5 节）。B200 规格提升的大头来自“拼两块”，而不是单块裸片变快。</p>
+<p><strong>Tensor Memory（TMEM）。</strong> 每个 SM 新增 256KB 片上存储，专门存放 Tensor Core 的累加结果，组织成 128 行（lane）× 512 列，每格 32 位（<a href="https://docs.nvidia.com/cuda/parallel-thread-execution/" target="_blank" rel="noopener">PTX ISA</a>）。Hopper 的 WGMMA 把累加结果写回寄存器。一条 WGMMA 最多算 64×256 的块，FP32 累加结果有 64KB，分给一个 warpgroup 的 128 个线程，每个线程要占 128 个 32 位寄存器。如果一个 warpgroup 负责 128×256 的块，每个线程就要 256 个寄存器，达到单个线程的上限（本书估算）。所以 Hopper kernel 常常受寄存器限制，块不能再大，softmax 等其他计算也会被挤占寄存器。Blackwell 把累加器搬进 TMEM，寄存器留给其他计算，块也可以更大。TMEM 由程序按 32 列（16KB）为单位显式分配和释放，读写也要用专门的指令。</p>
+<p><strong>单线程发起、完全异步的 MMA。</strong> Blackwell 的矩阵乘指令叫 tcgen05.mma。它与 Hopper 的 WGMMA 有三处不同：</p>
+<ul>
+<li><strong>由一个线程发起。</strong> WGMMA 要 4 个 warp 一起发起；tcgen05.mma 只要一个线程。kernel 里可以只让一个 warp 负责发起矩阵乘，其余 warp 去搬数据、做 softmax 或做 epilogue，warp 特化分工更细（第 17.2 节）。</li>
+<li><strong>结果写进 TMEM，完成时异步通知。</strong> B 矩阵从共享内存读，A 矩阵可以从共享内存或 TMEM 读，累加结果写进 TMEM。指令完成后通过 mbarrier 通知等待它的 warp。发起之后，发起的线程不用等它完成。</li>
+<li><strong>块更大。</strong> 单条指令处理 128×N 的块（N 通常为 128 或 256），面积是 Hopper 64×N 的两倍。每个 SM 的 BF16 吞吐从每周期 4096 次运算翻倍到 8192 次；B200 有 148 个 SM，按 1.85GHz 计算，正好是 2.25 PFLOPS（<a href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener">Zadouri et al., 2026</a>）。</li>
+</ul>
+<p>WGMMA 指令在 Blackwell 上不能用，这就是 Hopper kernel 必须重写的直接原因。</p>
+<p><strong>2-CTA MMA。</strong> 同一 cluster 里相邻两个 SM 上的一对 CTA，可以合作执行一条 MMA，由其中一个线程发起，M 可以到 256。A 矩阵和累加器沿 M 方向分到两个 SM，B 矩阵沿 N 方向各存一半。这样每个 SM 的共享内存只需放一半的 B，共享内存的占用和读取带宽都减少了。代价是 CTA 必须成对启动，整个 kernel 都要用同一种模式。</p>
+<p><strong>硬件块缩放。</strong> FP8、FP4 的表示范围很窄，要按小块缩放（第 11.1 节）。Hopper 的 Tensor Core 不支持按块缩放，缩放只能在矩阵乘之外完成。DeepSeek-V3 的做法是每累加 128 个元素就把部分和搬到 CUDA Core 上，在那里乘缩放因子（第 31.5 节），并在报告中建议硬件直接支持块缩放（第 31.8 节）。Blackwell 的 Tensor Core 原生支持 MXFP8、MXFP6、MXFP4 和 NVFP4：缩放因子和数据一起送进 Tensor Core，在矩阵乘内部完成缩放。FP4 由此成为能直接用于矩阵乘的格式，稠密峰值约为 BF16 的 4 倍（第 16.5 节）。DeepSeek-V4 选择对 MoE 专家权重做 MXFP4 量化感知训练（第 11.2 节），背景就是这一点。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>H100（Hopper）</th><th>B200（Blackwell）</th></tr></thead>
+<tbody>
+<tr><td class="nw">裸片 / 晶体管</td><td>1 块，800 亿</td><td>2 块，2080 亿，片间 10TB/s</td></tr>
+<tr><td class="nw">SM 数</td><td>132</td><td>148</td></tr>
+<tr><td class="nw">矩阵乘指令</td><td>WGMMA，4 个 warp 发起，64×N</td><td>tcgen05.mma，单线程发起，128×N；2-CTA 时 M 可到 256</td></tr>
+<tr><td class="nw">累加结果存放</td><td>寄存器</td><td>TMEM（每 SM 256KB）</td></tr>
+<tr><td class="nw">每 SM BF16 吞吐</td><td>4096 次/周期</td><td>8192 次/周期</td></tr>
+<tr><td class="nw">低精度格式</td><td>FP8，块缩放由软件完成</td><td>FP8 / FP6 / FP4，Tensor Core 内部完成块缩放</td></tr>
+<tr><td class="nw">指数单元（MUFU）</td><td>16 次/周期/SM</td><td>16 次/周期/SM（B300 为 32）</td></tr>
+<tr><td class="nw">共享内存读带宽</td><td>128 字节/周期/SM</td><td>128 字节/周期/SM</td></tr>
+</tbody>
+</table></div>
+<p><strong>新的瓶颈。</strong> 表的最后两行没有变：矩阵乘的吞吐翻倍了，指数运算和共享内存带宽却没变。在有限的面积和功耗下，硬件优先加强最重要的矩阵乘单元，于是瓶颈转向了其他部分。FlashAttention-4 的分析表明，在 B200 上，注意力前向中指数运算和共享内存读写的时间，比矩阵乘本身还多 25%–60%（<a href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener">Zadouri et al., 2026</a>）。FlashAttention-4 的对策是：一部分指数改用多项式近似，在原本闲着的 FMA 单元上计算；按新的异步 MMA 和更大的块重新设计流水线；在反向传播中利用 TMEM 和 2-CTA MMA 减少共享内存流量。在 B200 上，BF16 最高达到 1613 TFLOPS，约为峰值的 71%，最多比 cuDNN 9.13 快 1.3 倍。B300 把指数单元的吞吐翻倍，也是针对这个瓶颈。规律和第 16.5 节相同：每一代只要矩阵乘的算力涨得比其他部分快，kernel 优化的重点就会转向非矩阵乘的部分。</p>
 <h3 id="s-112">16.5 主流 GPU 规格<a class="anchor" href="#s-112" aria-label="链接到本节">#</a></h3>
 <p>下表列出几款常用 GPU 的单卡规格，后面的算例都以它们为准。厂商规格表中的低精度算力通常按 2:4 结构化稀疏给出，这里换算成稠密值（除以 2），日常训练和推理用的都是稠密算力。“—”表示不支持。</p>
 <div class="table-wrap"><table>
@@ -5876,6 +5903,8 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 <li>NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">NVIDIA H100 Tensor Core GPU</a>.</li>
 <li>NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">NVIDIA H200 Tensor Core GPU</a>.</li>
 <li>NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/dgx-b200/" target="_blank" rel="noopener">NVIDIA DGX B200</a>.</li>
+<li>NVIDIA. <a href="https://docs.nvidia.com/cuda/parallel-thread-execution/" target="_blank" rel="noopener">Parallel Thread Execution ISA</a>（TensorCore 5th Generation Family Instructions）.</li>
+<li>Zadouri et al. <a href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener">FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling</a>. 2026.</li>
 <li>Dao. <a href="https://arxiv.org/abs/2307.08691" target="_blank" rel="noopener">FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning</a>. ICLR 2024.</li>
 <li>Shah et al. <a href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener">FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision</a>. NeurIPS 2024.</li>
 <li>Williams et al. <a href="https://doi.org/10.1145/1498765.1498785" target="_blank" rel="noopener">Roofline: An Insightful Visual Performance Model for Multicore Architectures</a>. CACM 2009.</li>
