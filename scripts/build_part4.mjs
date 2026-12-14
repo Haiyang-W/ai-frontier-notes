@@ -66,7 +66,7 @@ const SUB_TOC = {
     '33.1': 'MoE 与负载均衡', '33.2': 'NSA 稀疏注意力', '33.3': 'mHC 与 Engram', '33.4': 'Math-Shepherd 与 GRPO',
     '33.5': 'GRM 与 Math-V2', '33.6': 'Prover 三代', '33.7': 'Coder 与 CodeI/O', '33.8': 'Fire-Flyer 集群',
     '33.9': 'DualPath 与 DSpark', '33.10': 'DSec 沙箱', '33.11': 'DeepSeek-VL 与 VL2', '33.12': 'Janus 系列',
-    '33.13': 'DeepSeek-OCR 与 OCR 2', '33.14': '方法总结',
+    '33.13': 'DeepSeek-OCR 与 OCR 2', '33.14': '总结：背后的认知',
   },
 };
 const introPath = path.join(srcDir, 'intro.html');
