@@ -22,7 +22,7 @@
 
 <h3 id="s-ds-36-2">36.2 2B 规模的验证</h3>
 <p>验证实验的模型很小：9 层，隐藏维度 1280，所有 FFN 换成 MoE，专家总参数为标准 FFN 的 16 倍，激活的专家参数为 2 倍，总参数约 2B，激活约 0.3B，训练 100B token。DeepSeekMoE 的配置是 1 个共享专家 + 63 个路由专家，每个专家为标准 FFN 的 1/4，每 token 激活 1 + 7 个。所有对照使用相同的数据和超参数。</p>
-<figure class="viz"><!-- FIG:ch36-pile --><figcaption>图 42　DeepSeekMoE 论文 2B 规模验证实验的 Pile 损失（数据来自原文表 1、表 2）。同样的总参数和激活参数下，DeepSeekMoE 明显优于 GShard，与专家参数和计算量都多 50% 的 GShard×1.5 持平，也接近 16 个标准大小专家始终全部激活的 Dense×16。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch36-pile --><figcaption>图 43　DeepSeekMoE 论文 2B 规模验证实验的 Pile 损失（数据来自原文表 1、表 2）。同样的总参数和激活参数下，DeepSeekMoE 明显优于 GShard，与专家参数和计算量都多 50% 的 GShard×1.5 持平，也接近 16 个标准大小专家始终全部激活的 Dense×16。</figcaption></figure>
 <p>图中的 Dense×16 是论文设的“上限”：16 个与标准 FFN 等大的共享专家，相当于 FFN 参数为 16 倍的稠密模型，每个 token 的 FFN 计算量是 DeepSeekMoE 的约 6 倍（每 2K token 24.6T 对 4.3T FLOPs）。在总参数相同的条件下，MoE 的效果不会超过把全部专家都用上的稠密模型，所以论文认为 DeepSeekMoE 在这个规模上已经接近 MoE 的理论上限。下游评测的结论与损失一致：与 GShard 相比，TriviaQA 从 10.2 提高到 16.6，HellaSwag 从 50.5 提高到 54.8。</p>
 <p><strong>消融。</strong> 在 GShard 上隔离 1 个共享专家，多数评测提升；把专家切成 2 份、4 份（共 32、64 个专家），效果随粒度持续提升。在 64 个专家的设置下，共享专家取 1、2、4 个，Pile 损失为 1.808、1.806、1.811，差别不大；论文据此在更大规模上把共享专家与激活的路由专家之比定为 1:3。</p>
 
