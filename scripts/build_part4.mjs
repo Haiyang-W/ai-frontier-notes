@@ -22,6 +22,7 @@ const pagePath = path.join(root, 'site/llm-basics/index.html');
 const PART_ID = 'part-4';
 const PART_TITLE = '第四部分 · 技术报告解读：DeepSeek';
 const PART_SHORT = '技术报告解读：DeepSeek';
+const PART_TOC = '第四部分 · DeepSeek 技术报告';
 
 function renderMath(html, file) {
   // Protect <svg>…</svg> and <pre>…</pre>: no math there.
@@ -94,16 +95,22 @@ page = replaceBetween(
 );
 
 // 2. Sidebar TOC, after the Part 3 list.
+// Short sidebar labels keep every TOC entry on one line; the full title is the tooltip.
+const TOC_SHORT = {
+  28: 'DeepSeek LLM', 29: 'DeepSeek-V2：MLA 与 MoE', 30: 'DeepSeek-V3（一）：模型', 31: 'DeepSeek-V3（二）：Infra',
+  32: 'DeepSeek-R1', 33: 'DeepSeek-V3.1 与 V3.2', 34: 'DeepSeek-V4：百万上下文', 35: 'DeepSeek-V4.1-Flash',
+  36: '论文 · MoE', 37: '论文 · 注意力与记忆', 38: '论文 · 数学推理与奖励',
+};
 const toc =
-  `<li class="toc-part"><a href="#${PART_ID}">${PART_TITLE}</a><ul>\n` +
-  chapters.map((c) => `<li class="toc-ch"><a href="#${c.id}">第 ${c.no} 章 ${c.title}</a></li>`).join('\n') +
+  `<li class="toc-part"><a href="#${PART_ID}" title="${PART_TITLE}">${PART_TOC}</a><ul>\n` +
+  chapters.map((c) => `<li class="toc-ch"><a href="#${c.id}" title="第 ${c.no} 章 ${c.title}"><span class="tn">${c.no}</span><span class="tt">${TOC_SHORT[c.no] || c.title}</span></a></li>`).join('\n') +
   '\n</ul></li>\n';
 page = replaceBetween(
   page,
   '<!-- PART4-TOC:BEGIN -->',
   '<!-- PART4-TOC:END -->',
   toc,
-  '<li class="toc-ch"><a href="#sec-26">第 26 章 RL 训练系统</a></li>\n</ul></li>\n',
+  '<li class="toc-ch"><a href="#sec-26" title="第 26 章 RL 训练系统"><span class="tn">26</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n',
   'after'
 );
 

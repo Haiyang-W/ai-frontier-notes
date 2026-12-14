@@ -48,6 +48,8 @@ a:hover{text-decoration:underline}
 .sidebar ul{list-style:none;margin:0;padding:0}
 .toc-part>a{display:block;margin:16px 0 4px;font-weight:700;color:var(--text);font-size:13px;letter-spacing:.04em}
 .toc-ch a,.toc-top a{display:block;padding:4px 10px;border-radius:6px;color:var(--muted);border-left:2px solid transparent}
+.toc-ch a{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:baseline}.toc-top a{display:block}
+.toc-ch .tn{font-variant-numeric:tabular-nums;font-size:12.5px;opacity:.75}.toc-ch .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toc-top a{color:var(--text)}
 .toc-ch a:hover,.toc-top a:hover{background:var(--bg-soft);text-decoration:none;color:var(--text)}
 .sidebar a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
@@ -238,50 +240,50 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
     <ul id="toc">
 <li class="toc-ch toc-top"><a href="#sec-1">知识地图</a></li>
 <li class="toc-part"><a href="#part-1">第一部分 · 模型基础</a><ul>
-<li class="toc-ch"><a href="#sec-2">第 1 章 Tokenizer：文本怎么变成数字</a></li>
-<li class="toc-ch"><a href="#sec-3">第 2 章 Transformer 结构</a></li>
-<li class="toc-ch"><a href="#sec-4">第 3 章 MoE：混合专家</a></li>
-<li class="toc-ch"><a href="#sec-5">第 4 章 模型谱系：从 BERT 到 DeepSeek</a></li>
-<li class="toc-ch"><a href="#sec-6">第 5 章 自回归的训练目标与损失</a></li>
-<li class="toc-ch"><a href="#sec-7">第 6 章 解码与采样</a></li>
-<li class="toc-ch"><a href="#sec-8">第 7 章 Scaling 与能力</a></li>
+<li class="toc-ch"><a href="#sec-2" title="第 1 章 Tokenizer：文本怎么变成数字"><span class="tn">1</span><span class="tt">Tokenizer：文本变数字</span></a></li>
+<li class="toc-ch"><a href="#sec-3" title="第 2 章 Transformer 结构"><span class="tn">2</span><span class="tt">Transformer 结构</span></a></li>
+<li class="toc-ch"><a href="#sec-4" title="第 3 章 MoE：混合专家"><span class="tn">3</span><span class="tt">MoE：混合专家</span></a></li>
+<li class="toc-ch"><a href="#sec-5" title="第 4 章 模型谱系：从 BERT 到 DeepSeek"><span class="tn">4</span><span class="tt">模型谱系</span></a></li>
+<li class="toc-ch"><a href="#sec-6" title="第 5 章 自回归的训练目标与损失"><span class="tn">5</span><span class="tt">自回归的训练目标与损失</span></a></li>
+<li class="toc-ch"><a href="#sec-7" title="第 6 章 解码与采样"><span class="tn">6</span><span class="tt">解码与采样</span></a></li>
+<li class="toc-ch"><a href="#sec-8" title="第 7 章 Scaling 与能力"><span class="tn">7</span><span class="tt">Scaling 与能力</span></a></li>
 </ul></li>
 <li class="toc-part"><a href="#part-2">第二部分 · 训练基础</a><ul>
-<li class="toc-ch"><a href="#sec-9">第 8 章 训练流程总览（Overview）</a></li>
-<li class="toc-ch"><a href="#sec-10">第 9 章 预训练数据</a></li>
-<li class="toc-ch"><a href="#sec-11">第 10 章 预训练配方：规模、超参数与优化器</a></li>
-<li class="toc-ch"><a href="#sec-12">第 11 章 数值精度与训练稳定性</a></li>
-<li class="toc-ch"><a href="#sec-13">第 12 章 中训练与长上下文扩展</a></li>
-<li class="toc-ch"><a href="#sec-14">第 13 章 SFT 与参数高效微调</a></li>
-<li class="toc-ch"><a href="#sec-15">第 14 章 强化学习：从基础到 Reasoning RL 与 Agentic RL</a></li>
-<li class="toc-ch"><a href="#sec-16">第 15 章 On-Policy 蒸馏与多教师合并</a></li>
+<li class="toc-ch"><a href="#sec-9" title="第 8 章 训练流程总览（Overview）"><span class="tn">8</span><span class="tt">训练流程总览（Overview）</span></a></li>
+<li class="toc-ch"><a href="#sec-10" title="第 9 章 预训练数据"><span class="tn">9</span><span class="tt">预训练数据</span></a></li>
+<li class="toc-ch"><a href="#sec-11" title="第 10 章 预训练配方：规模、超参数与优化器"><span class="tn">10</span><span class="tt">预训练配方</span></a></li>
+<li class="toc-ch"><a href="#sec-12" title="第 11 章 数值精度与训练稳定性"><span class="tn">11</span><span class="tt">数值精度与训练稳定性</span></a></li>
+<li class="toc-ch"><a href="#sec-13" title="第 12 章 中训练与长上下文扩展"><span class="tn">12</span><span class="tt">中训练与长上下文扩展</span></a></li>
+<li class="toc-ch"><a href="#sec-14" title="第 13 章 SFT 与参数高效微调"><span class="tn">13</span><span class="tt">SFT 与参数高效微调</span></a></li>
+<li class="toc-ch"><a href="#sec-15" title="第 14 章 强化学习：从基础到 Reasoning RL 与 Agentic RL"><span class="tn">14</span><span class="tt">强化学习</span></a></li>
+<li class="toc-ch"><a href="#sec-16" title="第 15 章 On-Policy 蒸馏与多教师合并"><span class="tn">15</span><span class="tt">On-Policy 蒸馏</span></a></li>
 </ul></li>
 <li class="toc-part"><a href="#part-3">第三部分 · Infra 基础</a><ul>
-<li class="toc-ch"><a href="#sec-18">第 16 章 GPU 与性能模型</a></li>
-<li class="toc-ch"><a href="#sec-18a">第 17 章 算子与 kernel</a></li>
-<li class="toc-ch"><a href="#sec-18b">第 18 章 注意力的计算</a></li>
-<li class="toc-ch"><a href="#sec-20">第 19 章 训练显存</a></li>
-<li class="toc-ch"><a href="#sec-19">第 20 章 通信</a></li>
-<li class="toc-ch"><a href="#sec-21">第 21 章 并行训练</a></li>
-<li class="toc-ch"><a href="#sec-22">第 22 章 推理基础与 KV cache</a></li>
-<li class="toc-ch"><a href="#sec-23">第 23 章 推理加速</a></li>
-<li class="toc-ch"><a href="#sec-24">第 24 章 大规模推理部署</a></li>
-<li class="toc-ch"><a href="#sec-25">第 25 章 vLLM 原理与实现</a></li>
-<li class="toc-ch"><a href="#sec-26">第 26 章 RL 训练系统</a></li>
+<li class="toc-ch"><a href="#sec-18" title="第 16 章 GPU 与性能模型"><span class="tn">16</span><span class="tt">GPU 与性能模型</span></a></li>
+<li class="toc-ch"><a href="#sec-18a" title="第 17 章 算子与 kernel"><span class="tn">17</span><span class="tt">算子与 kernel</span></a></li>
+<li class="toc-ch"><a href="#sec-18b" title="第 18 章 注意力的计算"><span class="tn">18</span><span class="tt">注意力的计算</span></a></li>
+<li class="toc-ch"><a href="#sec-20" title="第 19 章 训练显存"><span class="tn">19</span><span class="tt">训练显存</span></a></li>
+<li class="toc-ch"><a href="#sec-19" title="第 20 章 通信"><span class="tn">20</span><span class="tt">通信</span></a></li>
+<li class="toc-ch"><a href="#sec-21" title="第 21 章 并行训练"><span class="tn">21</span><span class="tt">并行训练</span></a></li>
+<li class="toc-ch"><a href="#sec-22" title="第 22 章 推理基础与 KV cache"><span class="tn">22</span><span class="tt">推理基础与 KV cache</span></a></li>
+<li class="toc-ch"><a href="#sec-23" title="第 23 章 推理加速"><span class="tn">23</span><span class="tt">推理加速</span></a></li>
+<li class="toc-ch"><a href="#sec-24" title="第 24 章 大规模推理部署"><span class="tn">24</span><span class="tt">大规模推理部署</span></a></li>
+<li class="toc-ch"><a href="#sec-25" title="第 25 章 vLLM 原理与实现"><span class="tn">25</span><span class="tt">vLLM 原理与实现</span></a></li>
+<li class="toc-ch"><a href="#sec-26" title="第 26 章 RL 训练系统"><span class="tn">26</span><span class="tt">RL 训练系统</span></a></li>
 </ul></li>
 <!-- PART4-TOC:BEGIN -->
-<li class="toc-part"><a href="#part-4">第四部分 · 技术报告解读：DeepSeek</a><ul>
-<li class="toc-ch"><a href="#sec-ds-28">第 28 章 DeepSeek LLM：从 scaling law 定超参数</a></li>
-<li class="toc-ch"><a href="#sec-ds-29">第 29 章 DeepSeek-V2：MLA 与经济的 MoE</a></li>
-<li class="toc-ch"><a href="#sec-ds-30">第 30 章 DeepSeek-V3（一）：模型与训练</a></li>
-<li class="toc-ch"><a href="#sec-ds-31">第 31 章 DeepSeek-V3（二）：Infra 与软硬件协同</a></li>
-<li class="toc-ch"><a href="#sec-ds-32">第 32 章 DeepSeek-R1：用强化学习激发推理</a></li>
-<li class="toc-ch"><a href="#sec-ds-33">第 33 章 DeepSeek-V3.1 与 V3.2：稀疏注意力与 Agent</a></li>
-<li class="toc-ch"><a href="#sec-ds-34">第 34 章 DeepSeek-V4：百万上下文</a></li>
-<li class="toc-ch"><a href="#sec-ds-35">第 35 章 DeepSeek-V4.1-Flash：把 KV cache 压到极限</a></li>
-<li class="toc-ch"><a href="#sec-ds-36">第 36 章 论文 · MoE：DeepSeekMoE、无辅助损失均衡与 ESFT</a></li>
-<li class="toc-ch"><a href="#sec-ds-37">第 37 章 论文 · 注意力、残差与记忆：NSA、mHC、Engram</a></li>
-<li class="toc-ch"><a href="#sec-ds-38">第 38 章 论文 · 数学推理与奖励：Math-Shepherd、DeepSeekMath、GRM、DeepSeekMath-V2</a></li>
+<li class="toc-part"><a href="#part-4" title="第四部分 · 技术报告解读：DeepSeek">第四部分 · DeepSeek 技术报告</a><ul>
+<li class="toc-ch"><a href="#sec-ds-28" title="第 28 章 DeepSeek LLM：从 scaling law 定超参数"><span class="tn">28</span><span class="tt">DeepSeek LLM</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-29" title="第 29 章 DeepSeek-V2：MLA 与经济的 MoE"><span class="tn">29</span><span class="tt">DeepSeek-V2：MLA 与 MoE</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-30" title="第 30 章 DeepSeek-V3（一）：模型与训练"><span class="tn">30</span><span class="tt">DeepSeek-V3（一）：模型</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-31" title="第 31 章 DeepSeek-V3（二）：Infra 与软硬件协同"><span class="tn">31</span><span class="tt">DeepSeek-V3（二）：Infra</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-32" title="第 32 章 DeepSeek-R1：用强化学习激发推理"><span class="tn">32</span><span class="tt">DeepSeek-R1</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-33" title="第 33 章 DeepSeek-V3.1 与 V3.2：稀疏注意力与 Agent"><span class="tn">33</span><span class="tt">DeepSeek-V3.1 与 V3.2</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-34" title="第 34 章 DeepSeek-V4：百万上下文"><span class="tn">34</span><span class="tt">DeepSeek-V4：百万上下文</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-35" title="第 35 章 DeepSeek-V4.1-Flash：把 KV cache 压到极限"><span class="tn">35</span><span class="tt">DeepSeek-V4.1-Flash</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-36" title="第 36 章 论文 · MoE：DeepSeekMoE、无辅助损失均衡与 ESFT"><span class="tn">36</span><span class="tt">论文 · MoE</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-37" title="第 37 章 论文 · 注意力、残差与记忆：NSA、mHC、Engram"><span class="tn">37</span><span class="tt">论文 · 注意力与记忆</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-38" title="第 38 章 论文 · 数学推理与奖励：Math-Shepherd、DeepSeekMath、GRM、DeepSeekMath-V2"><span class="tn">38</span><span class="tt">论文 · 数学推理与奖励</span></a></li>
 </ul></li>
 <!-- PART4-TOC:END -->
 <li class="toc-ch toc-top"><a href="#sec-31">参考资料</a></li>
@@ -10278,9 +10280,10 @@ window.addEventListener('DOMContentLoaded', function(){
   document.getElementById('tocSearch').addEventListener('input',function(){
     var q=this.value.trim().toLowerCase();
     document.querySelectorAll('#toc li').forEach(function(li){
+      var t=(li.textContent+' '+[].map.call(li.querySelectorAll('a[title]'),function(a){return a.title}).join(' ')).toLowerCase();
       if(li.classList.contains('toc-part')){
-        var any=!q||li.textContent.toLowerCase().indexOf(q)>=0;li.classList.toggle('hide',!any);
-      }else{li.classList.toggle('hide',!!q&&li.textContent.toLowerCase().indexOf(q)<0)}
+        var any=!q||t.indexOf(q)>=0;li.classList.toggle('hide',!any);
+      }else{li.classList.toggle('hide',!!q&&t.indexOf(q)<0)}
     });
   });
 
