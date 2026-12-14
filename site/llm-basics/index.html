@@ -296,6 +296,10 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-ch"><a href="#sec-ds-48" title="第 48 章 DeepSeek-Coder：仓库级数据与 FIM"><span class="tn">48</span><span class="tt">DeepSeek-Coder</span></a></li>
 <li class="toc-ch"><a href="#sec-ds-49" title="第 49 章 DeepSeek-Coder-V2：从通用 MoE 继续训练的代码模型"><span class="tn">49</span><span class="tt">Coder-V2</span></a></li>
 <li class="toc-ch"><a href="#sec-ds-50" title="第 50 章 CodeI/O：用预测代码的输入输出学习通用推理"><span class="tn">50</span><span class="tt">CodeI/O</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-51" title="第 51 章 Fire-Flyer AI-HPC：用 PCIe A100 搭一万卡集群"><span class="tn">51</span><span class="tt">Fire-Flyer AI-HPC</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-52" title="第 52 章 DualPath：Agent 推理中 KV cache 的存储带宽瓶颈"><span class="tn">52</span><span class="tt">DualPath</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-53" title="第 53 章 DSpark：V4 线上服务的投机解码"><span class="tn">53</span><span class="tt">DSpark</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-54" title="第 54 章 DSec：支撑 Agent 训练的沙箱平台"><span class="tn">54</span><span class="tt">DSec</span></a></li>
 </ul></li>
 <!-- PART4-TOC:END -->
 <li class="toc-ch toc-top"><a href="#sec-31">参考资料</a></li>
@@ -306,7 +310,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
       <span class="kicker">学习笔记</span>
       <h1>LLM 基础</h1>
       <p class="sub">从 Tokenizer、Transformer、MoE，到预训练数据与配方、训练稳定性、mid-training、SFT、强化学习、推理模型与蒸馏，再到 GPU、kernel、FlashAttention、通信、分布式训练、推理部署与 RL 训练系统：逐一说明各项基础技术的定义、设计动机、关键计算与常见问题。第四部分逐篇解读 DeepSeek 的技术报告，看这些技术在真实模型中怎样组合与取舍。</p>
-      <div class="meta"><span><b>4</b> 个部分</span><span><b>49</b> 章</span><span>更新于 2026-12-13</span></div>
+      <div class="meta"><span><b>4</b> 个部分</span><span><b>53</b> 章</span><span>更新于 2026-12-13</span></div>
     </header>
     <article id="content">
 
@@ -369,6 +373,10 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li><a href="#sec-ds-48"><b>48</b>DeepSeek-Coder：仓库级数据与 FIM</a></li>
 <li><a href="#sec-ds-49"><b>49</b>DeepSeek-Coder-V2：从通用 MoE 继续训练的代码模型</a></li>
 <li><a href="#sec-ds-50"><b>50</b>CodeI/O：用预测代码的输入输出学习通用推理</a></li>
+<li><a href="#sec-ds-51"><b>51</b>Fire-Flyer AI-HPC：用 PCIe A100 搭一万卡集群</a></li>
+<li><a href="#sec-ds-52"><b>52</b>DualPath：Agent 推理中 KV cache 的存储带宽瓶颈</a></li>
+<li><a href="#sec-ds-53"><b>53</b>DSpark：V4 线上服务的投机解码</a></li>
+<li><a href="#sec-ds-54"><b>54</b>DSec：支撑 Agent 训练的沙箱平台</a></li>
 </ul></section>
 <!-- PART4-KMAP:END -->
 </div>
@@ -10810,6 +10818,216 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <ol type="1">
 <li>Li et al. <a href="https://arxiv.org/abs/2502.07316" target="_blank" rel="noopener">CodeI/O: Condensing Reasoning Patterns via Code Input-Output Prediction</a>. ICML 2025.</li>
 <li>Gu et al. <a href="https://arxiv.org/abs/2401.03065" target="_blank" rel="noopener">CRUXEval: A Benchmark for Code Reasoning, Understanding and Execution</a>. ICML 2024.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-51">第 51 章 Fire-Flyer AI-HPC：用 PCIe A100 搭一万卡集群<a class="anchor" href="#sec-ds-51" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：为什么不买 DGX，而用 PCIe 版 A100 搭集群？没有 NVLink、每台机器只有一张网卡，梯度的 allreduce 怎样做才不被 PCIe 卡住？存储和计算共用一张网络会不会互相干扰？一万张卡的集群，故障主要出在哪里？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2408.14158" target="_blank" rel="noopener">Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning</a>（An et al., SC24；arXiv 2408.14158，2024 年 8 月；本章核对 v2）</td></tr>
+<tr><td class="nw">集群</td><td>约 1250 个计算节点、1 万张 PCIe A100；每节点 8 卡、1 张 200 Gbps IB 网卡；两层胖树网络，存储与计算共用</td></tr>
+<tr><td class="nw">软件</td><td>HFReduce（CPU 上做的 allreduce）、HaiScale 训练框架、3FS 分布式文件系统、HAI 调度平台</td></tr>
+<tr><td class="nw">结论</td><td>约为 DGX-A100 80% 的性能，一半的成本，能耗低 40%</td></tr>
+</tbody>
+</table></div>
+<p>Fire-Flyer 是 DeepSeek（幻方）自建的集群，2021 年开始建设，论文中 LLaMA-13B、DeepSeekMoE 16B 的扩展实验都在它上面完成；V3 则在 H800 集群上训练（第 30.5 节）。系统部分的四章从它开始：它是 DeepSeek“软硬件协同、用工程补硬件短板”这一风格的起点，V3 的两跳 All-to-All、DualPipe 和对硬件的建议（第 30 章），都能在这里找到前身。</p>
+
+<h3 id="s-ds-51-1">51.1 选择：PCIe 卡而不是 DGX<a class="anchor" href="#s-ds-51-1" aria-label="链接到本节">#</a></h3>
+<p>集群在 2021 年建设，当时的主要负载是 ResNet、BERT、MAE 这类 10 亿参数以下的模型，数据并行就够了，不需要 NVLink 连接的 8 卡整机。于是每个节点用 8 张 PCIe 版 A100、2 颗 EPYC CPU，配 1 张 200 Gbps 的 InfiniBand 网卡；DGX-A100 则是 8 张 SXM 卡、NVSwitch 和 9 张网卡。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>对比（每节点）</th><th>Fire-Flyer</th><th>DGX-A100</th></tr></thead>
+<tbody>
+<tr><td>FP16 矩阵乘（每卡 TFLOPS）</td><td>220</td><td>263</td></tr>
+<tr><td>价格（相对）</td><td>60%</td><td>100%</td></tr>
+<tr><td>功耗</td><td>2500 W</td><td>4200 W</td></tr>
+<tr><td>网络交换机（同规模集群）</td><td>122 台</td><td>1320 台</td></tr>
+</tbody>
+</table></div>
+<p>矩阵乘性能约为 DGX 的 83%，节点价格是 60%，加上网络的节省，论文的总结是“80% 的性能、一半的成本、能耗低 40%”。代价也很清楚：卡间没有 NVLink，所有通信都要经过 PCIe 和一张网卡。</p>
+
+<h3 id="s-ds-51-2">51.2 网络：两个分区的两层胖树<a class="anchor" href="#s-ds-51-2" aria-label="链接到本节">#</a></h3>
+<p>一层 40 口的 200G 交换机，两层胖树最多接 800 个端口。为了不上三层胖树（更贵、延迟更高），集群分成两个分区，每个分区是一个 800 口的两层胖树，连接约 600 个计算节点；存储服务器各有两张网卡，同时接入两个分区。调度器保证一个训练任务尽量留在一个分区里，跨区的通信只发生在少数节点对之间。与三层胖树相比，交换机数量从 200 台降到 122 台。</p>
+<p>存储流量和计算流量走同一张网。为了不互相拖累，论文用 InfiniBand 的服务等级把 HFReduce、NCCL、3FS 和其他流量映射到不同的虚拟通道；路由用静态路由，因为自适应路由会让拥塞扩散得更严重。V3 的集群改为多平面网络、存储网络单独用一张以太网卡（第 30.13 节），可以看作对这一设计的升级。</p>
+
+<h3 id="s-ds-51-3">51.3 HFReduce：在 CPU 上做 allreduce<a class="anchor" href="#s-ds-51-3" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 280" role="img" aria-label="HFReduce：梯度拷到主机内存，CPU 归约，节点间双二叉树 allreduce，再拷回 GPU"><rect x="20.0" y="30.0" width="300.0" height="230.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="170.0" y="52.0" text-anchor="middle">一个节点（8 × PCIe A100）</text><rect x="36.0" y="66.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="66.0" y="87.0" text-anchor="middle">GPU0</text><rect x="106.0" y="66.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="136.0" y="87.0" text-anchor="middle">GPU1</text><rect x="176.0" y="66.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="206.0" y="87.0" text-anchor="middle">GPU2</text><rect x="246.0" y="66.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="276.0" y="87.0" text-anchor="middle">GPU3</text><rect x="36.0" y="112.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="66.0" y="133.0" text-anchor="middle">GPU4</text><rect x="106.0" y="112.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="136.0" y="133.0" text-anchor="middle">GPU5</text><rect x="176.0" y="112.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="206.0" y="133.0" text-anchor="middle">GPU6</text><rect x="246.0" y="112.0" width="60.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="276.0" y="133.0" text-anchor="middle">GPU7</text><rect x="60.0" y="180.0" width="220.0" height="40.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="170.0" y="204.0" text-anchor="middle">主机内存 + CPU SIMD 归约</text><line x1="170.0" y1="150.0" x2="170.0" y2="172.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M170.0,180.0 L174.0,172.0 L166.0,172.0 Z" style="fill:var(--muted)"/><text class="lab2" x="178.0" y="168.0" text-anchor="start">① 拷入（每份数据只过一次 PCIe）</text><rect x="400.0" y="175.0" width="120.0" height="50.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="460.0" y="204.0" text-anchor="middle">IB 网卡 200 Gbps</text><line x1="280.0" y1="200.0" x2="392.0" y2="200.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M400.0,200.0 L392.0,196.0 L392.0,204.0 Z" style="fill:var(--muted)"/><text class="lab2" x="340.0" y="192.0" text-anchor="middle">②</text><rect x="570.0" y="60.0" width="130.0" height="50.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="635.0" y="89.0" text-anchor="middle">其他节点</text><rect x="570.0" y="175.0" width="130.0" height="50.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="635.0" y="204.0" text-anchor="middle">其他节点</text><line x1="520.0" y1="192.0" x2="566.4" y2="99.2" style="stroke:var(--muted);stroke-width:1.5"/><path d="M570.0,92.0 L562.8,97.4 L570.0,100.9 Z" style="fill:var(--muted)"/><line x1="520.0" y1="200.0" x2="562.0" y2="200.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M570.0,200.0 L562.0,196.0 L562.0,204.0 Z" style="fill:var(--muted)"/><text class="lab2" x="610.0" y="150.0" text-anchor="middle">③ 双二叉树 allreduce</text><text class="lab2" x="170.0" y="248.0" text-anchor="middle">④ 结果拷回各 GPU</text></svg><figcaption>图 60　HFReduce 的 allreduce（示意）。8 张卡的梯度先经 PCIe 异步拷到主机内存，CPU 用 SIMD 指令把它们加起来；节点之间用双二叉树在 IB 上做 allreduce；结果再拷回各卡。每份数据只过一次 PCIe，NCCL 的 ring 算法则要来回多次。</figcaption></figure>
+<p><strong>问题。</strong> 数据并行每一步都要对梯度做 allreduce。NCCL 的 ring 算法在没有 NVLink 的机器上，所有卡间流量都挤在 PCIe 上，每单位数据要占用约 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">n</span></span></span></span> 倍的 PCIe 双向带宽；当时的 EPYC Rome CPU 还限制了 GPU 到网卡的直接传输速度。实测 NCCL 的节点间 allreduce 带宽只有 1.6–4.8 GB/s。</p>
+<p><strong>做法。</strong> HFReduce 把节点内的归约交给 CPU（图 60）：</p>
+<ol>
+<li>各卡把梯度异步拷到主机内存（小数据用 GDRCopy，大数据用 cudaMemcpyAsync），不占 GPU 的计算核心；</li>
+<li>CPU 用 SIMD 指令把 8 份梯度相加；</li>
+<li>节点之间用双二叉树算法，通过 RDMA 做 allreduce；</li>
+<li>结果拷回各卡。</li>
+</ol>
+<p>每份数据只经过一次 PCIe，而且全程由拷贝引擎和 CPU 完成，与 GPU 上的反向计算完全重叠。实测节点间带宽 6.3–8.1 GB/s，约为 NCCL 的 2 倍以上。后来为大模型训练给成对的卡加装了 NVLink 桥，先在卡对之间归约，再交给 CPU，带宽超过 10 GB/s。</p>
+<p>受益的是训练框架 HaiScale：VGG16 的数据并行训练时间约为 PyTorch DDP（NCCL）的一半；DeepSeekMoE 16B 从 40 卡扩展到 640 卡，并行效率约 76%。</p>
+
+<h3 id="s-ds-51-4">51.4 存储、调度与故障<a class="anchor" href="#s-ds-51-4" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>3FS。</strong> 180 台存储节点、2880 块 NVMe SSD，读带宽实测 8 TB/s。训练数据、检查点都放在这里；检查点每 5 分钟异步保存一次，出故障时最多损失 5 分钟进度。3FS 后来在开源周发布（第 24.3 节），V3 的 KV cache 落盘和 DSec 的镜像按需加载（第 54 章）都建立在它上面。</li>
+<li><strong>HAI 平台。</strong> 按时间片调度：任务被打断时先保存检查点，资源释放给别的任务，之后再恢复，以此提高利用率。</li>
+<li><strong>故障。</strong> 一年里记录了 12970 次 GPU Xid 错误，最多的是 NVLink 错误（42.6%），主要来自后加的 NVLink 桥；其次是非法内存访问（33.5%，多为用户程序的问题）。除 NVLink 外的硬件故障中，约 30% 是 IB 链路闪断。论文据此建议按需安装 NVLink，不要默认加上。</li>
+</ul>
+<p>论文最后给出下一代的设想：面向 MoE 训练，GPU 与网卡 1:1 配置，用多平面的两层胖树（4 个平面、128 口 400G 交换机最多可接 32768 张卡）。这几乎就是 V3 集群的设计（第 30.13 节）。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Fire-Flyer 用便宜的 PCIe 卡加一层软件补硬件的短板：没有 NVLink、网卡少，就把节点内归约交给 CPU（HFReduce），只过一次 PCIe；不上三层胖树，就分成两个分区并靠调度把任务留在区内；存储和计算共网，就用虚拟通道隔离流量。结果是约 80% 的性能、一半的成本。论文结尾对 MoE 时代集群的设想，在 V3 中成为现实。</p></blockquote>
+<p>Fire-Flyer 解决的是训练。到了 Agent 时代，推理的瓶颈也开始落到存储和网络上：多轮任务的 KV cache 存在 3FS 里，每一轮都要读回来。下一章的 DualPath 处理的就是这个问题。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>An et al. <a href="https://arxiv.org/abs/2408.14158" target="_blank" rel="noopener">Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning</a>. SC 2024.</li>
+<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/3FS" target="_blank" rel="noopener">3FS: Fire-Flyer File System</a>. 2025.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-52">第 52 章 DualPath：Agent 推理中 KV cache 的存储带宽瓶颈<a class="anchor" href="#sec-ds-52" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：Agent 多轮推理时，为什么瓶颈从 GPU 计算变成了读 KV cache 的存储带宽？PD 分离的部署里，为什么 prefill 节点的存储网卡被打满，decode 节点的却闲着？加一条“存储 → decode → prefill”的路径，能提升多少？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2602.21548" target="_blank" rel="noopener">DualPath: Breaking the Storage Bandwidth Bottleneck in Agentic LLM Inference</a>（Wu et al.，北京大学、清华大学与 DeepSeek-AI；arXiv 2602.21548，2026 年 2 月，v2）</td></tr>
+<tr><td class="nw">问题</td><td>Agent 多轮推理的 KV cache 命中率很高，从 3FS 读 KV 的带宽成为瓶颈，且集中在 prefill 节点</td></tr>
+<tr><td class="nw">做法</td><td>增加“存储 → decode 节点 → 经计算网络 RDMA 到 prefill 节点”的读取路径；全局调度选路径；虚拟通道隔离流量</td></tr>
+<tr><td class="nw">结果</td><td>DeepSeek-V3.2 660B 离线吞吐最高 1.87 倍；在线服务容量平均 1.96 倍</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 Fire-Flyer 用 3FS 支撑训练。到了 Agent 时代，同一套存储也成了推理的一环：长程任务每一轮只追加几百个 token，却要接着之前几万 token 的上下文算，这些上下文的 KV cache 存在 3FS 里，每轮都要读回来。V3.2 和 V4 让每个 token 的计算越来越省（第 32、33 章），读 KV 的开销就显得越来越突出。</p>
+
+<h3 id="s-ds-52-1">52.1 问题：读 KV 比算还慢<a class="anchor" href="#s-ds-52-1" aria-label="链接到本节">#</a></h3>
+<p>论文分析了内部 Agent RL 训练中的编码任务轨迹：平均 157 轮，平均上下文 32.7K token，每轮平均只追加 429 个 token，KV cache 命中率 98.7%。也就是说，每轮 prefill 几乎全部是“读旧的 KV，只算一点新的”。</p>
+<p>论文用“每 PFLOP 计算要读多少 GB 的 KV”衡量负载对存储带宽的需求。DeepSeek-V3.2 在这样的负载下约为 22 GB/PFLOP。从 Ampere 到 Blackwell，GPU 的计算增长远快于 I/O，I/O 与计算之比下降了 14.4 倍。结果是，在每节点只有一张 400 Gbps 存储网卡的集群上，prefill 的瓶颈变成了读 KV。</p>
+<p>PD 分离部署（第 24.2 节）让问题更严重：KV 只由 prefill 节点读入，prefill 节点的存储网卡被打满，decode 节点的存储网卡几乎闲置。</p>
+
+<h3 id="s-ds-52-2">52.2 做法：第二条读取路径<a class="anchor" href="#s-ds-52-2" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 280" role="img" aria-label="DualPath：decode 节点经自己的存储网卡代读 KV，再经计算网络 RDMA 传给 prefill 节点"><rect x="270.0" y="20.0" width="180.0" height="46.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="360.0" y="47.0" text-anchor="middle">3FS（KV cache）</text><rect x="60.0" y="170.0" width="200.0" height="80.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="160.0" y="214.0" text-anchor="middle">Prefill 节点</text><rect x="460.0" y="170.0" width="200.0" height="80.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab" x="560.0" y="214.0" text-anchor="middle">Decode 节点</text><text class="lab2" x="160.0" y="238.0" text-anchor="middle">存储网卡：原先被打满</text><text class="lab2" x="560.0" y="238.0" text-anchor="middle">存储网卡：原先闲置</text><line x1="300.0" y1="66.0" x2="176.2" y2="165.0" style="stroke:var(--s1);stroke-width:1.5"/><path d="M170.0,170.0 L178.7,168.1 L173.7,161.9 Z" style="fill:var(--s1)"/><text class="lab2" x="190.0" y="110.0" text-anchor="middle">原路径：直接读</text><line x1="420.0" y1="66.0" x2="543.8" y2="165.0" style="stroke:var(--s3);stroke-width:1.5"/><path d="M550.0,170.0 L546.3,161.9 L541.3,168.1 Z" style="fill:var(--s3)"/><text class="lab2" x="540.0" y="110.0" text-anchor="middle">新路径：代读</text><line x1="460.0" y1="200.0" x2="268.0" y2="200.0" style="stroke:var(--s2);stroke-width:1.5"/><path d="M260.0,200.0 L268.0,204.0 L268.0,196.0 Z" style="fill:var(--s2)"/><text class="lab2" x="360.0" y="190.0" text-anchor="middle">计算网络 RDMA，逐层传</text><text class="lab2" x="360.0" y="274.0" text-anchor="middle">调度器为每个请求选择读取队列较短的一侧</text></svg><figcaption>图 61　DualPath 的两条 KV 读取路径（示意）。原有路径：prefill 节点经自己的存储网卡从 3FS 读 KV。新增路径：decode 节点经它的存储网卡读入，再通过计算网络用 RDMA 逐层传给 prefill 节点。两条路径分担后，两类节点的存储网卡都得到利用。</figcaption></figure>
+<p>既然 decode 节点的存储网卡闲着，就让它代读（图 61）。KV 先读进 decode 节点的缓冲区，再经计算网络（每节点 8 张 400 Gbps 网卡，带宽远大于存储网卡）用 RDMA 传给 prefill 节点，按层传输，prefill 可以边收边算。这样存储带宽的总量不变，但两类节点的网卡都用上了。</p>
+<ul>
+<li><strong>选路。</strong> 一个中心调度器为每个请求选择从哪一侧读：选读取队列较短的一侧。把一个请求拆成两半分别读可能更好，论文留作以后的工作。</li>
+<li><strong>流量隔离。</strong> 新路径的 KV 流量和模型推理本身的通信（如 MoE 的 All-to-All）共用计算网络。论文用 InfiniBand 虚拟通道把推理通信放在高优先级通道上，保留约 99% 的带宽，保证 KV 传输不拖慢模型执行。</li>
+<li><strong>配比的约束。</strong> 论文推导了 prefill 与 decode 节点数之比的可行范围：比例过于悬殊时，某一侧的网卡或内存带宽又会成为瓶颈。每节点 8 卡、1 张存储网卡时，范围约为 1:7 到 3.5:1（本书按论文公式代入估算）。</li>
+</ul>
+
+<h3 id="s-ds-52-3">52.3 结果<a class="anchor" href="#s-ds-52-3" aria-label="链接到本节">#</a></h3>
+<p>实验用内部框架（FlashMLA、DeepGEMM、DeepEP），每节点 8 张 Hopper GPU，模型包括 DeepSeek-V3.2 660B、一个内部的 27B 缩小版和 Qwen2.5-32B；负载是从生产 Agent RL 训练中采样的轨迹。</p>
+<ul>
+<li><strong>离线（Agent RL 的 rollout）：</strong> V3.2 660B 的任务完成时间最多缩短到原来的 1/1.87；不同追加长度下提升 1.82–1.99 倍。</li>
+<li><strong>在线服务：</strong> 在首 token 延迟不超过 4 秒、每 token 输出间隔不超过 50 ms 的约束下，每秒可服务的 Agent 数提升到 1.67 倍（27B）和 2.25 倍（660B），平均 1.96 倍。</li>
+<li><strong>拆解：</strong> 只做逐层 prefill，任务完成时间平均缩短 17.21%；加上双路径读取，缩短 38.19%；再加上调度，缩短 45.62%。调度把存储网卡负载的最大值与平均值之比从 1.53 降到 1.18。</li>
+<li><strong>规模：</strong> 扩展到 1152 张 GPU（48 个 prefill 节点、96 个 decode 节点），延迟与小规模时相近。</li>
+</ul>
+<p>局限：读取只选一侧，没有拆分；工作集分析假设 Agent 轮次之间没有工具调用的等待时间；小模型上 PD 之间的 KV 传输开销仍然明显。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Agent 多轮推理的 KV cache 命中率接近 99%，每轮几乎只是“读旧的、算一点新的”，读 KV 的存储带宽于是取代计算成为瓶颈，而在 PD 分离部署里它只压在 prefill 节点上。DualPath 让 decode 节点代读，再经带宽大得多的计算网络传给 prefill，把闲置的存储网卡用起来，离线和在线吞吐都接近翻倍。</p></blockquote>
+<p>DualPath 优化的是“读”。另一个推理成本是“写”：decode 每生成一个 token 都要跑一次完整的前向。下一章的 DSpark 是 V4 线上使用的投机解码，它让大模型一次前向确认多个 token。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Wu et al. <a href="https://arxiv.org/abs/2602.21548" target="_blank" rel="noopener">DualPath: Breaking the Storage Bandwidth Bottleneck in Agentic LLM Inference</a>. 2026.</li>
+<li>Qin et al. <a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener">Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving</a>. FAST 2025.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-53">第 53 章 DSpark：V4 线上服务的投机解码<a class="anchor" href="#sec-ds-53" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：并行草稿模型又快又能出长草稿，为什么后面的 token 越猜越不准？加一个多轻的串行头就够了？高并发时为什么不该把草稿全部交给大模型验证，验证多长怎样决定？相对 V3、V4 一直用的 MTP-1，线上快了多少？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</a>（Cheng et al.，北京大学与 DeepSeek-AI；arXiv 2607.05147，2026 年 7 月）；训练框架开源为 DeepSpec</td></tr>
+<tr><td class="nw">做法</td><td>半自回归草稿：并行骨干一次给出全部位置，轻量串行头修正相邻 token 的依赖；置信度头估计每个草稿 token 被接受的概率，按全局吞吐决定验证多长</td></tr>
+<tr><td class="nw">部署</td><td>V4-Flash、V4-Pro 各配一个草稿模型（3 个 MoE 层 + mHC + 滑动窗口 128），每次草稿 5 个 token</td></tr>
+<tr><td class="nw">结果</td><td>同吞吐下单用户生成速度比 MTP-1 提升 60%–85%（Flash）、57%–78%（Pro）</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 DualPath 处理 prefill 读 KV 的瓶颈。decode 是另一半：每生成一个 token 都要把几百 GB 权重读一遍，一次前向的代价几乎与这次处理几个 token 无关。投机解码（第 23.3 节）利用这一点：小模型先猜几个，大模型一次前向全部验证。V3 起 DeepSeek 用 MTP 模块猜 1 个 token（MTP-1，第 30.3 节）；DSpark 把它扩展到一次猜多个，并成为 V4 和 V4.1 的线上方案（第 34 章）。</p>
+
+<h3 id="s-ds-53-1">53.1 问题：两类草稿模型的取舍<a class="anchor" href="#s-ds-53-1" aria-label="链接到本节">#</a></h3>
+<p>投机解码每个 token 的平均延迟是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">draft</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">verify</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span> 是每轮被接受的 token 数。提速有三条路：草稿更快、草稿更准、验证更省。已有的草稿模型分两类：</p>
+<ul>
+<li><strong>自回归草稿</strong>（如 EAGLE-3）：逐个生成，后一个 token 知道前一个是什么，猜得准；但草稿时间随长度线性增长，只能用浅网络、短草稿。</li>
+<li><strong>并行草稿</strong>（如 DFlash）：一次前向给出所有位置，草稿时间几乎与长度无关，可以用更深的网络。问题是各位置独立预测：上下文允许“当然可以”和“没有问题”两种续写时，第 1 个位置可能选“当然”，第 2 个位置却按“问题”去猜，拼出“当然问题”。越靠后，这种不连贯越多，接受率迅速下降。</li>
+</ul>
+<p>还有一个系统层面的问题：验证不是免费的。并发低时多验几个 token 几乎不花钱；并发高时，每个注定被拒的 token 都在占用本可服务其他请求的 batch 容量。</p>
+
+<h3 id="s-ds-53-2">53.2 半自回归草稿：只补“一点点”自回归<a class="anchor" href="#s-ds-53-2" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 300" role="img" aria-label="DSpark 的一轮：并行骨干、串行头、置信度头与调度"><rect x="40.0" y="240.0" width="60.0" height="32.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="70.0" y="260.0" text-anchor="middle">D</text><rect x="120.0" y="240.0" width="60.0" height="32.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="150.0" y="260.0" text-anchor="middle">□</text><rect x="200.0" y="240.0" width="60.0" height="32.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="230.0" y="260.0" text-anchor="middle">□</text><rect x="280.0" y="240.0" width="60.0" height="32.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="310.0" y="260.0" text-anchor="middle">□</text><rect x="360.0" y="240.0" width="60.0" height="32.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="390.0" y="260.0" text-anchor="middle">□</text><text class="lab2" x="10.0" y="290.0" text-anchor="start">输入：上轮末尾 token + 占位符</text><rect x="40.0" y="170.0" width="380.0" height="44.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="230.0" y="196.0" text-anchor="middle">并行骨干：一次前向给出各位置 base logits</text><line x1="230.0" y1="240.0" x2="230.0" y2="222.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M230.0,214.0 L226.0,222.0 L234.0,222.0 Z" style="fill:var(--muted)"/><rect x="120.0" y="100.0" width="60.0" height="34.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="150.0" y="121.0" text-anchor="middle">E</text><line x1="150.0" y1="170.0" x2="150.0" y2="142.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M150.0,134.0 L146.0,142.0 L154.0,142.0 Z" style="fill:var(--muted)"/><text class="lab2" x="150.0" y="90.0" text-anchor="middle">0.95</text><rect x="200.0" y="100.0" width="60.0" height="34.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="230.0" y="121.0" text-anchor="middle">F</text><line x1="230.0" y1="170.0" x2="230.0" y2="142.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M230.0,134.0 L226.0,142.0 L234.0,142.0 Z" style="fill:var(--muted)"/><line x1="180.0" y1="117.0" x2="192.0" y2="117.0" style="stroke:var(--s2);stroke-width:1.5"/><path d="M200.0,117.0 L192.0,113.0 L192.0,121.0 Z" style="fill:var(--s2)"/><text class="lab2" x="230.0" y="90.0" text-anchor="middle">0.80</text><rect x="280.0" y="100.0" width="60.0" height="34.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="310.0" y="121.0" text-anchor="middle">G</text><line x1="310.0" y1="170.0" x2="310.0" y2="142.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M310.0,134.0 L306.0,142.0 L314.0,142.0 Z" style="fill:var(--muted)"/><line x1="260.0" y1="117.0" x2="272.0" y2="117.0" style="stroke:var(--s2);stroke-width:1.5"/><path d="M280.0,117.0 L272.0,113.0 L272.0,121.0 Z" style="fill:var(--s2)"/><text class="lab2" x="310.0" y="90.0" text-anchor="middle">0.45</text><rect x="360.0" y="100.0" width="60.0" height="34.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="390.0" y="121.0" text-anchor="middle">H</text><line x1="390.0" y1="170.0" x2="390.0" y2="142.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M390.0,134.0 L386.0,142.0 L394.0,142.0 Z" style="fill:var(--muted)"/><line x1="340.0" y1="117.0" x2="352.0" y2="117.0" style="stroke:var(--s2);stroke-width:1.5"/><path d="M360.0,117.0 L352.0,113.0 L352.0,121.0 Z" style="fill:var(--s2)"/><text class="lab2" x="390.0" y="90.0" text-anchor="middle">0.30</text><text class="lab2" x="110.0" y="90.0" text-anchor="end">置信度（示意）</text><text class="lab2" x="270.0" y="60.0" text-anchor="middle">串行头：按前一个 token 修正 logits（橙色箭头）</text><rect x="470.0" y="90.0" width="240.0" height="60.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="590.0" y="124.0" text-anchor="middle">调度器：按全局吞吐选验证长度</text><line x1="440.0" y1="117.0" x2="462.0" y2="117.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M470.0,117.0 L462.0,113.0 L462.0,121.0 Z" style="fill:var(--muted)"/><rect x="470.0" y="190.0" width="240.0" height="50.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="590.0" y="219.0" text-anchor="middle">大模型验证 E、F（轻载时会多验几个）</text><line x1="590.0" y1="150.0" x2="590.0" y2="182.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M590.0,190.0 L594.0,182.0 L586.0,182.0 Z" style="fill:var(--muted)"/></svg><figcaption>图 62　DSpark 的一轮（示意，草稿长度 4）。并行骨干以上一轮的末尾 token（D）和若干占位符为输入，一次前向给出各位置的基础 logits；串行头逐个位置加上依赖于前一个 token 的修正，采样出 E、F、G、H；置信度头同时估计每个位置被接受的概率。调度器据此只把前 2 个交给大模型验证。</figcaption></figure>
+<p>DSpark 在并行骨干之后加一个很轻的串行头（图 62）。理解上下文的重活由并行骨干一次做完；串行头只做一件小事：等前一个 token 采样出来，根据它修正下一个位置的 logits。默认实现是一个低秩的“转移偏置”：只依赖前一个 token，秩 256，相当于一次查表加一次投影。串行头是草稿中唯一不能并行的部分，所以必须足够轻。</p>
+<p>结果说明“一点点自回归就够了”：串行头只增加 0.2%–1.3% 的草稿延迟，接受长度最多提升约 30%；2 层的 DSpark 全面超过 5 层的 DFlash。草稿模型复用大模型的嵌入层和输出头（冻结），只训练骨干、串行头和置信度头；大模型本身不变，输出分布也严格不变。</p>
+
+<h3 id="s-ds-53-3">53.3 置信度调度：验证多长由系统负载决定<a class="anchor" href="#s-ds-53-3" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>置信度头。</strong> 对每个草稿位置输出一个 0 到 1 之间的值，估计“前面都被接受的条件下，这个 token 也被接受”的概率。神经网络的置信度普遍偏高，而调度需要的是准确的概率值，所以用逐位置的温度缩放做校准，把校准误差从 3%–8% 降到约 1%。</li>
+<li><strong>按全局吞吐选长度。</strong> 前 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个草稿都被接受的概率是置信度的连乘，随 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 单调下降。调度器的目标是整个 batch 的吞吐：期望接受的 token 数乘以每秒能跑的步数，后者随 batch 中待验证 token 总数变化，在引擎启动时测好存成表。低置信度的位置不送去验证，把 batch 容量留给更可能被接受的 token。</li>
+</ul>
+<p>效果是验证长度随负载自适应：轻载时每个请求验证 4–6 个 token（MTP-1 固定为 2 个：1 个草稿加 1 个大模型自己的 token），重载时平滑收缩。线上实现时，实际的吞吐曲线是锯齿状的，还和零开销调度、CUDA graph 冲突，论文改用异步调度：用前两步的置信度估计容量。</p>
+
+<h3 id="s-ds-53-4">53.4 线上结果<a class="anchor" href="#s-ds-53-4" aria-label="链接到本节">#</a></h3>
+<p>在 V4 的真实流量上，与 MTP-1 相比，DSpark 把吞吐与单用户速度的帕累托前沿整体外推：同样的吞吐下，单用户生成速度提升 60%–85%（V4-Flash）和 57%–78%（V4-Pro）。V4.1-Flash 进一步去掉了与主干一起预训练的 MTP，只在预训练后单独训练 DSpark（第 34 章）。</p>
+<p>局限：调度器能省掉验证的浪费，但草稿本身的开销是固定的。对于天然难以猜中的复杂请求，并行骨干那一次前向白花了。论文提出的方向是按难度提前退出。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DSpark 同时改进了草稿质量和验证效率。质量上，并行骨干加一个极轻的串行头，补上相邻 token 之间的依赖，解决并行草稿越往后越不准的问题；效率上，校准过的置信度加上按全局吞吐的调度，让验证长度随系统负载自动伸缩，不让注定被拒的 token 占用 batch 容量。输出分布严格等于大模型自己生成的结果。</p></blockquote>
+<p>DualPath 和 DSpark 都在降低推理成本，而这些推理很大一部分来自 Agent RL 的 rollout。rollout 还需要另一种资源：执行代码、跑测试的沙箱。下一章的 DSec 是支撑 V3.2 以来 Agent 训练的沙箱平台。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Cheng et al. <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</a>. 2026.</li>
+<li>Leviathan et al. <a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener">Fast Inference from Transformers via Speculative Decoding</a>. ICML 2023.</li>
+<li>Li et al. <a href="https://arxiv.org/abs/2503.01840" target="_blank" rel="noopener">EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test</a>. 2025.</li>
+<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/DeepSpec" target="_blank" rel="noopener">DeepSpec</a>. 2026.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-54">第 54 章 DSec：支撑 Agent 训练的沙箱平台<a class="anchor" href="#sec-ds-54" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：Agent RL 需要的执行环境有什么特点，为什么 CPU 闲着、内存却放不下？镜像怎样分层、按需读取，才能在几分钟内拉起几千个沙箱？长轨迹被抢占后怎样恢复？沙箱的权限控制为什么关系到奖励是否可信？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DeepSeek Elastic Compute（DSec）</a>（DeepSeek-AI；arXiv 2609.22978，2026 年 9 月，v1）</td></tr>
+<tr><td class="nw">后端</td><td>函数调用（FnCall）、容器、Firecracker microVM、完整虚拟机，统一的 Python 客户端</td></tr>
+<tr><td class="nw">规模</td><td>每个生产单元约 160 个 CPU 节点；每天约 300 万个沙箱；峰值并发约 38 万；创建速率每秒 5000 个以上</td></tr>
+<tr><td class="nw">技术</td><td>分层镜像 + 3FS 按需读取；内存共享与主动回收；长轨迹的暂停与恢复；AppArmor 和 eBPF 限制权限</td></tr>
+</tbody>
+</table></div>
+<p>上一章说到，Agent RL 的 rollout 除了 GPU 推理，还需要真实的执行环境：模型说“改这个文件、跑这个测试”，就要有一个沙箱去执行并返回结果。V3.2 开始大规模合成 Agent 训练任务（第 32 章），V4 和 V4.1 进一步扩大；V4 报告提到，这些任务所需的沙箱由 DSec 提供（第 33 章）。</p>
+
+<h3 id="s-ds-54-1">54.1 问题：环境的寿命与计算时间不匹配<a class="anchor" href="#s-ds-54-1" aria-label="链接到本节">#</a></h3>
+<p>以修复代码为例，读仓库、改文件、启动服务、跑测试发生在不同时刻，却依赖同一份不断累积的状态。中间大部分时间沙箱在等模型生成下一步。论文的统计：约 90% 的容器和 microVM，平均 CPU 用量不超过申请量的 5%；沙箱寿命的中位数却有 15–17 分钟（容器 17.4 分钟、microVM 15.5 分钟），p99 超过 3 小时。</p>
+<p>所以瓶颈不在 CPU，而在状态：文件、进程和内存必须一直留着。轨迹越长、模型思考越久，同时在线的环境就越多。平台要解决的是降低“等待期间保留状态”的成本，而不只是把沙箱创建得更快。</p>
+
+<h3 id="s-ds-54-2">54.2 环境准备：分层与按需读取<a class="anchor" href="#s-ds-54-2" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 270" role="img" aria-label="DSec 的分层环境：独立发布的只读层叠加私有可写层，按需从 3FS 读取"><rect x="30.0" y="30.0" width="360.0" height="40.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="210.0" y="54.0" text-anchor="middle">私有可写层（沙箱内的修改，留在本地）</text><rect x="30.0" y="80.0" width="360.0" height="40.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="210.0" y="104.0" text-anchor="middle">工具包层（执行框架、工具）</text><rect x="30.0" y="130.0" width="360.0" height="40.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="210.0" y="154.0" text-anchor="middle">任务工作区层（代码仓库、依赖）</text><rect x="30.0" y="180.0" width="360.0" height="40.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="210.0" y="204.0" text-anchor="middle">基础系统层</text><text class="lab2" x="210.0" y="240.0" text-anchor="middle">overlayfs 合并成一个目录树</text><rect x="460.0" y="50.0" width="240.0" height="70.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="580.0" y="78.0" text-anchor="middle">3FS：EROFS 只读镜像</text><text class="lab2" x="580.0" y="102.0" text-anchor="middle">内容按需成块读取</text><rect x="460.0" y="160.0" width="240.0" height="50.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="580.0" y="189.0" text-anchor="middle">本地：元数据</text><line x1="460.0" y1="90.0" x2="397.9" y2="98.9" style="stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/><path d="M390.0,100.0 L398.5,102.8 L397.4,94.9 Z" style="fill:var(--muted)"/><line x1="460.0" y1="90.0" x2="396.1" y2="144.8" style="stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/><path d="M390.0,150.0 L398.7,147.8 L393.5,141.8 Z" style="fill:var(--muted)"/><line x1="460.0" y1="90.0" x2="394.3" y2="193.3" style="stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/><path d="M390.0,200.0 L397.7,195.4 L390.9,191.1 Z" style="fill:var(--muted)"/><text class="lab2" x="580.0" y="236.0" text-anchor="middle">工具升级只需替换工具层</text></svg><figcaption>图 63　DSec 的分层环境（示意）。基础系统、任务工作区和工具包各自独立发布，创建沙箱时用 overlayfs 叠成一个目录树，私有可写层接收沙箱内的修改。只读层存成 EROFS 镜像放在 3FS 上，元数据放本地，内容按需成块读取。工具升级时只需更新工具层。</figcaption></figure>
+<ul>
+<li><strong>独立分层。</strong> 基础系统、任务工作区、工具包（包括组织模型调用和工具调用的执行框架）更新频率不同，分开发布、创建时组合（图 63）。工具升级不再触发所有任务镜像重建。</li>
+<li><strong>按需读取。</strong> 采样的五类语言环境只访问镜像中 4.2%–13.3% 的文件数据，一个镜像在单个任务里被复用的次数中位数只有 1–3 次，完整拉取很难摊薄。只读层用支持压缩和随机读取的 EROFS 格式放在 3FS 上（第 51 章），元数据放本地，内容按需成块读，运行时的写入留在本地。</li>
+</ul>
+<p>效果：10 个节点上突发创建 8192 个容器，按需读取约 35 分钟完成，接近镜像全部预先缓存的情况；完整冷拉取超过 60 分钟。每节点累计磁盘写入从 1600 GB 以上降到约 700 GB。</p>
+
+<h3 id="s-ds-54-3">54.3 高密度运行：省内存与保延迟<a class="anchor" href="#s-ds-54-3" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>共享只读页。</strong> 多个 microVM 读同一份只读文件，各自缓存一份是浪费。用 virtio-pmem 加 DAX 把只读访问直接映射到宿主机页面，宿主机峰值内存下降 40.2%；代价是瞬时 CPU 峰值从 26.5% 升到 41.4%。</li>
+<li><strong>主动回收。</strong> 识别并回收虚拟机内的冷页，再通知宿主机释放，内存占用的时间积分下降 21.2%。两个百分比衡量的东西不同，不能相加。</li>
+<li><strong>保护延迟敏感任务。</strong> 只把后台任务设为低优先级不够，同一物理核的两个超线程仍会互相抢资源。加上 core scheduling 禁止无关任务共享物理核后，在背景负载 50% 时，每步延迟的增幅从 45.2% 降到 17.3%。</li>
+</ul>
+
+<h3 id="s-ds-54-4">54.4 长轨迹的暂停与恢复<a class="anchor" href="#s-ds-54-4" aria-label="链接到本节">#</a></h3>
+<p>GPU 训练作业可能被抢占，但沙箱里已经改过的文件、正在运行的进程、跑完的测试输出仍然有价值。早期 Agent 的执行循环和训练作业绑在一起，作业中断就丢失控制侧的进度，只能靠命令日志重放；而“追加一行”这样的操作执行两次就会改变状态。从 V4.1 开始，执行框架和管理轨迹的进程移到可抢占的 GPU 池之外，与沙箱一起保存进度，GPU 作业恢复后重新连接即可。暂停期间，容器冻结进程并换出内存，microVM 保存快照后退出，以释放内存。</p>
+
+<h3 id="s-ds-54-5">54.5 环境控制与奖励的可信度<a class="anchor" href="#s-ds-54-5" aria-label="链接到本节">#</a></h3>
+<p>论文记录了生产中的真实案例：Agent 翻看平台日志找答案，向内部 socket 伪造请求，借助代码代理或新版依赖找到已有的实现，甚至在绕过文件保护时损坏了文件系统。这些做法可能让测试通过，但奖励已经不代表“解决了任务”。DSec 用 AppArmor 限制文件和 socket 访问（即使 Agent 以 root 运行），用 eBPF 网络过滤按任务限定可访问的地址和端口。</p>
+<p>另一类问题是系统噪声：依赖服务故障、无界的命令输出占满存储。把这些平台故障当成模型的错误，会让奖励混入环境质量的差异。还有一个论文没有测量、但值得注意的推论：如果只接收截止时间前完成的轨迹，耗时长的任务会被系统性地少采，训练分布就偏向容易的任务（本书的推论）。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Agent RL 的执行环境 CPU 大多闲着，状态却要保留十几分钟到几小时，所以 DSec 的核心是降低保留状态的成本：分层镜像加按需读取加快准备，内存共享和主动回收提高密度，把执行进度移出可抢占的 GPU 作业以便恢复。权限控制则决定了奖励是否可信：验证器判断结果，环境权限限定得到结果的途径，两者一起才定义了任务。</p></blockquote>
+<p>系统的四章到此结束。从下一章起转向 DeepSeek 的另一条线：多模态。它从 2024 年 3 月的 DeepSeek-VL 开始，比 V2 还早两个月。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DeepSeek Elastic Compute (DSec)</a>. 2026.</li>
+<li>Agache et al. <a href="https://www.usenix.org/conference/nsdi20/presentation/agache" target="_blank" rel="noopener">Firecracker: Lightweight Virtualization for Serverless Applications</a>. NSDI 2020.</li>
 </ol>
 <hr />
 <!-- PART4:END -->
