@@ -97,9 +97,13 @@ page = replaceBetween(
 // 2. Sidebar TOC, after the Part 3 list.
 // Short sidebar labels keep every TOC entry on one line; the full title is the tooltip.
 const TOC_SHORT = {
-  28: 'DeepSeek LLM', 29: 'DeepSeek-V2：MLA 与 MoE', 30: 'DeepSeek-V3（一）：模型', 31: 'DeepSeek-V3（二）：Infra',
-  32: 'DeepSeek-R1', 33: 'DeepSeek-V3.1 与 V3.2', 34: 'DeepSeek-V4：百万上下文', 35: 'DeepSeek-V4.1-Flash',
-  36: '论文 · MoE', 37: '论文 · 注意力与记忆', 38: '论文 · 数学推理与奖励',
+  28: 'DeepSeek LLM', 29: 'DeepSeek-V2：MLA 与 MoE', 30: 'DeepSeek-V3', 31: 'DeepSeek-R1',
+  32: 'DeepSeek-V3.1 与 V3.2', 33: 'DeepSeek-V4：百万上下文', 34: 'DeepSeek-V4.1-Flash',
+  35: 'DeepSeekMoE', 36: '无辅助损失均衡', 37: 'ESFT', 38: 'NSA', 39: 'mHC', 40: 'Engram',
+  41: 'Math-Shepherd', 42: 'DeepSeekMath 与 GRPO', 43: 'DeepSeek-GRM', 44: 'DeepSeekMath-V2',
+  45: 'DeepSeek-Prover', 46: 'Prover-V1.5', 47: 'Prover-V2', 48: 'DeepSeek-Coder', 49: 'Coder-V2', 50: 'CodeI/O',
+  51: 'Fire-Flyer AI-HPC', 52: 'DualPath', 53: 'DSpark', 54: 'DSec', 55: 'DeepSeek-VL', 56: 'Janus', 57: 'JanusFlow',
+  58: 'DeepSeek-VL2', 59: 'Janus-Pro', 60: 'DeepSeek-OCR', 61: 'DeepSeek-OCR 2', 27: 'DeepSeek 全景', 62: '总结',
 };
 const toc =
   `<li class="toc-part"><a href="#${PART_ID}" title="${PART_TITLE}">${PART_TOC}</a><ul>\n` +

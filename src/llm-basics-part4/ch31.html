@@ -1,130 +1,179 @@
-<h2 id="sec-ds-31">第 31 章 DeepSeek-V3（二）：Infra 与软硬件协同</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：V3 的训练为什么能在 2048 张 H800 上把 MoE 的通信几乎全部藏掉？FP8 训练在哪些地方保留了高精度，为什么？线上推理怎样部署？DeepSeek 事后在 ISCA 2025 论文中从硬件角度做了哪些反思？本章依据 V3 技术报告第 3 节、“Insights into DeepSeek-V3”论文和开源周的公开材料。通信、流水线并行、FP8 格式和大 EP 部署的一般原理见第 11、20、21、24 章，这里只讲 V3 具体怎么做、为什么这样做。</p>
+<h2 id="sec-ds-31">第 31 章 DeepSeek-R1：用强化学习激发推理</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：R1-Zero 的 RL 配方具体是什么，为什么选 GRPO 而不是 PPO？R1 的多阶段流程中，每个阶段让哪些能力升、哪些能力降？奖励模型为什么只在最后几百步使用？R1 的 RL 花了多少钱？蒸馏和直接 RL 对小模型哪个更有效？哪些尝试失败了？R1-Zero 和多阶段流程的基本概念见第 14.12、14.13 节，本章补充报告中的细节和证据。</p>
 </blockquote>
 
 <div class="table-wrap"><table>
-<thead><tr><th>材料</th><th>内容</th></tr></thead>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td class="nw">V3 技术报告第 3 节</td><td>集群、DualPipe、All-to-All kernel、省显存、FP8 训练、推理部署、硬件建议（arXiv 2412.19437）</td></tr>
-<tr><td class="nw">Insights into DeepSeek-V3</td><td>Zhao et al., ISCA 2025 工业论文（arXiv 2505.09343）。从硬件约束回看 V3 的模型设计，讨论多平面网络、低精度通信和对未来硬件的建议</td></tr>
-<tr><td class="nw">开源周（2025 年 2 月）</td><td>FlashMLA、DeepEP、DeepGEMM、DualPipe 与 EPLB、3FS，以及 V3/R1 推理系统概况（第 24.3 节已介绍）</td></tr>
+<tr><td class="nw">报告</td><td><a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>。v1 发布于 2025 年 1 月；2025 年 9 月以 “DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning” 为题发表于 Nature，arXiv v2（2026 年 1 月）与之对应，并补充了数十页附录。本章以 v2 为准</td></tr>
+<tr><td class="nw">模型</td><td>R1-Zero 和 R1 都从 DeepSeek-V3-Base 出发（671B 总参数，37B 激活）；另有 6 个蒸馏到 Qwen2.5 和 Llama 上的小模型（1.5B–70B）</td></tr>
+<tr><td class="nw">核心做法</td><td>不经 SFT，直接在 Base 上用 GRPO 和规则奖励做 RL（R1-Zero）；冷启动 SFT、推理 RL、拒绝采样 SFT、全场景 RL 四个阶段（R1）</td></tr>
+<tr><td class="nw">成本</td><td>R1-Zero 101K、SFT 数据构造 5K、R1 41K H800 GPU 小时，合计 147K，约 29.4 万美元（不含 V3-Base）</td></tr>
 </tbody>
 </table></div>
+<p>第 30 章的 V3 后训练已经在用内部 R1 生成的推理数据。本章讲 R1 本身：从同一个 V3-Base 出发，先不做任何 SFT，只用规则奖励和 GRPO 做大规模 RL（R1-Zero），再用多阶段流程修补可读性。</p>
+<p>两个版本的数字有出入。v1 报告 R1-Zero 的 AIME 2024 pass@1 为 71.0%，第 14.12 节引用的就是这个数；v2 改为 77.9%，并说明生成长度上限在训练中途从 32K 提高到 64K（见 31.1 节）。两个版本的 R1 最终结果基本相同（AIME 79.8%）。</p>
 
-<h3 id="s-ds-31-1">31.1 集群与并行布局</h3>
-<p>V3 在 2048 张 H800 上训练。每个节点 8 张卡，节点内用 NVLink 和 NVSwitch 互联，节点间用 InfiniBand（IB）。H800 是 H100 面向中国市场的版本，计算能力相同，但 NVLink 带宽被削减；报告给出的实测带宽是 NVLink 约 160 GB/s，IB 约 50 GB/s，相差约 3.2 倍。</p>
-<p>训练采用 16 路流水线并行（PP）、跨 8 个节点的 64 路专家并行（EP）和 ZeRO-1 数据并行，<strong>完全不用张量并行（TP）</strong>。TP 的通信在每一层的前向和反向中都要做，对带宽受限的 H800 代价很高（TP 的一般讨论见第 21.4 节）。不用 TP 的前提是每张卡放得下自己那部分模型和激活，31.4 节介绍 V3 为此做的省显存措施。</p>
-<p>这样布局后，主要难题是 EP 的跨节点 All-to-All。报告估计，按朴素的做法，跨节点专家并行的计算和通信时间之比约为 1:1，即 GPU 有近一半时间在等通信。下面两节是 V3 的两项对策：调度上用 DualPipe 把通信藏进计算，路由和 kernel 上压缩 IB 的流量。</p>
-
-<h3 id="s-ds-31-2">31.2 DualPipe：把通信藏进计算</h3>
-<p><strong>做法。</strong> 把每个 chunk（流水线中一个阶段对一个 micro-batch 的计算）拆成四个部分：注意力、All-to-All 分发（dispatch）、MLP、All-to-All 汇总（combine）。反向 chunk 的注意力和 MLP 再像零气泡调度（ZB1P）那样拆成“对输入求梯度”和“对权重求梯度”两部分。然后把<strong>一对</strong>前向 chunk 和反向 chunk 的各部分交错排列：前向在做注意力或 MLP 计算时，反向在做 All-to-All 或 PP 通信，反之亦然。报告还手工调整了分给通信和计算的 SM 比例，使 All-to-All 和 PP 通信都能被完全藏住。</p>
-<p>在调度层面，DualPipe 从流水线的两端同时送入 micro-batch（双向流水），这样稳定阶段的每张卡上总有一个前向 chunk 和一个反向 chunk 可以配对重叠。</p>
-<p><strong>气泡与显存。</strong> 报告的表 2 对比了三种调度（$F$、$B$、$W$ 分别是前向、完整反向、仅权重梯度的时间，$F\&amp;B$ 是重叠执行的一对前向和反向的时间）：</p>
+<h3 id="s-ds-31-1">31.1 R1-Zero 的 RL 配方</h3>
+<p><strong>奖励。</strong> 只有两项规则奖励，权重相同：准确率奖励（数学答案放在指定格式中与标准答案比对，代码题用编译器跑测试用例）和格式奖励（思考过程必须放在 <code>&lt;think&gt;</code> 和 <code>&lt;/think&gt;</code> 之间）。报告明确不用任何神经网络奖励模型，无论结果奖励还是过程奖励，理由有二：大规模 RL 中神经奖励模型容易被钻空子（reward hacking）；重新训练奖励模型需要大量算力，也让流程更复杂。</p>
+<p><strong>超参数。</strong></p>
 <div class="table-wrap"><table>
-<thead><tr><th>调度</th><th>气泡</th><th>每卡参数</th><th>每卡激活</th></tr></thead>
+<thead><tr><th>项目</th><th>R1-Zero 的设置</th></tr></thead>
 <tbody>
-<tr><td>1F1B</td><td>$(PP-1)(F+B)$</td><td>1×</td><td>$PP$ 份</td></tr>
-<tr><td>ZB1P</td><td>$(PP-1)(F+B-2W)$</td><td>1×</td><td>$PP$ 份</td></tr>
-<tr><td>DualPipe</td><td>$(PP/2-1)(F\&amp;B+B-3W)$</td><td>2×</td><td>$PP+1$ 份</td></tr>
+<tr><td class="nw">学习率 / KL 系数</td><td>$3\times10^{-6}$ / 0.001；参考模型每 400 步换成最新的策略模型</td></tr>
+<tr><td class="nw">采样</td><td>温度 1；每题 16 个回答；最大长度 32768 token，第 8.2K 步之后提高到 65536</td></tr>
+<tr><td class="nw">batch</td><td>每步 32 道题，即 512 个回答</td></tr>
+<tr><td class="nw">rollout 与更新</td><td>每次 rollout 生成 8192 个回答，随机分成 16 个 mini-batch，每个只训练一遍（单个内层 epoch）</td></tr>
+<tr><td class="nw">训练长度</td><td>共 10400 步，约 1.6 个 epoch</td></tr>
 </tbody>
 </table></div>
-<p><strong>算例（本书估算）。</strong> 取 $PP=16$，按常见的比例设 $F=1$、$B=2$、$W=1$，并假设重叠后的一对 chunk 耗时 $F\&amp;B\approx F+B=3$（计算本身没有变快，只是通信被藏住了）。那么 1F1B 的气泡是 $15\times3=45$，ZB1P 是 $15\times1=15$，DualPipe 是 $7\times(3+2-3)=14$。可见在计算量相同的假设下，DualPipe 的气泡与 ZB1P 相当；它真正的收益在于把每层两次 All-to-All 和 PP 通信放进了计算的时间里。如果不重叠，这部分通信按 1:1 的比例估算，几乎要让训练时间翻倍。</p>
-<p><strong>代价。</strong> DualPipe 要求每张卡保存两份模型参数（两个方向各一份）。报告说明，由于 EP 很大，每张卡上的参数本来就不多，这份代价并不显著。另外它只要求流水线阶段数和 micro-batch 数能被 2 整除，比 Chimera（Li and Hoefler, 2021）的限制宽松；气泡和激活显存都不随 micro-batch 数增加。代码在开源周发布（DeepSeek-AI, 2025a）。</p>
+<p><strong>算例：一次 rollout 喂多少步。</strong> $8192 / 16 = 512$，正好是一步的 batch，所以一次 rollout 支撑 16 次参数更新。第 1 个 mini-batch 是严格的 on-policy，之后每更新一次，策略就离生成数据时的策略远一点，到第 16 个 mini-batch 时数据已经“旧”了 15 步。GRPO 目标中的重要性比率 $\pi_\theta/\pi_{\theta_{old}}$ 和裁剪就是用来修正和约束这种偏离的（第 14.10 节）。值得注意的是，报告给出第一阶段 RL 的裁剪参数 $\varepsilon=10$，比常见的 0.2 大得多，相当于很少真正裁剪；报告只说明“裁剪参数很关键：太小会截断大量 token 的梯度、损害效果，太大会让训练不稳定”。</p>
+<p><strong>结果。</strong> AIME 2024 的 pass@1 从训练开始时的 15.6% 提高到 77.9%，16 次采样做多数投票（cons@16）后为 86.7%，超过人类参赛者的平均水平。平均回答长度在训练中持续增长；生成上限在第 8.2K 步放宽时，准确率和长度都出现了明显的跳升。报告没有分析原因；一种合理的解释是上限本身在约束模型：当正确的推理需要更长的思考时，太短的上限会把这些回答截断，从而判为错误。模型中途停下来用 “wait” 重新检查的现象，报告称之为 “aha moment”；对这一现象的不同解读见第 14.12 节。</p>
 
-<h3 id="s-ds-31-3">31.3 跨节点 All-to-All 与节点受限路由</h3>
-<p><strong>问题。</strong> V3 的 256 个路由专家分布在 8 个节点、64 张卡上，每个节点 32 个。如果一个 token 的 8 个目标专家恰好落在 8 个不同节点上，它要经 IB 发送 8 次。IB 带宽只有 NVLink 的约 1/3，是整个链路的瓶颈。</p>
-<p><strong>做法：两跳转发。</strong> 一个 token 经 IB 只发给每个目标节点上与源 GPU 编号相同的那张卡，到达后再经 NVLink 立即转发给持有目标专家的卡（图 39）。这样 IB 流量只取决于目标节点的个数 $M$，而不是专家的个数。V3 再在路由上做约束：每个 token 最多发往 4 个节点（节点受限路由，第 3.2 节），选节点的依据是：每个节点上亲和度最高的 $K_r/M$ 个专家的分数之和（$K_r=8$、$M=4$ 时即每节点前 2 名之和），取和最大的 4 个节点，再在这些节点内选 top-8。</p>
-<figure class="viz"><!-- FIG:ch31-dispatch --><figcaption>图 39　节点受限路由下一个 token 的分发路径（示意）。源节点 A 的 G3 只向目标节点 B、C 的 G3 各发一次（IB），到达后由 NVLink 转发给持有目标专家的卡。DeepSeek 的 DeepEP 实现了这种两跳分发，以及对应的反向汇总。</figcaption></figure>
-<p><strong>算例。</strong> 报告的推算是：IB 与 NVLink 的带宽比约 1:3.2，所以 IB 每送达一个节点所花的时间里，NVLink 可以在节点内转发约 3.2 份。一个 token 平均可以在每个节点选 3.2 个专家而不增加额外开销；4 个节点合计约 13 个专家。也就是说，V3 实际只激活 8 个路由专家，通信预算却能支撑到 13 个。Insights 论文给出的更细的口径是 NVLink 200 GB/s（实测约 160）、IB 50 GB/s（考虑小消息和延迟，按 40 GB/s 算），两者约为 4:1。</p>
-<p><strong>kernel。</strong> 通信 kernel 与 MoE 门控算法、集群拓扑联合设计。报告用 warp specialization 把 20 个 SM 划为 10 个通信通道：分发时，IB 发送、IB 到 NVLink 的转发、NVLink 接收由不同的 warp 负责，各自的 warp 数随负载动态调整；汇总时方向相反，转发途中顺带做累加。kernel 用了定制的 PTX 指令并自动调节传输块大小，以减少对 L2 cache 和其他 SM 上计算 kernel 的干扰。H800 共有 132 个 SM，通信占用其中 20 个。这些 kernel 后来开源为 DeepEP（第 20.4、24.3 节）。</p>
-
-<h3 id="s-ds-31-4">31.4 不用张量并行：几项省显存的做法</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>做法</th><th>内容</th><th>代价</th></tr></thead>
-<tbody>
-<tr><td class="nw">重计算 RMSNorm 和 MLA 上投影</td><td>反向时重新计算这些算子的输出，不保存激活</td><td>少量额外计算</td></tr>
-<tr><td class="nw">EMA 放在 CPU</td><td>参数的指数滑动平均用来提前估计学习率衰减后的效果；存在 CPU 内存，每步训练后异步更新</td><td>报告称没有额外的显存和时间开销</td></tr>
-<tr><td class="nw">MTP 与主模型物理共享嵌入和输出头</td><td>DualPipe 把最浅的层（含嵌入）和最深的层（含输出头）放在同一个 PP rank 上，MTP 模块与主模型共享的嵌入和输出头在物理上就是同一份参数和梯度</td><td>依赖 DualPipe 的放置方式</td></tr>
-<tr><td class="nw">低精度存储</td><td>激活以 FP8 缓存，AdamW 的一阶和二阶矩用 BF16（31.5 节）</td><td>需要验证不影响精度</td></tr>
-</tbody>
-</table></div>
-
-<h3 id="s-ds-31-5">31.5 FP8 混合精度训练</h3>
-<p>此前公开的 FP8 训练实践大多停留在较小规模，V3 是少数公开了完整方案的超大规模模型。FP8 的格式与按小块缩放的原理见第 11 章，DeepGEMM 的实现见第 17.5 节。这一节关注 V3 在哪里保留高精度、为什么。</p>
-<p><strong>总体框架。</strong> 线性层的三个矩阵乘（前向 Fprop、对激活求梯度的 Dgrad、对权重求梯度的 Wgrad）都用 FP8 计算，输出 BF16 或 FP32。理论上这让计算速度比 BF16 快一倍，Wgrad 用 FP8 也让激活可以直接以 FP8 缓存。以下部分保留 BF16 或 FP32：嵌入层、输出头、MoE 门控、归一化算子、注意力算子；主权重、权重梯度和优化器状态也保持较高精度，并通过 ZeRO 分摊到各个数据并行 rank。</p>
-<p><strong>细粒度量化。</strong> 激活按 1×128 的小块（每个 token 每 128 个通道）缩放，权重按 128×128 的块缩放，缩放因子在每次计算时根据该块的最大绝对值在线求得，而不是沿用前几步的历史最大值（延迟量化）。因为每块有自己的缩放因子，相当于组内共享了指数位，V3 因此在所有张量上都用精度更高的 E4M3，而不是像此前的做法那样在反向用 E5M2。</p>
-<p><strong>提高累加精度。</strong> 报告发现，H800 Tensor Core 上 FP8 矩阵乘的累加只保留约 14 位：先按最大指数对齐 32 个乘积，只用每个乘积最高的 14 位相加，超出的位截断。对两个随机矩阵、内积维度 $K=4096$ 的测试中，最大相对误差接近 2%。V3 的办法是每累加 $N_C=128$ 个元素（4 条 WGMMA 指令），就把部分和搬到 CUDA Core 上的 FP32 寄存器中累加，同时在这里乘上该段的缩放因子完成反量化。H800 上通常有两个 warpgroup 同时执行，一个在搬运累加时另一个继续做矩阵乘，所以 Tensor Core 的利用率基本不受影响。报告称 128 是能显著改善精度又不引入明显开销的最小间隔。</p>
-<p><strong>低精度存储与通信。</strong></p>
+<h3 id="s-ds-31-2">31.2 为什么是 GRPO 而不是 PPO</h3>
+<p>GRPO 最早由 DeepSeekMath 提出（第 42 章）。R1 的附录专门比较了它与 PPO，给出三点理由：</p>
 <ul>
-<li>AdamW 的一阶、二阶矩用 BF16 存储，报告称没有观察到性能下降；主权重和用于梯度累积的梯度仍是 FP32。</li>
-<li>注意力之后那个线性层的输入，反向时还要给注意力算子用，对精度敏感，所以用定制的 E5M6 格式缓存。它在反向中要从 1×128 的分块转成 128×1，为避免再次引入量化误差，缩放因子都取 2 的整数次幂。</li>
-<li>MoE 中 SwiGLU 的输入以 FP8 缓存，反向时重新计算 SwiGLU 的输出。</li>
-<li>MoE 上投影之前的激活先量化成 FP8 再分发，这正好与上投影的 FP8 前向配合，分发的通信量比 BF16 减半；下投影之前的激活梯度也同样处理。前向和反向的汇总（combine）仍用 BF16。</li>
+<li><strong>价值模型难训。</strong> PPO 的优势估计（GAE）依赖一个与策略模型同样大小的价值模型，显存和计算都翻倍。更根本的是，价值模型要根据已经生成的前缀预测最终奖励；长思维链中模型会反思、推翻前面的内容，从部分回答预测最终对错几乎不可能。GRPO 直接用同一道题 16 个回答的奖励做组内标准化，得到优势 $A_i=(r_i-\mathrm{mean})/\mathrm{std}$。</li>
+<li><strong>KL 放的位置。</strong> PPO 通常把每个 token 的 KL 惩罚作为稠密奖励加在每一步上，累计的 KL 会随回答变长而增大，相当于隐式惩罚长度，阻碍思维链变长。GRPO 把 KL 的无偏估计直接加在损失上（第 14.11 节）。训练几千步后策略会远离初始的参考模型，所以 R1 每 400 步更新一次参考模型。</li>
+<li><strong>对超参数不敏感。</strong> 在 DeepSeek-Coder-V2-Lite（16B MoE，2.4B 激活）上做 MATH 任务：PPO 用多数开源实现默认的 GAE $\lambda=0.95$ 时明显不如 GRPO；调到 $\lambda=1.0$ 后接近 GRPO。报告的结论是 PPO 调好了也能做到，但要额外花算力调参，并多训练一个价值模型。</li>
 </ul>
-<p><strong>证据与边界。</strong> 报告在与 V2-Lite 和 V2 规模相近的两个模型上各训练约 1T token，FP8 与 BF16 的相对 loss 误差始终低于 0.25%。附录还记录了一个失败的尝试：为了省去反向中的分块转置，把与 Dgrad 相关的所有张量都按 128×128 的块量化，结果约 16B 的 MoE 模型在训练约 300B token 后发散。报告推测原因是激活梯度沿层链式反传，对精度特别敏感；这也是激活坚持用 1×128 小块、反向时付出转置代价的原因。</p>
 
-<blockquote class="key"><p>V3 的 FP8 训练不是简单地“把 BF16 换成 FP8”：计算密集的矩阵乘用 FP8，对精度敏感的算子、主权重和梯度累积保持高精度，量化的粒度、缩放因子的取法和累加的位置都针对 H800 的具体缺陷做了调整。报告最后把这些工程上的补救写成了对硬件的建议（31.8 节）。</p></blockquote>
-
-<h3 id="s-ds-31-6">31.6 推理部署</h3>
-<p>V3 报告给出的是上线初期的部署方案，采用 prefill 与 decode 分离（PD 分离的一般原理见第 24.2 节）：</p>
+<h3 id="s-ds-31-3">31.3 R1 的多阶段流程：每个阶段的得失</h3>
+<p>R1 的流程如图 40，各阶段的数据和监督信号见第 14.13 节的表。报告的表 3 给出了每个中间检查点的结果，从中可以看出每个阶段的作用：</p>
+<figure class="viz"><!-- FIG:ch31-pipeline --><figcaption>图 40　DeepSeek-R1 的训练流程（据报告图 2 重绘）。三条线都从 V3-Base 出发：R1-Zero 直接做 RL；冷启动 SFT 和推理 RL 得到 Dev2；Dev2 拒绝采样出的推理数据与 V3 的非推理数据一起，从 V3-Base 重新 SFT 得到 Dev3，再经全场景 RL 得到 R1。方框中为 AIME 2024 pass@1（%）。</figcaption></figure>
 <div class="table-wrap"><table>
-<thead><tr><th>项目</th><th>Prefill</th><th>Decode</th></tr></thead>
+<thead><tr><th>评测</th><th>R1-Zero</th><th>Dev1（冷启动后）</th><th>Dev2（推理 RL 后）</th><th>Dev3（再 SFT 后）</th><th>R1</th></tr></thead>
 <tbody>
-<tr><td class="nw">最小部署单元</td><td>4 个节点，32 张卡</td><td>40 个节点，320 张卡</td></tr>
-<tr><td class="nw">注意力部分</td><td>TP4 + 序列并行，DP8</td><td>TP4 + 序列并行，DP80</td></tr>
-<tr><td class="nw">MoE 部分</td><td>EP32；每卡 8 个原有专家 + 1 个冗余专家，共 32 个冗余专家</td><td>EP320；每卡 1 个专家，其中 64 张卡放冗余专家和共享专家</td></tr>
-<tr><td class="nw">All-to-All</td><td>与训练相同：先 IB 跨节点，再 NVLink 转发</td><td>IB 点对点直接传输，并用 IBGDA 降低延迟</td></tr>
-<tr><td class="nw">重叠</td><td>两个计算量相近的 micro-batch 交替，一个的注意力和 MoE 与另一个的分发和汇总重叠</td><td>报告时仍在探索；decode 中注意力占时更多，计划让一个 micro-batch 的注意力与另一个的分发 + MoE + 汇总重叠</td></tr>
+<tr><td>AIME 2024</td><td>77.9</td><td>59.0</td><td>74.0</td><td>78.1</td><td>79.8</td></tr>
+<tr><td>CNMO 2024</td><td>88.1</td><td>58.0</td><td>73.9</td><td>77.3</td><td>78.8</td></tr>
+<tr><td>GPQA Diamond</td><td>75.8</td><td>66.1</td><td>70.7</td><td>71.2</td><td>71.5</td></tr>
+<tr><td>Codeforces（rating）</td><td>1444</td><td>1534</td><td>1687</td><td>1746</td><td>2029</td></tr>
+<tr><td>Aider-Polyglot</td><td>12.2</td><td>6.7</td><td>25.6</td><td>44.8</td><td>53.3</td></tr>
+<tr><td>IF-Eval</td><td>46.6</td><td>71.7</td><td>72.0</td><td>78.1</td><td>83.3</td></tr>
+<tr><td>AlpacaEval 2.0（LC）</td><td>24.7</td><td>50.1</td><td>55.8</td><td>62.1</td><td>87.6</td></tr>
+<tr><td>ArenaHard</td><td>53.6</td><td>77.0</td><td>73.2</td><td>75.6</td><td>92.3</td></tr>
 </tbody>
 </table></div>
-<p>decode 时把共享专家当作一个总被选中的路由专家，于是每个 token 选 9 个专家。320 张卡恰好是 256 个路由专家各占一张卡，再加 64 张卡放冗余专家和共享专家。冗余专家的集合按线上统计的负载定期（例如每 10 分钟）更新。报告还提到正在探索动态冗余：每张卡放更多专家（如 16 个），每步只激活其中 9 个，每层 All-to-All 之前在线求出全局最优的路由方案。</p>
-<p>两个月后，开源周公开的推理系统已经改为 decode 单元 18 个节点、每卡 2 个路由专家加 1 个共享专家（第 24.3 节）。同一份材料给出了 24 小时的运营数据：V3 和 R1 的推理服务平均占用 226.75 个节点（峰值 278 个），按每张 H800 每小时 2 美元计，日成本 $226.75\times8\times24\times2=87072$ 美元；全部 token 若按 R1 的价格计费，理论成本利润率为 545%，实际收入明显更低（DeepSeek-AI, 2025b）。服务白天用满全部节点，夜间负载低时把节点让给研究和训练。</p>
+<ul>
+<li><strong>冷启动 SFT 换来可读性，代价是推理。</strong> Dev1 的指令遵循（IF-Eval）从 46.6 升到 71.7，但 AIME 从 77.9 跌到 59.0，CNMO 从 88.1 跌到 58.0。报告归因于冷启动数据量太少（数千条）。冷启动数据由 R1-Zero 的输出筛选而来，再由人工改写成第一人称、先理解题意再推理和验证的风格，另用一个模型按人工示例批量改写，最后再经人工核验。报告也直言这一步主要出于产品考虑：用户觉得第一人称的思考过程更直观，但这种风格是工程上设计出来的，不代表模型具有类人的智能。</li>
+<li><strong>推理 RL 把推理能力拿回来。</strong> Dev2 的 AIME 回到 74.0，代码和 STEM 都明显提升，但 AlpacaEval 等偏好类评测几乎不动：面向推理的 RL 对通用能力的帮助有限。</li>
+<li><strong>再 SFT 补上通用能力。</strong> Dev3 加入约 20 万条非推理数据和代码工程数据，Aider-Polyglot 从 25.6 升到 44.8。</li>
+<li><strong>全场景 RL 主要提升偏好。</strong> 最后一步中数学和代码只小幅上升，AlpacaEval 从 62.1 升到 87.6，ArenaHard 从 75.6 升到 92.3。</li>
+</ul>
+<p>还有一点表中看得很清楚：R1 在 GPQA（71.5 对 75.8）和 CNMO（78.8 对 88.1）上始终没有回到 R1-Zero 的水平。可读性、语言一致性和通用能力不是免费的，R1 用一部分纯推理能力换来了它们。</p>
+<p><strong>语言一致性奖励。</strong> 奖励值等于思维链中目标语言词语所占的比例，直接加到最终奖励上。报告在 R1-Distill-Qwen-7B 上做了消融：不加这项奖励，语言一致性随训练逐渐变差；加上后保持稳定，数学成绩基本不变，代码略有下降。</p>
 
-<h3 id="s-ds-31-7">31.7 事后的反思：Insights into DeepSeek-V3</h3>
-<p>2025 年 5 月，DeepSeek 在 ISCA 2025 发表工业论文，从“硬件约束如何塑造了模型”的角度回看 V3（Zhao et al., 2025）。论文的主线是三个问题：显存效率、性价比、推理速度。下面挑出有算例可验证的几处。</p>
-<p><strong>KV cache。</strong> 论文对比了每个 token 的 KV cache（BF16）：V3 为 70.272 KB，Qwen-2.5 72B 为 327.680 KB（4.66×），LLaMA-3.1 405B 为 516.096 KB（7.28×）。V3 的数字可以直接算出：61 层，每层缓存 512 维压缩向量加 64 维 $\mathbf k^R$，$61\times576\times2=70272$ 字节（第 29.3 节对 V2 做过同样的计算）。</p>
-<p><strong>训练计算量。</strong> 论文给出序列长度 4096 时每个 token 的训练计算量：V2 为 155 GFLOPs，V3 为 250 GFLOPs，稠密的 Qwen-72B 为 394 GFLOPs，LLaMA-405B 为 2448 GFLOPs。用 $6N$ 估算 V3 得 $6\times37\text B=222$ GFLOPs；剩下的约 30 GFLOPs 来自注意力（本书估算：128 个头，$\mathbf q\mathbf k^\top$ 每头 192 维，乘 $\mathbf v$ 每头 128 维，因果掩码下平均每个 token 看 2048 个位置，前向每层约 $2\times128\times(192+128)\times2048\approx1.7\times10^8$ FLOPs，61 层、前向加反向共 3 倍，约 31 GFLOPs）。</p>
-<p><strong>推理速度的上限。</strong> 论文的推算是一个只受通信限制的理想情形：每张卡只放一个专家、一次处理 32 个 token；分发用 FP8（1 字节），汇总用 BF16（2 字节），隐藏维度约 7K，每个 token 发往 8 个路由专家和 1 个共享专家。在 400 Gbps IB（50 GB/s）上，一层的两次 All-to-All 耗时</p>
-$$\frac{(1+2)\times32\times9\times7000\ \text{B}}{50\ \text{GB/s}} = 120.96\ \mu\text s$$
-<p>采用双 micro-batch 重叠，假设计算完全被通信掩盖，每层约 $2\times120.96=241.92\ \mu$s，61 层合计 14.76 ms，即每个 token 的输出间隔（TPOT）下限约 14.76 ms，最多约 67 token/s。换成 GB200 NVL72（单向 900 GB/s），同样的公式给出每次 6.72 μs，上限约 0.82 ms、1200 token/s。论文强调这只是理论值，没有计入小 batch 下 GPU 效率的下降；它要说明的是，大 EP 的 MoE 推理速度上限由互联带宽决定。论文还给出线上 MTP 的第二个 token 接受率为 80%–90%，与 V3 报告的 85%–90% 略有不同。</p>
-<p><strong>多平面胖树网络。</strong> V3 的训练集群用的是多平面的两层胖树（MPFT）：每个节点 8 张卡、8 块 IB 网卡，每对“卡–网卡”接入一个独立的网络平面；另有一块 400 Gbps 的以太网 RoCE 网卡接存储网络（3FS）。用 64 口的 400G IB 交换机，两层胖树每个平面最多接 $64\times64/2=2048$ 个端点，8 个平面共 16384 张卡，论文给出的理论上限正是这个数；由于政策和监管限制，实际只部署了两千多张卡。论文认为它比三层胖树便宜、延迟低，并且平面之间流量隔离，一个平面拥塞不影响其他平面。理想情况下一块网卡应有多个物理端口分别接入不同平面、对上层呈现为一个逻辑接口，这需要网卡支持乱序到达的数据包，ConnectX-7 还做不到。</p>
-<p><strong>LogFMT。</strong> 论文还试验了一种对数格式：在每个 1×128 的块内对绝对值取对数，在块内的最小值和最大值之间均匀编码。在约 7B 的稠密模型上模拟 MoE 的汇总阶段，8 位的 LogFMT 优于 E4M3 和 E5M2，10 位时与 BF16 相当。但后续计算还要转回 BF16 或 FP8 才能用 Tensor Core；GPU 做 log/exp 的吞吐不足、编解码的寄存器压力大，与 All-to-All 融合后开销达 50%–100%，所以最终没有采用，转而建议硬件原生支持压缩和解压。</p>
-
-<h3 id="s-ds-31-8">31.8 对硬件的建议</h3>
-<p>V3 报告用了两页篇幅向硬件厂商提出建议，Insights 论文又做了扩展。它们几乎都对应着上文中的某项软件补救：</p>
+<h3 id="s-ds-31-4">31.4 奖励模型与奖励被钻空子</h3>
+<p>第二阶段 RL 的奖励是三项之和：推理数据用规则奖励，通用数据用奖励模型加格式奖励，再加语言一致性奖励。两个奖励模型的构造如下：</p>
 <div class="table-wrap"><table>
-<thead><tr><th>V3 中的软件补救</th><th>建议的硬件支持</th></tr></thead>
+<thead><tr><th>奖励模型</th><th>数据</th><th>训练方式</th></tr></thead>
 <tbody>
-<tr><td>132 个 SM 中拿出 20 个做通信转发、搬运和归约，Tensor Core 闲置</td><td>把这些通信任务卸载到专门的协处理器（类似 NVIDIA SHARP）；从计算单元的角度统一 IB（scale-out）和 NVLink（scale-up），用简单的读、写、多播、归约原语访问整个统一的互联域</td></tr>
-<tr><td>每 128 个元素把部分和搬到 CUDA Core 做 FP32 累加</td><td>Tensor Core 内部提高 FP8 累加精度</td></tr>
-<tr><td>在 CUDA Core 上乘每块的缩放因子</td><td>Tensor Core 原生支持分块缩放的矩阵乘</td></tr>
-<tr><td>BF16 激活读出 HBM、量化成 FP8、写回、再读出做矩阵乘</td><td>把 FP8 转换与 TMA 的数据搬运融合，搬运途中完成量化；或在 HBM 附近做计算，读出时直接转成 FP8</td></tr>
-<tr><td>反向时把 1×128 的块读出、反量化、转置、重新量化成 128×1 再写回</td><td>支持矩阵乘之前直接从共享内存按转置读取</td></tr>
+<tr><td class="nw">有用性</td><td>66000 对偏好数据。用 Arena-Hard 的提示格式让 V3 比较两个回答，每对评 4 次、随机交换 A/B 位置以消除位置偏差，取平均；只保留分差大于 1 的对，并让整个数据集中被选和被拒回答的长度相当，以消除长度偏差</td><td>成对比较；只评最后的总结部分，不评思考过程</td></tr>
+<tr><td class="nw">安全性</td><td>106000 条提示及模型回答，按安全准则标注“安全 / 不安全”</td><td>逐条打分；评估整个回答，包括思考过程</td></tr>
 </tbody>
 </table></div>
-<p>报告也指出，按小块缩放与微缩放格式（microscaling，Rouhani et al., 2023）的思路一致，而 NVIDIA 的 Blackwell 已宣布在 Tensor Core 中支持更细粒度的微缩放格式。这一张表大致可以看作 DeepSeek 后来的 Infra 工作（第 41 章）和 V4 训练选择的背景。</p>
+<p>两个奖励模型的架构与 R1 相同，加一个输出标量的奖励头；batch 256，学习率 $6\times10^{-6}$，训练 1 个 epoch。</p>
+<p><strong>只在最后 400 步使用。</strong> 第二阶段共 1700 步，采样温度降为 0.7（温度高时生成会不连贯）。通用指令数据和基于偏好的奖励只在最后 400 步加入。报告观察到，用有用性奖励模型训练更多步时，奖励分数持续上升，而需要复杂推理的任务上的表现却下降了，这就是奖励被钻空子。这与 R1-Zero 不用神经奖励模型是同一个判断：可验证的奖励可以放心地大规模优化，模型给的奖励只能少量使用。</p>
 
-<h3 id="s-ds-31-9">31.9 小结</h3>
-<blockquote class="key"><p><strong>小结</strong></p>
-<p>V3 的 Infra 围绕一个约束展开：H800 的跨节点带宽有限，而细粒度 MoE 需要大量跨节点通信。V3 从三个层面应对：模型上用节点受限路由限制 IB 流量；调度上用 DualPipe 让一对前向和反向互相掩盖通信；数值上用 FP8 同时减少计算、显存和分发的通信量，并在精度敏感处保留高精度。省下的显存让训练可以完全不用张量并行。第 30.6 节估算的“每单位计算量的成本约为 V2 的 0.59 倍”，主要就来自这些工作。</p></blockquote>
+<blockquote class="key"><p>R1 的奖励设计有一条清楚的界线：能用规则验证的任务，大规模做 RL；不能验证的任务，靠 SFT 数据加几百步奖励模型 RL 点到为止。报告把“为不可验证的任务找到可靠的奖励”列为纯 RL 方法尚未解决的问题。DeepSeek 后来的生成式奖励模型研究（第 43 章）正是针对这一点。</p></blockquote>
+
+<h3 id="s-ds-31-5">31.5 RL 基础设施与成本</h3>
+<p>RL 框架分为四个模块，每个模块用完后把模型从显存卸载到内存或磁盘，为下一个模块腾出显存：</p>
 <div class="table-wrap"><table>
-<thead><tr><th>V3 的做法</th><th>后来的去向</th></tr></thead>
+<thead><tr><th>模块</th><th>做什么</th><th>关键优化</th></tr></thead>
 <tbody>
-<tr><td>DeepEP、DeepGEMM、DualPipe、EPLB、3FS</td><td>开源周发布，被 vLLM、SGLang 等推理框架采用（第 24.3、25 章）</td></tr>
-<tr><td>按小块缩放的 FP8 训练</td><td>V4 继续以 FP8 为主，并在后训练中对路由专家等部分做 FP4（MXFP4）量化感知训练（第 34 章）</td></tr>
-<tr><td>大 EP + PD 分离的推理部署</td><td>V3.2 和 V4 的推理成本优化都在此基础上展开（第 33、34 章）</td></tr>
-<tr><td>Fire-Flyer 集群与 3FS</td><td>上一代集群的软硬件协同设计见第 41 章</td></tr>
+<tr><td class="nw">Rollout</td><td>用 vLLM 加载策略模型，对每道题采样多个回答</td><td>跨节点专家并行；热门专家的冗余副本；用 MTP 做自投机解码，缩短最长样本的完成时间</td></tr>
+<tr><td class="nw">Inference</td><td>加载奖励模型和参考模型做前向，得到模型奖励和 KL 所需的概率</td><td>—</td></tr>
+<tr><td class="nw">规则奖励</td><td>代码执行、答案匹配、格式检查等，统一接口</td><td>不占显存但耗时，异步执行，与前两个模块重叠</td></tr>
+<tr><td class="nw">Training</td><td>计算损失、更新参数，支持 PPO、GRPO、DPO 等</td><td>按长度排序后用 Best-Fit 打包，减少 padding 并均衡各卡负载；沿用 DualPipe</td></tr>
 </tbody>
 </table></div>
+<p>MTP 在这里的作用值得一提：RL 一步的时间由最长的那个回答决定，自投机解码让长尾样本更快结束（MTP 见第 30.3 节，同步 RL 等待长样本的问题见第 26.4 节）。</p>
+<p><strong>成本。</strong> 报告的表 7（按每 GPU 小时 2 美元）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>R1-Zero</th><th>SFT 数据构造</th><th>R1</th><th>合计</th></tr></thead>
+<tbody>
+<tr><td>H800 GPU 小时</td><td>101K</td><td>5K</td><td>41K</td><td>147K</td></tr>
+<tr><td>美元</td><td>20.2 万</td><td>1 万</td><td>8.2 万</td><td>29.4 万</td></tr>
+</tbody>
+</table></div>
+<p>R1-Zero 用 512 张 H800 训练约 198 小时，$512\times198\approx101$K GPU 小时；R1 用同样的卡训练约 80 小时（报告正文写“约 4 天，即约 80 小时”）。与第 30.9 节 V3 的 2788K GPU 小时相比，R1 的全部 RL 只占约 5%（本书估算）。和 V3 的成本一样，这里不含前期实验：报告提到先在 A100 上用约 30B 的模型做了验证，才放大到 660B 规模。</p>
+
+<h3 id="s-ds-31-6">31.6 蒸馏：小模型该蒸馏还是自己做 RL</h3>
+<p><strong>数据。</strong> 蒸馏和 Dev3 的 SFT 用的是同一批约 80 万条数据（报告表 5）：数学 395285 条，代码 211129 条，STEM 10124 条，逻辑 10395 条，通用 177812 条，平均每条 5355 token，几乎都是单轮对话。按此估算，一个 epoch 约 $8\times10^5\times5355\approx4.3\times10^9$ token（本书估算）。小模型只做 SFT（2–3 个 epoch，学习率按余弦降到初始值的 1/10），不做 RL。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>AIME 2024</th><th>MATH-500</th><th>GPQA Diamond</th><th>LiveCodeBench</th><th>Codeforces rating</th></tr></thead>
+<tbody>
+<tr><td>GPT-4o-0513</td><td>9.3</td><td>74.6</td><td>49.9</td><td>32.9</td><td>759</td></tr>
+<tr><td>Claude-3.5-Sonnet-1022</td><td>16.0</td><td>78.3</td><td>65.0</td><td>38.9</td><td>717</td></tr>
+<tr><td>R1-Distill-Qwen-1.5B</td><td>28.9</td><td>83.9</td><td>33.8</td><td>16.9</td><td>954</td></tr>
+<tr><td>R1-Distill-Qwen-7B</td><td>55.5</td><td>92.8</td><td>49.1</td><td>37.6</td><td>1189</td></tr>
+<tr><td>R1-Distill-Qwen-32B</td><td>72.6</td><td>94.3</td><td>62.1</td><td>57.2</td><td>1691</td></tr>
+<tr><td>R1-Distill-Llama-70B</td><td>70.0</td><td>94.5</td><td>65.2</td><td>57.5</td><td>1633</td></tr>
+</tbody>
+</table></div>
+<p>1.5B 的蒸馏模型在数学上已超过 GPT-4o 和 Claude-3.5-Sonnet，但在 GPQA 这类依赖知识的评测上仍然不如它们：蒸馏能教会推理的方式，补不上小模型缺的知识。</p>
+<p><strong>蒸馏对 RL。</strong> 报告在 Qwen2.5-32B-Base 上用数学、代码、STEM 数据做了 1 万多步大规模 RL，得到 Qwen2.5-32B-Zero：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>AIME 2024</th><th>MATH-500</th><th>GPQA Diamond</th><th>LiveCodeBench</th></tr></thead>
+<tbody>
+<tr><td>QwQ-32B-Preview</td><td>50.0</td><td>90.6</td><td>54.5</td><td>41.9</td></tr>
+<tr><td>Qwen2.5-32B-Zero（直接 RL）</td><td>47.0</td><td>91.6</td><td>55.0</td><td>40.2</td></tr>
+<tr><td>R1-Distill-Qwen-32B（蒸馏）</td><td>72.6</td><td>94.3</td><td>62.1</td><td>57.2</td></tr>
+</tbody>
+</table></div>
+<p>同一个基座，蒸馏比直接 RL 好得多，而直接 RL 还要花大量算力。报告的结论是：把强模型蒸馏给小模型既经济又有效；但要突破现有水平，仍然需要更强的基座和更大规模的 RL。为排除基座在预训练中见过推理模型输出的可能，报告还在 o1 发布之前就已发布的 Qwen2-Math-7B 上做了约 1 万步 RL，AIME 2024 从 7.9%（Qwen2-Math-7B-Instruct）提高到 22.3%，AIME 2025 从 4.6% 提高到 18.1%，说明 RL 确实能自主学出推理策略。</p>
+
+<h3 id="s-ds-31-7">31.7 关键发现与失败的尝试</h3>
+<p><strong>基座要足够大。</strong> 早期在 7B 稠密模型和 16B MoE 上做 RL，AIME 一直没有实质提升：回答变长后，小模型倾向于重复，无法利用长思维链提高准确率。换成 32B 稠密、230B MoE（V2）和 671B MoE（V3）后才看到纯 RL 的明显收益。</p>
+<p><strong>验证器要可靠。</strong> 目前可靠的只有两类：规则验证，以及让 LLM 对照标准答案判断对错。后者适合答案简短明确的任务，难以推广到开放式生成和长文写作。</p>
+<p><strong>过程奖励模型（PRM）。</strong> 三个困难：一般推理中很难定义“一步”；很难判断中间步骤是否正确，模型标注效果不好，人工标注无法扩展；一旦用模型做 PRM，就不可避免地会被钻空子。PRM 适合对 top-N 个回答重排序或辅助搜索，但在大规模 RL 中，收益抵不上额外的计算开销。</p>
+<p><strong>蒙特卡洛树搜索（MCTS）。</strong> 仿照 AlphaGo 把回答拆成小步，用预训练的价值模型引导搜索，再用搜到的答案训练策略和价值模型。困难在于：token 生成的搜索空间比棋类大指数级，限制每个节点的扩展数又容易陷入局部最优；价值模型直接决定搜索质量，而细粒度的价值模型很难训练，迭代提升难以实现。</p>
+<p>报告强调，这些失败只说明在他们的设置下没走通，并不说明这些方法做不出好的推理模型。</p>
+
+<h3 id="s-ds-31-8">31.8 结果、污染与局限</h3>
+<p>与 OpenAI o1-1217 的对比（o1 的数字取自其官方报告；o1 列中 “—” 表示未报告）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>评测</th><th>V3</th><th>o1-mini</th><th>o1-1217</th><th>R1</th></tr></thead>
+<tbody>
+<tr><td>AIME 2024（pass@1）</td><td>39.2</td><td>63.6</td><td>79.2</td><td>79.8</td></tr>
+<tr><td>MATH-500</td><td>90.2</td><td>90.0</td><td>96.4</td><td>97.3</td></tr>
+<tr><td>GPQA Diamond</td><td>59.1</td><td>60.0</td><td>75.7</td><td>71.5</td></tr>
+<tr><td>LiveCodeBench</td><td>36.2</td><td>53.8</td><td>63.4</td><td>65.9</td></tr>
+<tr><td>Codeforces（百分位）</td><td>58.7</td><td>93.4</td><td>96.6</td><td>96.3</td></tr>
+<tr><td>SWE-bench Verified</td><td>42.0</td><td>41.6</td><td>48.9</td><td>49.2</td></tr>
+</tbody>
+</table></div>
+<p>V3 列的部分数字与第 30.12 节的表不同（如 LiveCodeBench 36.2 对 40.5），因为两份报告的评测设置不同；比较时应只在同一张表内比较。</p>
+<p><strong>污染。</strong> V3-Base 的知识截止于 2024 年 7 月。预训练数据中与评测题目或参考答案有 10-gram 重合的片段都被删除，仅数学领域就删了约 600 万条；后训练的数学 SFT 数据和 RL 题目只取自 2023 年以前的竞赛。报告承认 n-gram 过滤挡不住改写过的题目，所以又在训练之后发布的 AIME 2025 上测试：R1 的 pass@1 为 75%，o1 为 80%。报告还说明，网页数据中可能含有 OpenAI 模型生成的回答，基座可能由此间接学到其他模型的知识，但退火阶段没有有意加入 OpenAI 生成的合成数据。</p>
+<p><strong>报告列出的局限。</strong></p>
+<ul>
+<li>结构化输出不如当时的其他模型，也不会调用搜索、计算器等工具；</li>
+<li>简单问题上仍有过度思考，token 效率有提升空间；</li>
+<li>只针对中英文优化，其他语言的提问可能用英文思考和回答；</li>
+<li>对提示词敏感，few-shot 会降低效果，建议零样本直接描述问题；</li>
+<li>软件工程任务的评测太慢，没有大规模做 RL，所以 SWE 相比 V3 提升不大。</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>R1 的做法或局限</th><th>后来的去向</th></tr></thead>
+<tbody>
+<tr><td>推理模型和对话模型分开</td><td>V3.1 用同一个模型支持思考和非思考两种模式（第 32 章）</td></tr>
+<tr><td>不会用工具，SWE 没做大规模 RL</td><td>V3.1 起加强 Agent 和工具调用；V3.2 大规模合成 Agent 训练环境（第 32 章）</td></tr>
+<tr><td>不可验证任务缺可靠奖励</td><td>生成式奖励模型 GRM 与 SPCT（第 43 章）</td></tr>
+<tr><td>证明题被排除在 RL 数据之外</td><td>DeepSeekMath-V2 训练能自我验证的证明模型（第 44 章）</td></tr>
+<tr><td>GRPO</td><td>V3.2 为 GRPO 加了无偏 KL 估计、off-policy 序列掩码、保持路由和保持采样掩码等修正（第 32 章）</td></tr>
+</tbody>
+</table></div>
+
+<p>R1 证明了规则奖励加大规模 RL 能激发推理，但它不会用工具，也受困于长思维链的注意力成本。下一章的 V3.1 和 V3.2 分别处理这两个问题。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>. 2024.</li>
-<li>Zhao et al. <a href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener">Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures</a>. ISCA 2025.</li>
-<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener">Open Infra Index</a>（开源周各项目入口）. 2025a.</li>
-<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" target="_blank" rel="noopener">DeepSeek-V3/R1 Inference System Overview</a>. 2025b.</li>
-<li>Qi et al. <a href="https://arxiv.org/abs/2401.10241" target="_blank" rel="noopener">Zero Bubble Pipeline Parallelism</a>. ICLR 2024.</li>
-<li>Li and Hoefler. <a href="https://arxiv.org/abs/2107.06925" target="_blank" rel="noopener">Chimera: Efficiently Training Large-Scale Neural Networks with Bidirectional Pipelines</a>. SC 2021.</li>
-<li>Rouhani et al. <a href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener">Microscaling Data Formats for Deep Learning</a>. 2023.</li>
-<li>Peng et al. <a href="https://arxiv.org/abs/2310.18313" target="_blank" rel="noopener">FP8-LM: Training FP8 Large Language Models</a>. 2023.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>. 2025（v2，2026 年 1 月）.</li>
+<li>DeepSeek-AI. <a href="https://www.nature.com/articles/s41586-025-09422-z" target="_blank" rel="noopener">DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning</a>. Nature, 2025.</li>
+<li>Shao et al. <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>. 2024.</li>
+<li>Schulman et al. <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener">Proximal Policy Optimization Algorithms</a>. 2017.</li>
+<li>Schulman et al. <a href="https://arxiv.org/abs/1506.02438" target="_blank" rel="noopener">High-Dimensional Continuous Control Using Generalized Advantage Estimation</a>. 2015.</li>
+<li>Lightman et al. <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">Let's Verify Step by Step</a>. ICLR 2024.</li>
+<li>Gao et al. <a href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener">Scaling Laws for Reward Model Overoptimization</a>. 2022.</li>
 </ol>

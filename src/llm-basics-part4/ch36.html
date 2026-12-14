@@ -1,57 +1,25 @@
-<h2 id="sec-ds-36">第 36 章 论文 · MoE：DeepSeekMoE、无辅助损失均衡与 ESFT</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：细粒度专家和共享专家的收益，在论文里是用什么实验证明的？无辅助损失均衡为什么要用历史负载更新偏置，Expert Choice 的问题出在哪里？MoE 的专家分工能不能直接用于微调，只训练和任务相关的专家？</p>
+<h2 id="sec-ds-36">第 36 章 无辅助损失负载均衡：用偏置代替损失</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：辅助损失的系数为什么怎么取都不好？只影响选择的偏置怎样维持均衡，为什么必须按历史负载更新？Expert Choice 天然均衡，为什么不用？</p>
 </blockquote>
-<p>主干报告中的 MoE 设计（第 29、30、34 章）大多来自三篇较早的论文。第 3 章已经介绍了细粒度专家、共享专家和无辅助损失均衡的基本做法，本章看这三篇论文各自的实验和分析。</p>
 <div class="table-wrap"><table>
-<thead><tr><th>论文</th><th>时间</th><th>要点</th><th>进入了哪一代主干</th></tr></thead>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td><a href="https://arxiv.org/abs/2401.06066" target="_blank" rel="noopener">DeepSeekMoE</a></td><td class="nw">2024.01</td><td>细粒度专家切分 + 共享专家隔离；2B、16B、145B 三个规模的验证</td><td>V2 起的所有主干</td></tr>
-<tr><td><a href="https://arxiv.org/abs/2407.01906" target="_blank" rel="noopener">ESFT</a></td><td class="nw">2024.07</td><td>只微调与任务最相关的少数路由专家</td><td>微调方法，未进入预训练流程</td></tr>
-<tr><td><a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">Auxiliary-Loss-Free Load Balancing</a></td><td class="nw">2024.08</td><td>每个专家一个只影响选择的偏置，按历史负载更新</td><td>V3 起的所有主干</td></tr>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts</a>（Wang et al.；arXiv 2408.15664，2024 年 8 月）</td></tr>
+<tr><td class="nw">做法</td><td>每个专家一个偏置，只在选 top-K 时加到路由分数上，按上一步的负载增减</td></tr>
+<tr><td class="nw">验证规模</td><td>1B（100B token）、3B（200B token）</td></tr>
+<tr><td class="nw">去向</td><td>V3 起所有主干（第 30.2 节）</td></tr>
 </tbody>
 </table></div>
+<p>上一章的 DeepSeekMoE 靠辅助损失维持均衡。这篇论文发表在 V2 之后、V3 之前，V3 正是用它换掉了 V2 的三项辅助损失。第 30.2 节已经从 V3 的角度讲过效果，本章看论文本身：为什么要换，换成什么，以及为什么不用另一种天然均衡的路由。</p>
+<h3 id="s-ds-36-1">36.1 两难：辅助损失的系数怎么取</h3>
+<p>论文先在 1B 模型上把辅助损失系数 $\alpha$ 取 $10^{-2}$、$10^{-3}$、$10^{-4}$、0：系数小则均衡差，甚至路由坍缩；系数大则均衡好、困惑度变差，找不到两全的点。</p>
 
-<h3 id="s-ds-36-1">36.1 DeepSeekMoE：问题与做法</h3>
-<p><strong>问题。</strong> 论文把传统 MoE（GShard 的 top-2、Switch 的 top-1）的不足归为两点。一是知识混杂：专家只有 8 或 16 个，分到同一个专家的 token 涵盖多种知识，一个专家的参数里要装下很难同时用上的不同内容。二是知识冗余：不同专家处理的 token 往往需要同样的通用知识，于是多个专家各自学一份。两者都妨碍专家专门化，即每个专家学到互不重叠、集中的知识。</p>
-<p><strong>做法。</strong> 两个改动都保持专家总参数和计算量不变（公式见第 3.1 节）：</p>
-<ul>
-<li><strong>细粒度切分。</strong> 把每个专家的中间维度缩小到 $1/m$，专家数变为 $mN$，每个 token 激活 $mK$ 个。$N=16$、top-2 时只有 $\binom{16}{2}=120$ 种组合，切成 $m=4$ 后有 $\binom{64}{8}=4{,}426{,}165{,}368$ 种。</li>
-<li><strong>共享专家隔离。</strong> 拿出 $K_s$ 个专家让所有 token 都经过，路由专家的激活数相应减少 $K_s$。论文指出共享专家的雏形来自 DeepSpeed-MoE（Rajbhandari et al., 2022），区别在于后者出于工程考虑，这里从算法角度提出。</li>
-</ul>
-<p>均衡方面沿用辅助损失：专家级损失系数设得较小，只防止路由坍缩；专家分布到多张卡上时，再加一个系数较大的设备级损失，只要求各卡的计算量均衡，不强求每个专家均衡，因为过强的约束会损害效果。V2 在此基础上又加了通信均衡损失（第 29.4 节）。</p>
+<h3 id="s-ds-36-2">36.2 做法：只影响选择的偏置</h3>
+<p>每个专家一个偏置 $b_i$，只在选 top-K 时加到路由分数上，计算门控权重时不用（图 45，公式见第 3.2 节）。每个训练步之后，统计该 batch 上每个专家分到的 token 数 $c_i$ 和平均值 $\bar c$，记 $e_i=\bar c-c_i$，按 $b_i\leftarrow b_i+u\cdot\mathrm{sign}(e_i)$ 更新，$u=0.001$。论文强调偏置必须根据历史负载更新：如果用当前序列的负载来调整当前序列的路由，路由结果就会携带后文的信息，破坏因果性。</p>
+<figure class="viz"><!-- FIG:ch36-bias --><figcaption>图 45　无辅助损失均衡的一个训练步（示意）。偏置 $b_i$ 只加在“选哪几个专家”这一步；门控权重仍用原始分数 $s_i$，所以偏置不进入前向输出，也不产生梯度。步末按本 batch 的负载更新偏置：过载的专家减小，欠载的增大。</figcaption></figure>
 
-<h3 id="s-ds-36-2">36.2 2B 规模的验证</h3>
-<p>验证实验的模型很小：9 层，隐藏维度 1280，所有 FFN 换成 MoE，专家总参数为标准 FFN 的 16 倍，激活的专家参数为 2 倍，总参数约 2B，激活约 0.3B，训练 100B token。DeepSeekMoE 的配置是 1 个共享专家 + 63 个路由专家，每个专家为标准 FFN 的 1/4，每 token 激活 1 + 7 个。所有对照使用相同的数据和超参数。</p>
-<figure class="viz"><!-- FIG:ch36-pile --><figcaption>图 44　DeepSeekMoE 论文 2B 规模验证实验的 Pile 损失（数据来自原文表 1、表 2）。同样的总参数和激活参数下，DeepSeekMoE 明显优于 GShard，与专家参数和计算量都多 50% 的 GShard×1.5 持平，也接近 16 个标准大小专家始终全部激活的 Dense×16。</figcaption></figure>
-<p>图中的 Dense×16 是论文设的“上限”：16 个与标准 FFN 等大的共享专家，相当于 FFN 参数为 16 倍的稠密模型，每个 token 的 FFN 计算量是 DeepSeekMoE 的约 6 倍（每 2K token 24.6T 对 4.3T FLOPs）。在总参数相同的条件下，MoE 的效果不会超过把全部专家都用上的稠密模型，所以论文认为 DeepSeekMoE 在这个规模上已经接近 MoE 的理论上限。下游评测的结论与损失一致：与 GShard 相比，TriviaQA 从 10.2 提高到 16.6，HellaSwag 从 50.5 提高到 54.8。</p>
-<p><strong>消融。</strong> 在 GShard 上隔离 1 个共享专家，多数评测提升；把专家切成 2 份、4 份（共 32、64 个专家），效果随粒度持续提升。在 64 个专家的设置下，共享专家取 1、2、4 个，Pile 损失为 1.808、1.806、1.811，差别不大；论文据此在更大规模上把共享专家与激活的路由专家之比定为 1:3。</p>
-
-<h3 id="s-ds-36-3">36.3 专家专门化的证据</h3>
-<p>论文用三个实验说明专家确实更专门化：</p>
-<ul>
-<li><strong>路由专家之间冗余更少。</strong> 对每个 token 屏蔽一定比例路由概率最高的专家，从剩下的专家里重新选 top-K。与不屏蔽时损失相同的 GShard×1.5 相比，DeepSeekMoE 的损失上升更快。屏蔽后损失上升得快，说明每个专家更难被别的专家替代，冗余更少。</li>
-<li><strong>共享专家不可替代。</strong> 去掉共享专家、多激活一个路由专家，计算量不变，Pile 损失却从 1.808 升到 2.414。</li>
-<li><strong>用更少的专家就够。</strong> 把激活的路由专家从 7 个减到 4 个，Pile 损失就已与 GShard 相当。从头训练一个只激活 3 个路由专家的模型（激活的专家参数只有 GShard 的一半），效果仍优于 GShard。</li>
-</ul>
-<p>第一个实验的推理是间接的：屏蔽后损失上升更快，也可能有其他解释。三个实验合起来支持的结论是，在相同参数和计算下，细粒度加共享专家的结构能更有效地利用专家参数。</p>
-
-<h3 id="s-ds-36-4">36.4 放大到 16B 和 145B</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>模型</th><th>结构</th><th>总参数 / 激活</th><th>训练 token</th><th>主要对照</th></tr></thead>
-<tbody>
-<tr><td class="nw">DeepSeekMoE 16B</td><td>28 层，$d=2048$；每层 2 共享 + 64 路由（每个为标准 FFN 的 1/4），激活 2 + 6；第 1 层保持稠密</td><td>16.4B / 2.8B</td><td>2T</td><td>DeepSeek 7B（同数据）、LLaMA2 7B</td></tr>
-<tr><td class="nw">DeepSeekMoE 145B（初步）</td><td>62 层，$d=4096$；每层 4 共享 + 128 路由（每个为 1/8），激活 4 + 12</td><td>144.6B / 22.2B</td><td>245B</td><td>DeepSeek 67B、GShard 137B</td></tr>
-</tbody>
-</table></div>
-<p><strong>16B。</strong> 与同数据训练的 DeepSeek 7B 相比，计算量为 40.5%（每 4K token 74.4T 对 183.5T FLOPs），效果总体相当：Pile BPB 0.74 对 0.75，TriviaQA 64.8 对 59.7，NaturalQuestions 25.5 对 22.2；但多选题明显落后，MMLU 45.0 对 48.2，CEval 40.6 对 45.0。论文的解释是注意力参数太少：16B 的 MoE 只有约 0.5B 注意力参数，7B 稠密模型有 2.5B；他们此前发现注意力容量与多选题表现正相关（用 MQA 的 DeepSeek 7B 在 MMLU 类任务上也偏弱）。FFN 参数多则利于知识记忆类任务。论文称 16B 可以不量化部署在单张 40 GB 显卡上（BF16 权重约 33 GB，本书估算）。</p>
-<p>两个细节后来留在了主干中。第一，16B 的第 1 层不用 MoE，因为观察到第 1 层的负载均衡收敛得特别慢；V3 把前 3 层设为稠密 FFN，V4 又把这 3 层换成哈希路由（第 34.1 节）。第二，16B 的专家级均衡系数只取 0.001：所有专家放在同一张卡上，更大的系数不能提高计算效率，只会损害效果。</p>
-<p><strong>微调。</strong> 当时一些工作认为 MoE 从微调中获益不大。论文用 140 万条 SFT 数据对 LLaMA2 7B、DeepSeek 7B 和 DeepSeekMoE 16B 做同样的微调，MoE 在多数评测上与两个 7B 稠密模型相当，代码更好（MBPP 46.2，DeepSeek Chat 7B 为 39.0），多选题的差距比基座时缩小。</p>
-<p><strong>145B。</strong> 只训练了 245B token，属于初步结果。与总参数和计算量相近的 GShard 137B 相比，Pile 损失 1.876 对 1.961，MMLU 39.4 对 26.3。与 DeepSeek 67B 相比，计算量为 28.5%，总体相当，仍有多选题偏弱的问题（MMLU 39.4 对 45.1）。只激活一半路由专家（2 共享 + 6 路由）的 142B 版本，计算量只有 67B 的 18.2%，效果也不差太多。145B 用了专家并行，于是设备级均衡系数取 0.05，专家级取 0.003。论文计划完成完整训练后开源，但之后没有单独发布 145B；四个月后发布的 V2（236B / 21B）规模与之相近。</p>
-
-<h3 id="s-ds-36-5">36.5 无辅助损失均衡</h3>
-<p><strong>两难。</strong> 论文先在 1B 模型上把辅助损失系数 $\alpha$ 取 $10^{-2}$、$10^{-3}$、$10^{-4}$、0：系数小则均衡差，甚至路由坍缩；系数大则均衡好、困惑度变差，找不到两全的点。</p>
-<p><strong>做法。</strong> 每个专家一个偏置 $b_i$，只在选 top-K 时加到路由分数上，计算门控权重时不用（公式见第 3.2 节）。每个训练步之后，统计该 batch 上每个专家分到的 token 数 $c_i$ 和平均值 $\bar c$，记 $e_i=\bar c-c_i$，按 $b_i\leftarrow b_i+u\cdot\mathrm{sign}(e_i)$ 更新，$u=0.001$。论文强调偏置必须根据历史负载更新：如果用当前序列的负载来调整当前序列的路由，路由结果就会携带后文的信息，破坏因果性。</p>
-<p><strong>实验设置。</strong> 主干用 DeepSeekMoE 结构（2 共享 + 64 路由，激活 6），门控改用 sigmoid，因为 sigmoid 基线比 softmax 好。两个规模：1B 训练 100B token，3B 训练 200B token；只在 1B 上调更新速度，3B 直接沿用。对照的辅助损失系数取 $\alpha=0.001$。均衡用最大违反度衡量：$\mathrm{MaxVio}=(\max_i \mathrm{Load}_i-\overline{\mathrm{Load}})/\overline{\mathrm{Load}}$，在整个验证集上统计的记为 MaxVio<sub>global</sub>。</p>
+<h3 id="s-ds-36-3">36.3 结果</h3>
+<p>主干用 DeepSeekMoE 结构（2 共享 + 64 路由，激活 6），门控改用 sigmoid，因为 sigmoid 基线比 softmax 好。两个规模：1B 训练 100B token，3B 训练 200B token；只在 1B 上调更新速度，3B 直接沿用。对照的辅助损失系数取 $\alpha=0.001$。均衡用最大违反度衡量：$\mathrm{MaxVio}=(\max_i \mathrm{Load}_i-\overline{\mathrm{Load}})/\overline{\mathrm{Load}}$，在整个验证集上统计的记为 MaxVio<sub>global</sub>。</p>
 <div class="table-wrap"><table>
 <thead><tr><th>规模</th><th>方法</th><th>验证困惑度</th><th>MaxVio<sub>global</sub></th></tr></thead>
 <tbody>
@@ -62,7 +30,9 @@
 </tbody>
 </table></div>
 <p>MaxVio 为 0.72 意味着负载最重的专家比平均多处理 72% 的 token；降到 0.04 后几乎完全均衡。困惑度只改善了 0.05 左右，主要收益在均衡上。</p>
-<p><strong>消融。</strong></p>
+
+<h3 id="s-ds-36-4">36.4 消融与专家并行</h3>
+<p></p>
 <ul>
 <li><strong>更新速度。</strong> $u=10^{-4}$ 时偏置收敛慢，训练早期不均衡；$u=10^{-2}$ 时后期偏置来回波动，均衡变差；$10^{-3}$ 最好。V3、V4 都取 0.001。</li>
 <li><strong>按比例更新。</strong> 把 $\mathrm{sign}(e_i)$ 换成 $e_i$ 本身，均衡略好，困惑度没有改善，所以保留符号版本。</li>
@@ -70,58 +40,16 @@
 <li><strong>softmax 门控。</strong> 同等均衡下 softmax 的困惑度更高，对不均衡也更敏感。softmax 有归一化，两个专家的分数差会受其他专家影响，偏置更难调，需要改用按比例更新；此时仍比辅助损失好（MaxVio 0.027 对 0.937）。</li>
 </ul>
 <p><strong>与专家并行的关系。</strong> 专家并行时，一次计算涉及的样本数是 micro-batch 乘以专家并行组内的数据并行数。论文显示，随着这个“计算 batch”增大，无辅助损失方法的均衡持续改善，辅助损失方法则基本停在一个水平。所以专家并行规模越大，前者的优势越明显。V3 报告进一步发现，收益的主要来源是均衡统计的范围从单条序列放宽到了整个 batch（第 30.2 节）。</p>
-<p><strong>Expert Choice 的未来信息泄漏。</strong> Expert Choice 由每个专家挑选固定数量的 token，天然完全均衡。问题在于一个 token 被分给哪个专家，取决于同一组里其他 token（包括它后面的 token）的分数，于是路由结果本身成了从后文向前文传递信息的通道。论文估计，稀疏度 $R=K/N$ 的一层最多可泄漏超过 $K\log_2\frac{1-R}{R}$ 比特每 token。以 16 个专家、平均激活 2 个、9 层为例，每层约 $2\log_2 7\approx5.6$ 比特，9 层约 50 比特，足以让每个 token 推断出下一个 token 是什么。实验上，把做 top-k 选择的块从 8192 个 token 缩小到 512 个，训练损失出现约 10% 的异常下降；在分块前打乱 token 顺序后，这一下降消失，说明下降来自泄漏而不是模型变好了。</p>
 
-<h3 id="s-ds-36-6">36.6 ESFT：只微调相关的专家</h3>
-<p><strong>观察。</strong> 在 DeepSeek-V2-Lite（每层 2 个共享专家 + 64 个路由专家，激活 6 个）上，论文用数学、代码、意图识别、摘要、法律判决预测、低资源翻译六类任务做探测，发现两点：同一任务的门控值集中在少数专家上；不同任务用到的专家几乎不重叠。同一任务两份独立样本各自的 top-6 专家平均重合接近 6 个，不同任务之间接近 0 个。</p>
-<p><strong>做法。</strong> 从任务数据中抽 32 条长 4096 的样本，计算每个路由专家与任务的相关度，有两种算法：</p>
-<ul>
-<li><strong>平均门控分（ESFT-Gate）。</strong> 专家在所有 token 上的平均门控值。</li>
-<li><strong>被选比例（ESFT-Token）。</strong> 专家被选入 top-K 的 token 比例（除以 $K$）。</li>
-</ul>
-<p>每层按相关度从高到低取专家，直到累计相关度超过阈值 $p$（Gate 取 0.1，Token 取 0.2）。微调时 token 仍可以路由到任何专家，但只有选中的专家更新，其余专家、共享专家、注意力和嵌入全部冻结。</p>
-<p><strong>结果。</strong> 基座是在不含数学和代码的对齐数据上训练过的 V2-Lite。基线是全参微调（FFT）和 LoRA（rank 8，加在除嵌入和输出头外的所有参数上）；FFT 和 LoRA 按 1:1 混入对齐数据以保持通用能力。</p>
-<div class="table-wrap"><table>
-<thead><tr><th>方法</th><th>任务能力平均（8 项）</th><th>通用能力平均（7 项）</th><th>训练时间</th><th>需保存的参数</th></tr></thead>
-<tbody>
-<tr><td>微调前</td><td>33.6</td><td>62.4</td><td>—</td><td>—</td></tr>
-<tr><td>FFT</td><td>51.0</td><td>58.8</td><td>28.5 分钟</td><td>28.6 GB</td></tr>
-<tr><td>LoRA</td><td>44.9</td><td>59.1</td><td>16.5 分钟</td><td>更少</td></tr>
-<tr><td>ESFT-Token</td><td>49.4</td><td>61.5</td><td>19.8 分钟</td><td>2.57 GB</td></tr>
-<tr><td>ESFT-Gate</td><td>50.2</td><td>60.6</td><td>20.9 分钟</td><td>3.20 GB</td></tr>
-</tbody>
-</table></div>
-<p>ESFT 的任务能力接近 FFT，明显好于 LoRA；通用能力下降最少。每层平均只训练 66 个专家中的 2 到 15 个，可训练参数比 FFT 少 75%–95%。越专门的任务（数学、翻译）用的专家越少，ESFT 相对 LoRA 的优势也越大。</p>
-<p><strong>分析。</strong></p>
-<ul>
-<li><strong>训练哪部分参数。</strong> 训练的参数越多，任务能力越强（只训练共享专家、约 4.5 亿参数时为 47.4，训练全部 157 亿参数时为 51.0）；但只要训练共享参数（共享专家，以及注意力、门控、嵌入等非专家参数），通用能力就会下降：只训练相关专家时为 61.5，加上共享参数后降到 60.3；不训练任何专家、只训练共享参数时为 60.0（微调前 62.4）。论文的结论是：共享参数更容易对下游任务过拟合、遗忘通用能力，优先训练与任务相关的非共享专家。</li>
-<li><strong>相关度确实有用。</strong> 把选中的专家换成同样数量的随机专家，任务能力平均下降 2.8（Token）和 4.4（Gate），翻译下降 13.5 和 20.4。</li>
-<li><strong>依赖细粒度结构。</strong> 把专家按亲和度分组模拟粗粒度 MoE（组内共享平均分），组越大，ESFT 的效果相对 FFT 下降越多，需要训练的参数也越多。</li>
-</ul>
-<p>局限：只在 V2-Lite 一个模型上验证过，当时也没有其他细粒度 MoE 可供对照。</p>
+<h3 id="s-ds-36-5">36.5 为什么不用 Expert Choice</h3>
+<p>Expert Choice 由每个专家挑选固定数量的 token，天然完全均衡。问题在于一个 token 被分给哪个专家，取决于同一组里其他 token（包括它后面的 token）的分数，于是路由结果本身成了从后文向前文传递信息的通道。论文估计，稀疏度 $R=K/N$ 的一层最多可泄漏超过 $K\log_2\frac{1-R}{R}$ 比特每 token。以 16 个专家、平均激活 2 个、9 层为例，每层约 $2\log_2 7\approx5.6$ 比特，9 层约 50 比特，足以让每个 token 推断出下一个 token 是什么。实验上，把做 top-k 选择的块从 8192 个 token 缩小到 512 个，训练损失出现约 10% 的异常下降；在分块前打乱 token 顺序后，这一下降消失，说明下降来自泄漏而不是模型变好了。</p>
 
-<h3 id="s-ds-36-7">36.7 这些设计在主干中的演变</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>设计</th><th>DeepSeekMoE 16B</th><th>V2</th><th>V3</th><th>V4-Pro</th><th>V4.1-Flash</th></tr></thead>
-<tbody>
-<tr><td class="nw">专家配置（共享 + 路由，激活路由数）</td><td>2 + 64，激活 6</td><td>2 + 160，激活 6</td><td>1 + 256，激活 8</td><td>1 + 384，激活 6</td><td>1 + 384，激活 6</td></tr>
-<tr><td class="nw">门控</td><td>softmax</td><td>softmax</td><td>sigmoid</td><td>$\sqrt{\mathrm{softplus}}$</td><td>报告未单独说明</td></tr>
-<tr><td class="nw">均衡</td><td>专家级辅助损失</td><td>专家级、设备级、通信级辅助损失 + token 丢弃</td><td>无辅助损失偏置 + 序列级小权重损失；不丢 token</td><td>同 V3</td><td>图像、文本 token 各一套偏置</td></tr>
-<tr><td class="nw">前几层</td><td>第 1 层稠密</td><td>第 1 层稠密</td><td>前 3 层稠密</td><td>前 3 层哈希路由</td><td>全部为 MoE</td></tr>
-<tr><td class="nw">路由限制</td><td>—</td><td>每 token 最多 3 张卡</td><td>每 token 最多 4 个节点</td><td>取消</td><td>—</td></tr>
-</tbody>
-</table></div>
-<p>共享专家从 2 个减到 1 个，路由专家从 64 个增加到 384 个，结构本身保持不变；均衡方式从辅助损失换成偏置后一直沿用；路由约束则随专家并行通信的改进（第 31、34 章）先加后撤。</p>
 <blockquote class="key"><p><strong>小结</strong></p>
-<p>三篇论文对应 MoE 的三个环节：DeepSeekMoE 改结构，用更细的专家和共享专家提高专家的专门化程度；无辅助损失均衡改训练，用只影响选择的偏置维持均衡，同时不给主损失加梯度，也不泄漏未来信息；ESFT 改微调，利用专家分工只更新与任务相关的部分。前两项是此后所有主干的默认配置。</p></blockquote>
+<p>辅助损失的两难在于均衡项和语言建模共用一个梯度。偏置法把均衡从“损失”挪到“选择规则”：偏置只决定选哪些专家，不参与加权，也不产生梯度；它按上一步的负载更新，不偷看当前序列，因而保持因果性。均衡几乎完美（MaxVio 0.04），困惑度略好，专家并行越大优势越明显。</p></blockquote>
+<p>DeepSeekMoE 和偏置均衡让专家在预训练中各有分工。既然分工是真实的，能不能在微调时只动和任务相关的那几个专家？这就是下一章的 ESFT。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
-<li>Dai et al. <a href="https://arxiv.org/abs/2401.06066" target="_blank" rel="noopener">DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models</a>. ACL 2024.</li>
 <li>Wang et al. <a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts</a>. 2024.</li>
-<li>Wang et al. <a href="https://arxiv.org/abs/2407.01906" target="_blank" rel="noopener">Let the Expert Stick to His Last: Expert-Specialized Fine-Tuning for Sparse Architectural Large Language Models</a>. EMNLP 2024.</li>
-<li>Rajbhandari et al. <a href="https://arxiv.org/abs/2201.05596" target="_blank" rel="noopener">DeepSpeed-MoE: Advancing Mixture-of-Experts Inference and Training to Power Next-Generation AI Scale</a>. ICML 2022.</li>
-<li>Lepikhin et al. <a href="https://arxiv.org/abs/2006.16668" target="_blank" rel="noopener">GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding</a>. ICLR 2021.</li>
 <li>Zhou et al. <a href="https://arxiv.org/abs/2202.09368" target="_blank" rel="noopener">Mixture-of-Experts with Expert Choice Routing</a>. NeurIPS 2022.</li>
-<li>Roller et al. <a href="https://arxiv.org/abs/2106.04426" target="_blank" rel="noopener">Hash Layers For Large Sparse Models</a>. NeurIPS 2021.</li>
 </ol>

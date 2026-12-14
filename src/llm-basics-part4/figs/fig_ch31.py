@@ -1,54 +1,67 @@
-"""Figures for chapter 31 (DeepSeek-V3: infrastructure)."""
+"""Figures for chapter 31 (DeepSeek-R1)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../scripts"))
 from svgfig import Fig
 
 here = os.path.dirname(__file__)
 
-# Node-limited dispatch: IB once per target node, then NVLink forwarding (V3 §3.2.2)
-f = Fig(720, 240, "节点受限路由下一个 token 的分发路径：先经 IB 发到目标节点上同编号的 GPU，再经 NVLink 转发给持有目标专家的 GPU")
-NX = [20, 260, 500]
-NY, NW, NH = 50, 200, 120
-names = ["源节点 A", "目标节点 B", "目标节点 C"]
-GW, GH = 38, 30
+# R1 pipeline with AIME 2024 pass@1 of each checkpoint (R1 paper, Fig. 2 and Table 3)
+f = Fig(720, 340, "DeepSeek-R1 的训练流程：三条从 V3-Base 出发的线，以及各检查点的 AIME 2024 pass@1")
+A, B, C = 20, 300, 585
+W_A, W = 100, 130
+H = 48
+rows = [30, 130, 230]
 
 
-def gpu(n, k):
-    r, j = divmod(k, 4)
-    return NX[n] + 12 + j * 46, NY + 34 + r * 46
+def mid(y):
+    return y + H / 2
 
 
-special = {(0, 3): "s1", (1, 5): "s2", (1, 6): "s2", (2, 3): "s2", (2, 4): "s2"}
-for n in range(3):
-    f.box(NX[n], NY, NW, NH, "", "plain")
-    f.text(NX[n] + 12, NY + 20, names[n], "lab3")
-    for k in range(8):
-        x, y = gpu(n, k)
-        f.box(x, y, GW, GH, f"G{k}", special.get((n, k), "soft"), cls="lab2", rx=5)
-
-# IB: one curved arrow per target node, to the GPU with the same local index
-sx, sy = gpu(0, 3)
-sx += GW / 2
-for n, top in [(1, 14), (2, -12)]:
-    tx, ty = gpu(n, 3)
-    tx += GW / 2
-    f.raw(f'<path d="M{sx:.0f},{sy} C{sx:.0f},{top} {tx:.0f},{top} {tx:.0f},{ty - 9}" '
-          f'style="fill:none;stroke:var(--s1);stroke-width:1.8"/>')
-    f.raw(f'<path d="M{tx:.0f},{ty} L{tx - 4:.0f},{ty - 9} L{tx + 4:.0f},{ty - 9} Z" style="fill:var(--s1)"/>')
-f.text(20, 34, "IB（蓝）：每个目标节点只走一次", "lab3")
+def dash(x1, y1, x2, y2):
+    import math
+    a = math.atan2(y2 - y1, x2 - x1)
+    hx, hy = x2 - 8 * math.cos(a), y2 - 8 * math.sin(a)
+    f.raw(f'<line x1="{x1}" y1="{y1}" x2="{hx:.1f}" y2="{hy:.1f}" style="stroke:var(--s3);stroke-width:1.5" stroke-dasharray="5 4"/>')
+    p1 = (hx + 4 * math.sin(a), hy - 4 * math.cos(a))
+    p2 = (hx - 4 * math.sin(a), hy + 4 * math.cos(a))
+    f.raw(f'<path d="M{x2},{y2} L{p1[0]:.1f},{p1[1]:.1f} L{p2[0]:.1f},{p2[1]:.1f} Z" style="fill:var(--s3)"/>')
 
 
-# NVLink forwarding inside target nodes
-def fwd(n, a, b):
-    ax, ay = gpu(n, a)
-    bx, by = gpu(n, b)
-    f.arrow(ax + GW / 2, ay + GH, bx + GW / 2, by, color="var(--s2)")
+for y in rows:
+    f.box(A, y, W_A, H, "V3-Base", "soft")
+    f.arrow(A + W_A, mid(y), B, mid(y))
 
+# row 1: R1-Zero
+y = rows[0]
+f.text((A + W_A + B) / 2, y + 16, "RL：准确率 + 格式奖励", "lab3", "middle")
+f.box(B, y, W, H, "R1-Zero", "s3", sub="AIME 77.9")
 
-fwd(1, 3, 5)
-fwd(1, 3, 6)
-fwd(2, 3, 4)
-f.text(360, 198, "NVLink：节点内转发给持有目标专家的 GPU（橙色）", "lab3", "middle")
-f.text(360, 222, "8 个路由专家最多落在 4 个节点上：IB 流量按节点数计，节点内的重复由带宽约 3.2 倍的 NVLink 承担", "lab2", "middle")
-f.save(os.path.join(here, "ch31-dispatch.svg"))
+# row 2: cold start -> Dev1 -> reasoning RL -> Dev2
+y = rows[1]
+f.text((A + W_A + B) / 2, y + 44, "冷启动 SFT（数千条）", "lab3", "middle")
+f.box(B, y, W, H, "R1-Dev1", "plain", sub="AIME 59.0")
+f.arrow(B + W, mid(y), C, mid(y))
+f.text((B + W + C) / 2, y + 16, "推理 RL", "lab3", "middle")
+f.text((B + W + C) / 2, y + 42, "规则 + 语言一致性", "lab2", "middle")
+f.box(C, y, W, H, "R1-Dev2", "plain", sub="AIME 74.0")
+
+# row 3: SFT 800K -> Dev3 -> all-scenario RL -> R1
+y = rows[2]
+f.text((A + W_A + B) / 2, y + 44, "SFT（约 80 万条）", "lab3", "middle")
+f.text((A + W_A + B) / 2, y + 60, "60 万推理 + 20 万非推理", "lab2", "middle")
+f.box(B, y, W, H, "R1-Dev3", "plain", sub="AIME 78.1")
+f.arrow(B + W, mid(y), C, mid(y))
+f.text((B + W + C) / 2, y + 16, "全场景 RL", "lab3", "middle")
+f.text((B + W + C) / 2, y + 42, "规则 + 奖励模型", "lab2", "middle")
+f.box(C, y, W, H, "R1", "s1", sub="AIME 79.8")
+f.arrow(C + W / 2, y + H, C + W / 2, y + H + 26)
+f.text(C + W, y + H + 42, "80 万条数据蒸馏到 Qwen / Llama", "lab2", "end")
+
+# data flows between rows
+dash(B + W / 2, rows[0] + H, 190, mid(rows[1]))
+f.text(B + W / 2 + 12, rows[0] + H + 22, "采样、筛选、人工改写为冷启动数据", "lab2")
+dash(C + W / 2, rows[1] + H, 230, mid(rows[2]))
+f.text(C + W / 2 + 10, rows[1] + H + 18, "拒绝采样", "lab2")
+f.text(C + W / 2 + 10, rows[1] + H + 34, "推理数据", "lab2")
+f.save(os.path.join(here, "ch31-pipeline.svg"))
 print("ok")

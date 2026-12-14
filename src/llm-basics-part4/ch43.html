@@ -1,0 +1,53 @@
+<h2 id="sec-ds-43">第 43 章 DeepSeek-GRM：能在推理时扩展的生成式奖励模型</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：没有标准答案的任务，奖励从哪里来？为什么要让奖励模型先写评判原则再打分？SPCT 怎样训练这种能力？多采样几次、再用元奖励模型筛选，奖励能准多少？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2504.02495" target="_blank" rel="noopener">Inference-Time Scaling for Generalist Reward Modeling</a>（Liu et al.；arXiv 2504.02495，2025 年 4 月）</td></tr>
+<tr><td class="nw">做法</td><td>逐点生成式奖励：先生成原则和评语，再给 1–10 分；SPCT 训练（拒绝采样冷启动 + 规则奖励的在线 RL）；多次采样投票，元奖励模型筛选</td></tr>
+<tr><td class="nw">基座</td><td>Gemma-2-27B 等</td></tr>
+<tr><td class="nw">去向</td><td>V3.2、V4 用生成式奖励模型处理不可验证的任务（第 32.6、33.7 节）</td></tr>
+</tbody>
+</table></div>
+<p>上一章结尾提到，R1 把奖励限定在可验证的任务上。GRM 是 R1 之后 DeepSeek 在奖励模型上的第一篇论文，目标是一个通用的奖励模型：什么任务都能打分，并且像推理模型一样，多花推理计算就能打得更准。</p>
+<h3 id="s-ds-43-1">43.1 问题：通用奖励模型要满足什么</h3>
+<p>R1 在可验证任务上用规则奖励，但写作、对话等多数任务没有规则可用，只能靠奖励模型（第 31.4 节）。论文想要一个通用奖励模型，满足两点：输入灵活，能给一个、两个或多个回答打分；推理时多花计算就能打得更准。标量奖励模型多次采样结果几乎不变，无法从多次采样中获益；成对比较的模型又只能处理两个回答。论文选择逐点（pointwise）生成式奖励：模型先写评语，再给每个回答一个 1 到 10 的整数分。</p>
+
+<h3 id="s-ds-43-2">43.2 原则：先写评判标准再打分</h3>
+<p>预实验发现，先写出评判“原则”（例如“技术准确性，权重 30%”）再打分，原则合适时奖励的质量明显提升：Gemma-2-27B-it 用自己生成的原则提升不大，用筛选出的好原则则提升明显。论文的思路是让模型学会针对每个问题自己生成合适的原则，再据此写评语、打分。</p>
+
+<h3 id="s-ds-43-3">43.3 SPCT：怎样训练</h3>
+<p>分两个阶段：</p>
+<ul>
+<li><strong>拒绝采样微调（冷启动）。</strong> 对每条偏好数据采样多次原则和评语，丢掉打分与标签不一致的，也丢掉全部采样都对的（太简单）。有些数据怎么采样都打不对，就在提示中直接告诉模型哪个回答最好（hinted sampling）；但这样得到的评语常常“走捷径”，直接迁就答案。</li>
+<li><strong>基于规则的在线 RL。</strong> 用原始的 GRPO，奖励为 ±1：打分能正确选出最好的回答（单个回答时分数与标签一致）得 1，否则得 −1。不加格式奖励，而是用较大的 KL 系数来保持格式、避免偏差。</li>
+</ul>
+
+<h3 id="s-ds-43-4">43.4 推理时扩展与结果</h3>
+<p>并行采样 $k$ 次，把每次给出的分数相加，相当于把 1 到 10 分的刻度细化了 $k$ 倍。由于有的采样质量差，论文又训练了一个元奖励模型（标量模型，判断一次原则加评语的采样是否正确），只用元奖励最高的 $k_{\mathrm{meta}}$ 次采样投票（图 52），默认取 $k_{\mathrm{meta}}=k/2$。</p>
+<figure class="viz"><!-- FIG:ch43-grm --><figcaption>图 52　DeepSeek-GRM 的推理时扩展（示意，$k=4$）。同一组回答并行采样 $k$ 次“原则 + 评语 + 分数”；元奖励模型给每次采样打分，只保留最好的 $k_{\mathrm{meta}}$ 次，把它们给出的分数相加，得到最终奖励。</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>Reward Bench</th><th>PPE 偏好</th><th>PPE 正确性</th><th>RMB</th><th>总分</th></tr></thead>
+<tbody>
+<tr><td>Nemotron-4-340B-Reward（标量）</td><td>92.0</td><td>59.3</td><td>60.8</td><td>69.9</td><td>70.5</td></tr>
+<tr><td>GPT-4o</td><td>86.7</td><td>67.1</td><td>57.6</td><td>73.8</td><td>71.3</td></tr>
+<tr><td>DeepSeek-BTRM-27B（标量，同数据复现）</td><td>81.7</td><td>68.3</td><td>66.7</td><td>57.9</td><td>68.6</td></tr>
+<tr><td>DeepSeek-GRM-27B（贪心）</td><td>86.0</td><td>64.7</td><td>59.8</td><td>69.0</td><td>69.9</td></tr>
+<tr><td>DeepSeek-GRM-27B（投票 32 次）</td><td>88.5</td><td>65.3</td><td>60.4</td><td>69.7</td><td>71.0</td></tr>
+<tr><td>DeepSeek-GRM-27B（元 RM 引导投票 32 次）</td><td>90.4</td><td>67.2</td><td>63.2</td><td>70.3</td><td>72.8</td></tr>
+</tbody>
+</table></div>
+<p>标量奖励模型在可验证任务（PPE 正确性）上明显更好，但在别的基准上表现差，偏向某些领域；GRM 各项更均衡。消融中，去掉原则生成，贪心总分从 69.9 降到 67.5；不做拒绝采样冷启动、直接在线 RL，也能从 66.1 提升到 68.7，说明在线 RL 是主要来源；去掉通用指令数据降到 63.3。在 Reward Bench 上，27B 投票 32 次的效果与直接把同样方法用到 671B 的 DeepSeek-V3 上相当，加元 RM 只需 8 次采样就更好。论文还在 300 条的子集上测了 R1，效果不如 236B 的 RFT 模型，认为长思维链对这类奖励任务帮助不大。</p>
+
+<h3 id="s-ds-43-5">43.5 局限</h3>
+<p>论文列出三点：生成式奖励比同规模的标量模型慢得多，难以大规模用于在线 RL（并行采样 8 次的延迟增加不多）；在可验证任务上仍不如标量模型，给参考答案或用更长的推理可以缓解；逐点打分的形式原则上也能当过程奖励用，但论文没有深入探索。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>GRM 让奖励模型像推理模型一样工作：针对每个问题先生成评判原则，再写评语、打分；多采样几次投票，并用元奖励模型筛掉差的采样，奖励就越来越准。27B 的 GRM 投票 32 次，效果与直接用 671B 的 V3 相当。代价是慢，在可验证任务上也不如标量奖励模型。</p></blockquote>
+<p>GRM 处理的是“没有标准答案”的任务。数学证明是另一类难题：有对错，却没有可比对的最终答案。下一章的 DeepSeekMath-V2 把 GRM 的思路推到证明上：让模型学会检查证明，再把检查能力交给生成器本身。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Liu et al. <a href="https://arxiv.org/abs/2504.02495" target="_blank" rel="noopener">Inference-Time Scaling for Generalist Reward Modeling</a>. 2025.</li>
+</ol>

@@ -14,6 +14,8 @@
 </tbody>
 </table></div>
 
+<p>第 28 章的 DeepSeek LLM 是稠密模型，67B 推理时每个 token 都要算完全部参数、缓存完整的 KV。V2 针对这两笔成本各做了一件事：注意力换成 MLA，压缩 KV cache；FFN 换成 DeepSeekMoE，减少每个 token 的计算。</p>
+
 <h3 id="s-ds-29-1">29.1 背景：67B 的两笔成本</h3>
 <p>DeepSeek 67B（第 28 章）是一个稠密模型，有两笔成本难以下降。</p>
 <ul>
@@ -62,7 +64,7 @@ $$\mathbf q_{t,i} = [\mathbf q^C_{t,i};\ \mathbf q^R_{t,i}],\qquad \mathbf k_{t,
 <p><strong>吞吐。</strong> 在一台 8 卡 H800 上，用 67B 线上服务的真实提示词和生成长度分布测试，V2 的生成吞吐超过每秒 5 万 token，是 67B 最大生成吞吐的 5.76 倍；prefill 吞吐超过每秒 10 万 token。这个倍数同时包含了 MLA、FP8 权重、KV 量化和每 token 计算量减少的效果，报告没有拆分各自的贡献。</p>
 
 <h3 id="s-ds-29-4">29.4 DeepSeekMoE 与专家并行的配套机制</h3>
-<p><strong>结构。</strong> V2 的 FFN 采用 DeepSeekMoE 的两个设计（第 36 章）：把专家切得更细，以及单独设立始终激活的共享专家。每个 MoE 层有 2 个共享专家和 160 个路由专家，每个专家的中间维度为 1536，每个 token 激活 6 个路由专家。门控用 softmax 计算亲和度，取前 $K_r$ 个：</p>
+<p><strong>结构。</strong> V2 的 FFN 采用 DeepSeekMoE 的两个设计（第 35 章）：把专家切得更细，以及单独设立始终激活的共享专家。每个 MoE 层有 2 个共享专家和 160 个路由专家，每个专家的中间维度为 1536，每个 token 激活 6 个路由专家。门控用 softmax 计算亲和度，取前 $K_r$ 个：</p>
 $$\mathbf h'_t = \mathbf u_t + \sum_{i=1}^{N_s}\mathrm{FFN}^{(s)}_i(\mathbf u_t) + \sum_{i=1}^{N_r} g_{i,t}\,\mathrm{FFN}^{(r)}_i(\mathbf u_t),\qquad g_{i,t}=\begin{cases}s_{i,t}, & s_{i,t}\in\mathrm{Topk}(\{s_{j,t}\},K_r)\\ 0, & \text{否则}\end{cases}$$
 <p>其中 $N_s=2$、$N_r=160$、$K_r=6$，$s_{i,t}=\mathrm{Softmax}_i(\mathbf u_t^\top\mathbf e_i)$ 是 token 与第 $i$ 个专家中心向量 $\mathbf e_i$ 的亲和度。低秩压缩和细粒度专家会改变各层输出的尺度，报告在压缩向量之后加了 RMSNorm，并在宽度瓶颈处乘了额外的缩放系数，以保证训练稳定。</p>
 <p><strong>问题：细粒度专家让通信变贵。</strong> 专家并行时，160 个路由专家平均放在 $D=8$ 张卡上。一个 token 激活 6 个专家，最坏情况下要发往 6 张卡，通信量与 token 涉及的卡数成正比。V2 加了三项机制（专家并行的基本做法见第 21.7 节）：</p>
@@ -80,7 +82,7 @@ $$\mathbf h'_t = \mathbf u_t + \sum_{i=1}^{N_s}\mathrm{FFN}^{(s)}_i(\mathbf u_t)
 <p><strong>数据。</strong> 处理流程与 67B 相同，规模扩大到 8.1T token，中文 token 比英文多约 12%。报告提到改进了清洗流程以找回误删的数据，增加了中文数据，改进了质量过滤，并过滤了带有特定地域文化价值观的争议内容。附录 E 指出，这种过滤让 V2 在 MMLU 的 Humanity-Moral 子集上偏弱；三名标注者在该子集的 420 道题上与标准答案的一致率只有 42.1%–66.7%，报告据此认为该子集的答案本身有争议。Tokenizer 与 67B 相同（100K 词表）。</p>
 <p><strong>超参数。</strong> 最大学习率 $2.4\times10^{-4}$，阶梯衰减（约 60% 和 90% 的 token 处各乘 0.316）；batch 在前 225B token 内从 2304 条序列增加到 9216 条，之后保持不变；序列长度 4K。</p>
 <p><strong>并行。</strong> 16 路零气泡流水线并行、8 路专家并行和 ZeRO-1 数据并行，<strong>不用张量并行</strong>。激活参数少，加上部分算子重计算，单卡放得下，省掉了张量并行的通信（第 21.4 节）。共享专家的计算与专家并行的 all-to-all 通信重叠；通信、路由和跨专家的线性计算都写了专门的 CUDA kernel；MLA 基于改进的 FlashAttention-2 实现。</p>
-<p><strong>成本的算例。</strong> 每训练 1T token，67B 需要 300.6K GPU 小时，V2 需要 172.8K，节省 $1-172.8/300.6\approx42.5\%$。V2 整个预训练约为 $8.1\times172.8\text{K}\approx1.4\text{M}$ GPU 小时（本书估算）。值得注意的是，按激活参数计算，V2 每 token 的计算量只有 67B 的 $21/67\approx1/3.2$，但 GPU 小时只少了 1.74 倍。按 $6N$ 估算（不计注意力），67B 每卡的有效算力约为 $6\times67\times10^{9}\times10^{12}/(300.6\times10^3\times3600)\approx371$ TFLOPS，V2 只有约 203 TFLOPS（本书估算）。MoE 节省的计算，有相当一部分被通信、路由和更小的矩阵乘抵消了。这也是 V3 在通信和流水线上花大力气的原因（第 31 章）。</p>
+<p><strong>成本的算例。</strong> 每训练 1T token，67B 需要 300.6K GPU 小时，V2 需要 172.8K，节省 $1-172.8/300.6\approx42.5\%$。V2 整个预训练约为 $8.1\times172.8\text{K}\approx1.4\text{M}$ GPU 小时（本书估算）。值得注意的是，按激活参数计算，V2 每 token 的计算量只有 67B 的 $21/67\approx1/3.2$，但 GPU 小时只少了 1.74 倍。按 $6N$ 估算（不计注意力），67B 每卡的有效算力约为 $6\times67\times10^{9}\times10^{12}/(300.6\times10^3\times3600)\approx371$ TFLOPS，V2 只有约 203 TFLOPS（本书估算）。MoE 节省的计算，有相当一部分被通信、路由和更小的矩阵乘抵消了。这也是 V3 在通信和流水线上花大力气的原因（第 30 章）。</p>
 
 <h3 id="s-ds-29-6">29.6 长上下文扩展</h3>
 <p>预训练之后，用 YaRN 把上下文从 4K 扩到 128K（YaRN 见第 2.6 节和第 12.3 节）。因为只有解耦的 $\mathbf k^R$ 带 RoPE，YaRN 也只作用在这一路上。设置为缩放倍数 $s=40$、$\alpha=1$、$\beta=32$，目标长度 160K。由于注意力结构不同，报告调整了控制注意力熵的长度缩放因子：</p>
@@ -89,7 +91,7 @@ $$\sqrt t = 0.0707\ln s + 1$$
 
 <h3 id="s-ds-29-7">29.7 对齐：两阶段 GRPO</h3>
 <p><strong>SFT。</strong> 150 万条数据（有用性 120 万、安全 30 万），相比 67B 时提高了质量，以减少幻觉、提高写作能力；训练 2 个 epoch，学习率 $5\times10^{-6}$。</p>
-<p><strong>RL 算法。</strong> V2 是第一个用 GRPO 做对齐的 DeepSeek 主干模型。GRPO 来自三个月前的 DeepSeekMath（第 38 章）：每个问题采样一组回答，用组内奖励的均值和标准差算优势，不需要和策略同样大小的价值模型，省下训练成本（推导见第 14.10 节）。</p>
+<p><strong>RL 算法。</strong> V2 是第一个用 GRPO 做对齐的 DeepSeek 主干模型。GRPO 来自三个月前的 DeepSeekMath（第 42 章）：每个问题采样一组回答，用组内奖励的均值和标准差算优势，不需要和策略同样大小的价值模型，省下训练成本（推导见第 14.10 节）。</p>
 <p><strong>两阶段。</strong> 报告观察到推理数据（数学、代码）上的 RL 和通用数据不同：数学和代码能力可以在更长的训练中持续提升。因此先做推理对齐，再做人类偏好对齐：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>阶段</th><th>奖励</th><th>奖励模型的数据</th></tr></thead>
@@ -98,7 +100,7 @@ $$\sqrt t = 0.0707\ln s + 1$$
 <tr><td class="nw">2. 人类偏好对齐</td><td>$c_1 RM_{\text{helpful}} + c_2 RM_{\text{safety}} + c_3 RM_{\text{rule}}$</td><td>人工整理的偏好数据，经过质量过滤和比例调整</td></tr>
 </tbody>
 </table></div>
-<p>奖励模型都从 V2 Chat (SFT) 初始化，用逐点或成对的损失训练。和后来的 R1 相比，这里即使是数学和代码，奖励也来自<strong>学出来的奖励模型</strong>，而不是直接对答案做规则判断；R1 改为规则奖励，理由之一正是神经奖励模型在大规模 RL 中容易被利用（第 32 章）。</p>
+<p>奖励模型都从 V2 Chat (SFT) 初始化，用逐点或成对的损失训练。和后来的 R1 相比，这里即使是数学和代码，奖励也来自<strong>学出来的奖励模型</strong>，而不是直接对答案做规则判断；R1 改为规则奖励，理由之一正是神经奖励模型在大规模 RL 中容易被利用（第 31 章）。</p>
 <p><strong>系统。</strong> 训练和推理用不同的并行策略（hybrid engine），生成用大 batch 的 vLLM，模型在 CPU 和 GPU 之间按调度卸载和加载（第 26.2 节）。</p>
 <p><strong>结果。</strong> 与 SFT 版本相比，RL 版本的数学和代码进一步提升，开放式对话提升明显：</p>
 <div class="table-wrap"><table>
@@ -135,17 +137,19 @@ $$\sqrt t = 0.0707\ln s + 1$$
 <div class="table-wrap"><table>
 <thead><tr><th>V2 的做法</th><th>后来的去向</th></tr></thead>
 <tbody>
-<tr><td>MLA</td><td>V3 原样沿用（$d_c=512$，$d_h^R=64$）；V3.2 在 MLA 之上加稀疏注意力（第 33 章）；V4 改用压缩稀疏注意力（第 34 章）</td></tr>
+<tr><td>MLA</td><td>V3 原样沿用（$d_c=512$，$d_h^R=64$）；V3.2 在 MLA 之上加稀疏注意力（第 32 章）；V4 改用压缩稀疏注意力（第 33 章）</td></tr>
 <tr><td>2 个共享 + 160 个路由专家，激活 6 个</td><td>V3 改为 1 个共享 + 256 个路由专家，激活 8 个</td></tr>
 <tr><td>softmax 门控，三项均衡损失，token 丢弃</td><td>V3 改为 sigmoid 门控、无辅助损失均衡加很小的序列级辅助损失，不丢弃 token（第 30 章）</td></tr>
 <tr><td>设备受限路由（最多 3 张卡）</td><td>V3 改为节点受限路由（最多 4 个节点），以配合跨节点的 IB 带宽</td></tr>
 <tr><td>YaRN 扩展到 128K</td><td>V3 沿用 YaRN，分两个阶段扩展</td></tr>
-<tr><td>奖励模型 + 两阶段 GRPO</td><td>R1 改为规则奖励的大规模推理 RL（第 32 章）</td></tr>
-<tr><td>不用张量并行，计算与通信重叠</td><td>V3 进一步发展为 DualPipe 和专用的通信 kernel（第 31 章）</td></tr>
+<tr><td>奖励模型 + 两阶段 GRPO</td><td>R1 改为规则奖励的大规模推理 RL（第 31 章）</td></tr>
+<tr><td>不用张量并行，计算与通信重叠</td><td>V3 进一步发展为 DualPipe 和专用的通信 kernel（第 30 章）</td></tr>
 </tbody>
 </table></div>
 
 <blockquote class="key"><p><strong>小结</strong></p><p>V2 的贡献是把“便宜”拆成两件事来做：MLA 降低推理时每个 token 的缓存，DeepSeekMoE 降低每个 token 的计算。两者的收益都要靠配套工程才能兑现：MLA 需要解耦 RoPE 和矩阵吸收，MoE 需要受限路由、均衡损失和通信优化。报告里的 42.5%、93.3%、5.76 倍都是端到端的系统数字，混合了架构、量化和工程的贡献，引用时要说明口径。</p></blockquote>
+
+<p>V2 证明了 MLA 和 DeepSeekMoE 可以在 236B 的规模上又好又省，但它的 MoE 仍靠三项辅助损失维持均衡，大量计算被跨卡通信抵消。下一章的 V3 正是从这两点入手。</p>
 
 <h4>参考文献</h4>
 <ol type="1">

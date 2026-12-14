@@ -1,0 +1,75 @@
+<h2 id="sec-ds-42">第 42 章 DeepSeekMath：数学语料与 GRPO</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：DeepSeekMath 怎样从网页里挖出 120B 数学 token？7B 模型为什么能超过 540B 的 Minerva？GRPO 最初是在什么设定下提出的？论文自己怎么解释 RL 为什么有效？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>（Shao et al.；arXiv 2402.03300，2024 年 2 月）</td></tr>
+<tr><td class="nw">模型</td><td>DeepSeekMath 7B：从 DeepSeek-Coder-Base-v1.5 7B 继续训练 500B token</td></tr>
+<tr><td class="nw">贡献</td><td>迭代挖掘的 120B 数学语料；GRPO；把 SFT、RFT、DPO、PPO、GRPO 统一到一个梯度框架</td></tr>
+<tr><td class="nw">去向</td><td>GRPO 用于 V2 起的所有主干和 R1</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 Math-Shepherd 解决了 PRM 的标注，但 PPO 本身还需要一个和策略一样大的价值模型。DeepSeekMath 一方面用数据把 7B 模型的数学能力推到当时开源的最高水平，另一方面提出 GRPO 去掉价值模型。GRPO 后来成了 DeepSeek 所有 RL 的基础（第 29.7、31.2 节）。</p>
+<h3 id="s-ds-42-1">42.1 数据管线：从网页里挖数学</h3>
+<p>（继续预训练的一般做法见第 12.5 节）。从 OpenWebMath 中取 50 万条作正例、Common Crawl 中取 50 万个网页作负例，训练一个 fastText 分类器，在去重后的 400 亿个网页中召回数学网页，按分数保留排名靠前的部分。第一轮的正例不够多样，很多数学网页没被召回。于是按域名统计：某个域名下超过 10% 的网页已被召回，就认为它与数学有关（如 mathoverflow.net），再由人工标注其中哪些 URL 路径是数学内容，把这些路径下未被召回的网页补进正例，重新训练分类器。流程见图 51。迭代四轮后得到 3550 万个网页、120B token；第四轮召回的数据约 98% 在第三轮已经有了，于是停止。最后按 10-gram 精确匹配去掉与评测集重合的内容。</p>
+<p><strong>语料质量。</strong> 用同一个 1.3B 模型在各语料上各训练 150B token 比较：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>语料</th><th>规模</th><th>GSM8K</th><th>MATH</th><th>CMATH</th></tr></thead>
+<tbody>
+<tr><td>不做数学训练</td><td>—</td><td>2.9</td><td>3.0</td><td>12.3</td></tr>
+<tr><td>MathPile</td><td>8.9B</td><td>2.7</td><td>3.3</td><td>1.2</td></tr>
+<tr><td>OpenWebMath</td><td>13.6B</td><td>11.5</td><td>8.9</td><td>16.8</td></tr>
+<tr><td>Proof-Pile-2</td><td>51.9B</td><td>14.3</td><td>11.2</td><td>19.9</td></tr>
+<tr><td>DeepSeekMath Corpus</td><td>120.2B</td><td>23.8</td><td>13.6</td><td>41.5</td></tr>
+</tbody>
+</table></div>
+<p>已有的数学语料几乎只有英文，中文数学（CMATH）提升有限甚至下降；DeepSeekMath Corpus 包含中文等多种语言，中英文都有提升。它也足够大：其他语料在 150B token 内已重复多轮、很快饱和，它的学习曲线更陡、持续更久。</p>
+<figure class="viz"><!-- FIG:ch42-pipeline --><figcaption>图 51　DeepSeekMath Corpus 的迭代挖掘流程（示意）。fastText 分类器从 Common Crawl 召回数学网页；按域名统计找出数学相关的站点，人工标注其中的数学 URL 路径，把漏掉的网页补进正例，再训练分类器。迭代四轮，第四轮召回的数据约 98% 在第三轮已经有了。</figcaption></figure>
+
+<h3 id="s-ds-42-2">42.2 DeepSeekMath-Base 与两个预训练结论</h3>
+<p><strong>DeepSeekMath-Base 7B。</strong> 从 DeepSeek-Coder-Base-v1.5 7B 出发继续训练 500B token：56% 来自 DeepSeekMath Corpus，4% 为 AlgebraicStack（数学代码），10% 为 arXiv，20% 为 GitHub 代码，10% 为中英文自然语言。MATH 达到 36.2%（4-shot 思维链），超过大 77 倍的 Minerva 540B 的 33.6%；GSM8K 为 64.2%。数学训练还提升了通用推理：相比起点，MMLU 从 49.1 升到 54.9，BBH 从 55.2 升到 59.5。</p>
+<p><strong>两个预训练结论。</strong></p>
+<ul>
+<li><strong>先学代码对数学有帮助。</strong> 1.3B 模型先训练 400B 代码 token 再训练 150B 数学 token，GSM8K / MATH 为 21.9 / 15.3；第一阶段换成 400B 通用 token，为 19.1 / 14.4。把代码和数学混在一个阶段训练，不用工具时的数学反而变差（17.6 / 12.1），用 Python 解题时最好（GSM8K 19.7、MATH 13.5），也缓解了两阶段训练对代码能力的遗忘。这是论文从代码模型而不是通用模型出发的依据。</li>
+<li><strong>arXiv 论文看起来没用。</strong> 用 MathPile（85% 以上是 arXiv）或完整的 ArXiv-RedPajama 训练 1.3B 和 7B 模型，各项数学评测都没有明显提升，有些还下降。论文明确列出了这个结论的局限：没测把定理转为非形式化表述这类任务，没测 arXiv 与其他数据混合的效果，也没测更大的模型。</li>
+</ul>
+
+<h3 id="s-ds-42-3">42.3 GRPO 的原始设定</h3>
+<p>GRPO 的公式和后续改进见第 14.10 节，与 PPO 的比较见第 31.2 节。这里补充它最初提出时的设定，与后来 R1 中的用法有几处不同：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>DeepSeekMath（2024.02）</th><th>R1（第 31 章）</th></tr></thead>
+<tbody>
+<tr><td>奖励</td><td>训练出的奖励模型（从 DeepSeekMath-Base 7B 初始化）</td><td>规则奖励（答案匹配、格式）</td></tr>
+<tr><td>起点</td><td>SFT 后的 DeepSeekMath-Instruct 7B</td><td>R1-Zero 直接从 Base 开始</td></tr>
+<tr><td>数据</td><td>SFT 数据中与 GSM8K、MATH 相关的约 14.4 万道思维链题</td><td>大规模数学、代码、逻辑等题目</td></tr>
+<tr><td>每题采样数、最大长度</td><td>64 个，1024 token</td><td>16 个，长度上限逐步放宽到数万 token</td></tr>
+<tr><td>KL</td><td>系数 0.04，以 k3 估计量直接加在损失上</td><td>沿用，V3.2 起修正了 KL 估计（第 32.6 节）</td></tr>
+</tbody>
+</table></div>
+<p>每次采样后只更新一次策略，即完全 on-policy。论文还给出了过程监督版本：PRM 给每一步打分，组内标准化后，每个 token 的优势取其后所有步骤标准化奖励之和；以及迭代版本：用策略的新采样继续训练奖励模型（混入 10% 的历史数据），再把参考模型更新为当前策略。</p>
+<p><strong>结果。</strong> 只用 GSM8K、MATH 两类题做 RL，所有评测都有提升，包括没有训练数据的中文评测：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>DeepSeekMath 7B</th><th>GSM8K</th><th>MATH</th><th>MGSM-zh</th><th>CMATH</th><th>MATH（工具）</th></tr></thead>
+<tbody>
+<tr><td>Instruct（SFT，77.6 万条）</td><td>82.9</td><td>46.8</td><td>73.2</td><td>84.6</td><td>57.4</td></tr>
+<tr><td>RL（GRPO）</td><td>88.2</td><td>51.7</td><td>79.6</td><td>88.8</td><td>58.8</td></tr>
+</tbody>
+</table></div>
+<p>MATH 51.7% 是开源模型首次在不用工具、不投票的情况下超过 50%。同表中 GPT-4 为 52.9%。</p>
+
+<h3 id="s-ds-42-4">42.4 统一框架</h3>
+<p>论文把 SFT、RFT、DPO、在线 RFT、PPO、GRPO 都写成同一个梯度形式：$\nabla_\theta\mathcal J=\mathbb E_{(q,o)\sim\mathcal D}\big[\frac{1}{|o|}\sum_t GC(q,o,t)\,\nabla_\theta\log\pi_\theta(o_t\mid q,o_{\lt t})\big]$，区别只在三处：数据从哪里来（固定的 SFT 数据、初始模型的采样、当前策略的采样），奖励从哪里来（规则或模型），以及怎样把奖励变成梯度系数 $GC$。在 1.3B 模型上的对比得出三点：在线采样明显好于离线采样，且差距随训练拉大，因为策略离初始模型越来越远；GRPO 好于在线 RFT，因为 RFT 只强化答对的回答、对答错的不惩罚，而 GRPO 按奖励大小分别加强或惩罚；过程监督（GRPO+PS）好于结果监督（GRPO+OS）。迭代 RL 也有效，第一轮迭代的提升最大。</p>
+
+<h3 id="s-ds-42-5">42.5 RL 为什么有效</h3>
+<p>论文比较了 Instruct 和 RL 模型的 Pass@K 与 Maj@K（温度 0.7）：RL 提高了 Maj@K，但没有提高 Pass@K。它的解释是，RL 让输出分布更稳定，把原本就在前 K 个里的正确回答推到了前面，而不是提升了模型的基础能力。这是较早提出这一观察的论文之一，后来关于“RL 是否能扩展能力边界”的讨论（第 14.16 节）也常引用它。论文自己把原因部分归于数据：RL 只用了 SFT 阶段的题目和普通的核采样，奖励模型的泛化也有限；它建议的方向是分布外的题目、更好的采样（如树搜索）、对奖励噪声更鲁棒的算法，以及更好的奖励模型。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeekMath 留下了两样东西。一是从网页挖掘领域数据的迭代管线：数据质量让 7B 模型的 MATH 超过 540B 的 Minerva。二是 GRPO：用组内比较代替价值模型，降低了 RL 的成本，成为此后所有 DeepSeek RL 的基础。它还较早指出，RL 提高的是 Maj@K 而不是 Pass@K。</p></blockquote>
+<p>DeepSeekMath 的 RL 仍用训练出的奖励模型。R1 为了避免奖励被钻空子，改成只用规则奖励（第 31.4 节），但规则只适用于有标准答案的任务。写作、对话这类任务的奖励从哪里来，是下一章 GRM 要回答的问题。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Shao et al. <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>. 2024.</li>
+<li>Lewkowycz et al. <a href="https://arxiv.org/abs/2206.14858" target="_blank" rel="noopener">Solving Quantitative Reasoning Problems with Language Models</a>（Minerva）. NeurIPS 2022.</li>
+</ol>

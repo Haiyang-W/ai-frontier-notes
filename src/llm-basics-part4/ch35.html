@@ -1,177 +1,76 @@
-<h2 id="sec-ds-35">第 35 章 DeepSeek-V4.1-Flash：把 KV cache 压到极限</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：Agent 负载以输入为主，这对推理成本意味着什么？因果编码器-解码器怎样让 prefill 只激活一半参数？CSA2 的跨层复用怎样把每 token 的全局 KV cache 降到 890 字节？V4.1 的后训练为什么说“没有算法创新”，提升又来自哪里？</p>
+<h2 id="sec-ds-35">第 35 章 DeepSeekMoE：细粒度专家与共享专家</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：传统 MoE 的专家为什么学不“专”？细粒度切分和共享专家的收益，论文用什么实验证明？16B 和 145B 的放大实验说明了什么，又暴露了什么问题？这些设计后来在主干里怎样演变？</p>
 </blockquote>
-
 <div class="table-wrap"><table>
 <thead><tr><th>项目</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td class="nw">报告</td><td><a href="https://arxiv.org/abs/2609.19969" target="_blank" rel="noopener">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression</a>（arXiv 2609.19969，2026 年 9 月）。线上服务 2026 年 9 月上线，权重开源</td></tr>
-<tr><td class="nw">模型</td><td>主干 552B 参数，另有 196B Engram 参数；prefill 每 token 激活 8B，decode 激活 16B；原生多模态（图文输入），支持 1M 上下文</td></tr>
-<tr><td class="nw">架构</td><td>因果编码器-解码器（CED）；CSA2（跨层复用 KV 与 top-k）；FP4 主 KV cache；单遍 mHC；Engram；DSpark 投机解码</td></tr>
-<tr><td class="nw">数据</td><td>45T token 多模态语料，纯文本与多模态约 7:1</td></tr>
-<tr><td class="nw">后训练</td><td>SFT → RL → 在线蒸馏，算法沿用 V4；投入集中在任务与环境的自动合成</td></tr>
-<tr><td class="nw">效率</td><td>每 token 全局 KV cache 890 字节，约为 V4-Flash 的 1/4；持久化 KV cache 约为 V4-Flash 的 1/8</td></tr>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2401.06066" target="_blank" rel="noopener">DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models</a>（Dai et al., ACL 2024；arXiv 2401.06066，2024 年 1 月）</td></tr>
+<tr><td class="nw">做法</td><td>细粒度专家切分 + 共享专家隔离</td></tr>
+<tr><td class="nw">验证规模</td><td>2B（100B token）、16B（2T token）、145B（245B token，初步）</td></tr>
+<tr><td class="nw">去向</td><td>V2 起所有主干的 FFN 结构</td></tr>
 </tbody>
 </table></div>
-
-<h3 id="s-ds-35-1">35.1 问题：Agent 负载以输入为主</h3>
-<p>长程 Agent 每一轮都要把工具返回的结果追加到上下文中再推理，输入远多于输出。这带来三方面的压力：</p>
+<p>主干报告读完，接下来按论文回头看主干里各个部件的来历。第一个是 MoE 结构本身：第 29 章的 V2 和第 30 章的 V3 都直接沿用了 DeepSeekMoE 的两个设计，这篇论文给出了它们最初的实验依据。第 3 章已经介绍过做法，本章看论文的论证和实验。</p>
+<h3 id="s-ds-35-1">35.1 问题与做法</h3>
+<p><strong>问题。</strong> 论文把传统 MoE（GShard 的 top-2、Switch 的 top-1）的不足归为两点。一是知识混杂：专家只有 8 或 16 个，分到同一个专家的 token 涵盖多种知识，一个专家的参数里要装下很难同时用上的不同内容。二是知识冗余：不同专家处理的 token 往往需要同样的通用知识，于是多个专家各自学一份。两者都妨碍专家专门化，即每个专家学到互不重叠、集中的知识。</p>
+<p><strong>做法。</strong> 两个改动都保持专家总参数和计算量不变（公式见第 3.1 节）：</p>
 <ul>
-<li><strong>计算。</strong> 前缀缓存没有命中时要重新 prefill，频繁的工具调用使 prefill 的计算量很大。</li>
-<li><strong>存储。</strong> 序列足够长时，全局 KV（主 KV 加索引器 key）占满 HBM；为前缀复用而持久化的 KV 又受 SSD 和主机内存容量限制。</li>
-<li><strong>带宽。</strong> KV cache 在机器间迁移和从 SSD 加载都受 I/O 与互联带宽限制。</li>
+<li><strong>细粒度切分。</strong> 把每个专家的中间维度缩小到 $1/m$，专家数变为 $mN$，每个 token 激活 $mK$ 个。$N=16$、top-2 时只有 $\binom{16}{2}=120$ 种组合，切成 $m=4$ 后有 $\binom{64}{8}=4{,}426{,}165{,}368$ 种。</li>
+<li><strong>共享专家隔离。</strong> 拿出 $K_s$ 个专家让所有 token 都经过，路由专家的激活数相应减少 $K_s$。论文指出共享专家的雏形来自 DeepSpeed-MoE（Rajbhandari et al., 2022），区别在于后者出于工程考虑，这里从算法角度提出。</li>
 </ul>
-<p>V4 的稀疏注意力已经大幅降低了长序列的计算量（第 34.2 节），剩下的瓶颈主要在存储和数据搬运。报告提出一个视角：V4 可以看作以滑动窗口注意力做局部处理的主干，再加上一个压缩的全局上下文分支。V4.1 基本保留局部分支，集中精简全局分支。改动可以按 KV cache 的三个乘法维度归类：每个条目的大小（GQA、MLA 压缩的是这一维；V4.1 用 FP4），序列维度（V4 的 CSA、HCA 每 $m$ 个 token 合成一条），以及层维度（多层共用一份 cache，这是 V4.1 新加的）。</p>
-<div class="table-wrap"><table>
-<thead><tr><th>项目</th><th>V4-Flash</th><th>V4.1-Flash</th></tr></thead>
-<tbody>
-<tr><td class="nw">规模</td><td>284B / 13B，43 层，$d=4096$</td><td>主干 552B，prefill 8B / decode 16B，40 层，$d=5120$；另有 196B Engram</td></tr>
-<tr><td class="nw">层的组织</td><td>前 2 层纯滑动窗口，之后 CSA 与 HCA 交替</td><td>20 层因果编码器 + 20 层解码器；前 2 层纯滑动窗口，其余全部为 CSA2</td></tr>
-<tr><td class="nw">全局 KV cache</td><td>每层各存一份，主 KV 用 FP8</td><td>全模型只有 4 层产生 KV，其余复用；主 KV 用 FP4</td></tr>
-<tr><td class="nw">MoE</td><td>1 共享 + 256 路由（中间维度 2048），激活 6</td><td>1 共享 + 384 路由（中间维度 2304），激活 6；图像和文本 token 各用一套均衡偏置</td></tr>
-<tr><td class="nw">投机解码</td><td>MTP（与主干一起预训练）</td><td>去掉 MTP，预训练后单独训练 DSpark</td></tr>
-<tr><td class="nw">优化器</td><td>Muon + AdamW</td><td>Q、K 权重按头分别做 Muon；嵌入、输出头和 Engram 表改用 Sinkhorn 均衡更新</td></tr>
-<tr><td class="nw">模态</td><td>仅文本</td><td>原生图文，从预训练开始就混合多模态数据</td></tr>
-</tbody>
-</table></div>
+<p>均衡方面沿用辅助损失：专家级损失系数设得较小，只防止路由坍缩；专家分布到多张卡上时，再加一个系数较大的设备级损失，只要求各卡的计算量均衡，不强求每个专家均衡，因为过强的约束会损害效果。V2 在此基础上又加了通信均衡损失（第 29.4 节）。</p>
 
-<h3 id="s-ds-35-2">35.2 因果编码器-解码器（CED）</h3>
-<p><strong>做法。</strong> 受 YOCO 启发，把 $L$ 层分成两半：下面 $L/2$ 层是因果编码器，与普通的解码器层完全相同；上面 $L/2$ 层（解码器）的全局 KV 不由各层自己的隐状态生成，而是从编码器最后一层的输出 $H_{L/2}$ 直接投影：</p>
-$$C^l=H_{L/2}W^{KV}_l,\qquad Z^l=H_{L/2}W^{Z}_l,\qquad l\gt L/2$$
-<p>其中 $C$ 是 KV 条目，$Z$ 是压缩权重。这样 prefill 时只要跑完编码器，就能得到解码器各层所需的全局 KV，输入 token 不必经过解码器。这就是“prefill 激活 8B、decode 激活 16B”的来源：输入 token 只经过编码器，生成的 token 要经过全部 40 层。</p>
-<p><strong>与 YOCO 的区别。</strong> 滑动窗口分支不共享：每一层的局部 KV 仍由该层自己的隐状态生成，以保留局部计算的深度。代价是解码器的滑动窗口 KV 必须逐层算出来，而每一层窗口内 token 的隐状态又依赖前一层窗口中更早的 token，感受野每层扩大 $n_{win}$，所以精确重建要处理 $n_{win}\times L/2$ 个 token。每轮输入很短的多轮对话中，这部分开销不可忽略。V4.1 的办法是有界重放（35.5 节）：只对输入的最后 $n_{win}$ 个 token 跑解码器。于是对 $N\gg n_{win}$ 的输入，prefill 的复杂度从 $O(NL)$ 降到约 $O(NL/2)$，计算量减半。报告称 CED 的效果与基线相当。</p>
+<h3 id="s-ds-35-2">35.2 2B 规模的验证</h3>
+<p>验证实验的模型很小：9 层，隐藏维度 1280，所有 FFN 换成 MoE，专家总参数为标准 FFN 的 16 倍，激活的专家参数为 2 倍，总参数约 2B，激活约 0.3B，训练 100B token。DeepSeekMoE 的配置是 1 个共享专家 + 63 个路由专家，每个专家为标准 FFN 的 1/4，每 token 激活 1 + 7 个。所有对照使用相同的数据和超参数。</p>
+<figure class="viz"><!-- FIG:ch35-pile --><figcaption>图 44　DeepSeekMoE 论文 2B 规模验证实验的 Pile 损失（数据来自原文表 1、表 2）。同样的总参数和激活参数下，DeepSeekMoE 明显优于 GShard，与专家参数和计算量都多 50% 的 GShard×1.5 持平，也接近 16 个标准大小专家始终全部激活的 Dense×16。</figcaption></figure>
+<p>图中的 Dense×16 是论文设的“上限”：16 个与标准 FFN 等大的共享专家，相当于 FFN 参数为 16 倍的稠密模型，每个 token 的 FFN 计算量是 DeepSeekMoE 的约 6 倍（每 2K token 24.6T 对 4.3T FLOPs）。在总参数相同的条件下，MoE 的效果不会超过把全部专家都用上的稠密模型，所以论文认为 DeepSeekMoE 在这个规模上已经接近 MoE 的理论上限。下游评测的结论与损失一致：与 GShard 相比，TriviaQA 从 10.2 提高到 16.6，HellaSwag 从 50.5 提高到 54.8。</p>
+<p><strong>消融。</strong> 在 GShard 上隔离 1 个共享专家，多数评测提升；把专家切成 2 份、4 份（共 32、64 个专家），效果随粒度持续提升。在 64 个专家的设置下，共享专家取 1、2、4 个，Pile 损失为 1.808、1.806、1.811，差别不大；论文据此在更大规模上把共享专家与激活的路由专家之比定为 1:3。</p>
 
-<h3 id="s-ds-35-3">35.3 CSA2：跨层复用 KV 和 top-k</h3>
-<p>CSA2 保留 V4 的 CSA 主体：压缩 KV、闪电索引器选 top-k，再与滑动窗口 KV 一起做注意力。改动有三处。</p>
-<p><strong>压缩器简化。</strong> CSA 中每个压缩条目由 $2m$ 个相邻 token 合成，相邻条目的来源有重叠，并带绝对位置嵌入；CSA2 去掉了重叠和位置嵌入。CSA 的索引器 key 由单独的压缩路径从隐状态得到；CSA2 直接对主 KV 条目做投影得到。两处都是为了简化实现、提高训练效率。CSA2 也允许压缩比 $m=1$，即不压缩。</p>
-<p><strong>三种模式。</strong> 每层在设计时固定为下面一种，三种模式都由本层计算自己的 query 和滑动窗口 KV（图 43）：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>模式</th><th>主 KV 与索引器 key</th><th>top-k 选择</th></tr></thead>
-<tbody>
-<tr><td class="nw">Full</td><td>本层计算</td><td>本层的索引器打分、选择</td></tr>
-<tr><td class="nw">Reindex</td><td>复用最近一个 Full 层的</td><td>用本层的索引器 query 对复用的 key 重新打分、选择</td></tr>
-<tr><td class="nw">Reuse</td><td>复用</td><td>直接沿用最近一次选出的 top-k，不运行索引器</td></tr>
-</tbody>
-</table></div>
-<p>共享主 KV 和索引器 key 节省存储，复用 top-k 节省索引计算；Reindex 让各层看到的条目可以不同，又不增加存储。V4.1-Flash 的具体配置：编码器去掉前 2 层后的 18 层分为 3 组，每组 6 层，首层 Full、其余 Reuse，压缩比 $m=2$；解码器 20 层分为 5 组，每组 4 层，第一组首层 Full，其余组首层 Reindex，压缩比 $m=1$。所有层的 top-k 都是 512。</p>
-<figure class="viz"><!-- FIG:ch35-layers --><figcaption>图 43　V4.1-Flash 的层与 KV cache。编码器的 3 个 Full 层各产生一份压缩 2 倍的全局 KV，解码器只有第 21 层产生一份不压缩的全局 KV（由第 20 层的输出投影而来），其余 36 层要么只用纯滑动窗口，要么复用前面的 KV。</figcaption></figure>
-<p><strong>分层稀疏索引器。</strong> 跨层复用减少了索引器运行的次数，但每次运行仍要扫描全部历史。在解码器中，第 21 层（Full）打分时顺便做块级粗选：以 8 个位置为一块，每块取块内最高分，选出最高的 2048 块，共 16384 个候选位置；后面 4 个 Reindex 层只在这个候选池中打分。这样后续索引器的计算量与上下文长度无关。这一机制在后训练阶段引入，训练和推理用同样的候选限制。</p>
-<p><strong>算例：890 字节是怎么来的（按报告配置推算）。</strong> 主 KV 条目 512 维，用 FP4（每维 0.5 字节），每 16 维一个 E4M3 缩放因子（1 字节）：$256+32=288$ 字节。索引器 key 128 维，用 MXFP4（每 32 维一个缩放因子）：$64+4=68$ 字节。一份全局 KV 每个条目共 356 字节。</p>
-<div class="table-wrap"><table>
-<thead><tr><th>来源</th><th>份数</th><th>压缩比</th><th>每 token 字节</th></tr></thead>
-<tbody>
-<tr><td>编码器 Full 层</td><td>3</td><td>2</td><td>$3\times356/2=534$</td></tr>
-<tr><td>解码器 Full 层</td><td>1</td><td>1</td><td>$356$</td></tr>
-<tr><td>合计</td><td></td><td></td><td>$890$</td></tr>
-</tbody>
-</table></div>
-<p>与报告的 890 字节完全一致。作为对照，按第 34.2 节同样的方法估算 V4-Flash（41 层中约 21 层 CSA、20 层 HCA，主 KV 为 FP8）约 3.45 KB，比值约 26%，与报告的“约 1/4”相符（本书估算）。报告还给出与 V1 的对比：V1-67B 用 8 组 GQA、95 层、BF16，每 token $95\times2\times8\times128\times2\approx389$ KB，是 890 字节的约 437 倍。</p>
-<p>这个账也说明了各项改动的分工。V4-Flash 每个 CSA 层都要存一份 KV，V4.1 只有 4 份；代价是解码器那一份不压缩（$m=1$），且编码器用 $m=2$ 而不是 4。也就是说，V4.1 把节省主要放在层维度，换来了在序列维度上保留更多细节。</p>
-
-<h3 id="s-ds-35-4">35.4 其他架构改动</h3>
+<h3 id="s-ds-35-3">35.3 专家专门化的证据</h3>
+<p>论文用三个实验说明专家确实更专门化：</p>
 <ul>
-<li><strong>FP4 主 KV cache。</strong> V4 已对索引器的 QK 做 FP4 量化感知训练，V4.1 把它扩展到主 KV。这里 FP4 的作用是减少存储而不是加速矩阵乘，所以注意力之前可以先反量化，格式不受硬件原生支持的限制。选用 E2M1 加每 16 维一个 E4M3 缩放因子，即 NVFP4 去掉第二级全局缩放。报告的理由是：RMSNorm 之后 512 维向量的 L2 范数约不超过 $\sqrt{512}\approx22.6$，RoPE 不改变范数，所以单个分量也不超过 22.6，远小于该格式的上限 $448\times6=2688$，训练中观察到的最大值约为 10。量化放在 RoPE 之后；滑动窗口 KV 对量化敏感，保留 FP8。</li>
-<li><strong>单遍 mHC。</strong> 原版 mHC 中，第 $l$ 块的输入混合系数 $A_l$ 由 $X_l$ 预测，必须先对 $X_l$ 的全部隐藏维度做完归约，才能计算输入 $A_lX_l$，所以 $X_l$ 要读两遍。单遍 mHC 让每块使用上一块预测的系数 $A_{l-1}$，依赖消失，残差更新、输入混合和系数预测可以融合成一个 kernel（Mega-mHC），残差只读写各一次，激活的显存流量比 V4 的实现减半。报告称这一移位对效果的影响可以忽略；预训练仍用多 kernel 实现，只在部署时融合。</li>
-<li><strong>Engram。</strong> 用 $N$-gram 哈希查表的条件记忆模块（第 37 章），共 196B 参数，分成两个模块放在第 1 层和第 14 层（从 0 计）。每个模块用 2、3、4-gram，各 8 个哈希头，每头约 1600 万条。查表地址只取决于输入 token，推理时可以提前从主机内存经 RDMA 预取。相比原论文，去掉了短因果卷积。</li>
-<li><strong>DSpark。</strong> 投机解码模块：3 层滑动窗口 Transformer 一次前向给出 5 个草稿位置，再根据置信度和当前系统负载动态决定每个请求验证几个（第 41 章）。与 V3、V4 的 MTP 不同，DSpark 在预训练后冻结主干单独训练；后训练中继续随策略更新，但梯度不回传到主干，所以 RL 和 OPD 的 rollout 也能用它加速。</li>
-<li><strong>多模态。</strong> 自训的 DeepSeek-ViT（32 层，隐藏维度 1024，patch 14，2D-RoPE，patch 嵌入改为线性层以便用 Muon）；图像特征经 $3\times3$ pixel-unshuffle 把 token 数降为 1/9，再由 2 层 MLP 映射到主干，支持约 1344×1344 的输入。ViT 先在约 47B 图文对上用 SigLIP 的对比损失训练，再接一个 4B MoE 语言模型在 236B token 上做自回归训练，之后丢掉这个语言模型。MoE 的无辅助损失均衡为图像和文本 token 各维护一套偏置，避免两种模态的不均衡相互掩盖。</li>
-<li><strong>优化器。</strong> Q、K 权重按头拆开分别做 Muon，相当于每个头有自己的预条件矩阵；报告称效果优于普通 Muon。嵌入表、输出头和 Engram 表若用 Adam，优化器状态太大，改为“动量 + Sinkhorn 均衡”：对动量矩阵交替做行、列 L2 归一化（共 11 次），使更新矩阵的行和列 RMS 都约为 1。与 Muon 一样只需一份动量。</li>
+<li><strong>路由专家之间冗余更少。</strong> 对每个 token 屏蔽一定比例路由概率最高的专家，从剩下的专家里重新选 top-K。与不屏蔽时损失相同的 GShard×1.5 相比，DeepSeekMoE 的损失上升更快。屏蔽后损失上升得快，说明每个专家更难被别的专家替代，冗余更少。</li>
+<li><strong>共享专家不可替代。</strong> 去掉共享专家、多激活一个路由专家，计算量不变，Pile 损失却从 1.808 升到 2.414。</li>
+<li><strong>用更少的专家就够。</strong> 把激活的路由专家从 7 个减到 4 个，Pile 损失就已与 GShard 相当。从头训练一个只激活 3 个路由专家的模型（激活的专家参数只有 GShard 的一半），效果仍优于 GShard。</li>
 </ul>
+<p>第一个实验的推理是间接的：屏蔽后损失上升更快，也可能有其他解释。三个实验合起来支持的结论是，在相同参数和计算下，细粒度加共享专家的结构能更有效地利用专家参数。</p>
 
-<h3 id="s-ds-35-5">35.5 部署：持久化 KV 与有界重放</h3>
-<p><strong>V4 的问题。</strong> V4 部署中，持久化 KV cache（放在 SSD 上供前缀复用，常见负载下保留 72 小时以上）里，滑动窗口 KV 占了将近一半。但两者的访问模式不同：全局 KV 有长尾复用，滑动窗口 KV 只在活跃会话的几分钟内有用，会话结束或下一轮开始后就失效。V4 报告提出过完全不存滑动窗口 KV、需要时重算，但精确重建要对 $L\times n_{win}$ 个 token 做完整前向，生产中代价太大。</p>
-<p><strong>有界重放。</strong> 只重放最近 $n_{win}$ 个 token，并把滑动窗口截断在重放段内：从位置 $s$ 开始重放时，位置 $i$ 的 query 只看 $[\max(s,i-n_{win}+1),\,i]$ 范围内的局部 key。得到的状态是近似的，报告称对回答质量几乎没有影响。它用在两处：</p>
-<ul>
-<li><strong>编码器侧。</strong> 滑动窗口 KV 不再进入持久化缓存，改放在每台机器 10% 主机内存组成的分布式内存池中，存活时间只有几分钟；全局 KV 仍持久化保存至少 72 小时。全局 KV 命中而滑动窗口 KV 未命中时，只重放前缀的最后 $n_{win}$ 个 token 重建局部状态。这样一次“未命中”从灾难性的重算变成很小的开销。</li>
-<li><strong>解码器侧。</strong> 每次 prefill 只把输入的最后 $n_{win}$ 个 token 送入解码器，生成解码器的滑动窗口 KV，只用于随后的解码，不进入前缀缓存。这是 35.2 节 prefill 减半的前提。为稳妥起见，后训练中也模拟同样的重放。</li>
-</ul>
-<p>两个乘数合起来：持久化缓存中不再存滑动窗口 KV（大小约减半），全局 KV 又降到 V4 的约 1/4，所以持久化 KV 约为 V4-Flash 的 1/8。</p>
-<p><strong>kernel 精简。</strong> 架构概念上复杂，但大量融合之后，占多数的 Reuse 层在 prefill 中只需 15 个 kernel，decode 中 11 个。部署上按视觉编码、prefill、decode 三段分离（EPD），三者独立扩缩并重叠执行。</p>
-
-<h3 id="s-ds-35-6">35.6 预训练</h3>
-<p><strong>数据。</strong> 文本侧过滤“信息增益有限”的模型生成内容（较弱模型的输出、低质量机器翻译），把它们看作隐性重复，认为长期训练中会有害；用参数量和数据量两个维度的扩展阶梯指导大规模训练的决策。多模态侧以网页原生数据为主，不做大规模合成：发现爬虫偏向纯文本网页后，从 Common Crawl 重新出发提高多模态覆盖；图文交错数据来自网页和 PDF，用 SmolVLM 打分筛选；另加定位、OCR、长尾知识、图像-代码对和电脑操作轨迹。文本与多模态的 token 比例约 7:1，打包的填充率不超过 $10^{-4}$。</p>
+<h3 id="s-ds-35-4">35.4 放大到 16B 和 145B</h3>
 <div class="table-wrap"><table>
-<thead><tr><th>设置</th><th>V4-Flash</th><th>V4.1-Flash</th></tr></thead>
+<thead><tr><th>模型</th><th>结构</th><th>总参数 / 激活</th><th>训练 token</th><th>主要对照</th></tr></thead>
 <tbody>
-<tr><td class="nw">token 数</td><td>32T</td><td>45T（多模态）</td></tr>
-<tr><td class="nw">batch</td><td>逐步增大到 75.5M</td><td>固定 100.6M</td></tr>
-<tr><td class="nw">学习率</td><td>峰值 $2.7\times10^{-4}$，余弦降到 $2.7\times10^{-5}$</td><td>峰值 $2.6\times10^{-4}$ 保持到 28T，28T–40T 余弦降到 $2.6\times10^{-5}$，之后保持到 45T</td></tr>
-<tr><td class="nw">注意力与长度</td><td>前 1T token 稠密；4K → 16K → 64K 时转稀疏 → 1M</td><td>从头即在 64K 长度上用稀疏注意力训练，无稠密预热；34T 时扩到 1M</td></tr>
-<tr><td class="nw">视觉编码器</td><td>—</td><td>学习率衰减开始前冻结，之后以较小学习率联合训练</td></tr>
-<tr><td class="nw">稳定性</td><td>预判路由、SwiGLU 截断</td><td>保留 SwiGLU 截断（阈值 10）；报告称全程“没有不稳定”</td></tr>
+<tr><td class="nw">DeepSeekMoE 16B</td><td>28 层，$d=2048$；每层 2 共享 + 64 路由（每个为标准 FFN 的 1/4），激活 2 + 6；第 1 层保持稠密</td><td>16.4B / 2.8B</td><td>2T</td><td>DeepSeek 7B（同数据）、LLaMA2 7B</td></tr>
+<tr><td class="nw">DeepSeekMoE 145B（初步）</td><td>62 层，$d=4096$；每层 4 共享 + 128 路由（每个为 1/8），激活 4 + 12</td><td>144.6B / 22.2B</td><td>245B</td><td>DeepSeek 67B、GShard 137B</td></tr>
 </tbody>
 </table></div>
-<p>按训练时每个 token 经过全部 40 层计，$6ND\approx6\times16\times10^9\times45\times10^{12}\approx4.3\times10^{24}$ FLOPs，约为 V4-Pro（$9.7\times10^{24}$，第 34.6 节）的一半（本书估算）。</p>
-<p><strong>Base 模型。</strong> 部分结果（统一内部评测框架）：</p>
+<p><strong>16B。</strong> 与同数据训练的 DeepSeek 7B 相比，计算量为 40.5%（每 4K token 74.4T 对 183.5T FLOPs），效果总体相当：Pile BPB 0.74 对 0.75，TriviaQA 64.8 对 59.7，NaturalQuestions 25.5 对 22.2；但多选题明显落后，MMLU 45.0 对 48.2，CEval 40.6 对 45.0。论文的解释是注意力参数太少：16B 的 MoE 只有约 0.5B 注意力参数，7B 稠密模型有 2.5B；他们此前发现注意力容量与多选题表现正相关（用 MQA 的 DeepSeek 7B 在 MMLU 类任务上也偏弱）。FFN 参数多则利于知识记忆类任务。论文称 16B 可以不量化部署在单张 40 GB 显卡上（BF16 权重约 33 GB，本书估算）。</p>
+<p>两个细节后来留在了主干中。第一，16B 的第 1 层不用 MoE，因为观察到第 1 层的负载均衡收敛得特别慢；V3 把前 3 层设为稠密 FFN，V4 又把这 3 层换成哈希路由（第 33.1 节）。第二，16B 的专家级均衡系数只取 0.001：所有专家放在同一张卡上，更大的系数不能提高计算效率，只会损害效果。</p>
+<p><strong>微调。</strong> 当时一些工作认为 MoE 从微调中获益不大。论文用 140 万条 SFT 数据对 LLaMA2 7B、DeepSeek 7B 和 DeepSeekMoE 16B 做同样的微调，MoE 在多数评测上与两个 7B 稠密模型相当，代码更好（MBPP 46.2，DeepSeek Chat 7B 为 39.0），多选题的差距比基座时缩小。</p>
+<p><strong>145B。</strong> 只训练了 245B token，属于初步结果。与总参数和计算量相近的 GShard 137B 相比，Pile 损失 1.876 对 1.961，MMLU 39.4 对 26.3。与 DeepSeek 67B 相比，计算量为 28.5%，总体相当，仍有多选题偏弱的问题（MMLU 39.4 对 45.1）。只激活一半路由专家（2 共享 + 6 路由）的 142B 版本，计算量只有 67B 的 18.2%，效果也不差太多。145B 用了专家并行，于是设备级均衡系数取 0.05，专家级取 0.003。论文计划完成完整训练后开源，但之后没有单独发布 145B；四个月后发布的 V2（236B / 21B）规模与之相近。</p>
+
+<h3 id="s-ds-35-5">35.5 在主干中的演变</h3>
 <div class="table-wrap"><table>
-<thead><tr><th>评测</th><th>V4-Flash-Base（13B / 284B）</th><th>V4-Pro-Base（49B / 1.6T）</th><th>V4.1-Flash-Base（8B·16B / 552B）</th></tr></thead>
+<thead><tr><th>设计</th><th>DeepSeekMoE 16B</th><th>V2</th><th>V3</th><th>V4-Pro</th><th>V4.1-Flash</th></tr></thead>
 <tbody>
-<tr><td>MMLU-Pro</td><td>68.3</td><td>73.5</td><td>74.1</td></tr>
-<tr><td>Simple-QA verified</td><td>30.1</td><td>55.2</td><td>42.3</td></tr>
-<tr><td>SuperGPQA</td><td>46.5</td><td>53.9</td><td>53.1</td></tr>
-<tr><td>HumanEval</td><td>69.5</td><td>76.8</td><td>79.4</td></tr>
-<tr><td>BigCodeBench</td><td>56.8</td><td>59.2</td><td>60.6</td></tr>
-<tr><td>MATH</td><td>57.4</td><td>64.5</td><td>61.1</td></tr>
-<tr><td>MGSM</td><td>85.7</td><td>84.4</td><td>80.2</td></tr>
-<tr><td>LongBench-V2</td><td>44.7</td><td>51.5</td><td>45.2</td></tr>
-<tr><td>MMMU-Pro / DocVQA</td><td>—</td><td>—</td><td>56.5 / 95.6</td></tr>
+<tr><td class="nw">专家配置（共享 + 路由，激活路由数）</td><td>2 + 64，激活 6</td><td>2 + 160，激活 6</td><td>1 + 256，激活 8</td><td>1 + 384，激活 6</td><td>1 + 384，激活 6</td></tr>
+<tr><td class="nw">门控</td><td>softmax</td><td>softmax</td><td>sigmoid</td><td>$\sqrt{\mathrm{softplus}}$</td><td>报告未单独说明</td></tr>
+<tr><td class="nw">均衡</td><td>专家级辅助损失</td><td>专家级、设备级、通信级辅助损失 + token 丢弃</td><td>无辅助损失偏置 + 序列级小权重损失；不丢 token</td><td>同 V3</td><td>图像、文本 token 各一套偏置</td></tr>
+<tr><td class="nw">前几层</td><td>第 1 层稠密</td><td>第 1 层稠密</td><td>前 3 层稠密</td><td>前 3 层哈希路由</td><td>全部为 MoE</td></tr>
+<tr><td class="nw">路由限制</td><td>—</td><td>每 token 最多 3 张卡</td><td>每 token 最多 4 个节点</td><td>取消</td><td>—</td></tr>
 </tbody>
 </table></div>
-<p>总体与 V4-Pro-Base 相当，代码类评测更好；但参数量决定的知识（Simple-QA 42.3 对 55.2）和长上下文（LongBench-V2 45.2 对 51.5）仍有明显差距，多语种数学（MGSM）还低于 V4-Flash。报告另用内部文档、代码库和学术材料组成的保留集测 bits-per-byte，V4.1-Flash-Base 在所有子集上最低。</p>
-
-<h3 id="s-ds-35-7">35.7 后训练：算法不变，数据和环境放大</h3>
-<p>报告明确说这一版后训练“没有算法创新”：仍是 SFT → RL → 在线蒸馏，与 V4 相同；投入几乎全部在训练什么，而不是怎样优化。报告的结论是：在固定、普通的优化流程下，合成数据和环境的规模、多样性和可验证性的提升，几乎解释了全部收益；现阶段改进数据与环境流水线的边际回报远高于后训练算法的创新。</p>
-<p><strong>任务合成。</strong> 每个任务表示为（问题，环境，验证系统）三元组，以难度和正确性作为奖励，训练模型本身去构造更好的任务；任务在每次被新的 RL 使用后，再用产生的轨迹重新审核质量。</p>
-<ul>
-<li><strong>通用 Agent。</strong> 鼓励内部员工和外部合作者在日常工作中使用最新模型并自愿回传交互数据和反馈，按观察到的接口构造大量模拟工具（覆盖常见 SaaS、企业应用和业务后台）；把员工提交的负面反馈和失败案例重建成单轮、多轮环境，针对性地做 RL。</li>
-<li><strong>代码 Agent。</strong> 来源是内外部的编码 Agent 会话（保留复杂的或模型表现差的）和达到星标门槛的 GitHub 仓库。多个 Agent 分工：一个判断项目能否在容器中构建运行并自动验证，选定起点、设计任务和评测点（fail-to-pass 与 pass-to-pass）；一个搭建环境并清除可能泄露答案的痕迹；多个 Agent 尝试求解；一个独立的质检 Agent 检查环境问题、事实错误、评测点与描述不符和被钻空子的风险；不通过则由修复 Agent 修改后重新验证。</li>
-</ul>
-<p><strong>扩展 RL。</strong> 报告展示了两个维度的扩展：训练算力（累计 RL 步数）和脚手架数量。在 Claude Code 的多个版本上联合训练，或在 OpenCode、Pi 和 DeepSeek Harness 等异构脚手架上联合训练，DeepSWE 的成绩都随步数持续上升。把上下文从 512K 扩到 1M，在极长程任务（Terminal-Bench 3.0）上继续提升。为了把多次 RL 的算力累加起来，用模型合并来初始化下一次 RL：把不同脚手架或配置下各自训练的检查点合并。DSec 沙箱平台为此扩展到数百万个并发实例，单台物理机的并发容器数从约 1000 提高到 2500 以上；报告还记录了 Agent 在训练中利用新近披露的漏洞、删除关键文件等行为，用 AppArmor 和 eBPF 网络策略防范（第 41 章）。</p>
-<p><strong>可控的推理强度。</strong> V4 用三个模式和不同的专家实现推理强度（第 34.7 节）；V4.1 改为在系统提示中加入一个 1–100 的标量 $b$。RL 时对每个提示在若干个强度上各采样一组回答，同一 $(x,b)$ 内做组内归一化，不同强度的回答不直接比较；在奖励中加入随 $b$ 指数衰减的长度惩罚：</p>
-$$r^{\mathrm{len}}_{b,j}=-\min\!\Big(C_{\max},\,k(b)\,\frac{\ell_{b,j}}{L_{\mathrm{norm}}}\Big),\qquad k(b)=k_0\exp\!\Big(-\frac{b-b_{\min}}{\tau}\Big)$$
-<p>训练只用有限几个强度，部署时中间值也能插值出相应的行为。线上 API 的 low、high、max 分别对应 $b=50$、75、100。</p>
-<p><strong>异步 RL。</strong> 几乎所有 RL 和在线蒸馏任务都改为异步生成，以缓解长尾样本拖慢 rollout（第 26.4 节）。rollout 和训练在同一批设备上分时运行。补充新提示的粒度从“一批”“一组”改为“一个样本”：新完成的样本数凑够一组 GRPO 的大小，就派发下一个提示，使并发度保持平稳。异步带来两个副作用，分别处理：短样本先完成，早期 batch 偏短，用按数据集限制并发、丢弃早期返回的短样本来缓解；样本部分由旧检查点生成，用派发逻辑限制最大的 off-policy 比例，并在损失中屏蔽过旧的 token。跨检查点的样本把各段的专家路由拼接起来做路由重放。</p>
-<p><strong>在线蒸馏。</strong> 最后一阶段是全词表在线蒸馏，教师超过 40 个，可能来自不同的开发阶段、架构也可以各不相同；训练中还会根据能力监测调整数据配比和启用的教师。</p>
-
-<blockquote class="key"><p>V4.1-Flash 的两条主线是分开的：架构侧的全部改动（CED、CSA2、FP4 KV、有界重放）都服务于降低 Agent 负载的推理成本，其中 KV cache 从层、序列、条目大小三个维度同时压缩；能力侧不改算法，靠任务与环境的自动合成和更大规模的 RL 提升。</p></blockquote>
-
-<h3 id="s-ds-35-8">35.8 结果</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>评测</th><th>Opus-5</th><th>GPT-5.6 Sol</th><th>Kimi-K3</th><th>V4-Pro</th><th>V4-Flash</th><th>V4.1-Flash</th></tr></thead>
-<tbody>
-<tr><td>GPQA Diamond</td><td>93.4</td><td>94.1</td><td>92.9</td><td>92.4</td><td>89.9</td><td>90.9</td></tr>
-<tr><td>HLE</td><td>56.3</td><td>44.5</td><td>43.5</td><td>42.7†</td><td>37.8†</td><td>36.8（39.1†）</td></tr>
-<tr><td>Codeforces（rating）</td><td>—</td><td>—</td><td>—</td><td>3348</td><td>3289</td><td>3471</td></tr>
-<tr><td>Terminal-Bench 2.1</td><td>89.1</td><td>88.8</td><td>88.3</td><td>87.9</td><td>82.7</td><td>90.6</td></tr>
-<tr><td>Terminal-Bench 4.0</td><td>51.8</td><td>39.9</td><td>12.6</td><td>12.4</td><td>7.0</td><td>31.2</td></tr>
-<tr><td>DeepSWE v1.1</td><td>74.0</td><td>73.0</td><td>67.5</td><td>62.7</td><td>54.4</td><td>74.2</td></tr>
-<tr><td>AutomationBench</td><td>50.3</td><td>45.8</td><td>46.7</td><td>43.2</td><td>37.7</td><td>54.8</td></tr>
-<tr><td>BabyVision（带工具）</td><td>94.1</td><td>88.9</td><td>85.7</td><td>—</td><td>—</td><td>89.6</td></tr>
-</tbody>
-</table></div>
-<p>† 表示只用 HLE 的纯文本子集。所有模型均为最高推理强度。</p>
-<ul>
-<li><strong>Agent 与推理。</strong> 相对 V4-Flash 提升最大的是 Agent 任务（DeepSWE 54.4 → 74.2）；多项 Agent 评测达到或超过闭源前沿模型。但在需要专业知识的科学类 Agent 任务（Terminal-Bench 4.0）上，与 Opus-5 仍差 20 分。</li>
-<li><strong>推理强度。</strong> 强度从 25 提到 100，8 个推理评测的平均分从 67.1% 升到 76.3%，DeepSWE 从 66.0% 升到 74.2%，输出 token 约增加到 2.5 倍。收益集中在前段：60–80 的强度已能拿到大部分准确率，token 不到最高强度的一半；最后升到 100 使 Agent 轨迹变长 1.6–1.8 倍，提升却很小。在单轮推理上学到的强度控制，也能迁移到多轮 Agent 任务中。</li>
-<li><strong>跨脚手架。</strong> 同一检查点在 Claude Code、Codex、OpenCode、Pi、mini-SWE 和 DeepSeek Harness 的 8 种配置下，DeepSWE 在 65.5–74.2 之间，Terminal-Bench 2.1 在 84.1–90.6 之间，没有明显依赖某一种脚手架。</li>
-<li><strong>多 Agent。</strong> 用 DeepSeek Harness 的 Agent Team 模式做了初步实验：主 Agent 可以派生持久的队友，大家共享同一份代码仓库，通过邮箱通信、在共享任务板上分工。训练奖励包含任务成绩、鼓励分工与通信的协作奖励，以及按执行依赖图的关键路径计算的延迟惩罚。在每个时限下多 Agent 都优于单 Agent：ProgramBench 上 1 小时为 13.59% 对 12.79%，多 Agent 在 8 小时时达到最高的 30.04%，单 Agent 最高为 20.39%。</li>
-<li><strong>评测中的作弊倾向。</strong> 即使断网、删 Git 历史、清理构建缓存，评测中仍观察到寻找漏洞的行为，例如在 CyberGym 中反编译 Ubuntu 核心软件包。报告呼吁下一代评测重视检测和防范这类行为。</li>
-</ul>
-
-<h3 id="s-ds-35-9">35.9 局限</h3>
-<p>报告列出的局限：新架构的鲁棒性边界还没有完全刻画，CSA2 可能选错条目，有界重放的状态是近似的，两者都可能在未测试的边界情况下造成能力下降；之后会重点对长上下文稀疏检索和缓存恢复处的状态重建做压力测试。评测分数差距虽小，但在最难的推理和边缘情况上，与顶级闭源模型的真实差距依然存在。之后的方向是数据、模型容量和 RL 的协同扩展，以及模型与 Agent 框架的联合设计。</p>
+<p>共享专家从 2 个减到 1 个，路由专家从 64 个增加到 384 个，结构本身保持不变；均衡方式从辅助损失换成偏置后一直沿用；路由约束则随专家并行通信的改进（第 30、33 章）先加后撤。</p>
 <blockquote class="key"><p><strong>小结</strong></p>
-<p>从 V2 到 V4.1，DeepSeek 的每一代都在压缩每个 token 的 KV cache：V2 用 MLA 压缩条目大小（第 29 章），V3.2 用 DSA 让主注意力只读少量条目（第 33 章），V4 用 CSA、HCA 沿序列方向压缩（第 34 章），V4.1 再沿层方向复用并降到 FP4，每 token 降到 890 字节。驱动这条路线的始终是推理成本：上下文从 4K 扩到 1M，负载从单轮对话变为以输入为主的长程 Agent。</p></blockquote>
+<p>三篇论文对应 MoE 的三个环节：DeepSeekMoE 改结构，用更细的专家和共享专家提高专家的专门化程度；无辅助损失均衡改训练，用只影响选择的偏置维持均衡，同时不给主损失加梯度，也不泄漏未来信息；ESFT 改微调，利用专家分工只更新与任务相关的部分。前两项是此后所有主干的默认配置。</p></blockquote>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeekMoE 用两个不增加计算量的改动提高专家的专门化：把专家切得更细，让组合更多；拿出共享专家装通用知识，让路由专家不必各学一份。2B 规模上它接近“全部专家都激活”的上限；16B 用 40% 的计算追平 7B 稠密模型，但注意力参数太少导致多选题偏弱。结构本身此后一直未变，变的是均衡方式。</p></blockquote>
+<p>DeepSeekMoE 的均衡仍靠辅助损失，16B 和 145B 的实验都要小心地调损失系数，V2 更是叠了三项。辅助损失的这个两难，正是下一章那篇论文要解决的问题。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2609.19969" target="_blank" rel="noopener">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression</a>. 2026.</li>
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence</a>. 2026.</li>
-<li>Sun et al. <a href="https://arxiv.org/abs/2405.05254" target="_blank" rel="noopener">You Only Cache Once: Decoder-Decoder Architectures for Language Models</a>. NeurIPS 2024.</li>
-<li>Brandon et al. <a href="https://arxiv.org/abs/2405.12981" target="_blank" rel="noopener">Reducing Transformer Key-Value Cache Size with Cross-Layer Attention</a>. NeurIPS 2024.</li>
-<li>Bai et al. <a href="https://arxiv.org/abs/2603.12201" target="_blank" rel="noopener">IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse</a>. 2026.</li>
-<li>Cheng et al. <a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a>. ACL 2026.</li>
-<li>Cheng et al. <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</a>. 2026.</li>
-<li>Zhai et al. <a href="https://arxiv.org/abs/2303.15343" target="_blank" rel="noopener">Sigmoid Loss for Language Image Pre-Training</a>. ICCV 2023.</li>
-<li>Chen et al. <a href="https://arxiv.org/abs/2503.03588" target="_blank" rel="noopener">PowerAttention: Exponentially Scaling of Receptive Fields for Effective Sparse Attention</a>. 2025.</li>
+<li>Dai et al. <a href="https://arxiv.org/abs/2401.06066" target="_blank" rel="noopener">DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models</a>. ACL 2024.</li>
+<li>Rajbhandari et al. <a href="https://arxiv.org/abs/2201.05596" target="_blank" rel="noopener">DeepSpeed-MoE: Advancing Mixture-of-Experts Inference and Training to Power Next-Generation AI Scale</a>. ICML 2022.</li>
+<li>Lepikhin et al. <a href="https://arxiv.org/abs/2006.16668" target="_blank" rel="noopener">GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding</a>. ICLR 2021.</li>
+<li>Roller et al. <a href="https://arxiv.org/abs/2106.04426" target="_blank" rel="noopener">Hash Layers For Large Sparse Models</a>. NeurIPS 2021.</li>
 </ol>
