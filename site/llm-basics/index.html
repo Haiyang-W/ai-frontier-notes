@@ -5758,7 +5758,7 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 <p>其中第二项对写 kernel 的人影响最大。在 Hopper 上，一个 warpgroup 的 128 个线程要一起发起 WGMMA，累加结果分散在这些线程的寄存器里。在 Blackwell 上，一个线程发起 tcgen05.mma，结果写进 TMEM，完成后再通知等待它的 warp。于是 kernel 可以让一个 warp 专门发矩阵乘，其余 warp 去搬数据、做 softmax，warp 特化（第 17.2 节）做得更彻底。Hopper 的 WGMMA 指令在 Blackwell 上不能用，所以矩阵乘和注意力 kernel 都要重写（<a href="https://docs.nvidia.com/cuda/parallel-thread-execution/" target="_blank" rel="noopener">PTX ISA</a>）。</p>
 <p><strong>留下的新瓶颈。</strong> Blackwell 只把矩阵乘单元加快了一倍，指数单元和共享内存带宽每个 SM 不变。FlashAttention-4 测算，在 B200 上做注意力前向，softmax 中的指数运算和共享内存读写，比矩阵乘本身还要多花 25%–60% 的时间。它的对策是把一部分指数改为多项式近似，交给闲着的 FMA 单元计算；BF16 最高达到 1613 TFLOPS，约为峰值的 71%（<a href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener">Zadouri et al., 2026</a>）。B300 把指数单元的吞吐翻倍，针对的也是这个瓶颈。规律还是那一条：哪一代矩阵乘涨得最快，下一步优化的就是矩阵乘以外的部分。</p>
 <h3 id="s-112">16.5 主流 GPU 规格<a class="anchor" href="#s-112" aria-label="链接到本节">#</a></h3>
-<p>下表列出几款常用 GPU 的单卡规格，后面的算例都以它们为准。厂商规格表中的低精度算力通常按 2:4 结构化稀疏给出，这里换算成稠密值（除以 2），日常训练和推理用的都是稠密算力。“—”表示不支持。</p>
+<p>下表列出几款常用 GPU 的单卡规格，后面的算例都以它们为准。厂商规格表中的低精度算力通常按 2:4 结构化稀疏给出，这里换算成稠密值（除以 2），日常训练和推理用的都是稠密算力；GB300 的 FP4 稀疏值不是稠密值的 2 倍，直接取官方给出的稠密值。“—”表示不支持。</p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 19%" />
@@ -5817,13 +5817,22 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 <td>8TB/s</td>
 <td>1.8TB/s</td>
 </tr>
+<tr>
+<td>GB300（NVL72 折算到单卡）</td>
+<td>约 2500 TFLOPS</td>
+<td>约 5000 TFLOPS</td>
+<td>约 15000 TFLOPS</td>
+<td>288GB</td>
+<td>8TB/s</td>
+<td>1.8TB/s</td>
+</tr>
 </tbody>
 </table></div>
-<p>数据来自 NVIDIA 的 <a href="https://www.nvidia.com/en-us/data-center/a100/" target="_blank" rel="noopener">A100</a>、<a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">H100</a>、<a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">H200</a> 和 <a href="https://www.nvidia.com/en-us/data-center/dgx-b200/" target="_blank" rel="noopener">DGX B200</a> 规格页，B200 的数字由 8 卡整机规格除以 8 得到。</p>
+<p>数据来自 NVIDIA 的 <a href="https://www.nvidia.com/en-us/data-center/a100/" target="_blank" rel="noopener">A100</a>、<a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">H100</a>、<a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">H200</a> 和 <a href="https://www.nvidia.com/en-us/data-center/dgx-b200/" target="_blank" rel="noopener">DGX B200</a> 规格页，B200 的数字由 8 卡整机规格除以 8 得到。GB300 的数字来自 <a href="https://www.nvidia.com/en-us/data-center/gb300-nvl72/" target="_blank" rel="noopener">GB300 NVL72</a> 规格页（72 卡整机规格除以 72）和 NVIDIA 的 <a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/" target="_blank" rel="noopener">Blackwell Ultra 技术博客</a>。GB300 是一个 Grace CPU 加两块 Blackwell Ultra GPU 的超级芯片，表中是其中单块 GPU 的规格。NVL72 机柜的功耗和频率比 DGX B200 高，同为 Blackwell 的 GB200 NVL72 折算到单卡也是 BF16 约 2500 TFLOPS、FP8 约 5000 TFLOPS；所以 GB300 相对上一代的变化主要是 FP4 算力提高 1.5 倍（10→15 PFLOPS）、显存从 186GB 增加到 288GB，BF16、FP8、显存带宽和 NVLink 不变。截至 2026 年 12 月，更新的 Rubin 平台已开始出货，本书暂以 Blackwell 为准。</p>
 <p>从表中可以读出三个趋势：</p>
 <ul>
-<li><strong>精度每减半，算力翻倍。</strong> 同一块 GPU 上，FP8 的峰值是 BF16 的两倍，FP4 又是 FP8 的两倍。这是 FP8 训练（第 11 章）和低比特量化（第 23 章）的直接动力。要用上这些算力，矩阵的形状要满足对齐要求，还要处理好缩放因子（第 17.5 节）。</li>
-<li><strong>算力与带宽之比居高不下。</strong> 峰值算力除以显存带宽，就是 roofline 的拐点（第 16.6 节）：每读 1 字节至少要做这么多次运算，才能跑满算力。BF16 下，A100 的拐点约为 150 FLOPs/字节，H100 升到约 295，B200 约为 280；换成 FP8，H100 的拐点约为 590。拐点越高，越多的操作会受带宽限制。H200 的算力和 H100 相同，只提升了显存容量和带宽，对受带宽限制的 decode 更有用。</li>
+<li><strong>精度每减半，算力翻倍。</strong> 同一块 GPU 上，FP8 的峰值是 BF16 的两倍，FP4 又是 FP8 的两倍；GB300 更进一步，FP4 是 FP8 的三倍。这是 FP8 训练（第 11 章）和低比特量化（第 23 章）的直接动力。要用上这些算力，矩阵的形状要满足对齐要求，还要处理好缩放因子（第 17.5 节）。</li>
+<li><strong>算力与带宽之比居高不下。</strong> 峰值算力除以显存带宽，就是 roofline 的拐点（第 16.6 节）：每读 1 字节至少要做这么多次运算，才能跑满算力。BF16 下，A100 的拐点约为 150 FLOPs/字节，H100 升到约 295，B200 约为 280，GB300 约为 310；换成 FP8，H100 的拐点约为 590。拐点越高，越多的操作会受带宽限制。H200 的算力和 H100 相同，只提升了显存容量和带宽，对受带宽限制的 decode 更有用。</li>
 <li><strong>高速互联的范围越来越大。</strong> 通信最频繁的张量并行、专家并行只能放在 NVLink 这样的高速互联范围内（第 20.3 节）。过去这个范围是一台 8 卡机器；GB200 NVL72 把 72 块 Blackwell GPU 连进同一个 NVLink 域，每块 GPU 1.8TB/s，合计 130TB/s（<a href="https://www.nvidia.com/en-us/data-center/gb200-nvl72/" target="_blank" rel="noopener">NVIDIA GB200 NVL72</a>），能放进去的并行也就大得多。</li>
 </ul>
 <h3 id="s-113">16.6 Roofline 模型<a class="anchor" href="#s-113" aria-label="链接到本节">#</a></h3>
