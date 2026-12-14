@@ -1,0 +1,51 @@
+<h2 id="sec-ds-49">第 49 章 DeepSeek-Coder-V2：从通用 MoE 继续训练的代码模型</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：为什么从 DeepSeek-V2 的中间检查点继续训练，而不是从头训练代码模型？新的代码和数学语料从哪里来，效果怎样？代码 RL 的奖励为什么不直接用编译器的测试结果？它和 GPT-4 Turbo 还差在哪里？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2406.11931" target="_blank" rel="noopener">DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence</a>（DeepSeek-AI；arXiv 2406.11931，2024 年 6 月，v1）</td></tr>
+<tr><td class="nw">模型</td><td>236B（激活 21B）和 16B Lite（激活 2.4B），结构同 DeepSeek-V2 和 V2-Lite；上下文 128K</td></tr>
+<tr><td class="nw">训练</td><td>从已训练 4.2T token 的 V2 中间检查点继续训练 6T token，共 10.2T；60% 代码、10% 数学、30% 自然语言</td></tr>
+<tr><td class="nw">后训练</td><td>SFT + GRPO；代码奖励用以编译器结果训练的奖励模型</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 v1.5 说明，从通用模型继续训练比从头训练代码模型更划算。Coder-V2 把这条路线放到了 V2 的 MoE 上（第 29 章）：V2 发布一个月后，代码版本从它的中间检查点出发，继续训练 6T token。</p>
+
+<h3 id="s-ds-49-1">49.1 数据：更多语言、更多网页代码和数学</h3>
+<ul>
+<li><strong>GitHub。</strong> 2023 年 11 月前创建的公开仓库，沿用 DeepSeek-Coder 的过滤和去重，得到 821B token 的代码（覆盖 338 种编程语言，此前为 87 种）和 185B token 的代码相关文本（Markdown、issue 等）。</li>
+<li><strong>Common Crawl。</strong> 用 DeepSeekMath 的迭代召回管线（第 42.1 节），以 StackOverflow、PyTorch 文档和 math.stackexchange 为种子，三轮迭代得到 70B token 的网页代码和 221B token 的网页数学（约为 DeepSeekMath 语料的两倍）。再从 GitHub 补充召回 94B token 代码。</li>
+</ul>
+<p>代码相关数据共 1170B token。用 1B 模型做对照：在新语料上训练 1T token，HumanEval 从 30.5% 升到 36.0%，MBPP 从 44.6% 升到 49.0%；训练到 2T token 时分别为 37.2% 和 54.0%。</p>
+
+<h3 id="s-ds-49-2">49.2 训练</h3>
+<p>架构和超参数沿用 V2。论文提到，训练中遇到了不稳定和梯度尖峰，原因是一个指数形式的归一化，换回常规的归一化后解决。Lite 版本的训练目标是下一个 token 预测加 FIM（比例 0.5，PSM 模式）；236B 版本只用下一个 token 预测。上下文用 YaRN 从 16K 扩展到 128K，做法与 V2 相同（第 29.6 节）。</p>
+<p><strong>代码 RL 的奖励。</strong> 后训练先做 SFT（代码 2 万条、数学 3 万条，加上 V2 的通用指令数据），再用 GRPO 做 RL（第 42 章），约 4 万条代码和数学提示词。数学用标准答案判对错。代码看起来可以直接用编译器和测试用例给 0/1 奖励，但论文认为测试用例往往不够，0/1 信号有噪声；于是用编译器的结果作为数据训练一个奖励模型，再用奖励模型打分。在内部的 LeetCode 测试集上，用奖励模型的效果明显好于直接用编译器信号。</p>
+
+<h3 id="s-ds-49-3">49.3 结果</h3>
+<figure class="viz"><!-- FIG:ch49-bench --><figcaption>图 58　DeepSeek-Coder-V2-Instruct 与同期闭源模型（数据：Coder-V2 论文表 3、4、7）。HumanEval 和 MBPP+ 已接近或超过闭源模型；更接近真实竞赛的 LiveCodeBench 与 GPT-4o 持平；需要修改整个仓库的 SWE-bench 上差距最大。</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>评测</th><th>Coder-V2 236B</th><th>GPT-4o-0513</th><th>GPT-4-Turbo-0409</th><th>Claude-3-Opus</th></tr></thead>
+<tbody>
+<tr><td>HumanEval</td><td>90.2</td><td>91.0</td><td>88.2</td><td>84.2</td></tr>
+<tr><td>MBPP+</td><td>76.2</td><td>73.5</td><td>72.2</td><td>72.0</td></tr>
+<tr><td>LiveCodeBench</td><td>43.4</td><td>43.4</td><td>45.7</td><td>34.6</td></tr>
+<tr><td>SWE-bench</td><td>12.7</td><td>26.7</td><td>18.3</td><td>11.7</td></tr>
+<tr><td>Aider</td><td>73.7</td><td>72.9</td><td>63.9</td><td>68.4</td></tr>
+<tr><td>MATH</td><td>75.7</td><td>76.6</td><td>73.4</td><td>60.1</td></tr>
+</tbody>
+</table></div>
+<p>在函数级的代码生成和数学上，Coder-V2 已经与 GPT-4o、GPT-4 Turbo 相当，这是开源模型第一次在这些评测上追上闭源模型（图 58）。差距最大的是 SWE-bench：需要读懂整个仓库、多步定位和修改的真实任务。论文的解释是指令遵循能力不足，导致复杂场景表现差。16B 的 Lite 版本 HumanEval 为 81.1，超过了 v1 的 33B。</p>
+<p>代码数据也没有损害通用能力：相比 DeepSeek-V2 Chat，236B 的 MMLU 从 78.1 升到 79.2，Arena-Hard 从 41.6 升到 65.0；但 TriviaQA 等知识类评测和 MT-Bench 等对话评测略低。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Coder-V2 是“从通用模型继续训练”路线在 MoE 上的验证：用 V2 的中间检查点加 6T token 的代码和数学，236B（激活 21B）在 HumanEval、MBPP+、LiveCodeBench 和 MATH 上追平同期闭源模型。代码 RL 用以编译器结果训练的奖励模型，而不是直接用 0/1 的测试结果。SWE-bench 上的明显差距，指向了之后 V3.2 和 V4 重点投入的方向：真实软件工程任务和 Agent 训练环境（第 32、33 章）。</p></blockquote>
+<p>Coder 和 Coder-V2 都在提高写代码的能力。下一章的 CodeI/O 问的是另一个问题：代码里蕴含的推理模式，能不能帮助模型做代码以外的推理？</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2406.11931" target="_blank" rel="noopener">DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence</a>. 2024.</li>
+<li>Jain et al. <a href="https://arxiv.org/abs/2403.07974" target="_blank" rel="noopener">LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code</a>. 2024.</li>
+<li>Jimenez et al. <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a>. ICLR 2024.</li>
+</ol>

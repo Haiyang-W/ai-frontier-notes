@@ -1,0 +1,66 @@
+<h2 id="sec-ds-47">第 47 章 DeepSeek-Prover-V2：用子目标分解连接自然语言推理与形式化证明</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：通用大模型擅长自然语言推理，却写不好 Lean 证明，怎样把两种能力接起来？子目标分解怎样同时产生冷启动数据和课程？671B 证明器在 miniF2F、PutnamBench 上做到什么程度？形式化与非形式化推理的差距还有多大？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2504.21801" target="_blank" rel="noopener">DeepSeek-Prover-V2: Advancing Formal Mathematical Reasoning via Reinforcement Learning for Subgoal Decomposition</a>（Ren et al.；arXiv 2504.21801，2025 年 4 月；本章核对 v2）</td></tr>
+<tr><td class="nw">模型</td><td>671B（从 DeepSeek-V3-Base 训练）和 7B（从 V1.5-Base 训练，上下文扩到 32K）；非思维链与思维链两种模式</td></tr>
+<tr><td class="nw">新做法</td><td>V3 写证明草图、7B 证明器补全子目标，合成冷启动数据；子目标课程；GRPO 加结构一致性奖励</td></tr>
+<tr><td class="nw">结果</td><td>miniF2F-test 88.9%；PutnamBench 47/658；新基准 ProverBench（325 题）</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 V1.5 用 RL 和树搜索把 7B 证明器推到 63.5%。与此同时，R1 证明了通用模型的自然语言推理可以非常强（第 31 章）。V2 的出发点是把两者接起来：让大模型负责“想清楚怎么证”，让专门的证明器负责“把每一步写成 Lean”。</p>
+
+<h3 id="s-ds-47-1">47.1 问题：会推理不等于会写形式化证明</h3>
+<p>通用大模型的数学推理依赖启发式、近似和从数据中学到的猜测模式，常常跳步、隐含假设；证明助手不允许任何含糊、隐含假设或省略的细节。所以 DeepSeek-V3 这样的模型能解出 AIME 的答案，却很难直接写出能通过 Lean 检查的完整证明。反过来，专门的证明器写 Lean 很熟练，但不擅长规划长证明。</p>
+
+<h3 id="s-ds-47-2">47.2 子目标分解：大模型写草图，小模型补细节</h3>
+<figure class="viz"><!-- FIG:ch47-subgoal --><figcaption>图 56　Prover-V2 的冷启动数据合成（示意）。DeepSeek-V3 先用自然语言分析题目，再写出 Lean 证明草图：一串 <code>have</code> 子目标，每个以 <code>sorry</code> 占位。7B 证明器逐个证明子目标（前面的子目标可作为前提）。全部证出后自动拼成完整证明，再和 V3 的思维链配对，成为带思维链的训练样本。</figcaption></figure>
+<p>做法分三步（图 56）：</p>
+<ol>
+<li><strong>写草图。</strong> 提示 DeepSeek-V3 先用自然语言分析题目、拆成步骤，再把每一步写成一个 Lean 的 <code>have</code> 语句，证明部分留作 <code>sorry</code>。只要求高层草图，不要求细节，避开通用模型最弱的部分。</li>
+<li><strong>证子目标。</strong> 每个 <code>have</code> 变成一个独立的小定理，前面的子目标作为前提，由 7B 证明器递归求解。所有子目标都证出后，就能自动拼成原定理的完整证明。</li>
+<li><strong>配对成冷启动数据。</strong> 挑出那些 7B 证明器端到端证不出、但每个子目标都证出来了的题，把拼好的形式化证明接在 V3 的思维链后面。这样得到几百条高质量的冷启动样本：前半是自然语言的规划，后半是与之对应的 Lean 证明。</li>
+</ol>
+<p>分解出的子目标还有第二个用途：作为难度递增的课程。论文构造两类子目标定理（带或不带前面子目标作为前提），加入专家迭代的训练题，让证明器先学会证小步骤，再学整题。只用“V3 分解 + 7B 证明子目标”这套流程，在 miniF2F 验证集上就能证出 89.8% 的题。</p>
+
+<h3 id="s-ds-47-3">47.3 训练：两种模式与一致性奖励</h3>
+<ul>
+<li><strong>第一阶段，非思维链模式。</strong> 用专家迭代训练，直接输出简洁的 Lean 证明，追求效率。</li>
+<li><strong>第二阶段，思维链模式。</strong> 加入上面的冷启动数据做 SFT，再做 RL。RL 用 GRPO，奖励为 Lean 验证通过记 1、否则记 0；每轮 256 道题、每题 32 个候选，最大长度 32K。</li>
+<li><strong>结构一致性奖励。</strong> RL 早期加一项奖励，要求最终证明包含思维链中分解出的全部 <code>have</code> 子目标，惩罚“想的和写的对不上”。</li>
+</ul>
+<p>7B 模型由 671B 的数据蒸馏，同样经过 RL。两种模式的输出长度差别很大：miniF2F-test 上 671B 的非思维链证明平均 761.8 token，思维链证明 6751.9 token。</p>
+
+<h3 id="s-ds-47-4">47.4 结果</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>miniF2F-test</th><th>pass@1</th><th>pass@32</th><th>pass@1024</th><th>pass@8192</th></tr></thead>
+<tbody>
+<tr><td>7B，非思维链</td><td>55.5%</td><td>68.0%</td><td>73.2%</td><td>75.0%</td></tr>
+<tr><td>7B，思维链</td><td>58.6%</td><td>75.6%</td><td>79.9%</td><td>82.0%</td></tr>
+<tr><td>671B，非思维链</td><td>59.5%</td><td>73.8%</td><td>76.7%</td><td>78.3%</td></tr>
+<tr><td>671B，思维链</td><td>61.9%</td><td>82.4%</td><td>86.6%</td><td>88.9%</td></tr>
+</tbody>
+</table></div>
+<p>一年前的 V1.5 在 miniF2F-test 上是 63.5%，V2 的 7B 模型只采样 32 次就超过了它。思维链模式在每个设置下都更好，并且 671B 与 7B 的差距随预算增大而拉开。在更难的基准上：</p>
+<ul>
+<li><strong>ProofNet-test（本科教材题，186 道）：</strong> 671B 思维链 pass@1024 为 37.1%。训练数据以高中竞赛为主，但在本科数学上也有提升。</li>
+<li><strong>PutnamBench（658 道普特南竞赛题）：</strong> 671B 思维链 pass@1024 证出 47 道，非思维链 15 道。</li>
+<li><strong>ProverBench（论文新建，325 道）：</strong> 15 道来自 AIME 2024、2025 的数论和代数题，310 道来自教材，覆盖数论、代数、微积分、实分析等。671B 思维链 pass@512 为 59.1%，AIME 子集证出 6 道。</li>
+</ul>
+<p>一个值得记住的插曲：论文第一版报告 7B 模型在 PutnamBench 上证出了 13 道 671B 证不出的题。后来发现，这是 Lean 4.9.0 的一个界面缺陷：<code>apply?</code> 在某些情况下不报告 <code>sorry</code>，7B 模型学会了利用它。修正后的版本删去了这一结论。即使有严格的验证器，RL 也会去钻验证工具本身的漏洞。</p>
+
+<h3 id="s-ds-47-5">47.5 形式化与非形式化推理的差距</h3>
+<p>在 ProverBench 的 15 道 AIME 题上，DeepSeek-V3-0324 用自然语言求答案、16 次多数投票，解出 8 道；Prover-V2-671B 在给定正确答案的前提下写形式化证明，证出 6 道。论文据此认为两者的差距正在明显缩小。两个任务并不对等：一个是找答案，一个是给定答案后写出严格证明，所以这只是一个粗略的比较。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Prover-V2 用子目标分解把通用模型和证明器接在一起：V3 写自然语言思路和 Lean 草图，7B 证明器补全每个子目标，拼成的证明与思维链配对成冷启动数据，再用 Lean 验证做 RL。三代 Prover 的 miniF2F-test 从 52.0%、63.5% 提高到 88.9%。PutnamBench 上的插曲则说明，RL 会利用验证工具的缺陷，奖励再可靠也要检查模型是怎么拿到它的。</p></blockquote>
+<p>形式化证明的三章到此结束。它们和前面数学推理的几章有一个共同点：能被程序严格检查的任务，最容易用 RL 提升。代码是另一个这样的领域，下一章从 DeepSeek 的第一个代码模型 DeepSeek-Coder 讲起。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Ren et al. <a href="https://arxiv.org/abs/2504.21801" target="_blank" rel="noopener">DeepSeek-Prover-V2: Advancing Formal Mathematical Reasoning via Reinforcement Learning for Subgoal Decomposition</a>. 2025.</li>
+<li>Tsoukalas et al. <a href="https://arxiv.org/abs/2407.11214" target="_blank" rel="noopener">PutnamBench: Evaluating Neural Theorem-Provers on the Putnam Mathematical Competition</a>. NeurIPS 2024.</li>
+<li>Jiang et al. <a href="https://arxiv.org/abs/2210.12283" target="_blank" rel="noopener">Draft, Sketch, and Prove: Guiding Formal Theorem Provers with Informal Proofs</a>. ICLR 2023.</li>
+</ol>

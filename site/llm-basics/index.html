@@ -290,6 +290,12 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-ch"><a href="#sec-ds-42" title="第 42 章 DeepSeekMath：数学语料与 GRPO"><span class="tn">42</span><span class="tt">DeepSeekMath 与 GRPO</span></a></li>
 <li class="toc-ch"><a href="#sec-ds-43" title="第 43 章 DeepSeek-GRM：能在推理时扩展的生成式奖励模型"><span class="tn">43</span><span class="tt">DeepSeek-GRM</span></a></li>
 <li class="toc-ch"><a href="#sec-ds-44" title="第 44 章 DeepSeekMath-V2：会检查自己证明的模型"><span class="tn">44</span><span class="tt">DeepSeekMath-V2</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-45" title="第 45 章 DeepSeek-Prover：用合成数据训练 Lean 4 证明器"><span class="tn">45</span><span class="tt">DeepSeek-Prover</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-46" title="第 46 章 DeepSeek-Prover-V1.5：证明助手反馈的 RL 与 RMaxTS"><span class="tn">46</span><span class="tt">Prover-V1.5</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-47" title="第 47 章 DeepSeek-Prover-V2：用子目标分解连接自然语言推理与形式化证明"><span class="tn">47</span><span class="tt">Prover-V2</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-48" title="第 48 章 DeepSeek-Coder：仓库级数据与 FIM"><span class="tn">48</span><span class="tt">DeepSeek-Coder</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-49" title="第 49 章 DeepSeek-Coder-V2：从通用 MoE 继续训练的代码模型"><span class="tn">49</span><span class="tt">Coder-V2</span></a></li>
+<li class="toc-ch"><a href="#sec-ds-50" title="第 50 章 CodeI/O：用预测代码的输入输出学习通用推理"><span class="tn">50</span><span class="tt">CodeI/O</span></a></li>
 </ul></li>
 <!-- PART4-TOC:END -->
 <li class="toc-ch toc-top"><a href="#sec-31">参考资料</a></li>
@@ -300,7 +306,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
       <span class="kicker">学习笔记</span>
       <h1>LLM 基础</h1>
       <p class="sub">从 Tokenizer、Transformer、MoE，到预训练数据与配方、训练稳定性、mid-training、SFT、强化学习、推理模型与蒸馏，再到 GPU、kernel、FlashAttention、通信、分布式训练、推理部署与 RL 训练系统：逐一说明各项基础技术的定义、设计动机、关键计算与常见问题。第四部分逐篇解读 DeepSeek 的技术报告，看这些技术在真实模型中怎样组合与取舍。</p>
-      <div class="meta"><span><b>4</b> 个部分</span><span><b>43</b> 章</span><span>更新于 2026-12-13</span></div>
+      <div class="meta"><span><b>4</b> 个部分</span><span><b>49</b> 章</span><span>更新于 2026-12-13</span></div>
     </header>
     <article id="content">
 
@@ -357,6 +363,12 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li><a href="#sec-ds-42"><b>42</b>DeepSeekMath：数学语料与 GRPO</a></li>
 <li><a href="#sec-ds-43"><b>43</b>DeepSeek-GRM：能在推理时扩展的生成式奖励模型</a></li>
 <li><a href="#sec-ds-44"><b>44</b>DeepSeekMath-V2：会检查自己证明的模型</a></li>
+<li><a href="#sec-ds-45"><b>45</b>DeepSeek-Prover：用合成数据训练 Lean 4 证明器</a></li>
+<li><a href="#sec-ds-46"><b>46</b>DeepSeek-Prover-V1.5：证明助手反馈的 RL 与 RMaxTS</a></li>
+<li><a href="#sec-ds-47"><b>47</b>DeepSeek-Prover-V2：用子目标分解连接自然语言推理与形式化证明</a></li>
+<li><a href="#sec-ds-48"><b>48</b>DeepSeek-Coder：仓库级数据与 FIM</a></li>
+<li><a href="#sec-ds-49"><b>49</b>DeepSeek-Coder-V2：从通用 MoE 继续训练的代码模型</a></li>
+<li><a href="#sec-ds-50"><b>50</b>CodeI/O：用预测代码的输入输出学习通用推理</a></li>
 </ul></section>
 <!-- PART4-KMAP:END -->
 </div>
@@ -10437,6 +10449,367 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>Shao et al. <a href="https://arxiv.org/abs/2511.22570" target="_blank" rel="noopener">DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning</a>. 2025.</li>
 <li>Luong et al. <a href="https://aclanthology.org/2025.emnlp-main.1794/" target="_blank" rel="noopener">Towards Robust Mathematical Reasoning</a>（IMO-ProofBench）. EMNLP 2025.</li>
 <li>DeepSeek-AI. <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>. 2025.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-45">第 45 章 DeepSeek-Prover：用合成数据训练 Lean 4 证明器<a class="anchor" href="#sec-ds-45" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：形式化证明为什么缺数据？怎样把 87 万道自然语言题目自动翻译成 Lean 4 定理，再自动证明，得到 800 万条证明？翻译出错的题目怎样过滤？数据规模和迭代轮数各带来多少提升？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2405.14333" target="_blank" rel="noopener">DeepSeek-Prover: Advancing Theorem Proving in LLMs through Large-Scale Synthetic Data</a>（Xin et al.；arXiv 2405.14333，2024 年 5 月，v1）</td></tr>
+<tr><td class="nw">模型</td><td>DeepSeekMath-Base 7B 微调，整证明生成（一次写出完整证明，不做树搜索）</td></tr>
+<tr><td class="nw">数据</td><td>86.97 万道自然语言题 → 71.2 万条过滤后的 Lean 4 定理 → 约 807 万条带证明的形式化数据</td></tr>
+<tr><td class="nw">结果</td><td>miniF2F-test 累计 52.0%，64 次采样 46.3%（GPT-4 为 23.0%）</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 DeepSeekMath-V2 用自己训练的验证器判断证明对不对，验证器本身也可能出错。形式化证明没有这个问题：证明写成 Lean 4 代码，由证明助手逐步检查，通过就一定对。代价是数据极少。本章和后两章是 DeepSeek 在形式化证明上的三篇论文，第一篇先解决数据问题。</p>
+
+<h3 id="s-ds-45-1">45.1 问题：形式化证明的数据太少<a class="anchor" href="#s-ds-45-1" aria-label="链接到本节">#</a></h3>
+<p>Lean、Isabelle 这类证明语言只有少数数学家在用，公开的形式化证明远少于 Python 代码。Lean 的数学库 mathlib 是最大的来源，但它的定理大多是抽象的一般性结论，和竞赛题的分布差别很大。此前用规则变换或 LLM 翻译合成的数据集，规模也只到几个小基准的量级。论文的判断是：模型的形式化证明能力上不去，主要卡在训练数据上。</p>
+<p>思路是让模型自己造数据：把大量自然语言数学题自动翻译成 Lean 4 定理（自动形式化），再让证明器去证；证出来的就成为新的训练数据，用它训练出更强的证明器，再证更多题。</p>
+
+<h3 id="s-ds-45-2">45.2 数据管线<a class="anchor" href="#s-ds-45-2" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 260" role="img" aria-label="DeepSeek-Prover 的数据管线：自动形式化、过滤、证明原命题或否定、迭代"><rect x="10.0" y="100.0" width="110.0" height="56.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="65.0" y="125.0" text-anchor="middle">自然语言题目</text><text class="lab2" x="65.0" y="142.0" text-anchor="middle">86.97 万道</text><rect x="150.0" y="100.0" width="110.0" height="56.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="205.0" y="125.0" text-anchor="middle">自动形式化</text><text class="lab2" x="205.0" y="142.0" text-anchor="middle">→ Lean 4 定理</text><rect x="290.0" y="100.0" width="120.0" height="56.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="350.0" y="125.0" text-anchor="middle">质量打分</text><text class="lab2" x="350.0" y="142.0" text-anchor="middle">+ 假设矛盾检查</text><rect x="440.0" y="70.0" width="130.0" height="40.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="505.0" y="94.0" text-anchor="middle">证明原命题 P</text><rect x="440.0" y="146.0" width="130.0" height="40.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="505.0" y="170.0" text-anchor="middle">证明否定 ¬P</text><rect x="600.0" y="100.0" width="110.0" height="56.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="655.0" y="125.0" text-anchor="middle">Lean 验证通过</text><text class="lab2" x="655.0" y="142.0" text-anchor="middle">→ 训练数据</text><line x1="120.0" y1="128.0" x2="142.0" y2="128.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M150.0,128.0 L142.0,124.0 L142.0,132.0 Z" style="fill:var(--muted)"/><line x1="260.0" y1="128.0" x2="282.0" y2="128.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M290.0,128.0 L282.0,124.0 L282.0,132.0 Z" style="fill:var(--muted)"/><line x1="410.0" y1="120.0" x2="434.3" y2="95.7" style="stroke:var(--muted);stroke-width:1.5"/><path d="M440.0,90.0 L431.5,92.8 L437.2,98.5 Z" style="fill:var(--muted)"/><line x1="410.0" y1="136.0" x2="434.3" y2="160.3" style="stroke:var(--muted);stroke-width:1.5"/><path d="M440.0,166.0 L437.2,157.5 L431.5,163.2 Z" style="fill:var(--muted)"/><line x1="570.0" y1="90.0" x2="594.3" y2="114.3" style="stroke:var(--muted);stroke-width:1.5"/><path d="M600.0,120.0 L597.2,111.5 L591.5,117.2 Z" style="fill:var(--muted)"/><line x1="570.0" y1="166.0" x2="594.3" y2="141.7" style="stroke:var(--muted);stroke-width:1.5"/><path d="M600.0,136.0 L591.5,138.8 L597.2,144.5 Z" style="fill:var(--muted)"/><path d="M 655 156 C 655 245, 205 245, 205 162" style="fill:none;stroke:var(--s2);stroke-width:1.4" stroke-dasharray="5 4"/><line x1="205.0" y1="172.0" x2="205.0" y2="166.0" style="stroke:var(--s2);stroke-width:1.5"/><path d="M205.0,158.0 L201.0,166.0 L209.0,166.0 Z" style="fill:var(--s2)"/><text class="lab2" x="430.0" y="238.0" text-anchor="middle">用新数据微调证明器，进入下一轮（最终约 807 万条证明）</text><text class="lab2" x="350.0" y="92.0" text-anchor="middle">71.2 万条</text></svg><figcaption>图 54　DeepSeek-Prover 的数据管线（示意）。自然语言题目经自动形式化得到 Lean 4 定理；打分模型和“假设矛盾检查”去掉坏的定理；证明器同时尝试证明原命题和它的否定，任一方被 Lean 验证通过，证明就进入训练集；用新数据训练的证明器进入下一轮。</figcaption></figure>
+<p>管线分四步（图 54）：</p>
+<ol>
+<li><strong>收集题目。</strong> 从网上抓取高中和本科的练习、考试和竞赛题，清洗后得到 869,659 道，以代数和数论为主。</li>
+<li><strong>自动形式化。</strong> 翻译模型从 DeepSeekMath-Base 7B 初始化，先在 MMA 数据集（mathlib 定理由 GPT-4 反译成自然语言）上微调，学会“把题目翻译成 Lean 4，只写定理声明”。</li>
+<li><strong>过滤。</strong> 两道关。一是让模型给每条定理的质量打分（以 miniF2F 验证集为示例），丢掉“一般”和“差”的；二是假设矛盾检查：把结论换成 <code>False</code> 让证明器证，证出来说明前提自相矛盾，这条定理什么都能推出，丢掉。过滤后剩 712,073 条。</li>
+<li><strong>证明原命题或其否定。</strong> 翻译出错时，定理可能根本不成立，证明器再怎么采样也是浪费。所以对每条定理同时搜索原命题和它的否定，任一方先证出来就停。两种证明都进入训练集。论文估计，过滤之后仍有至少 20% 的定理翻译得不对，证否定就是为这些题准备的。</li>
+</ol>
+<p>证明器用新数据微调，再进入下一轮自动形式化和证明，直到没有提升。最终得到 8,066,621 条带证明的形式化数据。</p>
+
+<h3 id="s-ds-45-3">45.3 结果<a class="anchor" href="#s-ds-45-3" aria-label="链接到本节">#</a></h3>
+<p>评测用 miniF2F（验证集、测试集各 244 道，来自 AMC、AIME、IMO 和 MATH）。指标 pass@<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 次采样中至少一次通过 Lean 验证。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>预算</th><th>miniF2F-valid</th><th>miniF2F-test</th></tr></thead>
+<tbody>
+<tr><td>GPT-4-turbo（整证明）</td><td>64</td><td>25.4%</td><td>23.0%</td></tr>
+<tr><td>DeepSeekMath-Base 7B（未训练）</td><td>128</td><td>25.4%</td><td>27.5%</td></tr>
+<tr><td>Hypertree Proof Search（树搜索，600M）</td><td>64×5000</td><td>—</td><td>41.0%</td></tr>
+<tr><td rowspan="3">DeepSeek-Prover 7B</td><td>64</td><td>—</td><td>46.3%</td></tr>
+<tr><td>65536</td><td>—</td><td>50.0%</td></tr>
+<tr><td>累计</td><td>60.2%</td><td>52.0%</td></tr>
+</tbody>
+</table></div>
+<p>“累计”指整个多轮训练过程中所有采样的合计，预算口径与其他行不同。即使只看 64 次采样，46.3% 也高于当时的树搜索方法；后者每题要做 64 次、每次 5000 步的搜索。在更难的 FIMO（IMO 预选题）上，每题 100 次采样证出 4 道，GPT-4 一道也没证出；增加到 4096 次又多证出 1 道。</p>
+
+<h3 id="s-ds-45-4">45.4 消融：数据的量、质量和轮数<a class="anchor" href="#s-ds-45-4" aria-label="链接到本节">#</a></h3>
+<p>以下都用 pass@128 比较：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>对照</th><th>设置</th><th>valid</th><th>test</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">数据来源</td><td>只用 mathlib（0.24B token）</td><td>30.3%</td><td>31.2%</td></tr>
+<tr><td>自动形式化数据（3.1B token）</td><td>48.8%</td><td>42.6%</td></tr>
+<tr><td rowspan="2">质量打分（等量数据）</td><td>只用“一般”“差”的定理</td><td>41.4%</td><td>38.1%</td></tr>
+<tr><td>只用“优秀”“良好”“中上”的定理</td><td>48.8%</td><td>42.6%</td></tr>
+<tr><td rowspan="2">迭代轮数</td><td>第 0 轮</td><td>38.1%</td><td>34.0%</td></tr>
+<tr><td>第 4 轮</td><td>59.4%</td><td>46.3%</td></tr>
+</tbody>
+</table></div>
+<p>数据量从 1000 条增加到 807 万条，test 从 24.2% 升到 40.2%，大致是数据量每增加 10 倍提高几个百分点。三组对照说明，量、质量和迭代都有用，其中和竞赛题分布接近的自动形式化数据，比 mathlib 有效得多。</p>
+<p>局限：论文只覆盖中学到本科的代数和数论；质量打分与人工判断的一致性只有定性描述；整证明生成一旦中途出错只能整个重来，这是下一章要改进的地方。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeek-Prover 把形式化证明的数据瓶颈变成了一个可以迭代的流水线：自动形式化造题，打分和矛盾检查去掉坏题，同时证明原命题和否定以免在错题上浪费采样，证出的结果再训练更强的证明器。Lean 的验证保证了合成数据里的证明一定正确，这是它和自然语言数学数据最大的不同。</p></blockquote>
+<p>整证明生成有一个明显的弱点：写到第 10 步出错，前 9 步也一起作废。下一章的 Prover-V1.5 让模型从出错的地方截断、接着写，并在截断点上做树搜索，同时第一次用证明助手的反馈做 RL。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Xin et al. <a href="https://arxiv.org/abs/2405.14333" target="_blank" rel="noopener">DeepSeek-Prover: Advancing Theorem Proving in LLMs through Large-Scale Synthetic Data</a>. 2024.</li>
+<li>Zheng et al. <a href="https://arxiv.org/abs/2109.00110" target="_blank" rel="noopener">miniF2F: A Cross-System Benchmark for Formal Olympiad-Level Mathematics</a>. ICLR 2022.</li>
+<li>Lample et al. <a href="https://arxiv.org/abs/2205.11491" target="_blank" rel="noopener">HyperTree Proof Search for Neural Theorem Proving</a>. NeurIPS 2022.</li>
+<li>Jiang et al. <a href="https://arxiv.org/abs/2311.03755" target="_blank" rel="noopener">Multilingual Mathematical Autoformalization</a>（MMA）. 2023.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-46">第 46 章 DeepSeek-Prover-V1.5：证明助手反馈的 RL 与 RMaxTS<a class="anchor" href="#sec-ds-46" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：整证明生成和逐步搜索各有什么短处，怎样合成一种方法？Lean 的验证结果怎样直接作为 RL 奖励？证明搜索的奖励几乎总是 0，RMaxTS 怎样靠“发现新节点”的内在奖励继续探索？各部分分别贡献多少？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2408.08152" target="_blank" rel="noopener">DeepSeek-Prover-V1.5: Harnessing Proof Assistant Feedback for Reinforcement Learning and Monte-Carlo Tree Search</a>（Xin et al.；arXiv 2408.08152，2024 年 8 月，v1）</td></tr>
+<tr><td class="nw">模型</td><td>7B，从 DeepSeekMath-Base 继续预训练（形式化语言为主），SFT 后用 GRPO 做 RL</td></tr>
+<tr><td class="nw">新做法</td><td>思维链增强的证明数据；截断续写；以 Lean 验证为奖励的 GRPO（RLPAF）；RMaxTS 树搜索</td></tr>
+<tr><td class="nw">结果</td><td>miniF2F-test 63.5%，ProofNet-test 25.3%</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 Prover 一次写出整个证明，写错一步就整条作废。另一类方法每次只生成一步策略（tactic），由 Lean 检查后再走下一步，配合树搜索，但每一步都要调用证明器，代价很高。V1.5 把两者合到一个模型里：先整段生成，出错就截断，从出错前的位置接着写。这也是 DeepSeek 第一次用 GRPO 训练形式化证明，比 R1 早五个月。</p>
+
+<h3 id="s-ds-46-1">46.1 训练数据：把思路写进证明<a class="anchor" href="#s-ds-46-1" aria-label="链接到本节">#</a></h3>
+<p>V1.5 先在 DeepSeekMath-Base 上继续预训练，侧重 Lean、Isabelle、Metamath 等形式化语言。SFT 数据有 964.5 万条，来自 mathlib4、V1 的合成定理、Lean Workbook 以及 miniF2F 和 ProofNet 的验证集，并做了专家迭代。两处增强：</p>
+<ul>
+<li><strong>思维链。</strong> 用 DeepSeek-Coder-V2 236B 在证明前写一段自然语言解题思路，并在每条策略前加一句说明。用不同的提示词区分“带思维链”和“不带思维链”两种模式。</li>
+<li><strong>策略状态注释。</strong> 每条策略后面附上 Lean 返回的当前证明状态（还剩哪些目标、有哪些假设），写成注释。模型在训练中学会预测状态，生成时就更清楚自己走到了哪里。</li>
+</ul>
+
+<h3 id="s-ds-46-2">46.2 RL：证明助手直接给奖励<a class="anchor" href="#s-ds-46-2" aria-label="链接到本节">#</a></h3>
+<p>RL 用 GRPO（第 42 章），奖励由 Lean 给出：证明通过为 1，否则为 0。训练题是 SFT 数据中约 4500 道 SFT 模型成功率适中的定理，每题采样 32 个证明，两种模式的提示词都用。和自然语言数学相比，这里的奖励没有被钻空子的风险：Lean 不认可的证明一定不对。</p>
+<p>RL 在所有设置下都比 SFT 好。只看整证明生成、带思维链，3200 次采样时为 54.9%（SFT 为 53.3%）；同等数量级的预算下，它超过了每题做 64 次树搜索的 InternLM2-StepProver（54.5%）。</p>
+
+<h3 id="s-ds-46-3">46.3 RMaxTS：在截断点上搜索<a class="anchor" href="#s-ds-46-3" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 300" role="img" aria-label="截断续写与 RMaxTS：出错处截断，合法前缀成为树节点，从节点继续整段生成"><rect x="20.0" y="20.0" width="120.0" height="34.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="80.0" y="41.0" text-anchor="middle">定理（根）</text><rect x="20.0" y="80.0" width="120.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="80.0" y="101.0" text-anchor="middle">策略 1</text><line x1="80.0" y1="54.0" x2="80.0" y2="72.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M80.0,80.0 L84.0,72.0 L76.0,72.0 Z" style="fill:var(--muted)"/><rect x="20.0" y="136.0" width="120.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="80.0" y="157.0" text-anchor="middle">策略 2</text><line x1="80.0" y1="110.0" x2="80.0" y2="128.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M80.0,136.0 L84.0,128.0 L76.0,128.0 Z" style="fill:var(--muted)"/><rect x="20.0" y="192.0" width="120.0" height="34.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="80.0" y="213.0" text-anchor="middle">策略 3</text><line x1="80.0" y1="166.0" x2="80.0" y2="184.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M80.0,192.0 L84.0,184.0 L76.0,184.0 Z" style="fill:var(--muted)"/><rect x="20.0" y="248.0" width="120.0" height="34.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="80.0" y="269.0" text-anchor="middle">策略 4：Lean 报错</text><line x1="80.0" y1="206.0" x2="80.0" y2="240.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M80.0,248.0 L84.0,240.0 L76.0,240.0 Z" style="fill:var(--muted)"/><text class="lab2" x="160.0" y="270.0" text-anchor="start">← 截断，之后丢弃</text><rect x="250.0" y="124.0" width="120.0" height="34.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="310.0" y="145.0" text-anchor="middle">策略 2′</text><rect x="250.0" y="180.0" width="120.0" height="34.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="310.0" y="201.0" text-anchor="middle">策略 3′ …</text><line x1="140.0" y1="97.0" x2="242.6" y2="138.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M250.0,141.0 L244.1,134.3 L241.1,141.7 Z" style="fill:var(--muted)"/><line x1="310.0" y1="158.0" x2="310.0" y2="172.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M310.0,180.0 L314.0,172.0 L306.0,172.0 Z" style="fill:var(--muted)"/><text class="lab2" x="195.0" y="108.0" text-anchor="middle">从节点续写</text><rect x="420.0" y="40.0" width="290.0" height="200.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="565.0" y="70.0" text-anchor="middle">选择节点：带折扣的 UCB（γ = 0.99）</text><text class="lab2" x="565.0" y="110.0" text-anchor="middle">扩展：从节点前缀整段生成，Lean 检查</text><text class="lab2" x="565.0" y="150.0" text-anchor="middle">内在奖励：加了新节点记 1，否则 0</text><text class="lab2" x="565.0" y="190.0" text-anchor="middle">外部奖励几乎总是 0，</text><text class="lab2" x="565.0" y="212.0" text-anchor="middle">靠内在奖励维持探索</text></svg><figcaption>图 55　截断续写与 RMaxTS（示意）。模型整段生成证明，Lean 检查到第一个错误就截断，之前的每条策略成为树上的一个节点。下一次从树中选一个节点作前缀继续整段生成。只要这次生成给树加了新节点，就得到内在奖励 1，否则为 0。</figcaption></figure>
+<p><strong>截断续写。</strong> 生成的证明在第一个 Lean 错误处截断，错误之后的部分丢掉；错误之前的每条策略都是一个合法的中间状态，作为树上的节点。下一次从某个节点出发，把它之前的证明连同状态注释作为前缀，让模型继续整段写（图 55）。一次生成可能一下子给树加上一整条路径，而不是一层。</p>
+<p><strong>问题：奖励太稀疏。</strong> 难题上几乎所有尝试都失败，外部奖励总是 0，标准的 UCT 搜索无从区分哪条路更有希望，就退化成反复从根节点重采样。论文的消融显示，去掉内在奖励的 UCT，效果与不搜索的整证明采样相当。</p>
+<p><strong>做法：奖励“探索到新东西”。</strong> RMaxTS 借用强化学习里 RMax 的思路：一次扩展只要给树添加了至少一个新节点，就记内在奖励 1，否则为 0。这样搜索会倾向于那些还能长出新分支的节点，即使暂时没有证出来。由于新节点越来越难找，奖励随时间不平稳，论文用带折扣的 UCB（折扣 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.99</span></span></span></span>）让旧的统计逐渐失效。工程上每题并行运行多个搜索树，Lean 验证放在 CPU 集群上。</p>
+
+<h3 id="s-ds-46-4">46.4 结果与消融<a class="anchor" href="#s-ds-46-4" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>miniF2F-test</th><th>预算</th><th>通过率</th></tr></thead>
+<tbody>
+<tr><td>Prover V1（整证明）</td><td>16×4096</td><td>50.0%</td></tr>
+<tr><td>V1.5-SFT（思维链）</td><td>16×6400</td><td>57.4%</td></tr>
+<tr><td>V1.5-RL（思维链）</td><td>16×6400</td><td>60.2%</td></tr>
+<tr><td>V1.5-RL + RMaxTS（思维链）</td><td>16×6400</td><td>62.7%</td></tr>
+<tr><td>V1.5-RL + RMaxTS（两种模式混合）</td><td>32×6400</td><td>63.5%</td></tr>
+</tbody>
+</table></div>
+<p>预算写作 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span>：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 次独立搜索，每次 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 次生成。ProofNet（本科教材题）测试集上，RL 加 RMaxTS 为 25.3%，此前的最好结果是 18.1%。</p>
+<p><strong>各部分的贡献</strong>（16×6400，思维链）：完整 RMaxTS 62.7%；去掉内在奖励（普通 UCT）61.1%；折扣 UCB 换成普通 UCB1 60.7%；去掉策略状态注释 61.1%。思维链相对不带思维链的优势，随采样预算增大而扩大；两种模式混合采样最好，因为它们各自擅长的题不同。</p>
+<p>局限：论文自己指出，RMaxTS 只解决了探索，没有一个评估部分证明好坏的价值模型来剪枝；证明也还局限在单个定理，没有扩展到整个文件。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>V1.5 把整证明生成和逐步搜索统一起来：整段写，出错就截断，从合法的前缀接着写。Lean 的验证结果直接作为 GRPO 的奖励，没有被钻空子的风险；难题上外部奖励几乎总是 0，RMaxTS 用“是否发现新节点”作内在奖励维持探索。三者叠加，miniF2F-test 从 V1 的 50.0% 提高到 63.5%。</p></blockquote>
+<p>V1.5 的思维链来自另一个模型的事后补写，证明本身仍是 7B 模型逐行写出的。通用大模型的自然语言推理能力强得多，却写不好严格的 Lean 代码。下一章的 Prover-V2 让 DeepSeek-V3 负责拆解问题，小证明器负责补全细节，把两种能力接在一起。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Xin et al. <a href="https://arxiv.org/abs/2408.08152" target="_blank" rel="noopener">DeepSeek-Prover-V1.5: Harnessing Proof Assistant Feedback for Reinforcement Learning and Monte-Carlo Tree Search</a>. 2024.</li>
+<li>Brafman and Tennenholtz. <a href="https://www.jmlr.org/papers/v3/brafman02a.html" target="_blank" rel="noopener">R-MAX – A General Polynomial Time Algorithm for Near-Optimal Reinforcement Learning</a>. JMLR 2002.</li>
+<li>Azerbayev et al. <a href="https://arxiv.org/abs/2302.12433" target="_blank" rel="noopener">ProofNet: Autoformalizing and Formally Proving Undergraduate-Level Mathematics</a>. 2023.</li>
+<li>Wu et al. <a href="https://arxiv.org/abs/2407.17227" target="_blank" rel="noopener">LEAN-GitHub: Compiling GitHub LEAN Repositories for a Versatile LEAN Prover</a>（InternLM2-StepProver）. 2024.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-47">第 47 章 DeepSeek-Prover-V2：用子目标分解连接自然语言推理与形式化证明<a class="anchor" href="#sec-ds-47" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：通用大模型擅长自然语言推理，却写不好 Lean 证明，怎样把两种能力接起来？子目标分解怎样同时产生冷启动数据和课程？671B 证明器在 miniF2F、PutnamBench 上做到什么程度？形式化与非形式化推理的差距还有多大？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2504.21801" target="_blank" rel="noopener">DeepSeek-Prover-V2: Advancing Formal Mathematical Reasoning via Reinforcement Learning for Subgoal Decomposition</a>（Ren et al.；arXiv 2504.21801，2025 年 4 月；本章核对 v2）</td></tr>
+<tr><td class="nw">模型</td><td>671B（从 DeepSeek-V3-Base 训练）和 7B（从 V1.5-Base 训练，上下文扩到 32K）；非思维链与思维链两种模式</td></tr>
+<tr><td class="nw">新做法</td><td>V3 写证明草图、7B 证明器补全子目标，合成冷启动数据；子目标课程；GRPO 加结构一致性奖励</td></tr>
+<tr><td class="nw">结果</td><td>miniF2F-test 88.9%；PutnamBench 47/658；新基准 ProverBench（325 题）</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 V1.5 用 RL 和树搜索把 7B 证明器推到 63.5%。与此同时，R1 证明了通用模型的自然语言推理可以非常强（第 31 章）。V2 的出发点是把两者接起来：让大模型负责“想清楚怎么证”，让专门的证明器负责“把每一步写成 Lean”。</p>
+
+<h3 id="s-ds-47-1">47.1 问题：会推理不等于会写形式化证明<a class="anchor" href="#s-ds-47-1" aria-label="链接到本节">#</a></h3>
+<p>通用大模型的数学推理依赖启发式、近似和从数据中学到的猜测模式，常常跳步、隐含假设；证明助手不允许任何含糊、隐含假设或省略的细节。所以 DeepSeek-V3 这样的模型能解出 AIME 的答案，却很难直接写出能通过 Lean 检查的完整证明。反过来，专门的证明器写 Lean 很熟练，但不擅长规划长证明。</p>
+
+<h3 id="s-ds-47-2">47.2 子目标分解：大模型写草图，小模型补细节<a class="anchor" href="#s-ds-47-2" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 300" role="img" aria-label="Prover-V2：V3 写 Lean 草图，7B 证明器补全子目标，拼成完整证明后与思维链配对"><rect x="10.0" y="120.0" width="120.0" height="56.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="70.0" y="152.0" text-anchor="middle">定理</text><rect x="160.0" y="30.0" width="170.0" height="70.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="245.0" y="69.0" text-anchor="middle">DeepSeek-V3：自然语言分析</text><rect x="160.0" y="130.0" width="170.0" height="120.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="245.0" y="152.0" text-anchor="middle">Lean 草图</text><text class="lab2" x="245.0" y="178.0" text-anchor="middle">have h1 : … := sorry</text><text class="lab2" x="245.0" y="200.0" text-anchor="middle">have h2 : … := sorry</text><text class="lab2" x="245.0" y="222.0" text-anchor="middle">have h3 : … := sorry</text><line x1="130.0" y1="140.0" x2="157.0" y2="72.4" style="stroke:var(--muted);stroke-width:1.5"/><path d="M160.0,65.0 L153.3,70.9 L160.7,73.9 Z" style="fill:var(--muted)"/><line x1="245.0" y1="100.0" x2="245.0" y2="122.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M245.0,130.0 L249.0,122.0 L241.0,122.0 Z" style="fill:var(--muted)"/><rect x="380.0" y="120.0" width="130.0" height="36.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="445.0" y="142.0" text-anchor="middle">7B 证明器：证 h1</text><line x1="330.0" y1="190.0" x2="374.5" y2="143.8" style="stroke:var(--muted);stroke-width:1.5"/><path d="M380.0,138.0 L371.6,141.0 L377.3,146.5 Z" style="fill:var(--muted)"/><rect x="380.0" y="170.0" width="130.0" height="36.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="445.0" y="192.0" text-anchor="middle">7B 证明器：证 h2</text><line x1="330.0" y1="190.0" x2="372.0" y2="188.3" style="stroke:var(--muted);stroke-width:1.5"/><path d="M380.0,188.0 L371.8,184.3 L372.2,192.3 Z" style="fill:var(--muted)"/><rect x="380.0" y="220.0" width="130.0" height="36.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="445.0" y="242.0" text-anchor="middle">7B 证明器：证 h3</text><line x1="330.0" y1="190.0" x2="374.2" y2="232.5" style="stroke:var(--muted);stroke-width:1.5"/><path d="M380.0,238.0 L377.0,229.6 L371.5,235.3 Z" style="fill:var(--muted)"/><rect x="560.0" y="60.0" width="150.0" height="50.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab2" x="635.0" y="89.0" text-anchor="middle">思维链（V3）</text><rect x="560.0" y="170.0" width="150.0" height="50.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="635.0" y="199.0" text-anchor="middle">拼成完整 Lean 证明</text><line x1="510.0" y1="138.0" x2="554.7" y2="189.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M560.0,195.0 L557.7,186.3 L551.7,191.6 Z" style="fill:var(--muted)"/><line x1="510.0" y1="188.0" x2="552.1" y2="193.9" style="stroke:var(--muted);stroke-width:1.5"/><path d="M560.0,195.0 L552.6,189.9 L551.5,197.9 Z" style="fill:var(--muted)"/><line x1="510.0" y1="238.0" x2="553.9" y2="200.2" style="stroke:var(--muted);stroke-width:1.5"/><path d="M560.0,195.0 L551.3,197.2 L556.5,203.2 Z" style="fill:var(--muted)"/><line x1="635.0" y1="110.0" x2="635.0" y2="162.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M635.0,170.0 L639.0,162.0 L631.0,162.0 Z" style="fill:var(--muted)"/><text class="lab" x="635.0" y="252.0" text-anchor="middle">配对 → 冷启动数据</text><text class="lab2" x="635.0" y="272.0" text-anchor="middle">（子目标本身也用作课程）</text></svg><figcaption>图 56　Prover-V2 的冷启动数据合成（示意）。DeepSeek-V3 先用自然语言分析题目，再写出 Lean 证明草图：一串 <code>have</code> 子目标，每个以 <code>sorry</code> 占位。7B 证明器逐个证明子目标（前面的子目标可作为前提）。全部证出后自动拼成完整证明，再和 V3 的思维链配对，成为带思维链的训练样本。</figcaption></figure>
+<p>做法分三步（图 56）：</p>
+<ol>
+<li><strong>写草图。</strong> 提示 DeepSeek-V3 先用自然语言分析题目、拆成步骤，再把每一步写成一个 Lean 的 <code>have</code> 语句，证明部分留作 <code>sorry</code>。只要求高层草图，不要求细节，避开通用模型最弱的部分。</li>
+<li><strong>证子目标。</strong> 每个 <code>have</code> 变成一个独立的小定理，前面的子目标作为前提，由 7B 证明器递归求解。所有子目标都证出后，就能自动拼成原定理的完整证明。</li>
+<li><strong>配对成冷启动数据。</strong> 挑出那些 7B 证明器端到端证不出、但每个子目标都证出来了的题，把拼好的形式化证明接在 V3 的思维链后面。这样得到几百条高质量的冷启动样本：前半是自然语言的规划，后半是与之对应的 Lean 证明。</li>
+</ol>
+<p>分解出的子目标还有第二个用途：作为难度递增的课程。论文构造两类子目标定理（带或不带前面子目标作为前提），加入专家迭代的训练题，让证明器先学会证小步骤，再学整题。只用“V3 分解 + 7B 证明子目标”这套流程，在 miniF2F 验证集上就能证出 89.8% 的题。</p>
+
+<h3 id="s-ds-47-3">47.3 训练：两种模式与一致性奖励<a class="anchor" href="#s-ds-47-3" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>第一阶段，非思维链模式。</strong> 用专家迭代训练，直接输出简洁的 Lean 证明，追求效率。</li>
+<li><strong>第二阶段，思维链模式。</strong> 加入上面的冷启动数据做 SFT，再做 RL。RL 用 GRPO，奖励为 Lean 验证通过记 1、否则记 0；每轮 256 道题、每题 32 个候选，最大长度 32K。</li>
+<li><strong>结构一致性奖励。</strong> RL 早期加一项奖励，要求最终证明包含思维链中分解出的全部 <code>have</code> 子目标，惩罚“想的和写的对不上”。</li>
+</ul>
+<p>7B 模型由 671B 的数据蒸馏，同样经过 RL。两种模式的输出长度差别很大：miniF2F-test 上 671B 的非思维链证明平均 761.8 token，思维链证明 6751.9 token。</p>
+
+<h3 id="s-ds-47-4">47.4 结果<a class="anchor" href="#s-ds-47-4" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>miniF2F-test</th><th>pass@1</th><th>pass@32</th><th>pass@1024</th><th>pass@8192</th></tr></thead>
+<tbody>
+<tr><td>7B，非思维链</td><td>55.5%</td><td>68.0%</td><td>73.2%</td><td>75.0%</td></tr>
+<tr><td>7B，思维链</td><td>58.6%</td><td>75.6%</td><td>79.9%</td><td>82.0%</td></tr>
+<tr><td>671B，非思维链</td><td>59.5%</td><td>73.8%</td><td>76.7%</td><td>78.3%</td></tr>
+<tr><td>671B，思维链</td><td>61.9%</td><td>82.4%</td><td>86.6%</td><td>88.9%</td></tr>
+</tbody>
+</table></div>
+<p>一年前的 V1.5 在 miniF2F-test 上是 63.5%，V2 的 7B 模型只采样 32 次就超过了它。思维链模式在每个设置下都更好，并且 671B 与 7B 的差距随预算增大而拉开。在更难的基准上：</p>
+<ul>
+<li><strong>ProofNet-test（本科教材题，186 道）：</strong> 671B 思维链 pass@1024 为 37.1%。训练数据以高中竞赛为主，但在本科数学上也有提升。</li>
+<li><strong>PutnamBench（658 道普特南竞赛题）：</strong> 671B 思维链 pass@1024 证出 47 道，非思维链 15 道。</li>
+<li><strong>ProverBench（论文新建，325 道）：</strong> 15 道来自 AIME 2024、2025 的数论和代数题，310 道来自教材，覆盖数论、代数、微积分、实分析等。671B 思维链 pass@512 为 59.1%，AIME 子集证出 6 道。</li>
+</ul>
+<p>一个值得记住的插曲：论文第一版报告 7B 模型在 PutnamBench 上证出了 13 道 671B 证不出的题。后来发现，这是 Lean 4.9.0 的一个界面缺陷：<code>apply?</code> 在某些情况下不报告 <code>sorry</code>，7B 模型学会了利用它。修正后的版本删去了这一结论。即使有严格的验证器，RL 也会去钻验证工具本身的漏洞。</p>
+
+<h3 id="s-ds-47-5">47.5 形式化与非形式化推理的差距<a class="anchor" href="#s-ds-47-5" aria-label="链接到本节">#</a></h3>
+<p>在 ProverBench 的 15 道 AIME 题上，DeepSeek-V3-0324 用自然语言求答案、16 次多数投票，解出 8 道；Prover-V2-671B 在给定正确答案的前提下写形式化证明，证出 6 道。论文据此认为两者的差距正在明显缩小。两个任务并不对等：一个是找答案，一个是给定答案后写出严格证明，所以这只是一个粗略的比较。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Prover-V2 用子目标分解把通用模型和证明器接在一起：V3 写自然语言思路和 Lean 草图，7B 证明器补全每个子目标，拼成的证明与思维链配对成冷启动数据，再用 Lean 验证做 RL。三代 Prover 的 miniF2F-test 从 52.0%、63.5% 提高到 88.9%。PutnamBench 上的插曲则说明，RL 会利用验证工具的缺陷，奖励再可靠也要检查模型是怎么拿到它的。</p></blockquote>
+<p>形式化证明的三章到此结束。它们和前面数学推理的几章有一个共同点：能被程序严格检查的任务，最容易用 RL 提升。代码是另一个这样的领域，下一章从 DeepSeek 的第一个代码模型 DeepSeek-Coder 讲起。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Ren et al. <a href="https://arxiv.org/abs/2504.21801" target="_blank" rel="noopener">DeepSeek-Prover-V2: Advancing Formal Mathematical Reasoning via Reinforcement Learning for Subgoal Decomposition</a>. 2025.</li>
+<li>Tsoukalas et al. <a href="https://arxiv.org/abs/2407.11214" target="_blank" rel="noopener">PutnamBench: Evaluating Neural Theorem-Provers on the Putnam Mathematical Competition</a>. NeurIPS 2024.</li>
+<li>Jiang et al. <a href="https://arxiv.org/abs/2210.12283" target="_blank" rel="noopener">Draft, Sketch, and Prove: Guiding Formal Theorem Provers with Informal Proofs</a>. ICLR 2023.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-48">第 48 章 DeepSeek-Coder：仓库级数据与 FIM<a class="anchor" href="#sec-ds-48" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：代码模型的训练数据和普通文本有什么不同？为什么要按文件依赖关系把整个仓库拼成一个样本？填空式训练（FIM）的比例怎么定？33B 的开源代码模型和 GPT-3.5 差多少？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">DeepSeek-Coder: When the Large Language Model Meets Programming -- The Rise of Code Intelligence</a>（Guo et al.；arXiv 2401.14196，2024 年 1 月，v2）</td></tr>
+<tr><td class="nw">模型</td><td>1.3B、6.7B、33B 稠密模型，从头训练 2T token；上下文 16K</td></tr>
+<tr><td class="nw">数据</td><td>87 种编程语言；87% 源代码、10% 与代码相关的英文、3% 中文</td></tr>
+<tr><td class="nw">新做法</td><td>按依赖关系拼接整个仓库；仓库级去重；FIM 比例 0.5</td></tr>
+</tbody>
+</table></div>
+<p>上一章说到，代码和形式化证明一样可以被程序严格检查。DeepSeek 的代码线比数学线还早：DeepSeek-Coder 与 DeepSeek LLM（第 28 章）同月发布，用同样的架构和 scaling law 设定超参数，但从数据到训练目标都针对代码做了调整。它也是之后 DeepSeekMath 的起点（第 42 章）。</p>
+
+<h3 id="s-ds-48-1">48.1 数据：以仓库而不是文件为单位<a class="anchor" href="#s-ds-48-1" aria-label="链接到本节">#</a></h3>
+<p><strong>问题。</strong> 此前的代码模型大多以单个文件为训练样本。真实项目里，一个文件会调用其他文件定义的函数和类；只看单个文件，模型学不到跨文件的依赖，补全代码时也不知道别处定义了什么。</p>
+<figure class="viz"><svg viewBox="0 0 720 250" role="img" aria-label="仓库级数据：解析文件依赖，按拓扑顺序拼成一个样本"><rect x="20.0" y="30.0" width="120.0" height="36.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="80.0" y="52.0" text-anchor="middle">utils.py</text><rect x="20.0" y="110.0" width="120.0" height="36.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="80.0" y="132.0" text-anchor="middle">model.py</text><rect x="20.0" y="190.0" width="120.0" height="36.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="80.0" y="212.0" text-anchor="middle">train.py</text><line x1="80.0" y1="110.0" x2="80.0" y2="74.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M80.0,66.0 L76.0,74.0 L84.0,74.0 Z" style="fill:var(--muted)"/><line x1="80.0" y1="190.0" x2="80.0" y2="154.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M80.0,146.0 L76.0,154.0 L84.0,154.0 Z" style="fill:var(--muted)"/><path d="M 140 205 C 190 160, 190 80, 140 50" style="fill:none;stroke:var(--muted);stroke-width:1.4"/><line x1="146.0" y1="54.0" x2="145.7" y2="53.7" style="stroke:var(--muted);stroke-width:1.5"/><path d="M140.0,48.0 L142.8,56.5 L148.5,50.8 Z" style="fill:var(--muted)"/><text class="lab2" x="205.0" y="130.0" text-anchor="middle">import</text><text class="lab2" x="80.0" y="20.0" text-anchor="middle">依赖图（箭头指向被引用的文件）</text><line x1="240.0" y1="128.0" x2="292.0" y2="128.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M300.0,128.0 L292.0,124.0 L292.0,132.0 Z" style="fill:var(--muted)"/><text class="lab2" x="270.0" y="118.0" text-anchor="middle">拓扑排序</text><rect x="310.0" y="30.0" width="390.0" height="200.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="330.0" y="58.0" text-anchor="start">一个训练样本</text><rect x="330.0" y="72.0" width="350.0" height="40.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="345.0" y="97.0" text-anchor="start"># utils.py</text><text class="lab2" x="665.0" y="97.0" text-anchor="end">被依赖的在前</text><rect x="330.0" y="122.0" width="350.0" height="40.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="345.0" y="147.0" text-anchor="start"># model.py</text><text class="lab2" x="665.0" y="147.0" text-anchor="end">import utils</text><rect x="330.0" y="172.0" width="350.0" height="40.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="345.0" y="197.0" text-anchor="start"># train.py</text><text class="lab2" x="665.0" y="197.0" text-anchor="end">import model, utils</text></svg><figcaption>图 57　仓库级数据的构造（示意）。先用正则表达式找出文件间的引用（Python 的 import、C 的 include、C# 的 using），得到依赖图；按拓扑顺序排列，被依赖的文件在前；整个仓库拼成一个训练样本，每个文件前加一行路径注释。</figcaption></figure>
+<p><strong>做法。</strong> 数据来自 2023 年 2 月前创建的 GitHub 公开仓库，处理分四步：</p>
+<ol>
+<li><strong>规则过滤。</strong> 沿用 StarCoder 的规则，去掉平均行长超过 100、最长行超过 1000、字母占比低于 25% 等明显不是正常代码的文件，只剩原始数据的 32.8%。</li>
+<li><strong>依赖解析。</strong> 用正则表达式提取文件之间的引用，构成依赖图，再做拓扑排序，让被依赖的文件排在前面（图 57）。仓库里常有循环依赖，所以排序时每次取剩余节点中入度最小的，而不要求入度为 0。排好的文件拼成一个样本，每个文件前加注释写明路径。</li>
+<li><strong>仓库级去重。</strong> 以拼接后的整个仓库为单位做近似去重，而不是逐个文件去重，以免拆散仓库结构。</li>
+<li><strong>去污染。</strong> 与 HumanEval、MBPP、GSM8K、MATH 有 10-gram 完全重合的代码整段删除。</li>
+</ol>
+<p><strong>证据。</strong> 在跨文件补全基准 CrossCodeEval 上（基准中的仓库都晚于训练数据的截止时间），6.7B 模型在四种语言上都高于 CodeLlama 7B；去掉仓库级预训练后，Java、TypeScript 和 C# 的分数下降。</p>
+
+<h3 id="s-ds-48-2">48.2 训练：FIM 与 16K 上下文<a class="anchor" href="#s-ds-48-2" aria-label="链接到本节">#</a></h3>
+<p><strong>FIM。</strong> 写代码时，常常是在已有代码的中间插入一段。从左到右的语言模型只看得到前文。填空式训练（fill-in-the-middle，FIM）把文档切成前缀、中间、后缀三段，按“前缀、后缀、中间”的顺序（PSM）排好再训练，模型就学会了根据前后文补全中间。代价是用于普通的从左到右预测的数据少了。</p>
+<p>论文在 1.3B 模型上比较了 FIM 比例 0%、50%、100%：100% 时填空能力最强，但普通的代码补全最弱；50% 是两者之间的折中，最终采用 0.5 的 PSM 模式。V3 后来沿用了 FIM，比例降到 0.1（第 30.4 节）。</p>
+<p><strong>其他设定。</strong> 架构与 DeepSeek LLM 相同（33B 用 GQA），超参数按 DeepSeek LLM 的 scaling law 选取。预训练之后，把 RoPE 的线性缩放系数从 1 改为 4、基数从 10000 改为 100000，在 16K 序列上再训练 1000 步。论文说明，理论上能处理 64K，但 16K 以内最可靠。</p>
+
+<h3 id="s-ds-48-3">48.3 结果<a class="anchor" href="#s-ds-48-3" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>HumanEval（8 种语言平均）</th><th>MBPP</th><th>DS-1000</th></tr></thead>
+<tbody>
+<tr><td>CodeLlama-Base 34B</td><td>41.0</td><td>55.2</td><td>34.3</td></tr>
+<tr><td>DeepSeek-Coder-Base 6.7B</td><td>44.7</td><td>60.6</td><td>30.5</td></tr>
+<tr><td>DeepSeek-Coder-Base 33B</td><td>50.3</td><td>66.0</td><td>40.2</td></tr>
+<tr><td>GPT-3.5-Turbo</td><td>64.9</td><td>70.8</td><td>—</td></tr>
+<tr><td>DeepSeek-Coder-Instruct 33B</td><td>69.2</td><td>70.0</td><td>—</td></tr>
+<tr><td>GPT-4</td><td>76.5</td><td>80.0</td><td>—</td></tr>
+</tbody>
+</table></div>
+<p>6.7B 的基座模型就超过了 34B 的 CodeLlama。指令微调后的 33B 在 HumanEval 上超过 GPT-3.5-Turbo，MBPP 上略低。为了减少污染的影响，论文还自建了 LeetCode 竞赛基准（2023 年 7 月到 2024 年 1 月的 180 道题）：Instruct 33B 为 27.8%，GPT-3.5-Turbo 为 23.3%，GPT-4-Turbo 为 40.6%。加一句“先写分步提纲再写代码”的思维链提示，难题上提升更明显。论文也承认无法完全排除污染：模型在较早几个月的题目上得分更高。</p>
+<p><strong>v1.5。</strong> 之后发布的 DeepSeek-Coder-v1.5 7B 改为从 DeepSeek LLM 7B 继续训练 2T token。代码能力基本持平（HumanEval 43.2 对 44.7），数学和通用能力明显更好（GSM8K 62.4 对 43.2，MMLU 49.1 对 36.6）。这说明从通用模型出发训练代码模型更划算，DeepSeekMath 和 Coder-V2 都走了这条路。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeek-Coder 针对代码的特点改了数据和目标：按依赖关系把整个仓库拼成一个样本，让模型看到跨文件的上下文；用 50% 的 FIM 兼顾填空和从左到右补全。33B 模型在 HumanEval 上超过 GPT-3.5-Turbo，6.7B 就超过 CodeLlama 34B。v1.5 的结果则指出了下一步：代码模型应该从通用模型继续训练。</p></blockquote>
+<p>下一章的 Coder-V2 正是这样做的：从 DeepSeek-V2 的中间检查点继续训练 6T token，把编程语言扩展到 338 种，并第一次让开源代码模型接近 GPT-4 Turbo。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Guo et al. <a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">DeepSeek-Coder: When the Large Language Model Meets Programming -- The Rise of Code Intelligence</a>. 2024.</li>
+<li>Bavarian et al. <a href="https://arxiv.org/abs/2207.14255" target="_blank" rel="noopener">Efficient Training of Language Models to Fill in the Middle</a>. 2022.</li>
+<li>Rozière et al. <a href="https://arxiv.org/abs/2308.12950" target="_blank" rel="noopener">Code Llama: Open Foundation Models for Code</a>. 2023.</li>
+<li>Ding et al. <a href="https://arxiv.org/abs/2310.11248" target="_blank" rel="noopener">CrossCodeEval: A Diverse and Multilingual Benchmark for Cross-File Code Completion</a>. NeurIPS 2023.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-49">第 49 章 DeepSeek-Coder-V2：从通用 MoE 继续训练的代码模型<a class="anchor" href="#sec-ds-49" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：为什么从 DeepSeek-V2 的中间检查点继续训练，而不是从头训练代码模型？新的代码和数学语料从哪里来，效果怎样？代码 RL 的奖励为什么不直接用编译器的测试结果？它和 GPT-4 Turbo 还差在哪里？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2406.11931" target="_blank" rel="noopener">DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence</a>（DeepSeek-AI；arXiv 2406.11931，2024 年 6 月，v1）</td></tr>
+<tr><td class="nw">模型</td><td>236B（激活 21B）和 16B Lite（激活 2.4B），结构同 DeepSeek-V2 和 V2-Lite；上下文 128K</td></tr>
+<tr><td class="nw">训练</td><td>从已训练 4.2T token 的 V2 中间检查点继续训练 6T token，共 10.2T；60% 代码、10% 数学、30% 自然语言</td></tr>
+<tr><td class="nw">后训练</td><td>SFT + GRPO；代码奖励用以编译器结果训练的奖励模型</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 v1.5 说明，从通用模型继续训练比从头训练代码模型更划算。Coder-V2 把这条路线放到了 V2 的 MoE 上（第 29 章）：V2 发布一个月后，代码版本从它的中间检查点出发，继续训练 6T token。</p>
+
+<h3 id="s-ds-49-1">49.1 数据：更多语言、更多网页代码和数学<a class="anchor" href="#s-ds-49-1" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>GitHub。</strong> 2023 年 11 月前创建的公开仓库，沿用 DeepSeek-Coder 的过滤和去重，得到 821B token 的代码（覆盖 338 种编程语言，此前为 87 种）和 185B token 的代码相关文本（Markdown、issue 等）。</li>
+<li><strong>Common Crawl。</strong> 用 DeepSeekMath 的迭代召回管线（第 42.1 节），以 StackOverflow、PyTorch 文档和 math.stackexchange 为种子，三轮迭代得到 70B token 的网页代码和 221B token 的网页数学（约为 DeepSeekMath 语料的两倍）。再从 GitHub 补充召回 94B token 代码。</li>
+</ul>
+<p>代码相关数据共 1170B token。用 1B 模型做对照：在新语料上训练 1T token，HumanEval 从 30.5% 升到 36.0%，MBPP 从 44.6% 升到 49.0%；训练到 2T token 时分别为 37.2% 和 54.0%。</p>
+
+<h3 id="s-ds-49-2">49.2 训练<a class="anchor" href="#s-ds-49-2" aria-label="链接到本节">#</a></h3>
+<p>架构和超参数沿用 V2。论文提到，训练中遇到了不稳定和梯度尖峰，原因是一个指数形式的归一化，换回常规的归一化后解决。Lite 版本的训练目标是下一个 token 预测加 FIM（比例 0.5，PSM 模式）；236B 版本只用下一个 token 预测。上下文用 YaRN 从 16K 扩展到 128K，做法与 V2 相同（第 29.6 节）。</p>
+<p><strong>代码 RL 的奖励。</strong> 后训练先做 SFT（代码 2 万条、数学 3 万条，加上 V2 的通用指令数据），再用 GRPO 做 RL（第 42 章），约 4 万条代码和数学提示词。数学用标准答案判对错。代码看起来可以直接用编译器和测试用例给 0/1 奖励，但论文认为测试用例往往不够，0/1 信号有噪声；于是用编译器的结果作为数据训练一个奖励模型，再用奖励模型打分。在内部的 LeetCode 测试集上，用奖励模型的效果明显好于直接用编译器信号。</p>
+
+<h3 id="s-ds-49-3">49.3 结果<a class="anchor" href="#s-ds-49-3" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 280" role="img" aria-label="Coder-V2 与 GPT-4o、GPT-4 Turbo 的对比"><line class="grid" x1="150.0" x2="150.0" y1="40" y2="232"/><text class="tick" x="150.0" y="248.0" text-anchor="middle">0</text><line class="grid" x1="285.0" x2="285.0" y1="40" y2="232"/><text class="tick" x="285.0" y="248.0" text-anchor="middle">25</text><line class="grid" x1="420.0" x2="420.0" y1="40" y2="232"/><text class="tick" x="420.0" y="248.0" text-anchor="middle">50</text><line class="grid" x1="555.0" x2="555.0" y1="40" y2="232"/><text class="tick" x="555.0" y="248.0" text-anchor="middle">75</text><line class="grid" x1="690.0" x2="690.0" y1="40" y2="232"/><text class="tick" x="690.0" y="248.0" text-anchor="middle">100</text><circle cx="150" cy="18" r="6" class="s1f"/><text class="lab2" x="160.0" y="23.0" text-anchor="start">Coder-V2</text><circle cx="300" cy="18" r="6" class="s2f"/><text class="lab2" x="310.0" y="23.0" text-anchor="start">GPT-4o</text><circle cx="450" cy="18" r="6" class="s3f"/><text class="lab2" x="460.0" y="23.0" text-anchor="start">GPT-4-Turbo</text><text class="lab2" x="138.0" y="64.0" text-anchor="end">HumanEval</text><circle cx="626.3" cy="60" r="7" class="s3f" style="stroke:var(--card);stroke-width:2"/><circle cx="641.4" cy="60" r="7" class="s2f" style="stroke:var(--card);stroke-width:2"/><circle cx="637.1" cy="60" r="7" class="s1f" style="stroke:var(--card);stroke-width:2"/><text class="lab3" x="637.1" y="48.0" text-anchor="middle">90.2</text><text class="lab2" x="138.0" y="112.0" text-anchor="end">MBPP+</text><circle cx="539.9" cy="108" r="7" class="s3f" style="stroke:var(--card);stroke-width:2"/><circle cx="546.9" cy="108" r="7" class="s2f" style="stroke:var(--card);stroke-width:2"/><circle cx="561.5" cy="108" r="7" class="s1f" style="stroke:var(--card);stroke-width:2"/><text class="lab3" x="561.5" y="96.0" text-anchor="middle">76.2</text><text class="lab2" x="138.0" y="160.0" text-anchor="end">LiveCodeBench</text><circle cx="396.8" cy="156" r="7" class="s3f" style="stroke:var(--card);stroke-width:2"/><circle cx="384.4" cy="156" r="7" class="s2f" style="stroke:var(--card);stroke-width:2"/><circle cx="384.4" cy="156" r="7" class="s1f" style="stroke:var(--card);stroke-width:2"/><text class="lab3" x="384.4" y="144.0" text-anchor="middle">43.4</text><text class="lab2" x="138.0" y="208.0" text-anchor="end">SWE-bench</text><circle cx="248.8" cy="204" r="7" class="s3f" style="stroke:var(--card);stroke-width:2"/><circle cx="294.2" cy="204" r="7" class="s2f" style="stroke:var(--card);stroke-width:2"/><circle cx="218.6" cy="204" r="7" class="s1f" style="stroke:var(--card);stroke-width:2"/><text class="lab3" x="218.6" y="192.0" text-anchor="middle">12.7</text></svg><figcaption>图 58　DeepSeek-Coder-V2-Instruct 与同期闭源模型（数据：Coder-V2 论文表 3、4、7）。HumanEval 和 MBPP+ 已接近或超过闭源模型；更接近真实竞赛的 LiveCodeBench 与 GPT-4o 持平；需要修改整个仓库的 SWE-bench 上差距最大。</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>评测</th><th>Coder-V2 236B</th><th>GPT-4o-0513</th><th>GPT-4-Turbo-0409</th><th>Claude-3-Opus</th></tr></thead>
+<tbody>
+<tr><td>HumanEval</td><td>90.2</td><td>91.0</td><td>88.2</td><td>84.2</td></tr>
+<tr><td>MBPP+</td><td>76.2</td><td>73.5</td><td>72.2</td><td>72.0</td></tr>
+<tr><td>LiveCodeBench</td><td>43.4</td><td>43.4</td><td>45.7</td><td>34.6</td></tr>
+<tr><td>SWE-bench</td><td>12.7</td><td>26.7</td><td>18.3</td><td>11.7</td></tr>
+<tr><td>Aider</td><td>73.7</td><td>72.9</td><td>63.9</td><td>68.4</td></tr>
+<tr><td>MATH</td><td>75.7</td><td>76.6</td><td>73.4</td><td>60.1</td></tr>
+</tbody>
+</table></div>
+<p>在函数级的代码生成和数学上，Coder-V2 已经与 GPT-4o、GPT-4 Turbo 相当，这是开源模型第一次在这些评测上追上闭源模型（图 58）。差距最大的是 SWE-bench：需要读懂整个仓库、多步定位和修改的真实任务。论文的解释是指令遵循能力不足，导致复杂场景表现差。16B 的 Lite 版本 HumanEval 为 81.1，超过了 v1 的 33B。</p>
+<p>代码数据也没有损害通用能力：相比 DeepSeek-V2 Chat，236B 的 MMLU 从 78.1 升到 79.2，Arena-Hard 从 41.6 升到 65.0；但 TriviaQA 等知识类评测和 MT-Bench 等对话评测略低。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Coder-V2 是“从通用模型继续训练”路线在 MoE 上的验证：用 V2 的中间检查点加 6T token 的代码和数学，236B（激活 21B）在 HumanEval、MBPP+、LiveCodeBench 和 MATH 上追平同期闭源模型。代码 RL 用以编译器结果训练的奖励模型，而不是直接用 0/1 的测试结果。SWE-bench 上的明显差距，指向了之后 V3.2 和 V4 重点投入的方向：真实软件工程任务和 Agent 训练环境（第 32、33 章）。</p></blockquote>
+<p>Coder 和 Coder-V2 都在提高写代码的能力。下一章的 CodeI/O 问的是另一个问题：代码里蕴含的推理模式，能不能帮助模型做代码以外的推理？</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2406.11931" target="_blank" rel="noopener">DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence</a>. 2024.</li>
+<li>Jain et al. <a href="https://arxiv.org/abs/2403.07974" target="_blank" rel="noopener">LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code</a>. 2024.</li>
+<li>Jimenez et al. <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a>. ICLR 2024.</li>
+</ol>
+<hr />
+<h2 id="sec-ds-50">第 50 章 CodeI/O：用预测代码的输入输出学习通用推理<a class="anchor" href="#sec-ds-50" aria-label="链接到本节">#</a></h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：代码里的推理模式为什么不容易直接学到？把代码改写成“给定输入预测输出、给定输出预测输入”的自然语言任务，怎样构造和验证？它对数学、逻辑、常识推理等非代码任务有多少帮助？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2502.07316" target="_blank" rel="noopener">CodeI/O: Condensing Reasoning Patterns via Code Input-Output Prediction</a>（Li et al., ICML 2025；arXiv 2502.07316，2025 年 2 月；本章核对 v4）</td></tr>
+<tr><td class="nw">数据</td><td>45 万多个函数，350 万条输入输出预测样本；思维链由 DeepSeek-V2.5 生成，执行代码验证</td></tr>
+<tr><td class="nw">做法</td><td>两阶段训练：先在 CodeI/O 数据上训练，再做通用指令微调</td></tr>
+<tr><td class="nw">验证</td><td>Qwen 2.5 Coder 7B、DeepSeek-Coder-V2-Lite、LLaMA 3.1 8B、Gemma 2 27B，14 个推理基准</td></tr>
+</tbody>
+</table></div>
+<p>前两章的 Coder 让模型更会写代码。CodeI/O 关心的是代码的另一种价值：代码里有大量清晰的推理结构，如条件分支、循环展开、递归分解、状态搜索。数学和代码之外的推理任务训练数据稀少而零散，能不能借代码把这些推理模式教给模型？</p>
+
+<h3 id="s-ds-50-1">50.1 问题：代码里的推理信号藏得太深<a class="anchor" href="#s-ds-50-1" aria-label="链接到本节">#</a></h3>
+<p>直接在原始代码上预训练，推理信号和大量语法细节、工程噪声混在一起，不容易学到。让模型把自然语言问题翻译成代码再执行，又要求它掌握代码语法，推理过程也被代码形式束缚。论文的思路是把推理从语法中剥离出来：保留代码的严格逻辑，但让模型用自然语言推理。</p>
+
+<h3 id="s-ds-50-2">50.2 做法：把函数改写成输入输出预测<a class="anchor" href="#s-ds-50-2" aria-label="链接到本节">#</a></h3>
+<figure class="viz"><svg viewBox="0 0 720 280" role="img" aria-label="CodeI/O：把代码改写成输入输出预测，执行代码验证"><rect x="10.0" y="110.0" width="110.0" height="56.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="65.0" y="135.0" text-anchor="middle">原始代码</text><text class="lab2" x="65.0" y="152.0" text-anchor="middle">约 81 万文件</text><rect x="150.0" y="60.0" width="150.0" height="156.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="225.0" y="84.0" text-anchor="middle">DeepSeek-V2.5 整理</text><text class="lab2" x="225.0" y="112.0" text-anchor="middle">主函数</text><text class="lab2" x="225.0" y="138.0" text-anchor="middle">输入输出说明</text><text class="lab2" x="225.0" y="164.0" text-anchor="middle">输入生成器</text><text class="lab2" x="225.0" y="190.0" text-anchor="middle">问题描述</text><rect x="330.0" y="110.0" width="110.0" height="56.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="385.0" y="135.0" text-anchor="middle">执行代码</text><text class="lab2" x="385.0" y="152.0" text-anchor="middle">真实输入输出对</text><rect x="470.0" y="50.0" width="120.0" height="50.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="530.0" y="72.0" text-anchor="middle">预测输出</text><text class="lab2" x="530.0" y="89.0" text-anchor="middle">给定代码和输入</text><rect x="470.0" y="176.0" width="120.0" height="50.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab2" x="530.0" y="198.0" text-anchor="middle">预测输入</text><text class="lab2" x="530.0" y="215.0" text-anchor="middle">给定代码和输出</text><rect x="620.0" y="110.0" width="90.0" height="56.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab2" x="665.0" y="142.0" text-anchor="middle">执行验证</text><line x1="120.0" y1="138.0" x2="142.0" y2="138.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M150.0,138.0 L142.0,134.0 L142.0,142.0 Z" style="fill:var(--muted)"/><line x1="300.0" y1="138.0" x2="322.0" y2="138.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M330.0,138.0 L322.0,134.0 L322.0,142.0 Z" style="fill:var(--muted)"/><line x1="440.0" y1="128.0" x2="465.8" y2="86.8" style="stroke:var(--muted);stroke-width:1.5"/><path d="M470.0,80.0 L462.4,84.7 L469.2,88.9 Z" style="fill:var(--muted)"/><line x1="440.0" y1="148.0" x2="465.8" y2="189.2" style="stroke:var(--muted);stroke-width:1.5"/><path d="M470.0,196.0 L469.2,187.1 L462.4,191.3 Z" style="fill:var(--muted)"/><line x1="590.0" y1="80.0" x2="615.8" y2="121.2" style="stroke:var(--muted);stroke-width:1.5"/><path d="M620.0,128.0 L619.2,119.1 L612.4,123.3 Z" style="fill:var(--muted)"/><line x1="590.0" y1="196.0" x2="615.8" y2="154.8" style="stroke:var(--muted);stroke-width:1.5"/><path d="M620.0,148.0 L612.4,152.7 L619.2,156.9 Z" style="fill:var(--muted)"/><path d="M 665 166 C 665 262, 540 262, 535 230" style="fill:none;stroke:var(--s2);stroke-width:1.4" stroke-dasharray="5 4"/><line x1="536.0" y1="238.0" x2="535.8" y2="236.0" style="stroke:var(--s2);stroke-width:1.5"/><path d="M535.0,228.0 L531.8,236.4 L539.8,235.6 Z" style="fill:var(--s2)"/><text class="lab2" x="600.0" y="274.0" text-anchor="middle">CodeI/O++：反馈对错，修改一次</text><text class="lab2" x="530.0" y="135.0" text-anchor="middle">自然语言推理</text></svg><figcaption>图 59　CodeI/O 的数据构造（示意）。原始代码经 DeepSeek-V2.5 整理成统一格式：主函数、输入输出说明和一个随机输入生成器；执行代码得到真实的输入输出对；把“给定代码和输入，预测输出”或“给定代码和输出，预测一个可能的输入”交给模型用自然语言推理，再执行代码验证答案。CodeI/O++ 把验证结果反馈给模型，让它修改一次。</figcaption></figure>
+<p>整个流程见图 59。</p>
+<ol>
+<li><strong>收集代码。</strong> 约 81 万个 Python 文件：内部代码集 CodeMix（只保留 DeepSeek-Coder-V2-Lite 补全成功率在 10%–90% 的中等难度文件）、过滤后的 Python-Edu，以及算法仓库、Project Euler 等。</li>
+<li><strong>统一格式。</strong> 用 DeepSeek-V2.5 把每段代码整理成：清理后的代码、一个有参数且有返回值的主函数、输入输出的自然语言说明、一个随机生成合法输入的生成器，以及一段描述任务的问题。</li>
+<li><strong>执行。</strong> 用生成器采样输入、运行代码得到输出，过滤超时和过大的对象。每个函数取若干对，最终从 45.49 万个文件得到 350 万条样本，输入预测和输出预测约各占一半。</li>
+<li><strong>生成思维链并验证。</strong> 由 DeepSeek-V2.5 用自然语言推理出答案。输出预测直接与真实输出比对；输入预测则把预测的输入代回代码执行，看能否得到给定的输出。</li>
+<li><strong>CodeI/O++。</strong> 把验证结果（对或错）反馈给模型，让它修改一次，最终样本保留两轮的完整内容。第一轮约一半回答正确，错误的回答中约 10% 在修改后变对；再改第二轮几乎没有收益。</li>
+</ol>
+<p>一个有点反直觉的选择：答错的样本也保留。消融显示，只保留答对的样本（179 万条）或把错误回答换成标准答案，效果都不如全部保留。</p>
+
+<h3 id="s-ds-50-3">50.3 结果<a class="anchor" href="#s-ds-50-3" aria-label="链接到本节">#</a></h3>
+<p>训练分两阶段：先在 CodeI/O 数据上训练 1 个 epoch，再在约 118 万条内部通用指令数据上微调。把两者直接混在一起不好，因为 CodeI/O 的数据量远大于指令数据，会让分布偏向它。对照组把第一阶段换成同等或更大规模的其他数据集。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>第一阶段数据（14 个基准平均）</th><th>Qwen 2.5 Coder 7B</th><th>LLaMA 3.1 8B</th><th>Gemma 2 27B</th></tr></thead>
+<tbody>
+<tr><td>无（只做第二阶段）</td><td>54.8</td><td>49.3</td><td>59.5</td></tr>
+<tr><td>WebInstruct（350 万）</td><td>55.0</td><td>49.8</td><td>60.4</td></tr>
+<tr><td>OpenMathInstruct2（350 万）</td><td>55.2</td><td>50.6</td><td>60.4</td></tr>
+<tr><td>原始 Python 代码（PyEdu，770 万）</td><td>54.8</td><td>49.0</td><td>59.7</td></tr>
+<tr><td>CodeI/O（350 万）</td><td>57.2</td><td>51.2</td><td>60.9</td></tr>
+<tr><td>CodeI/O++（350 万）</td><td>57.7</td><td>52.1</td><td>61.5</td></tr>
+</tbody>
+</table></div>
+<p>CodeI/O 在四个基座上的平均分都最高，并且提升分布在逻辑、符号、科学、常识等多个领域；直接用原始代码训练几乎没有帮助。这说明有用的不是代码本身，而是把代码执行过程变成显式推理的这种形式。它不是每一项都赢：数学专用的 OpenMathInstruct2 在 MATH 上仍然更好。输入预测和输出预测各有所长，两者合用最好（57.2，单用为 56.1 和 56.4）。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>CodeI/O 把代码当作推理数据的来源，而不是要学的技能：让模型用自然语言预测函数的输出或反推输入，答案可以执行代码来验证。这样得到的 350 万条数据，在非代码的推理任务上一致优于同等规模的数学或通用指令数据，原始代码则几乎没有帮助。“可执行、可验证”也是后来 V3.2 和 V4 大规模合成 Agent 训练任务的思路（第 32、33 章）。</p></blockquote>
+<p>代码的三章到此结束。到这里，读过的论文都在讲模型和训练方法；接下来四章转向支撑它们的系统：先看 DeepSeek 在 V2 之前用来训练所有模型的 Fire-Flyer 集群。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Li et al. <a href="https://arxiv.org/abs/2502.07316" target="_blank" rel="noopener">CodeI/O: Condensing Reasoning Patterns via Code Input-Output Prediction</a>. ICML 2025.</li>
+<li>Gu et al. <a href="https://arxiv.org/abs/2401.03065" target="_blank" rel="noopener">CRUXEval: A Benchmark for Code Reasoning, Understanding and Execution</a>. ICML 2024.</li>
 </ol>
 <hr />
 <!-- PART4:END -->

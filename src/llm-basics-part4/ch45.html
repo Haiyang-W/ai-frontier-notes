@@ -1,0 +1,71 @@
+<h2 id="sec-ds-45">第 45 章 DeepSeek-Prover：用合成数据训练 Lean 4 证明器</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：形式化证明为什么缺数据？怎样把 87 万道自然语言题目自动翻译成 Lean 4 定理，再自动证明，得到 800 万条证明？翻译出错的题目怎样过滤？数据规模和迭代轮数各带来多少提升？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2405.14333" target="_blank" rel="noopener">DeepSeek-Prover: Advancing Theorem Proving in LLMs through Large-Scale Synthetic Data</a>（Xin et al.；arXiv 2405.14333，2024 年 5 月，v1）</td></tr>
+<tr><td class="nw">模型</td><td>DeepSeekMath-Base 7B 微调，整证明生成（一次写出完整证明，不做树搜索）</td></tr>
+<tr><td class="nw">数据</td><td>86.97 万道自然语言题 → 71.2 万条过滤后的 Lean 4 定理 → 约 807 万条带证明的形式化数据</td></tr>
+<tr><td class="nw">结果</td><td>miniF2F-test 累计 52.0%，64 次采样 46.3%（GPT-4 为 23.0%）</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 DeepSeekMath-V2 用自己训练的验证器判断证明对不对，验证器本身也可能出错。形式化证明没有这个问题：证明写成 Lean 4 代码，由证明助手逐步检查，通过就一定对。代价是数据极少。本章和后两章是 DeepSeek 在形式化证明上的三篇论文，第一篇先解决数据问题。</p>
+
+<h3 id="s-ds-45-1">45.1 问题：形式化证明的数据太少</h3>
+<p>Lean、Isabelle 这类证明语言只有少数数学家在用，公开的形式化证明远少于 Python 代码。Lean 的数学库 mathlib 是最大的来源，但它的定理大多是抽象的一般性结论，和竞赛题的分布差别很大。此前用规则变换或 LLM 翻译合成的数据集，规模也只到几个小基准的量级。论文的判断是：模型的形式化证明能力上不去，主要卡在训练数据上。</p>
+<p>思路是让模型自己造数据：把大量自然语言数学题自动翻译成 Lean 4 定理（自动形式化），再让证明器去证；证出来的就成为新的训练数据，用它训练出更强的证明器，再证更多题。</p>
+
+<h3 id="s-ds-45-2">45.2 数据管线</h3>
+<figure class="viz"><!-- FIG:ch45-pipeline --><figcaption>图 54　DeepSeek-Prover 的数据管线（示意）。自然语言题目经自动形式化得到 Lean 4 定理；打分模型和“假设矛盾检查”去掉坏的定理；证明器同时尝试证明原命题和它的否定，任一方被 Lean 验证通过，证明就进入训练集；用新数据训练的证明器进入下一轮。</figcaption></figure>
+<p>管线分四步（图 54）：</p>
+<ol>
+<li><strong>收集题目。</strong> 从网上抓取高中和本科的练习、考试和竞赛题，清洗后得到 869,659 道，以代数和数论为主。</li>
+<li><strong>自动形式化。</strong> 翻译模型从 DeepSeekMath-Base 7B 初始化，先在 MMA 数据集（mathlib 定理由 GPT-4 反译成自然语言）上微调，学会“把题目翻译成 Lean 4，只写定理声明”。</li>
+<li><strong>过滤。</strong> 两道关。一是让模型给每条定理的质量打分（以 miniF2F 验证集为示例），丢掉“一般”和“差”的；二是假设矛盾检查：把结论换成 <code>False</code> 让证明器证，证出来说明前提自相矛盾，这条定理什么都能推出，丢掉。过滤后剩 712,073 条。</li>
+<li><strong>证明原命题或其否定。</strong> 翻译出错时，定理可能根本不成立，证明器再怎么采样也是浪费。所以对每条定理同时搜索原命题和它的否定，任一方先证出来就停。两种证明都进入训练集。论文估计，过滤之后仍有至少 20% 的定理翻译得不对，证否定就是为这些题准备的。</li>
+</ol>
+<p>证明器用新数据微调，再进入下一轮自动形式化和证明，直到没有提升。最终得到 8,066,621 条带证明的形式化数据。</p>
+
+<h3 id="s-ds-45-3">45.3 结果</h3>
+<p>评测用 miniF2F（验证集、测试集各 244 道，来自 AMC、AIME、IMO 和 MATH）。指标 pass@$k$：$k$ 次采样中至少一次通过 Lean 验证。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>预算</th><th>miniF2F-valid</th><th>miniF2F-test</th></tr></thead>
+<tbody>
+<tr><td>GPT-4-turbo（整证明）</td><td>64</td><td>25.4%</td><td>23.0%</td></tr>
+<tr><td>DeepSeekMath-Base 7B（未训练）</td><td>128</td><td>25.4%</td><td>27.5%</td></tr>
+<tr><td>Hypertree Proof Search（树搜索，600M）</td><td>64×5000</td><td>—</td><td>41.0%</td></tr>
+<tr><td rowspan="3">DeepSeek-Prover 7B</td><td>64</td><td>—</td><td>46.3%</td></tr>
+<tr><td>65536</td><td>—</td><td>50.0%</td></tr>
+<tr><td>累计</td><td>60.2%</td><td>52.0%</td></tr>
+</tbody>
+</table></div>
+<p>“累计”指整个多轮训练过程中所有采样的合计，预算口径与其他行不同。即使只看 64 次采样，46.3% 也高于当时的树搜索方法；后者每题要做 64 次、每次 5000 步的搜索。在更难的 FIMO（IMO 预选题）上，每题 100 次采样证出 4 道，GPT-4 一道也没证出；增加到 4096 次又多证出 1 道。</p>
+
+<h3 id="s-ds-45-4">45.4 消融：数据的量、质量和轮数</h3>
+<p>以下都用 pass@128 比较：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>对照</th><th>设置</th><th>valid</th><th>test</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">数据来源</td><td>只用 mathlib（0.24B token）</td><td>30.3%</td><td>31.2%</td></tr>
+<tr><td>自动形式化数据（3.1B token）</td><td>48.8%</td><td>42.6%</td></tr>
+<tr><td rowspan="2">质量打分（等量数据）</td><td>只用“一般”“差”的定理</td><td>41.4%</td><td>38.1%</td></tr>
+<tr><td>只用“优秀”“良好”“中上”的定理</td><td>48.8%</td><td>42.6%</td></tr>
+<tr><td rowspan="2">迭代轮数</td><td>第 0 轮</td><td>38.1%</td><td>34.0%</td></tr>
+<tr><td>第 4 轮</td><td>59.4%</td><td>46.3%</td></tr>
+</tbody>
+</table></div>
+<p>数据量从 1000 条增加到 807 万条，test 从 24.2% 升到 40.2%，大致是数据量每增加 10 倍提高几个百分点。三组对照说明，量、质量和迭代都有用，其中和竞赛题分布接近的自动形式化数据，比 mathlib 有效得多。</p>
+<p>局限：论文只覆盖中学到本科的代数和数论；质量打分与人工判断的一致性只有定性描述；整证明生成一旦中途出错只能整个重来，这是下一章要改进的地方。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeek-Prover 把形式化证明的数据瓶颈变成了一个可以迭代的流水线：自动形式化造题，打分和矛盾检查去掉坏题，同时证明原命题和否定以免在错题上浪费采样，证出的结果再训练更强的证明器。Lean 的验证保证了合成数据里的证明一定正确，这是它和自然语言数学数据最大的不同。</p></blockquote>
+<p>整证明生成有一个明显的弱点：写到第 10 步出错，前 9 步也一起作废。下一章的 Prover-V1.5 让模型从出错的地方截断、接着写，并在截断点上做树搜索，同时第一次用证明助手的反馈做 RL。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Xin et al. <a href="https://arxiv.org/abs/2405.14333" target="_blank" rel="noopener">DeepSeek-Prover: Advancing Theorem Proving in LLMs through Large-Scale Synthetic Data</a>. 2024.</li>
+<li>Zheng et al. <a href="https://arxiv.org/abs/2109.00110" target="_blank" rel="noopener">miniF2F: A Cross-System Benchmark for Formal Olympiad-Level Mathematics</a>. ICLR 2022.</li>
+<li>Lample et al. <a href="https://arxiv.org/abs/2205.11491" target="_blank" rel="noopener">HyperTree Proof Search for Neural Theorem Proving</a>. NeurIPS 2022.</li>
+<li>Jiang et al. <a href="https://arxiv.org/abs/2311.03755" target="_blank" rel="noopener">Multilingual Mathematical Autoformalization</a>（MMA）. 2023.</li>
+</ol>

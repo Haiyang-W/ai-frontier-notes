@@ -1,0 +1,57 @@
+<h2 id="sec-ds-48">第 48 章 DeepSeek-Coder：仓库级数据与 FIM</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：代码模型的训练数据和普通文本有什么不同？为什么要按文件依赖关系把整个仓库拼成一个样本？填空式训练（FIM）的比例怎么定？33B 的开源代码模型和 GPT-3.5 差多少？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">DeepSeek-Coder: When the Large Language Model Meets Programming -- The Rise of Code Intelligence</a>（Guo et al.；arXiv 2401.14196，2024 年 1 月，v2）</td></tr>
+<tr><td class="nw">模型</td><td>1.3B、6.7B、33B 稠密模型，从头训练 2T token；上下文 16K</td></tr>
+<tr><td class="nw">数据</td><td>87 种编程语言；87% 源代码、10% 与代码相关的英文、3% 中文</td></tr>
+<tr><td class="nw">新做法</td><td>按依赖关系拼接整个仓库；仓库级去重；FIM 比例 0.5</td></tr>
+</tbody>
+</table></div>
+<p>上一章说到，代码和形式化证明一样可以被程序严格检查。DeepSeek 的代码线比数学线还早：DeepSeek-Coder 与 DeepSeek LLM（第 28 章）同月发布，用同样的架构和 scaling law 设定超参数，但从数据到训练目标都针对代码做了调整。它也是之后 DeepSeekMath 的起点（第 42 章）。</p>
+
+<h3 id="s-ds-48-1">48.1 数据：以仓库而不是文件为单位</h3>
+<p><strong>问题。</strong> 此前的代码模型大多以单个文件为训练样本。真实项目里，一个文件会调用其他文件定义的函数和类；只看单个文件，模型学不到跨文件的依赖，补全代码时也不知道别处定义了什么。</p>
+<figure class="viz"><!-- FIG:ch48-repo --><figcaption>图 57　仓库级数据的构造（示意）。先用正则表达式找出文件间的引用（Python 的 import、C 的 include、C# 的 using），得到依赖图；按拓扑顺序排列，被依赖的文件在前；整个仓库拼成一个训练样本，每个文件前加一行路径注释。</figcaption></figure>
+<p><strong>做法。</strong> 数据来自 2023 年 2 月前创建的 GitHub 公开仓库，处理分四步：</p>
+<ol>
+<li><strong>规则过滤。</strong> 沿用 StarCoder 的规则，去掉平均行长超过 100、最长行超过 1000、字母占比低于 25% 等明显不是正常代码的文件，只剩原始数据的 32.8%。</li>
+<li><strong>依赖解析。</strong> 用正则表达式提取文件之间的引用，构成依赖图，再做拓扑排序，让被依赖的文件排在前面（图 57）。仓库里常有循环依赖，所以排序时每次取剩余节点中入度最小的，而不要求入度为 0。排好的文件拼成一个样本，每个文件前加注释写明路径。</li>
+<li><strong>仓库级去重。</strong> 以拼接后的整个仓库为单位做近似去重，而不是逐个文件去重，以免拆散仓库结构。</li>
+<li><strong>去污染。</strong> 与 HumanEval、MBPP、GSM8K、MATH 有 10-gram 完全重合的代码整段删除。</li>
+</ol>
+<p><strong>证据。</strong> 在跨文件补全基准 CrossCodeEval 上（基准中的仓库都晚于训练数据的截止时间），6.7B 模型在四种语言上都高于 CodeLlama 7B；去掉仓库级预训练后，Java、TypeScript 和 C# 的分数下降。</p>
+
+<h3 id="s-ds-48-2">48.2 训练：FIM 与 16K 上下文</h3>
+<p><strong>FIM。</strong> 写代码时，常常是在已有代码的中间插入一段。从左到右的语言模型只看得到前文。填空式训练（fill-in-the-middle，FIM）把文档切成前缀、中间、后缀三段，按“前缀、后缀、中间”的顺序（PSM）排好再训练，模型就学会了根据前后文补全中间。代价是用于普通的从左到右预测的数据少了。</p>
+<p>论文在 1.3B 模型上比较了 FIM 比例 0%、50%、100%：100% 时填空能力最强，但普通的代码补全最弱；50% 是两者之间的折中，最终采用 0.5 的 PSM 模式。V3 后来沿用了 FIM，比例降到 0.1（第 30.4 节）。</p>
+<p><strong>其他设定。</strong> 架构与 DeepSeek LLM 相同（33B 用 GQA），超参数按 DeepSeek LLM 的 scaling law 选取。预训练之后，把 RoPE 的线性缩放系数从 1 改为 4、基数从 10000 改为 100000，在 16K 序列上再训练 1000 步。论文说明，理论上能处理 64K，但 16K 以内最可靠。</p>
+
+<h3 id="s-ds-48-3">48.3 结果</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>HumanEval（8 种语言平均）</th><th>MBPP</th><th>DS-1000</th></tr></thead>
+<tbody>
+<tr><td>CodeLlama-Base 34B</td><td>41.0</td><td>55.2</td><td>34.3</td></tr>
+<tr><td>DeepSeek-Coder-Base 6.7B</td><td>44.7</td><td>60.6</td><td>30.5</td></tr>
+<tr><td>DeepSeek-Coder-Base 33B</td><td>50.3</td><td>66.0</td><td>40.2</td></tr>
+<tr><td>GPT-3.5-Turbo</td><td>64.9</td><td>70.8</td><td>—</td></tr>
+<tr><td>DeepSeek-Coder-Instruct 33B</td><td>69.2</td><td>70.0</td><td>—</td></tr>
+<tr><td>GPT-4</td><td>76.5</td><td>80.0</td><td>—</td></tr>
+</tbody>
+</table></div>
+<p>6.7B 的基座模型就超过了 34B 的 CodeLlama。指令微调后的 33B 在 HumanEval 上超过 GPT-3.5-Turbo，MBPP 上略低。为了减少污染的影响，论文还自建了 LeetCode 竞赛基准（2023 年 7 月到 2024 年 1 月的 180 道题）：Instruct 33B 为 27.8%，GPT-3.5-Turbo 为 23.3%，GPT-4-Turbo 为 40.6%。加一句“先写分步提纲再写代码”的思维链提示，难题上提升更明显。论文也承认无法完全排除污染：模型在较早几个月的题目上得分更高。</p>
+<p><strong>v1.5。</strong> 之后发布的 DeepSeek-Coder-v1.5 7B 改为从 DeepSeek LLM 7B 继续训练 2T token。代码能力基本持平（HumanEval 43.2 对 44.7），数学和通用能力明显更好（GSM8K 62.4 对 43.2，MMLU 49.1 对 36.6）。这说明从通用模型出发训练代码模型更划算，DeepSeekMath 和 Coder-V2 都走了这条路。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeek-Coder 针对代码的特点改了数据和目标：按依赖关系把整个仓库拼成一个样本，让模型看到跨文件的上下文；用 50% 的 FIM 兼顾填空和从左到右补全。33B 模型在 HumanEval 上超过 GPT-3.5-Turbo，6.7B 就超过 CodeLlama 34B。v1.5 的结果则指出了下一步：代码模型应该从通用模型继续训练。</p></blockquote>
+<p>下一章的 Coder-V2 正是这样做的：从 DeepSeek-V2 的中间检查点继续训练 6T token，把编程语言扩展到 338 种，并第一次让开源代码模型接近 GPT-4 Turbo。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Guo et al. <a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">DeepSeek-Coder: When the Large Language Model Meets Programming -- The Rise of Code Intelligence</a>. 2024.</li>
+<li>Bavarian et al. <a href="https://arxiv.org/abs/2207.14255" target="_blank" rel="noopener">Efficient Training of Language Models to Fill in the Middle</a>. 2022.</li>
+<li>Rozière et al. <a href="https://arxiv.org/abs/2308.12950" target="_blank" rel="noopener">Code Llama: Open Foundation Models for Code</a>. 2023.</li>
+<li>Ding et al. <a href="https://arxiv.org/abs/2310.11248" target="_blank" rel="noopener">CrossCodeEval: A Diverse and Multilingual Benchmark for Cross-File Code Completion</a>. NeurIPS 2023.</li>
+</ol>

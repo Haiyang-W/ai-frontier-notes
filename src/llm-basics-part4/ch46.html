@@ -1,0 +1,57 @@
+<h2 id="sec-ds-46">第 46 章 DeepSeek-Prover-V1.5：证明助手反馈的 RL 与 RMaxTS</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：整证明生成和逐步搜索各有什么短处，怎样合成一种方法？Lean 的验证结果怎样直接作为 RL 奖励？证明搜索的奖励几乎总是 0，RMaxTS 怎样靠“发现新节点”的内在奖励继续探索？各部分分别贡献多少？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2408.08152" target="_blank" rel="noopener">DeepSeek-Prover-V1.5: Harnessing Proof Assistant Feedback for Reinforcement Learning and Monte-Carlo Tree Search</a>（Xin et al.；arXiv 2408.08152，2024 年 8 月，v1）</td></tr>
+<tr><td class="nw">模型</td><td>7B，从 DeepSeekMath-Base 继续预训练（形式化语言为主），SFT 后用 GRPO 做 RL</td></tr>
+<tr><td class="nw">新做法</td><td>思维链增强的证明数据；截断续写；以 Lean 验证为奖励的 GRPO（RLPAF）；RMaxTS 树搜索</td></tr>
+<tr><td class="nw">结果</td><td>miniF2F-test 63.5%，ProofNet-test 25.3%</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 Prover 一次写出整个证明，写错一步就整条作废。另一类方法每次只生成一步策略（tactic），由 Lean 检查后再走下一步，配合树搜索，但每一步都要调用证明器，代价很高。V1.5 把两者合到一个模型里：先整段生成，出错就截断，从出错前的位置接着写。这也是 DeepSeek 第一次用 GRPO 训练形式化证明，比 R1 早五个月。</p>
+
+<h3 id="s-ds-46-1">46.1 训练数据：把思路写进证明</h3>
+<p>V1.5 先在 DeepSeekMath-Base 上继续预训练，侧重 Lean、Isabelle、Metamath 等形式化语言。SFT 数据有 964.5 万条，来自 mathlib4、V1 的合成定理、Lean Workbook 以及 miniF2F 和 ProofNet 的验证集，并做了专家迭代。两处增强：</p>
+<ul>
+<li><strong>思维链。</strong> 用 DeepSeek-Coder-V2 236B 在证明前写一段自然语言解题思路，并在每条策略前加一句说明。用不同的提示词区分“带思维链”和“不带思维链”两种模式。</li>
+<li><strong>策略状态注释。</strong> 每条策略后面附上 Lean 返回的当前证明状态（还剩哪些目标、有哪些假设），写成注释。模型在训练中学会预测状态，生成时就更清楚自己走到了哪里。</li>
+</ul>
+
+<h3 id="s-ds-46-2">46.2 RL：证明助手直接给奖励</h3>
+<p>RL 用 GRPO（第 42 章），奖励由 Lean 给出：证明通过为 1，否则为 0。训练题是 SFT 数据中约 4500 道 SFT 模型成功率适中的定理，每题采样 32 个证明，两种模式的提示词都用。和自然语言数学相比，这里的奖励没有被钻空子的风险：Lean 不认可的证明一定不对。</p>
+<p>RL 在所有设置下都比 SFT 好。只看整证明生成、带思维链，3200 次采样时为 54.9%（SFT 为 53.3%）；同等数量级的预算下，它超过了每题做 64 次树搜索的 InternLM2-StepProver（54.5%）。</p>
+
+<h3 id="s-ds-46-3">46.3 RMaxTS：在截断点上搜索</h3>
+<figure class="viz"><!-- FIG:ch46-rmaxts --><figcaption>图 55　截断续写与 RMaxTS（示意）。模型整段生成证明，Lean 检查到第一个错误就截断，之前的每条策略成为树上的一个节点。下一次从树中选一个节点作前缀继续整段生成。只要这次生成给树加了新节点，就得到内在奖励 1，否则为 0。</figcaption></figure>
+<p><strong>截断续写。</strong> 生成的证明在第一个 Lean 错误处截断，错误之后的部分丢掉；错误之前的每条策略都是一个合法的中间状态，作为树上的节点。下一次从某个节点出发，把它之前的证明连同状态注释作为前缀，让模型继续整段写（图 55）。一次生成可能一下子给树加上一整条路径，而不是一层。</p>
+<p><strong>问题：奖励太稀疏。</strong> 难题上几乎所有尝试都失败，外部奖励总是 0，标准的 UCT 搜索无从区分哪条路更有希望，就退化成反复从根节点重采样。论文的消融显示，去掉内在奖励的 UCT，效果与不搜索的整证明采样相当。</p>
+<p><strong>做法：奖励“探索到新东西”。</strong> RMaxTS 借用强化学习里 RMax 的思路：一次扩展只要给树添加了至少一个新节点，就记内在奖励 1，否则为 0。这样搜索会倾向于那些还能长出新分支的节点，即使暂时没有证出来。由于新节点越来越难找，奖励随时间不平稳，论文用带折扣的 UCB（折扣 $\gamma=0.99$）让旧的统计逐渐失效。工程上每题并行运行多个搜索树，Lean 验证放在 CPU 集群上。</p>
+
+<h3 id="s-ds-46-4">46.4 结果与消融</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>miniF2F-test</th><th>预算</th><th>通过率</th></tr></thead>
+<tbody>
+<tr><td>Prover V1（整证明）</td><td>16×4096</td><td>50.0%</td></tr>
+<tr><td>V1.5-SFT（思维链）</td><td>16×6400</td><td>57.4%</td></tr>
+<tr><td>V1.5-RL（思维链）</td><td>16×6400</td><td>60.2%</td></tr>
+<tr><td>V1.5-RL + RMaxTS（思维链）</td><td>16×6400</td><td>62.7%</td></tr>
+<tr><td>V1.5-RL + RMaxTS（两种模式混合）</td><td>32×6400</td><td>63.5%</td></tr>
+</tbody>
+</table></div>
+<p>预算写作 $N\times T$：$N$ 次独立搜索，每次 $T$ 次生成。ProofNet（本科教材题）测试集上，RL 加 RMaxTS 为 25.3%，此前的最好结果是 18.1%。</p>
+<p><strong>各部分的贡献</strong>（16×6400，思维链）：完整 RMaxTS 62.7%；去掉内在奖励（普通 UCT）61.1%；折扣 UCB 换成普通 UCB1 60.7%；去掉策略状态注释 61.1%。思维链相对不带思维链的优势，随采样预算增大而扩大；两种模式混合采样最好，因为它们各自擅长的题不同。</p>
+<p>局限：论文自己指出，RMaxTS 只解决了探索，没有一个评估部分证明好坏的价值模型来剪枝；证明也还局限在单个定理，没有扩展到整个文件。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>V1.5 把整证明生成和逐步搜索统一起来：整段写，出错就截断，从合法的前缀接着写。Lean 的验证结果直接作为 GRPO 的奖励，没有被钻空子的风险；难题上外部奖励几乎总是 0，RMaxTS 用“是否发现新节点”作内在奖励维持探索。三者叠加，miniF2F-test 从 V1 的 50.0% 提高到 63.5%。</p></blockquote>
+<p>V1.5 的思维链来自另一个模型的事后补写，证明本身仍是 7B 模型逐行写出的。通用大模型的自然语言推理能力强得多，却写不好严格的 Lean 代码。下一章的 Prover-V2 让 DeepSeek-V3 负责拆解问题，小证明器负责补全细节，把两种能力接在一起。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Xin et al. <a href="https://arxiv.org/abs/2408.08152" target="_blank" rel="noopener">DeepSeek-Prover-V1.5: Harnessing Proof Assistant Feedback for Reinforcement Learning and Monte-Carlo Tree Search</a>. 2024.</li>
+<li>Brafman and Tennenholtz. <a href="https://www.jmlr.org/papers/v3/brafman02a.html" target="_blank" rel="noopener">R-MAX – A General Polynomial Time Algorithm for Near-Optimal Reinforcement Learning</a>. JMLR 2002.</li>
+<li>Azerbayev et al. <a href="https://arxiv.org/abs/2302.12433" target="_blank" rel="noopener">ProofNet: Autoformalizing and Formally Proving Undergraduate-Level Mathematics</a>. 2023.</li>
+<li>Wu et al. <a href="https://arxiv.org/abs/2407.17227" target="_blank" rel="noopener">LEAN-GitHub: Compiling GitHub LEAN Repositories for a Versatile LEAN Prover</a>（InternLM2-StepProver）. 2024.</li>
+</ol>
