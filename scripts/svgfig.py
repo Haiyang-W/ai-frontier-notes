@@ -44,6 +44,20 @@ def esc(t):
     return html.escape(str(t), quote=False)
 
 
+def rich(t):
+    """Escape text and turn x^{ab} / x^ab / x_{ab} / x_ab into SVG superscript / subscript tspans."""
+    import re
+    out, pos = [], 0
+    for m in re.finditer(r"([\^_])(\{([^}]*)\}|([A-Za-z0-9]+))", str(t)):
+        out.append(esc(t[pos:m.start()]))
+        body = m.group(3) if m.group(3) is not None else m.group(4)
+        shift = "super" if m.group(1) == "^" else "sub"
+        out.append(f'<tspan baseline-shift="{shift}" style="font-size:72%">{esc(body)}</tspan>')
+        pos = m.end()
+    out.append(esc(t[pos:]))
+    return "".join(out)
+
+
 class Axes:
     def __init__(self, fig, x0, x1, y0, y1, xlim, ylim):
         self.f, self.x0, self.x1, self.y0, self.y1 = fig, x0, x1, y0, y1
@@ -102,7 +116,7 @@ class Fig:
 
     def text(self, x, y, t, cls="lab", anchor="start", weight=None):
         st = f' style="font-weight:{weight}"' if weight else ""
-        self.out.append(f'<text class="{cls}" x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"{st}>{esc(t)}</text>')
+        self.out.append(f'<text class="{cls}" x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"{st}>{rich(t)}</text>')
 
     def box(self, x, y, w, h, text="", kind="soft", cls="lab", sub=None, rx=8):
         self.out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" style="{BOX_STYLE[kind]}"/>')
