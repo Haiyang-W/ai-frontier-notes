@@ -1,0 +1,152 @@
+<h2 id="sec-ds-37">第 37 章 论文 · 注意力、残差与记忆：NSA、mHC、Engram</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：NSA 认为已有的稀疏注意力错在哪里，它的三个分支和后来的 DSA、V4 的 CSA/HCA 是什么关系？超连接为什么会不稳定，双随机约束怎样修好它，代价是多少？Engram 的查表记忆和 MoE 应该怎样分配参数，为什么它对推理的帮助比对知识还大？</p>
+</blockquote>
+<p>这三篇论文分别改了 Transformer 的三个部件：注意力（NSA）、残差连接（mHC）和一种新的稀疏模块（Engram）。三者都先在中等规模上验证，后来分别进入了 V3.2/V4、V4 和 V4.1。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>论文</th><th>时间</th><th>改的部件</th><th>验证规模</th><th>进入主干</th></tr></thead>
+<tbody>
+<tr><td><a href="https://arxiv.org/abs/2502.11089" target="_blank" rel="noopener">NSA</a>（ACL 2025 最佳论文）</td><td class="nw">2025.02</td><td>注意力</td><td>27B MoE（3B 激活），270B token</td><td>思路演变为 V3.2 的 DSA 和 V4 的 CSA/HCA</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2512.24880" target="_blank" rel="noopener">mHC</a></td><td class="nw">2025.12</td><td>残差连接</td><td>3B、9B、27B MoE</td><td>V4 起（V4.1 改为单遍实现）</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Engram</a>（v2，ACL 2026）</td><td class="nw">2026.01</td><td>新增查表记忆模块</td><td>27B、40B，262B token</td><td>V4.1-Flash（196B 参数）</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s-ds-37-1">37.1 NSA：原生可训练的稀疏注意力</h3>
+<p>NSA 的三个分支（压缩、选择、滑动窗口）和 kernel 设计见第 18.5 节。这里看论文的论证和实验。</p>
+<p><strong>论点：已有稀疏方法的两个问题。</strong></p>
+<ul>
+<li><strong>推理加速是“幻觉”。</strong> 一些方法只在一个阶段稀疏：H2O 稀疏的是解码，prefill 仍要算完整的注意力图；MInference 只加速 prefill。另一些方法与 GQA、MQA 不兼容：Quest 让每个头各选各的 KV，在 GQA 下一组头要读的是所有头选择的并集，计算减少了，访存却没少多少。</li>
+<li><strong>可训练是“神话”。</strong> 推理时才稀疏，模型就要偏离预训练时的轨迹；论文引用的数据是 top 20% 的注意力只覆盖约 70% 的注意力分数，检索头这类结构容易被剪掉。想在训练中用稀疏注意力，又会遇到不可微的选择操作（k-means 聚类、SimHash）和按 token 零散读取导致无法用 FlashAttention 的问题。</li>
+</ul>
+<p><strong>设计中的几个理由。</strong> 按块选择，一是 GPU 读连续的块效率高、便于用 Tensor Core，二是作者在 27B 全注意力模型上观察到注意力分数呈块状聚集，相邻 key 的重要性相近。块的重要性直接复用压缩分支已经算出的注意力分数，不增加额外开销；同一 GQA 组内各头的分数相加后再选，保证一组头读同一批块。单设滑动窗口分支，是因为局部模式学得最快，会让模型走捷径、不去学压缩和选择分支；三个分支还各用独立的 key 和 value，避免梯度相互干扰。</p>
+<p><strong>实验设置。</strong> 27B 总参数、3B 激活的 MoE（30 层，GQA 4 组共 64 个头，$d_q=d_k=192$，$d_v=128$；72 个路由专家 + 2 个共享专家，激活 6 个）。NSA 的参数：压缩块 $l=32$、步长 $d=16$，选择块 $l'=64$、选 $n=16$ 块（其中固定包含开头 1 块和最近 2 块），窗口 $w=512$。两个模型都在 8K 长度上预训练 270B token（引言中写的是 260B，以实验设置为准），再用 YaRN 在 32K 上继续训练和 SFT。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>评测</th><th>全注意力</th><th>NSA</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>9 项通用评测平均</td><td>0.443</td><td>0.456</td><td>9 项中 7 项更好；DROP +0.042，GSM8K +0.034</td></tr>
+<tr><td>LongBench 平均</td><td>0.437</td><td>0.469</td><td>同等稀疏度下 Exact-Top 0.423、Quest 0.392、InfLLM 0.383、H2O 0.303</td></tr>
+<tr><td>AIME 24（8K 生成上限）</td><td>0.046</td><td>0.121</td><td>用 R1 蒸馏的 10B token 数学推理数据 SFT 后</td></tr>
+<tr><td>AIME 24（16K 生成上限）</td><td>0.092</td><td>0.146</td><td></td></tr>
+</tbody>
+</table></div>
+<p>LongBench 对比时，各稀疏基线每个 query 都激活 2560 个 token，这是 NSA 处理 32K 序列时平均激活的数量。64K 的大海捞针，NSA 在所有位置都找对了。稀疏注意力在短文本上也不比全注意力差，论文的解释是稀疏迫使模型只关注最重要的信息，起到过滤噪声的作用；这是一个合理的推测，论文没有专门验证。</p>
+<p><strong>速度。</strong> 在 A100 上用 Triton 实现，与 Triton 版的 FlashAttention-2 对比，64K 长度时前向快 9.0 倍、反向快 6.0 倍，长度越长加速越大。解码受访存限制，速度近似与读取的 KV 数量成反比。每步要读的 token 数约为 $(s-l)/d+nl'+w$：$s=65536$ 时为 $4094+1024+512\approx5630$，论文表中为 5632，与全注意力的 65536 相比约 11.6 倍。这个 11.6 倍是按访存量算出的“预期加速”，不是实测的端到端速度。</p>
+<p><strong>试过但放弃的方案。</strong> 基于聚类的方法（ClusterKV）需要动态聚类和定期重新聚类，各簇大小不均，在 MoE 的专家并行下会加剧负载不均。块选择的另外两种做法在 3B 模型上的损失都不如 NSA：用辅助损失训练一个块重要性预测器（以块内注意力分数的均值为监督，类似 SeerAttention），以及 Quest 式的无参数启发式（query 与块内 key 逐维最小、最大值的乘积），即使先用全注意力训练 1000 步再切换也是如此。</p>
+
+<h3 id="s-ds-37-2">37.2 从 NSA 到 DSA、CSA 与 CSA2</h3>
+<p>NSA 没有直接进入主干。V3.2 用的 DSA 和 V4 用的 CSA/HCA，可以看作在 NSA 的几个设计维度上重新取舍：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>方案</th><th>出处</th><th>选择粒度</th><th>怎样打分</th><th>压缩与局部分支</th><th>注意力结构</th><th>怎样引入</th></tr></thead>
+<tbody>
+<tr><td class="nw">NSA</td><td>论文（第 18.5 节）</td><td>64 个 token 的块</td><td>复用压缩分支的注意力分数</td><td>压缩分支、窗口 512，门控合并</td><td>GQA</td><td>从头预训练</td></tr>
+<tr><td class="nw">DSA</td><td>V3.2（第 33.3 节）</td><td>单个 token</td><td>单独的闪电索引器</td><td>无</td><td>MLA（MQA 模式）</td><td>在稠密模型上继续训练</td></tr>
+<tr><td class="nw">CSA / HCA</td><td>V4（第 34.2 节）</td><td>CSA：4 个 token 压成的一条；HCA：不选</td><td>闪电索引器（对压缩后的 key 打分）</td><td>HCA 层每 128 个 token 压成一条；窗口 128；attention sink</td><td>共享 KV 的 MQA</td><td>先稠密训练（Flash 约 1T token），再转稀疏</td></tr>
+<tr><td class="nw">CSA2</td><td>V4.1（第 35.3 节）</td><td>2 个 token 压成的一条或单个 token</td><td>闪电索引器，多层复用</td><td>窗口 128</td><td>共享 KV 的 MQA</td><td>从头就用稀疏注意力</td></tr>
+</tbody>
+</table></div>
+<p>一个观察（本书的归纳）：V4 的设计重新用上了 NSA 的三个部件，只是组织方式不同。NSA 在同一层里并列压缩、选择、窗口三个分支；V4 把“压缩后全看”和“压缩后再选”分到 HCA 和 CSA 两种层，窗口分支则两种层都有。选择粒度从 NSA 的 64 个 token、DSA 的 1 个 token，变成 V4 的 4 个 token，介于两者之间。打分则始终沿用 DSA 的独立索引器，而不是 NSA 的“复用压缩分支分数”。引入方式也从“在稠密模型上改造”（DSA）回到了“从头稀疏训练”（V4.1），与 NSA 论文“原生可训练”的主张一致。</p>
+
+<h3 id="s-ds-37-3">37.3 mHC：超连接为什么不稳定</h3>
+<p><strong>超连接（HC）。</strong> HC 把残差流从 $C$ 维扩展为 $n\times C$（$n$ 路），每层用三个小映射读写（图 36）：</p>
+$$\mathbf x_{l+1}=\mathcal H^{\mathrm{res}}_l\mathbf x_l+\mathcal H^{\mathrm{post}\top}_l\,\mathcal F\big(\mathcal H^{\mathrm{pre}}_l\mathbf x_l,\ \mathcal W_l\big)$$
+<p>$\mathcal H^{\mathrm{pre}}\in\mathbb R^{1\times n}$ 把 $n$ 路合成层的输入，$\mathcal H^{\mathrm{post}}$ 把层的输出写回 $n$ 路，$\mathcal H^{\mathrm{res}}\in\mathbb R^{n\times n}$ 在各路之间混合。层内部的计算量不变，所以 HC 提供了一个与 FLOPs 无关的扩展维度：残差流的宽度。三个映射都由输入动态生成，再加上静态偏置。论文的消融显示三者中 $\mathcal H^{\mathrm{res}}$ 的贡献最大。</p>
+<figure class="viz"><!-- FIG:ch37-mhc --><figcaption>图 36　残差连接、超连接与 mHC（示意，$n=4$）。HC 用三个无约束的可学习映射读写 4 路残差流；mHC 把残差映射 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（Sinkhorn-Knopp 投影），把 $\mathcal H^{\mathrm{pre}}$、$\mathcal H^{\mathrm{post}}$ 分别约束为 sigmoid 和 2 倍 sigmoid，保证非负。</figcaption></figure>
+<p><strong>问题一：数值不稳定。</strong> 普通残差把浅层信号原样传到深层（恒等映射）。HC 跨多层展开后，从第 $l$ 层到第 $L$ 层的信号要乘上 $\prod_{i}\mathcal H^{\mathrm{res}}_{L-i}$，这个乘积不受约束，会逐层放大或衰减。论文用复合映射行和、列和的最大绝对值衡量前向和反向的放大倍数，在 27B 模型上最高接近 3000；训练中 HC 在约 12K 步出现损失突增，与梯度范数的异常同时发生。</p>
+<p><strong>问题二：访存。</strong> FLOPs 不变不等于开销不变。论文统计了每个 token 每层维护残差流的读写量：普通残差读 $2C$、写 $C$；HC 读 $(5n+1)C+n^2+2n$、写 $(3n+1)C+n^2+2n$。$n=4$ 时读写量分别约为普通残差的 10 倍和 13 倍。此外，三个映射的中间激活要保存用于反向传播，显存增加；流水线并行时各阶段之间要传 $n$ 倍的数据。</p>
+
+<h3 id="s-ds-37-4">37.4 mHC：双随机约束与工程实现</h3>
+<p><strong>做法。</strong> 把 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（元素非负，每行、每列和为 1）。$n=1$ 时双随机矩阵退化为标量 1，即恢复普通残差。论文列出这个选择的三条性质：</p>
+<ul>
+<li><strong>不放大。</strong> 双随机矩阵的谱范数不超过 1。</li>
+<li><strong>乘法封闭。</strong> 双随机矩阵相乘仍是双随机矩阵，所以跨多少层的复合映射都满足同样的约束。</li>
+<li><strong>几何意义。</strong> 双随机矩阵构成 Birkhoff 多面体，即所有置换矩阵的凸包；残差映射相当于若干种“换路”的加权平均，对各路特征做凸组合，保持各路的均值不变。</li>
+</ul>
+<p>$\mathcal H^{\mathrm{pre}}$ 和 $\mathcal H^{\mathrm{post}}$ 也约束为非负（分别用 sigmoid 和 2 倍 sigmoid），以免正负系数相互抵消。投影用 Sinkhorn-Knopp 迭代：先取指数使元素为正，再交替做行归一化和列归一化，取 20 次。迭代次数有限，结果只是近似双随机：单层的反向增益略偏离 1，复合映射的最大增益约 1.6，比 HC 的近 3000 低三个数量级。</p>
+<p><strong>工程。</strong> mHC 的大部分篇幅在系统实现上：</p>
+<ul>
+<li><strong>kernel 融合。</strong> 对 $nC$ 维向量做 RMSNorm 很慢，于是把“除以范数”挪到矩阵乘之后（数学上等价）；三个映射的计算、Sinkhorn 迭代（含自定义反向）、映射的应用与残差合并分别融合。合并后的 kernel 把读取量从 $(3n+1)C$ 降到 $(n+1)C$，写入量从 $3nC$ 降到 $nC$。大部分 kernel 用 TileLang 实现。</li>
+<li><strong>重计算。</strong> 前向后丢掉 mHC kernel 的中间激活，反向时重算（不重算昂贵的层函数 $\mathcal F$）。每 $L_r$ 层只存第一层的输入；最优的 $L_r$ 约为 $\sqrt{nL/(n+2)}$，恰好与每个流水线阶段的层数接近，所以重计算的边界与流水线阶段对齐。</li>
+<li><strong>与 DualPipe 重叠。</strong> 把 MLP 层的残差合并 kernel 放在高优先级的计算流上，注意力层不用长时间占用 SM 的持久 kernel，以便通信能及时插入。</li>
+</ul>
+<p>这些优化之后，$n=4$ 的额外训练时间为 6.7%，与 V4 报告给出的数字相同（第 34.3 节）。</p>
+<p><strong>结果。</strong> 主要实验是 27B 的 MoE（结构参照 V3），数据量与参数量成比例；另有 3B、9B 用于看计算规模的扩展，以及一个在 1T token 上训练的 3B 用于看数据规模的扩展。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>27B</th><th>BBH</th><th>DROP</th><th>GSM8K</th><th>MATH</th><th>MMLU</th><th>TriviaQA</th></tr></thead>
+<tbody>
+<tr><td>基线（普通残差）</td><td>43.8</td><td>47.0</td><td>46.7</td><td>22.0</td><td>59.0</td><td>54.3</td></tr>
+<tr><td>HC</td><td>48.9</td><td>51.6</td><td>53.2</td><td>26.4</td><td>63.0</td><td>56.3</td></tr>
+<tr><td>mHC</td><td>51.0</td><td>53.9</td><td>53.8</td><td>26.0</td><td>63.4</td><td>57.6</td></tr>
+</tbody>
+</table></div>
+<p>mHC 最终的训练损失比基线低 0.021，梯度范数与基线一样平稳。从表中看，相对基线的提升大部分 HC 已经拿到了（MMLU 59.0 → 63.0 → 63.4），mHC 再多一点，MATH 还略低于 HC。也就是说，mHC 的主要价值是让 HC 的收益在大规模训练中稳定可用，而不是带来额外的效果。在 3B、9B、27B 上，mHC 相对基线的优势基本保持，只有轻微衰减。</p>
+
+<h3 id="s-ds-37-5">37.5 Engram：给 Transformer 加一个查表原语</h3>
+<p><strong>问题。</strong> 论文把语言建模分成两类子任务：需要深层动态计算的组合推理，以及大量局部、静态、固定搭配的内容（命名实体、惯用语）。后者用 $N$-gram 查表就能很好地处理，但 Transformer 没有查表这种原语，只能用计算模拟：识别 “Diana, Princess of Wales” 这样的实体，要消耗前面好几层的注意力和 FFN 逐步拼出来。MoE 是“条件计算”，论文提出与之互补的第二个稀疏维度：“条件记忆”，即按局部上下文查一张巨大的嵌入表，代价为 $O(1)$。</p>
+<p><strong>模块设计。</strong></p>
+<ul>
+<li><strong>词表压缩。</strong> 子词分词器为了能无损还原文本，常给语义相同的词分配不同 ID（如 “Apple” 和 “ apple”）。Engram 先用 NFKC 规范化、转小写等规则把 token ID 映射到规范 ID，128K 词表的有效大小减少 23%，再取后缀 $N$-gram。</li>
+<li><strong>多头哈希。</strong> 所有 $N$-gram 组合太多，无法逐个建表。每个阶数 $n$ 用 $K$ 个不同的哈希函数（乘法加异或），各映射到一张大小为素数的表，查到的向量拼接起来，以降低冲突的影响。</li>
+<li><strong>上下文门控。</strong> 查到的向量与上下文无关，可能因哈希冲突或多义而出错。用当前隐状态 $\mathbf h_t$ 作 query，查到的向量经投影作 key 和 value，两边先做 RMSNorm，算出一个标量门控 $\alpha_t=\sigma(\cdot)$；与上下文矛盾时 $\alpha_t$ 趋于 0。之后接一个核大小为 4 的短因果卷积，再以残差方式加回主干。</li>
+<li><strong>与 mHC 配合。</strong> 所有实验的主干都用 $M=4$ 的 mHC。嵌入表和 value 投影在 4 路之间共享，每路各有一个 key 投影，产生各自的门控；这些投影可以合并成一次 FP8 矩阵乘。</li>
+<li><strong>系统设计。</strong> MoE 的路由取决于运行时的隐状态，Engram 的地址只取决于输入 token，在前向开始前就已知。训练时把表按行切到各卡，用 All-to-All 取行；推理时把表放在主机内存，在前面几层计算的同时经 PCIe 预取。由于 $N$-gram 服从 Zipf 分布，还可以把高频条目缓存在 HBM 或内存、长尾放在 SSD。</li>
+</ul>
+
+<h3 id="s-ds-37-6">37.6 Engram：参数怎样在 MoE 与记忆之间分配</h3>
+<p><strong>稀疏分配问题。</strong> 固定总参数 $P_{\mathrm{tot}}$ 和激活参数 $P_{\mathrm{act}}$（即固定 FLOPs），未激活的参数 $P_{\mathrm{sparse}}=P_{\mathrm{tot}}-P_{\mathrm{act}}$ 是可以“免费”扩展的预算。设其中比例 $\rho$ 给 MoE 的路由专家，$1-\rho$ 给 Engram 的嵌入表；$\rho=1$ 即纯 MoE。实验在两个算力下进行：$2\times10^{20}$ FLOPs（总参数约 5.7B、激活 568M）和 $6\times10^{20}$ FLOPs（约 9.9B、激活 993M），总参数与激活参数之比都约为 10。</p>
+<p><strong>U 形曲线。</strong> 验证损失随 $\rho$ 呈 U 形。最优点在 $\rho\approx75\%$–$80\%$，两个算力下位置稳定：$6\times10^{20}$ 时损失从纯 MoE 的 1.7248 降到 1.7109。即使 $\rho$ 降到约 40%（路由专家从约 100 个减到 40 多个），效果仍与纯 MoE 相当。两端都不好：全给 MoE，模型只能用计算重建静态模式；全给 Engram，模型失去条件计算的能力，记忆代替不了计算。</p>
+<p><strong>记忆无限时。</strong> 固定一个 3B 的 MoE（激活 568M，训练 100B token），挂上 Engram 表，把条目数从 $2.58\times10^5$ 增加到 $10^7$（最多增加约 130 亿参数），验证损失与条目数的对数呈线性关系，且明显好于同样做 $N$-gram 嵌入、但直接与词嵌入取平均的 OverEncoding。</p>
+
+<h3 id="s-ds-37-7">37.7 Engram：27B 的结果与机制分析</h3>
+<p>四个模型都训练 262B token，激活参数都是 3.8B（不含词嵌入），主干为 30 层、隐藏维度 2560、MLA、mHC、Muon。Engram-27B 由 MoE-27B 把路由专家从 72 个减到 55 个，空出的参数给 5.7B 的 Engram（$\rho=74.3\%$），总参数不变；Engram 放在第 2 层和第 15 层，最大 3-gram，8 个哈希头。嵌入表用 Adam，学习率放大 5 倍；卷积初始化为 0，保证训练开始时是恒等映射。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>评测</th><th>Dense-4B</th><th>MoE-27B</th><th>Engram-27B</th><th>Engram-40B</th></tr></thead>
+<tbody>
+<tr><td>验证集损失</td><td>1.768</td><td>1.634</td><td>1.622</td><td>1.610</td></tr>
+<tr><td>MMLU</td><td>48.6</td><td>57.4</td><td>60.4</td><td>60.6</td></tr>
+<tr><td>CMMLU</td><td>47.9</td><td>57.9</td><td>61.9</td><td>63.4</td></tr>
+<tr><td>BBH</td><td>42.8</td><td>50.9</td><td>55.9</td><td>57.5</td></tr>
+<tr><td>ARC-Challenge</td><td>59.3</td><td>70.1</td><td>73.8</td><td>76.4</td></tr>
+<tr><td>DROP</td><td>41.6</td><td>55.7</td><td>59.0</td><td>60.7</td></tr>
+<tr><td>HumanEval</td><td>26.8</td><td>37.8</td><td>40.8</td><td>38.4</td></tr>
+<tr><td>GSM8K</td><td>35.5</td><td>58.4</td><td>60.6</td><td>62.6</td></tr>
+<tr><td>MATH</td><td>15.2</td><td>28.3</td><td>30.7</td><td>30.6</td></tr>
+</tbody>
+</table></div>
+<p>相对同参数、同 FLOPs 的 MoE-27B，提升最大的反而不是知识类评测（MMLU +3.0，CMMLU +4.0），而是推理（BBH +5.0，ARC-Challenge +3.7，DROP +3.3）。注意摘要写的是 MMLU +3.4，与表中 MMLU 的差值（+3.0）不符，与 MMLU-Redux 的差值（60.6 → 64.0）一致，这里以表为准。Engram-40B 只增加记忆、不增加计算，损失进一步下降，但没有在所有任务上都超过 Engram-27B（HumanEval 38.4 对 40.8）；论文认为是训练不足，40B 与基线的损失差距在训练末期仍在扩大。</p>
+<p><strong>长上下文。</strong> 在 32K 上用 YaRN 继续训练 30B token 后比较。论文先指出，长上下文能力与基座本身的强弱有关：同一个 Engram 模型从第 41K 步、46K 步、50K 步出发，长上下文表现随步数单调提升。所以公平的比较应当对齐基座的损失，而不只是对齐步数。Engram-27B 第 46K 步的预训练损失与 MoE-27B 第 50K 步相同，以这两者比较，RULER 的多查询大海捞针为 97.0 对 84.2，变量追踪为 87.2 对 77.0。论文的解释是：局部依赖交给查表之后，注意力可以更多地用于全局上下文。</p>
+<p><strong>机制分析。</strong></p>
+<ul>
+<li><strong>相当于加深网络。</strong> 用 LogitLens 把每层隐状态直接接输出头，Engram 模型的中间层分布更早接近最终输出，前几层的差距最大。用 CKA 比较两个模型各层的表示，Engram-27B 第 5 层的表示与 MoE-27B 第 12 层左右最相似。论文据此认为，查表省掉了前几层拼装静态特征的工作，相当于增加了有效深度，这也解释了为什么推理的提升比知识更大。</li>
+<li><strong>放在哪一层。</strong> 在 3B MoE 上把 1.6B 的 Engram 作为单个模块从第 1 层扫到第 12 层，第 2 层最好（验证损失 1.770，基线 1.808），越深越差。太浅时，隐状态还没经过注意力、缺少上下文，门控不准；第 2 层已经过一轮注意力，又足够早。把同样的预算拆成两个模块放在第 2 层和第 6 层更好（1.768）。</li>
+<li><strong>哪些部件重要。</strong> 去掉多路分别门控、上下文门控或词表压缩，损失上升最多；去掉短卷积影响很小。在 1.6B 的预算下加入 4-gram 略差，可能是稀释了更常见的 2-gram、3-gram 的容量，论文不排除更大的记忆下 4-gram 会有帮助。</li>
+<li><strong>知识存在哪里。</strong> 推理时直接关掉 Engram 的输出：事实知识类评测只剩原来的 29%–44%（TriviaQA 29%），阅读理解仍保留 81%–93%（C3 93%）。说明 Engram 是参数化知识的主要存放处，依赖上下文的任务主要靠主干的注意力。门控的可视化也显示，门控在完整的命名实体和固定搭配（如“四大发明”“张仲景”）结束处最强。</li>
+<li><strong>卸载到主机内存的代价。</strong> 在 H800 上给稠密的 4B、8B 模型第 2 层挂一个 100B 参数的 Engram 表，整张表放在主机内存，每次都经 PCIe 预取：吞吐分别从 9031.62 降到 8858.28、从 6315.52 降到 6140.02 token/s，最多下降 2.8%。每步传输的数据量取决于查到的条目数，与表的总大小无关。</li>
+</ul>
+
+<h3 id="s-ds-37-8">37.8 进入主干</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>论文中的设置</th><th>主干中的设置</th></tr></thead>
+<tbody>
+<tr><td class="nw">mHC 扩展倍数、迭代次数</td><td>$n=4$，Sinkhorn 20 次</td><td>V4、V4.1 相同</td></tr>
+<tr><td class="nw">mHC 的实现</td><td>先预测 $\mathcal H^{\mathrm{pre}}_l$ 再混合输入，残差要读两遍</td><td>V4.1 部署时用上一块的系数混合输入（单遍 mHC），读写量再减半（第 35.4 节）</td></tr>
+<tr><td class="nw">Engram 规模与位置</td><td>5.7B / 18.5B；第 2、15 层（从 1 计）</td><td>V4.1-Flash：196B，两个模块，第 1、14 层（从 0 计，即同样的位置）</td></tr>
+<tr><td class="nw">$N$-gram 阶数、哈希头</td><td>最大 3-gram，8 头</td><td>2、3、4-gram，8 头，每头约 1600 万条</td></tr>
+<tr><td class="nw">短卷积</td><td>有（去掉影响很小）</td><td>去掉，理由是收益抵不上推理栈的复杂度</td></tr>
+<tr><td class="nw">嵌入表的优化器</td><td>Adam，学习率 ×5</td><td>动量 + Sinkhorn 均衡更新，学习率 ×5，以省掉 Adam 的二阶状态</td></tr>
+</tbody>
+</table></div>
+<p>V4 报告只把 Engram 列为“之后探索的方向”，V4 本身没有用；到 V4.1-Flash 才进入主干，规模比论文中最大的 18.5B 大了一个数量级，并且用了论文认为“在更大记忆下可能有用”的 4-gram。V4.1 报告没有单独给出 Engram 的消融，所以它在 V4.1 中具体贡献多少，目前无法从公开材料判断。</p>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>三篇论文的共同点是把“理论上省”变成“实际上省”：NSA 坚持稀疏必须对齐硬件、从训练开始；mHC 用双随机约束恢复恒等映射的性质，再用 kernel 融合、重计算和通信重叠把额外开销压到 6.7%；Engram 利用确定性的查表地址，把上百亿参数放到主机内存而几乎不损失吞吐。三者在主干中的落地方式各不相同：NSA 的思路被重新组合，mHC 原样采用，Engram 则在规模放大十倍后才进入主干。</p></blockquote>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Yuan et al. <a href="https://arxiv.org/abs/2502.11089" target="_blank" rel="noopener">Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention</a>. ACL 2025.</li>
+<li>Xie et al. <a href="https://arxiv.org/abs/2512.24880" target="_blank" rel="noopener">mHC: Manifold-Constrained Hyper-Connections</a>. 2025.</li>
+<li>Cheng et al. <a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a>. ACL 2026.</li>
+<li>Zhu et al. <a href="https://arxiv.org/abs/2409.19606" target="_blank" rel="noopener">Hyper-Connections</a>. ICLR 2025.</li>
+<li>Tang et al. <a href="https://arxiv.org/abs/2406.10774" target="_blank" rel="noopener">Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference</a>. ICML 2024.</li>
+<li>Huang et al. <a href="https://arxiv.org/abs/2501.16975" target="_blank" rel="noopener">Over-Tokenized Transformer: Vocabulary is Generally Worth Scaling</a>. ICML 2025.</li>
+<li>Kornblith et al. <a href="https://arxiv.org/abs/1905.00414" target="_blank" rel="noopener">Similarity of Neural Network Representations Revisited</a>. ICML 2019.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models</a>. 2025.</li>
+</ol>
