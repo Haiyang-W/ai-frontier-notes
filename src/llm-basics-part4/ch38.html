@@ -1,0 +1,149 @@
+<h2 id="sec-ds-38">第 38 章 论文 · 数学推理与奖励：Math-Shepherd、DeepSeekMath、GRM、DeepSeekMath-V2</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：过程奖励模型的标注能不能自动化？DeepSeekMath 怎样从网页里挖出 120B 数学 token，GRPO 最初是在什么设定下提出的，论文自己怎么解释 RL 为什么有效？没有标准答案的任务，奖励从哪里来？证明题没有可比对的最终答案，DeepSeekMath-V2 怎样训练能检查自己证明的模型？</p>
+</blockquote>
+<p>这四篇论文都在回答同一个问题：数学推理的训练信号从哪里来。按时间看，奖励信号走了这样一条路：自动标注的过程奖励模型（2023.12），GRPO 加上训练出来的奖励模型（2024.02），能对任意回答生成评语和分数的生成式奖励模型（2025.04），最后是会检查自己证明的验证器（2025.11）。中间的 R1 放弃了奖励模型，只用规则奖励（第 32 章）；最后一篇又回到模型打分，因为证明题没有规则可用。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>论文</th><th>时间</th><th>基座</th><th>主要贡献</th><th>后来的去向</th></tr></thead>
+<tbody>
+<tr><td><a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd</a>（ACL 2024）</td><td class="nw">2023.12</td><td>LLaMA2、Mistral 等</td><td>用蒙特卡洛续写自动标注每一步的正确性，训练 PRM</td><td>DeepSeekMath 的过程监督实验沿用其做法；R1 中 PRM 被放弃（第 32.7 节）</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath</a></td><td class="nw">2024.02</td><td>DeepSeek-Coder-Base-v1.5 7B</td><td>120B 数学语料；提出 GRPO；用统一框架分析 SFT、RFT、DPO、PPO</td><td>GRPO 用于 V2 起的所有主干模型和 R1</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2504.02495" target="_blank" rel="noopener">DeepSeek-GRM</a></td><td class="nw">2025.04</td><td>Gemma-2-27B 等</td><td>SPCT：让奖励模型先生成评判原则再打分，并能靠多次采样提升</td><td>V3.2、V4 的后训练用生成式奖励模型处理不可验证的任务（第 33.6、34.7 节）</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2511.22570" target="_blank" rel="noopener">DeepSeekMath-V2</a></td><td class="nw">2025.11</td><td>DeepSeek-V3.2-Exp-Base</td><td>证明验证器、元验证器、会自我验证的证明生成器</td><td>其数据和奖励方法用于 V3.2-Speciale（第 33.8 节）</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s-ds-38-1">38.1 Math-Shepherd：自动标注的过程奖励</h3>
+<p>ORM、PRM 的区别见第 14.6 节。PRM 能指出错在哪一步，但训练数据需要人逐步标注，如 OpenAI 的 PRM800K，成本很高。Math-Shepherd 把“一步是否正确”重新定义为“从这一步出发能否推出正确答案”，从而只用最终答案就能给每一步打标签。</p>
+<p><strong>做法。</strong> 对一个解答的第 $i$ 步，用一个“续写模型”从这一步往后完成 $N$ 次，得到 $N$ 个最终答案，与标准答案比较。硬估计：只要有一个答对，这一步标为好；软估计：标签取答对的比例。这正是蒙特卡洛树搜索中估计节点价值的思路。论文用 LLemma-7B 作续写模型，$N=8$，在 GSM8K 和 MATH 上分别得到约 17 万和 27 万个解答的逐步标签。为了能直接用语言模型的训练流程，PRM 用硬估计的标签，以两个特殊 token 分别表示“有希望”和“没希望”。验证时，解答的得分取所有步骤分数的最小值。</p>
+<p><strong>标注质量。</strong> 人工标注 160 个 GSM8K 步骤作对照，用 LLaMA2-70B 作续写模型、$N=4$ 时，硬估计的准确率为 86%。$N$ 再增大准确率反而下降，因为错误的步骤偶尔也能“碰巧”续写出正确答案，硬估计会产生假阳性。续写模型越强、训练数据越好，标注质量越高。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>实验</th><th>设置</th><th>GSM8K</th><th>MATH</th></tr></thead>
+<tbody>
+<tr><td rowspan="3">验证（256 个候选中选一个）</td><td>LLaMA2-70B 生成，多数投票</td><td>88.0</td><td>39.4</td></tr>
+<tr><td>ORM 选</td><td>91.8</td><td>40.4</td></tr>
+<tr><td>Math-Shepherd 选</td><td>93.2</td><td>44.5</td></tr>
+<tr><td rowspan="4">强化学习（Mistral-7B，贪心解码）</td><td>SFT（MetaMath）</td><td>77.9</td><td>28.6</td></tr>
+<tr><td>+ 拒绝采样微调（RFT）</td><td>79.0</td><td>29.9</td></tr>
+<tr><td>+ PPO，ORM 只在结尾给奖励</td><td>81.8</td><td>31.3</td></tr>
+<tr><td>+ PPO，Math-Shepherd 每一步给奖励</td><td>84.1</td><td>33.0</td></tr>
+</tbody>
+</table></div>
+<p>验证的 MATH 一列为 MATH500。PRM 相对 ORM 的优势在步骤更多的 MATH 上更大。在 MATH 上，自动标注的数据训出的 PRM 还好于用人工标注的 PRM800K 训出的，论文认为原因有二：PRM800K 标注的是 GPT-4 的解答，与开源模型的输出分布不同；自动标注的数据量是它的 4 倍。另外两个发现值得记住：奖励模型要比生成器强，用 7B 的奖励模型挑 70B 生成器的答案，结果还不如多数投票；PPO 训练之后，原来的奖励模型就不够用了，单用它挑答案也不如多数投票，论文由此提出要迭代地更新奖励模型。</p>
+
+<h3 id="s-ds-38-2">38.2 DeepSeekMath：从网页里挖数学</h3>
+<p><strong>数据管线</strong>（继续预训练的一般做法见第 12.5 节）。从 OpenWebMath 中取 50 万条作正例、Common Crawl 中取 50 万个网页作负例，训练一个 fastText 分类器，在去重后的 400 亿个网页中召回数学网页，按分数保留排名靠前的部分。第一轮的正例不够多样，很多数学网页没被召回。于是按域名统计：某个域名下超过 10% 的网页已被召回，就认为它与数学有关（如 mathoverflow.net），再由人工标注其中哪些 URL 路径是数学内容，把这些路径下未被召回的网页补进正例，重新训练分类器。迭代四轮后得到 3550 万个网页、120B token；第四轮召回的数据约 98% 在第三轮已经有了，于是停止。最后按 10-gram 精确匹配去掉与评测集重合的内容。</p>
+<p><strong>语料质量。</strong> 用同一个 1.3B 模型在各语料上各训练 150B token 比较：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>语料</th><th>规模</th><th>GSM8K</th><th>MATH</th><th>CMATH</th></tr></thead>
+<tbody>
+<tr><td>不做数学训练</td><td>—</td><td>2.9</td><td>3.0</td><td>12.3</td></tr>
+<tr><td>MathPile</td><td>8.9B</td><td>2.7</td><td>3.3</td><td>1.2</td></tr>
+<tr><td>OpenWebMath</td><td>13.6B</td><td>11.5</td><td>8.9</td><td>16.8</td></tr>
+<tr><td>Proof-Pile-2</td><td>51.9B</td><td>14.3</td><td>11.2</td><td>19.9</td></tr>
+<tr><td>DeepSeekMath Corpus</td><td>120.2B</td><td>23.8</td><td>13.6</td><td>41.5</td></tr>
+</tbody>
+</table></div>
+<p>已有的数学语料几乎只有英文，中文数学（CMATH）提升有限甚至下降；DeepSeekMath Corpus 包含中文等多种语言，中英文都有提升。它也足够大：其他语料在 150B token 内已重复多轮、很快饱和，它的学习曲线更陡、持续更久。</p>
+<p><strong>DeepSeekMath-Base 7B。</strong> 从 DeepSeek-Coder-Base-v1.5 7B 出发继续训练 500B token：56% 来自 DeepSeekMath Corpus，4% 为 AlgebraicStack（数学代码），10% 为 arXiv，20% 为 GitHub 代码，10% 为中英文自然语言。MATH 达到 36.2%（4-shot 思维链），超过大 77 倍的 Minerva 540B 的 33.6%；GSM8K 为 64.2%。数学训练还提升了通用推理：相比起点，MMLU 从 49.1 升到 54.9，BBH 从 55.2 升到 59.5。</p>
+<p><strong>两个预训练结论。</strong></p>
+<ul>
+<li><strong>先学代码对数学有帮助。</strong> 1.3B 模型先训练 400B 代码 token 再训练 150B 数学 token，GSM8K / MATH 为 21.9 / 15.3；第一阶段换成 400B 通用 token，为 19.1 / 14.4。把代码和数学混在一个阶段训练，不用工具时的数学反而变差（17.6 / 12.1），用 Python 解题时最好（GSM8K 19.7、MATH 13.5），也缓解了两阶段训练对代码能力的遗忘。这是论文从代码模型而不是通用模型出发的依据。</li>
+<li><strong>arXiv 论文看起来没用。</strong> 用 MathPile（85% 以上是 arXiv）或完整的 ArXiv-RedPajama 训练 1.3B 和 7B 模型，各项数学评测都没有明显提升，有些还下降。论文明确列出了这个结论的局限：没测把定理转为非形式化表述这类任务，没测 arXiv 与其他数据混合的效果，也没测更大的模型。</li>
+</ul>
+
+<h3 id="s-ds-38-3">38.3 GRPO 的原始设定与“RL 为什么有效”</h3>
+<p>GRPO 的公式和后续改进见第 14.10 节，与 PPO 的比较见第 32.2 节。这里补充它最初提出时的设定，与后来 R1 中的用法有几处不同：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>DeepSeekMath（2024.02）</th><th>R1（第 32 章）</th></tr></thead>
+<tbody>
+<tr><td>奖励</td><td>训练出的奖励模型（从 DeepSeekMath-Base 7B 初始化）</td><td>规则奖励（答案匹配、格式）</td></tr>
+<tr><td>起点</td><td>SFT 后的 DeepSeekMath-Instruct 7B</td><td>R1-Zero 直接从 Base 开始</td></tr>
+<tr><td>数据</td><td>SFT 数据中与 GSM8K、MATH 相关的约 14.4 万道思维链题</td><td>大规模数学、代码、逻辑等题目</td></tr>
+<tr><td>每题采样数、最大长度</td><td>64 个，1024 token</td><td>16 个，长度上限逐步放宽到数万 token</td></tr>
+<tr><td>KL</td><td>系数 0.04，以 k3 估计量直接加在损失上</td><td>沿用，V3.2 起修正了 KL 估计（第 33.6 节）</td></tr>
+</tbody>
+</table></div>
+<p>每次采样后只更新一次策略，即完全 on-policy。论文还给出了过程监督版本：PRM 给每一步打分，组内标准化后，每个 token 的优势取其后所有步骤标准化奖励之和；以及迭代版本：用策略的新采样继续训练奖励模型（混入 10% 的历史数据），再把参考模型更新为当前策略。</p>
+<p><strong>结果。</strong> 只用 GSM8K、MATH 两类题做 RL，所有评测都有提升，包括没有训练数据的中文评测：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>DeepSeekMath 7B</th><th>GSM8K</th><th>MATH</th><th>MGSM-zh</th><th>CMATH</th><th>MATH（工具）</th></tr></thead>
+<tbody>
+<tr><td>Instruct（SFT，77.6 万条）</td><td>82.9</td><td>46.8</td><td>73.2</td><td>84.6</td><td>57.4</td></tr>
+<tr><td>RL（GRPO）</td><td>88.2</td><td>51.7</td><td>79.6</td><td>88.8</td><td>58.8</td></tr>
+</tbody>
+</table></div>
+<p>MATH 51.7% 是开源模型首次在不用工具、不投票的情况下超过 50%。同表中 GPT-4 为 52.9%。</p>
+<p><strong>统一框架。</strong> 论文把 SFT、RFT、DPO、在线 RFT、PPO、GRPO 都写成同一个梯度形式：$\nabla_\theta\mathcal J=\mathbb E_{(q,o)\sim\mathcal D}\big[\frac{1}{|o|}\sum_t GC(q,o,t)\,\nabla_\theta\log\pi_\theta(o_t\mid q,o_{\lt t})\big]$，区别只在三处：数据从哪里来（固定的 SFT 数据、初始模型的采样、当前策略的采样），奖励从哪里来（规则或模型），以及怎样把奖励变成梯度系数 $GC$。在 1.3B 模型上的对比得出三点：在线采样明显好于离线采样，且差距随训练拉大，因为策略离初始模型越来越远；GRPO 好于在线 RFT，因为 RFT 只强化答对的回答、对答错的不惩罚，而 GRPO 按奖励大小分别加强或惩罚；过程监督（GRPO+PS）好于结果监督（GRPO+OS）。迭代 RL 也有效，第一轮迭代的提升最大。</p>
+<p><strong>RL 为什么有效。</strong> 论文比较了 Instruct 和 RL 模型的 Pass@K 与 Maj@K（温度 0.7）：RL 提高了 Maj@K，但没有提高 Pass@K。它的解释是，RL 让输出分布更稳定，把原本就在前 K 个里的正确回答推到了前面，而不是提升了模型的基础能力。这是较早提出这一观察的论文之一，后来关于“RL 是否能扩展能力边界”的讨论（第 14.16 节）也常引用它。论文自己把原因部分归于数据：RL 只用了 SFT 阶段的题目和普通的核采样，奖励模型的泛化也有限；它建议的方向是分布外的题目、更好的采样（如树搜索）、对奖励噪声更鲁棒的算法，以及更好的奖励模型。</p>
+
+<h3 id="s-ds-38-4">38.4 DeepSeek-GRM：能在推理时扩展的生成式奖励模型</h3>
+<p><strong>问题。</strong> R1 在可验证任务上用规则奖励，但写作、对话等多数任务没有规则可用，只能靠奖励模型（第 32.4 节）。论文想要一个通用奖励模型，满足两点：输入灵活，能给一个、两个或多个回答打分；推理时多花计算就能打得更准。标量奖励模型多次采样结果几乎不变，无法从多次采样中获益；成对比较的模型又只能处理两个回答。论文选择逐点（pointwise）生成式奖励：模型先写评语，再给每个回答一个 1 到 10 的整数分。</p>
+<p><strong>原则。</strong> 预实验发现，先写出评判“原则”（例如“技术准确性，权重 30%”）再打分，原则合适时奖励的质量明显提升：Gemma-2-27B-it 用自己生成的原则提升不大，用筛选出的好原则则提升明显。论文的思路是让模型学会针对每个问题自己生成合适的原则，再据此写评语、打分。</p>
+<p><strong>SPCT（自我原则批判调优）。</strong> 分两个阶段：</p>
+<ul>
+<li><strong>拒绝采样微调（冷启动）。</strong> 对每条偏好数据采样多次原则和评语，丢掉打分与标签不一致的，也丢掉全部采样都对的（太简单）。有些数据怎么采样都打不对，就在提示中直接告诉模型哪个回答最好（hinted sampling）；但这样得到的评语常常“走捷径”，直接迁就答案。</li>
+<li><strong>基于规则的在线 RL。</strong> 用原始的 GRPO，奖励为 ±1：打分能正确选出最好的回答（单个回答时分数与标签一致）得 1，否则得 −1。不加格式奖励，而是用较大的 KL 系数来保持格式、避免偏差。</li>
+</ul>
+<p><strong>推理时扩展。</strong> 并行采样 $k$ 次，把每次给出的分数相加，相当于把 1 到 10 分的刻度细化了 $k$ 倍。由于有的采样质量差，论文又训练了一个元奖励模型（标量模型，判断一次原则加评语的采样是否正确），只用元奖励最高的 $k_{\mathrm{meta}}$ 次采样投票，默认取 $k_{\mathrm{meta}}=k/2$。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>Reward Bench</th><th>PPE 偏好</th><th>PPE 正确性</th><th>RMB</th><th>总分</th></tr></thead>
+<tbody>
+<tr><td>Nemotron-4-340B-Reward（标量）</td><td>92.0</td><td>59.3</td><td>60.8</td><td>69.9</td><td>70.5</td></tr>
+<tr><td>GPT-4o</td><td>86.7</td><td>67.1</td><td>57.6</td><td>73.8</td><td>71.3</td></tr>
+<tr><td>DeepSeek-BTRM-27B（标量，同数据复现）</td><td>81.7</td><td>68.3</td><td>66.7</td><td>57.9</td><td>68.6</td></tr>
+<tr><td>DeepSeek-GRM-27B（贪心）</td><td>86.0</td><td>64.7</td><td>59.8</td><td>69.0</td><td>69.9</td></tr>
+<tr><td>DeepSeek-GRM-27B（投票 32 次）</td><td>88.5</td><td>65.3</td><td>60.4</td><td>69.7</td><td>71.0</td></tr>
+<tr><td>DeepSeek-GRM-27B（元 RM 引导投票 32 次）</td><td>90.4</td><td>67.2</td><td>63.2</td><td>70.3</td><td>72.8</td></tr>
+</tbody>
+</table></div>
+<p>标量奖励模型在可验证任务（PPE 正确性）上明显更好，但在别的基准上表现差，偏向某些领域；GRM 各项更均衡。消融中，去掉原则生成，贪心总分从 69.9 降到 67.5；不做拒绝采样冷启动、直接在线 RL，也能从 66.1 提升到 68.7，说明在线 RL 是主要来源；去掉通用指令数据降到 63.3。在 Reward Bench 上，27B 投票 32 次的效果与直接把同样方法用到 671B 的 DeepSeek-V3 上相当，加元 RM 只需 8 次采样就更好。论文还在 300 条的子集上测了 R1，效果不如 236B 的 RFT 模型，认为长思维链对这类奖励任务帮助不大。</p>
+<p><strong>局限。</strong> 论文列出三点：生成式奖励比同规模的标量模型慢得多，难以大规模用于在线 RL（并行采样 8 次的延迟增加不多）；在可验证任务上仍不如标量模型，给参考答案或用更长的推理可以缓解；逐点打分的形式原则上也能当过程奖励用，但论文没有深入探索。</p>
+
+<h3 id="s-ds-38-5">38.5 DeepSeekMath-V2：会检查自己证明的模型</h3>
+<p><strong>问题。</strong> 以最终答案为奖励的 RL，一年内让模型在 AIME、HMMT 上接近满分，但有两个根本局限：答案对不代表推理对；证明题没有可比对的答案。这样训练出的模型还缺乏验证能力，会把有明显漏洞的证明判为正确。论文的出发点是：人不看参考答案也能找出证明中的问题；尽了很大努力仍找不出问题的证明，更可能是对的。</p>
+<p><strong>验证器。</strong> 从 AoPS 爬取 17503 道需要证明的竞赛题（偏重奥赛、国家队选拔考试和 2010 年后的题目）。用 V3.2-Exp-Thinking 的一个变体生成证明并多轮改进，再请数学专家按评分细则打分：1 分为完整严谨，0.5 分为思路正确但有小错或省略，0 分为有致命错误或关键缺口。验证器先总结发现的问题，再给分；RL 的奖励是格式奖励乘以分数奖励 $R_{\mathrm{score}}=1-|s'-s|$。</p>
+<p><strong>元验证。</strong> 只奖励分数会产生漏洞：对有错的证明，验证器可以编造并不存在的问题，只要分数打对就拿满分。于是请专家对验证器的分析本身打分，训练一个元验证器，判断“指出的问题是否真实存在、是否足以支持所给的分数”，再把元验证分数乘进验证器的奖励。在验证集上，验证器分析的质量（由元验证器评）从 0.85 提高到 0.96，打分准确率不变。</p>
+<p><strong>会自我验证的生成器。</strong> 以验证器为奖励模型训练证明生成器。作者发现，让生成器在一次回答中既写证明又评自己，它总是声称自己正确，即使外部验证器很容易找出问题。所以训练时要求生成器在证明 $Y$ 之后写一段与验证器同格式的自我分析 $Z$，奖励为</p>
+$$R=R_{\mathrm{format}}(Y,Z)\cdot\big(\alpha R_Y+\beta R_Z\big),\qquad R_Z=R_{\mathrm{score}}(s',s)\cdot R_{\mathrm{meta}}(Z),\qquad \alpha=0.76,\ \beta=0.24$$
+<p>其中 $R_Y$ 是验证器给证明的分，$R_Z$ 奖励自评分数准确且分析真实。这样，诚实承认错误比假称正确的奖励更高；奖励最高的做法是在定稿前找出并改正尽可能多的问题。</p>
+<p><strong>验证与生成互相促进。</strong> 生成器变强后，会写出验证器一次检查不出问题的证明，这些证明正好是训练验证器的新数据。人工标注越来越慢，于是作者利用两点自动标注：多采样几次验证，更可能抓到真实的问题；判断别人指出的问题是否成立（元验证），比自己从头找问题容易。流程是：每个证明生成 $n$ 份验证分析；对指出问题的分析各做 $m$ 次元验证，多数确认则有效；给出最低分的分析中若至少 $k$ 份有效，就以该分作标签；所有分析都没找出问题则标 1 分；其余丢弃或交给专家。最后两轮迭代完全由这个流程代替人工标注。训练时每轮先训练验证器，再从它初始化生成器；从第二轮起，验证器从上一轮通过拒绝采样微调合并了验证和生成能力的检查点初始化。</p>
+
+<h3 id="s-ds-38-6">38.6 DeepSeekMath-V2 的结果</h3>
+<p><strong>单次生成。</strong> 在 91 道与全国高中数学联赛难度相当的自建证明题上（每题 8 个证明，用最终验证器投票 8 次判分），代数、几何、数论、组合、不等式五类都高于 GPT-5-Thinking-High 和 Gemini 2.5 Pro。注意这里的判分用的是作者自己的验证器。</p>
+<p><strong>顺序改进。</strong> 难题在 128K token 内往往写不出完整严谨的证明，模型通过自我验证能意识到证明有问题。让它带着自己的分析继续改，直到给自己满分或达到次数上限：在 IMO Shortlist 2024 上，最大迭代次数从 1 增加到 8，平均分持续上升；32 个线程中按自评分选出的最好证明，得分明显高于平均，说明自评是可信的。</p>
+<p><strong>大计算量搜索。</strong> 每题维护一个证明池：先生成 64 个证明，每个做 64 次验证；每轮选出平均分最高的 64 个，各配 8 份分析（优先选指出问题的）去改写，新证明放回池中，最多 16 轮，直到某个证明通过全部 64 次验证。生成和验证都由同一个模型完成。专家评审最终证明的结果：</p>
+<ul>
+<li>IMO 2025：6 题中完整解出 5 题，达到金牌水平。</li>
+<li>CMO 2024：完整解出 4 题，另一题得部分分，达到金牌水平。</li>
+<li>Putnam 2024：12 题中 11 题完整解出、1 题有小错，118/120，高于当年人类最高分 90。</li>
+</ul>
+<p>没有完全解出的题，模型通常能在自己的证明中找到真实存在的问题；完全解出的题，则通过了全部 64 次验证。</p>
+<figure class="viz"><!-- FIG:ch38-proofbench --><figcaption>图 37　IMO-ProofBench 专家评分（数据：DeepSeekMath-V2 论文图 3）。DeepSeekMath-V2 为大计算量搜索的结果，由作者请专家按该基准的评分指南评分；其他模型的成绩来自基准原论文。Basic 集为 IMO 预选赛到中等难度，Advanced 集模拟完整的 IMO 试卷。</figcaption></figure>
+<p>在 IMO-ProofBench 上（图 37），DeepSeekMath-V2 的基础集得分 99.0，高于 Gemini Deep Think（IMO Gold）的 89.0；高级集 61.9，略低于后者的 65.7，远高于其他模型。比较时要注意：DeepSeekMath-V2 是作者自己请专家评分的，并且用了大量计算的搜索；最难的 IMO 级问题对它仍然很难。</p>
+
+<h3 id="s-ds-38-7">38.7 奖励信号的演变</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>阶段</th><th>奖励来源</th><th>解决的问题</th><th>留下的问题</th></tr></thead>
+<tbody>
+<tr><td class="nw">Math-Shepherd</td><td>蒙特卡洛续写自动标注的 PRM</td><td>PRM 不再依赖人工逐步标注</td><td>续写的成本高；“能推出正确答案”不等于“这一步正确”</td></tr>
+<tr><td class="nw">DeepSeekMath</td><td>训练出的 ORM/PRM，GRPO</td><td>去掉价值模型，降低 RL 成本</td><td>奖励模型会过时，需要迭代更新；RL 只提高 Maj@K</td></tr>
+<tr><td class="nw">R1</td><td>规则奖励</td><td>避免奖励被钻空子，可大规模训练（第 32.4、32.7 节）</td><td>只适用于有标准答案的任务</td></tr>
+<tr><td class="nw">GRM</td><td>生成原则和评语后打分</td><td>不可验证任务；推理时可扩展</td><td>慢；可验证任务上不如标量模型</td></tr>
+<tr><td class="nw">DeepSeekMath-V2</td><td>验证器 + 元验证器，生成器自我验证</td><td>证明题；用验证计算自动产生标注</td><td>依赖自己的验证器判分；最难的题仍解不出</td></tr>
+</tbody>
+</table></div>
+<p>一个贯穿始终的观察（本书的归纳）：每一步都在利用“验证比生成容易”。Math-Shepherd 用续写结果验证中间步骤；GRPO 用组内比较代替价值估计；GRM 和 DeepSeekMath-V2 进一步把验证本身做成可以多次采样、越算越准的过程，再用元验证检查验证。Math-Shepherd 发现“奖励模型要比生成器强”、“PPO 之后原来的奖励模型就不够用了”，DeepSeekMath 提出迭代更新奖励模型，DeepSeekMath-V2 的验证与生成互相促进，可以看作对同一个问题的持续回答：怎样让验证能力跟上生成能力。</p>
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeekMath 留下了两样东西：从网页挖掘领域数据的迭代管线，以及 GRPO。前者说明数据质量可以让 7B 模型超过 540B 的模型，后者成为 DeepSeek 此后所有 RL 的基础。奖励一侧，DeepSeek 先用 PRM，再在 R1 中转向规则奖励，最后为不可验证的任务和证明题回到模型打分；GRM 让奖励模型能靠推理计算变准，DeepSeekMath-V2 则把验证器的能力交给了生成器本身，并用它在 IMO 2025 和 Putnam 2024 上达到金牌和接近满分的水平。</p></blockquote>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Wang et al. <a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</a>. ACL 2024.</li>
+<li>Shao et al. <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>. 2024.</li>
+<li>Liu et al. <a href="https://arxiv.org/abs/2504.02495" target="_blank" rel="noopener">Inference-Time Scaling for Generalist Reward Modeling</a>. 2025.</li>
+<li>Shao et al. <a href="https://arxiv.org/abs/2511.22570" target="_blank" rel="noopener">DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning</a>. 2025.</li>
+<li>Lightman et al. <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">Let’s Verify Step by Step</a>. ICLR 2024.</li>
+<li>Lewkowycz et al. <a href="https://arxiv.org/abs/2206.14858" target="_blank" rel="noopener">Solving Quantitative Reasoning Problems with Language Models</a>（Minerva）. NeurIPS 2022.</li>
+<li>Luong et al. <a href="https://aclanthology.org/2025.emnlp-main.1794/" target="_blank" rel="noopener">Towards Robust Mathematical Reasoning</a>（IMO-ProofBench）. EMNLP 2025.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>. 2025.</li>
+</ol>
