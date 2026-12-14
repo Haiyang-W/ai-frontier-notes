@@ -1,260 +1,72 @@
-<h2 id="sec-ds-29">第 29 章 DeepSeek-V3：模型、训练与 Infra</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：V3 在 V2 的架构上改了哪些地方，无辅助损失均衡和 MTP 各带来什么？在带宽受限的 2048 张 H800 上，V3 怎样把 MoE 的通信藏进计算、用 FP8 训练？557.6 万美元的训练成本包含什么、不包含什么？DeepSeek 事后从硬件角度做了哪些反思？</p>
+<h2 id="sec-ds-29">第 29 章 Kimi 技术报告系列解读：从优化器到 Agent</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：Kimi 为什么把 token 效率当作核心问题，Muon 带来了什么新的不稳定，QK-Clip 怎样解决？K2 怎样批量造出 Agent 训练数据？Kimi Linear、K2.5 各验证了什么，又怎样在 K3 中汇合成一个 2.8T 的模型？</p>
 </blockquote>
-
 <div class="table-wrap"><table>
-<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<thead><tr><th>版本</th><th>时间</th><th>规模</th><th>这一代的主题</th></tr></thead>
 <tbody>
-<tr><td class="nw">报告</td><td><a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>（arXiv 2412.19437，2024 年 12 月；本章核对的是 v2，2025 年 2 月）；事后的硬件反思见 Insights into DeepSeek-V3（ISCA 2025，arXiv 2505.09343）</td></tr>
-<tr><td class="nw">模型</td><td>671B 总参数，每 token 激活 37B；61 层，$d=7168$；MLA + DeepSeekMoE；上下文 128K</td></tr>
-<tr><td class="nw">新做法</td><td>模型上：无辅助损失负载均衡、多 token 预测（MTP）；Infra 上：DualPipe、两跳 All-to-All、FP8 混合精度训练</td></tr>
-<tr><td class="nw">数据与成本</td><td>14.8T token；全部训练 2.788M H800 GPU 小时，按每 GPU 小时 2 美元计为 557.6 万美元</td></tr>
-<tr><td class="nw">后训练</td><td>150 万条 SFT 数据，推理数据从内部的 R1 模型蒸馏；GRPO</td></tr>
+<tr><td>k1.5、Moonlight</td><td>2025.01–02</td><td>—；16B-A3B</td><td>长上下文 RL；Muon 可以用于大规模训练</td></tr>
+<tr><td>K2</td><td>2025.07</td><td>1.04T-A32B</td><td>MuonClip，Agent 数据合成，开放式任务的 RL</td></tr>
+<tr><td>K2 Thinking</td><td>2025.11</td><td>同 K2</td><td>思考与工具调用交替，INT4 量化训练</td></tr>
+<tr><td>Kimi Linear</td><td>2025.10</td><td>48B-A3B</td><td>KDA 线性注意力，3:1 混合</td></tr>
+<tr><td>K2.5</td><td>2026.02</td><td>同 K2 + 视觉编码器</td><td>文本与视觉联合预训练，并行 Agent</td></tr>
+<tr><td>K3、K3.1 Pro</td><td>2026.07 / 10</td><td>2.8T-A104B</td><td>KDA 混合、注意力残差、按头 Muon，1M 上下文</td></tr>
 </tbody>
 </table></div>
-<p>第 28 章留下了两个问题：V2 的 MoE 靠三项辅助损失维持均衡，会干扰主损失；它的大量计算被跨卡通信和调度抵消，账面上的激活参数少，实际训练并不省。V3 的回答分两头：模型上换掉辅助损失、加上 MTP（30.1–30.4 节）；Infra 上把通信藏进计算、用 FP8 降低计算和通信量（30.5–30.9 节）。之后是后训练、部署和结果（30.10–30.13 节）。通信、流水线并行、FP8 格式和大 EP 部署的一般原理见第 11、20、21、24 章，这里只讲 V3 具体怎么做、为什么这样做。</p>
+<p>从本章起换到另外四家，每家一章，只抓脉络：每一代想解决什么问题，下一代怎样接着做。第一家是 Kimi，它的起点是一个判断：高质量数据的增长慢于算力，所以每个 token 能学到多少（token 效率）会成为扩展的关键系数。顺着这个判断，Kimi 先换优化器，再处理优化器带来的不稳定，然后把省下的力气投向 Agent。</p>
 
-<h3 id="s-ds-29-1">29.1 相对 V2 改了什么</h3>
-<p>V3 保留了 V2 验证过的 MLA 和 DeepSeekMoE，规模扩大约 3 倍，同时替换了 V2 中代价较大的几项做法：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>项目</th><th>V2</th><th>V3</th></tr></thead>
-<tbody>
-<tr><td class="nw">规模</td><td>236B / 21B，60 层，$d=5120$</td><td>671B / 37B，61 层，$d=7168$</td></tr>
-<tr><td class="nw">MLA</td><td>128 头，$d_c=512$，$d_c'=1536$，$d_h^R=64$</td><td>相同</td></tr>
-<tr><td class="nw">MoE 层</td><td>第 1 层稠密；2 个共享 + 160 个路由专家，激活 6 个，专家中间维度 1536</td><td>前 3 层稠密；1 个共享 + 256 个路由专家，激活 8 个，专家中间维度 2048</td></tr>
-<tr><td class="nw">门控</td><td>softmax 亲和度</td><td>sigmoid 亲和度，再在选中的专家间归一化</td></tr>
-<tr><td class="nw">负载均衡</td><td>三项辅助损失 + token 丢弃</td><td>无辅助损失的偏置 + 极小的序列级损失，不丢弃 token</td></tr>
-<tr><td class="nw">受限路由</td><td>每 token 最多发往 3 张卡（共 8 张）</td><td>每 token 最多发往 4 个节点（路由专家分布在 8 个节点的 64 张卡上）</td></tr>
-<tr><td class="nw">训练目标</td><td>下一个 token</td><td>下一个 token + MTP（多预测 1 个）</td></tr>
-<tr><td class="nw">词表</td><td>100K</td><td>128K</td></tr>
-<tr><td class="nw">数据</td><td>8.1T token</td><td>14.8T token，提高数学和代码比例，扩展多语种</td></tr>
-<tr><td class="nw">精度</td><td>BF16 训练</td><td>FP8 混合精度训练（30.8 节）</td></tr>
-</tbody>
-</table></div>
-<p>671B 和 37B 这两个数怎样从配置算出来，见第 3.3 节的算例。</p>
+<h3 id="s-ds-29-1">29.1 前史：k1.5 与 Moonlight</h3>
+<p>两篇 2025 年初的报告为 K2 铺了路。<a href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener">Kimi k1.5</a> 与 DeepSeek-R1 同期，同样用 RL 激发长思维链，也同样不用 MCTS 和价值模型；它的侧重点是把 RL 的上下文拉长到 128K，并用部分 rollout（长轨迹分段生成、跨迭代续写）控制成本。<a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a>（Muon is Scalable for LLM Training）则解决了 Muon 放大时的两个问题：加上权重衰减，并按参数矩阵的形状缩放更新量，使其与 AdamW 的更新幅度对齐，从而可以直接沿用 AdamW 的超参数（Muon 的原理见第 10.5 节）。论文报告在计算最优设定下，Muon 达到同样损失约需 AdamW 一半的算力。</p>
 
-<h3 id="s-ds-29-2">29.2 无辅助损失负载均衡</h3>
-<p><strong>问题。</strong> V2 用三项辅助损失维持均衡（第 28.4 节）。辅助损失越大，均衡越好，但它的梯度会和语言建模的梯度竞争；太小则均衡不足，专家并行时会有卡空等。V3 想在不牺牲效果的前提下保持均衡。</p>
-<p><strong>做法。</strong> 给每个路由专家一个偏置 $b_i$，只在选专家时加上，计算门控值时不用：</p>
-$$g'_{i,t} = \begin{cases} s_{i,t}, & s_{i,t}+b_i \in \mathrm{Topk}(\{s_{j,t}+b_j\}_{j=1}^{N_r}, K_r)\\ 0, & \text{否则}\end{cases}$$
-<p>$s_{i,t}$ 是 sigmoid 亲和度，$g'_{i,t}$ 归一化后作为门控值。每个训练步结束时，统计整个 batch 上各专家的负载：过载的专家 $b_i$ 减小 $\gamma$，欠载的增大 $\gamma$。V3 在前 14.3T token 取 $\gamma=0.001$，最后 500B token 取 0（偏置冻结）。偏置不参与反向传播，所以不会给主损失带来额外梯度。方法最早在 Wang et al. (2024) 中提出（第 33.1 节），原理见第 3.2 节。</p>
-<p>V3 另外保留了一项序列级辅助损失，权重 $\alpha=0.0001$，只为防止单条序列内极端不均衡。由于均衡足够好，V3 在训练和推理中都不丢弃 token。</p>
-<p><strong>证据。</strong> 报告在两个规模上对比了“只用辅助损失”和“无辅助损失”（两边都用 sigmoid 门控，辅助损失强度分别取 V2-Lite 和 V2 的设置）：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>设置</th><th>均衡方式</th><th>Pile BPB</th><th>BBH</th><th>MMLU</th><th>HumanEval</th><th>GSM8K</th><th>MATH</th></tr></thead>
-<tbody>
-<tr><td rowspan="2">15.7B 总参数，1.33T token</td><td>辅助损失</td><td>0.727</td><td>37.3</td><td>51.0</td><td>22.0</td><td>27.1</td><td>10.9</td></tr>
-<tr><td>无辅助损失</td><td>0.724</td><td>39.3</td><td>51.8</td><td>22.6</td><td>29.6</td><td>11.1</td></tr>
-<tr><td rowspan="2">228.7B 总参数，578B token</td><td>辅助损失</td><td>0.656</td><td>66.7</td><td>68.3</td><td>40.2</td><td>70.7</td><td>37.2</td></tr>
-<tr><td>无辅助损失</td><td>0.652</td><td>67.9</td><td>67.2</td><td>46.3</td><td>74.5</td><td>39.6</td></tr>
-</tbody>
-</table></div>
-<p>多数评测有提升，但不是全部：大模型的 MMLU 下降了 1.1，小模型的 MBPP（表中未列）从 36.6 降到 35.8。</p>
-<p><strong>好处来自哪里。</strong> 报告做了一个更细的对照：把辅助损失的统计范围从单条序列改为整个 batch。在 1B 的 MoE 上，验证损失分别为 2.258（序列级辅助损失）、2.253（无辅助损失）、2.253（batch 级辅助损失）；3B 上为 2.085、2.080、2.080。也就是说，只要均衡是在 batch 范围内统计的，用辅助损失也能达到同样的效果。报告的解释是：序列级均衡要求每条序列内部都均衡，迫使同一领域的 token 分散到各个专家；batch 级均衡允许某些专家专门处理某个领域。报告在 Pile 的 Wikipedia、GitHub 和 DM Mathematics 三个领域上观察到，无辅助损失模型的专家确实更专门化。</p>
-<p><strong>代价。</strong> batch 级均衡不保证小 batch 或单条序列内均衡，推理时领域分布变化也会造成不均衡。前者靠大规模专家并行和数据并行保证每个 micro-batch 足够大来缓解，后者靠推理时部署冗余专家（30.11 节）。</p>
+<h3 id="s-ds-29-2">29.2 K2：MuonClip 与 Agent 数据</h3>
+<p><a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a>（2025 年 7 月）总参数 1.04T，激活 32B，结构与 DeepSeek-V3 基本相同（MLA + 细粒度 MoE），差别都来自成本权衡：专家从 256 个加到 384 个（激活仍是 8 个），注意力头从 128 个减到 64 个。减头的理由是：在 128K 上下文下，头数翻倍会让推理 FLOPs 增加 83%，验证损失却只降低 0.5%–1.2%，不划算。</p>
+<p><strong>问题一：Muon 让注意力 logit 爆炸。</strong> 用 Muon 训练时，注意力的 logit（$q\cdot k$）比用 AdamW 时更容易失控。在 53B 总参数的试验中，最大 logit 超过 1000，随后出现 loss spike。已有的办法（如 QK-Norm）不适用于 MLA，因为推理时 key 不会被完整算出来。</p>
+<figure class="viz"><!-- FIG:kimi-qkclip --><figcaption>图 74　QK-Clip（示意）。每步优化器更新之后检查每个注意力头的最大 logit；只有超过阈值 τ 的头，才把它的 query、key 投影各乘 √γ，让该头的最大 logit 回到 τ。MLA 中共享的 RoPE key 不缩放。</figcaption></figure>
+<p><strong>做法：QK-Clip。</strong> 每步更新后，逐头检查本 batch 中的最大 logit；超过阈值 $\tau=100$ 的头，把它的 $W_q$、$W_k$ 各乘 $\sqrt{\gamma}$，$\gamma=\tau/S_{\max}$（图 74）。这是最小的干预：不改梯度和优化器状态，只动出问题的那个头。训练早期少数头的 logit 被压在上限上，约 30% 的训练步之后就自然降到阈值以下，QK-Clip 不再起作用。K2 训练 15.5T token，全程没有 loss spike。稳定性手段的一般讨论见第 11.4 节。</p>
+<p><strong>问题二：高质量数据不够。</strong> 针对 token 效率，K2 对知识类数据做“改写”：把长文分块后逐段改写成不同表述，并检查与原文是否一致。在 SimpleQA 上，原始数据重复 10 轮为 23.76，改写 10 次、每份只训练 1 轮为 28.94。数学数据则改写成“学习笔记”的风格。改写和数据合成的一般方法见第 9.6 节。</p>
+<p><strong>问题三：Agent 数据从哪里来。</strong> K2 搭了一条合成流水线：收集 3000 多个真实的 MCP 工具，再按领域演化出 2 万多个合成工具；为每个任务生成带评分细则（rubric）的 Agent 和任务；用模拟用户和模拟工具生成轨迹，由 LLM 评判按细则筛选。代码任务则用真实沙箱执行。</p>
+<p><strong>问题四：开放式任务没有验证器。</strong> 可验证的任务（数学、代码、指令遵循中可以程序检查的约束）用规则奖励；写作等开放式任务，用 K2 自己当评判：按核心准则、具体准则和人工细则，对多个回答做两两比较。这个评判模型再用可验证任务上的在线 RL 结果持续校准，避免它和策略一起漂移。</p>
+<p><strong>证据。</strong> 不开思考时，SWE-bench Verified 单次 65.8，Tau2 约 66，在当时的开源非推理模型中领先。</p>
+<p><strong>认知。</strong> K2 的几个选择都在平衡训练效率与推理成本：换 Muon 提高 token 效率，用 QK-Clip 补上它的副作用；减注意力头省推理，加专家数提升容量。与之相对，同期的 GLM-4.5 反而把注意力头加到 2.5 倍（第 30.1 节），两家对“头数”的取舍正好相反。</p>
 
-<blockquote class="key"><p>无辅助损失均衡的收益，主要来自把均衡的统计范围从“每条序列”放宽到“整个 batch”，让专家可以按领域分工；用偏置代替损失，则避免了均衡项的梯度干扰主损失。代价是均衡只在大 batch 上成立，推理时需要冗余专家来兜底。</p></blockquote>
+<h3 id="s-ds-29-3">29.3 K2 Thinking：工具调用也是测试时扩展</h3>
+<p><a href="https://www.kimi.com/en/blog/kimi-k2-thinking" target="_blank" rel="noopener">K2 Thinking</a>（2025 年 11 月）在 K2 上训练思考能力，重点是把思考和工具调用交替进行：模型可以连续 200–300 次调用工具而无需人工干预，测试时同时扩展思考 token 和工具调用步数。另一个工程选择是 INT4：在后训练中做量化感知训练，MoE 部分只存 INT4 权重，生成速度约提高一倍，所有公开成绩都在 INT4 下测得。结果上，带工具的 HLE 44.9，BrowseComp 60.2，SWE-bench Verified 71.3。</p>
+<p><strong>认知。</strong> 对 Agent 来说，“想得更久”不只是写更长的思维链，也包括调用更多次工具。量化放进训练而不是训练后再做，量化就不再是牺牲精度的部署补丁。K3 沿用了这一点（MXFP4 权重）。</p>
 
-<h3 id="s-ds-29-3">29.3 多 token 预测（MTP）</h3>
-<p><strong>动机。</strong> 每个位置只预测下一个 token，训练信号比较稀疏。让每个位置再多预测几个 token，可以让训练信号更密集，也可能促使模型提前规划表示。Gloeckle et al. (2024) 用多个并行的输出头同时预测后续 $D$ 个 token；V3 改为<strong>串联</strong>的模块，每一级都保持完整的因果链（图 39）。</p>
-<figure class="viz"><!-- FIG:ch30-mtp --><figcaption>图 39　DeepSeek-V3 的 MTP（深度 $D=1$）。主模型在位置 $i$ 输出 $\mathbf h^0_i$，用输出头预测 $t_{i+1}$。MTP 模块把 $\mathbf h^0_i$ 和 $t_{i+1}$ 的嵌入各自做 RMSNorm、拼接，经矩阵 $M_1$ 投影回 $d$ 维，再经过 1 层 Transformer 和输出头预测 $t_{i+2}$。嵌入层和输出头与主模型共享（虚线）。推理时可以直接丢掉 MTP 模块，也可以把它当作投机解码的草稿。</figcaption></figure>
-<p><strong>做法。</strong> 第 $k$ 级 MTP 模块对位置 $i$ 计算</p>
-$$\mathbf h'^{\,k}_i = M_k\big[\mathrm{RMSNorm}(\mathbf h^{k-1}_i);\ \mathrm{RMSNorm}(\mathrm{Emb}(t_{i+k}))\big],\qquad \mathbf h^k_{1:T-k} = \mathrm{TRM}_k(\mathbf h'^{\,k}_{1:T-k})$$
-<p>然后用共享的输出头预测 $t_{i+k+1}$。每一级的交叉熵 $\mathcal L^k_{\text{MTP}}$ 取平均后乘权重 $\lambda$ 加到主损失：$\mathcal L_{\text{MTP}} = \frac{\lambda}{D}\sum_{k=1}^D \mathcal L^k_{\text{MTP}}$。V3 取 $D=1$，$\lambda$ 在前 10T token 为 0.3，之后为 0.1。</p>
-<p><strong>训练中的证据。</strong> 在两个规模上，同样的数据和架构只多加一个深度为 1 的 MTP 模块（推理时丢掉，所以推理成本完全相同）：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>设置</th><th>MTP</th><th>BBH</th><th>MMLU</th><th>HumanEval</th><th>GSM8K</th><th>MATH</th></tr></thead>
-<tbody>
-<tr><td rowspan="2">15.7B 总参数，1.33T token</td><td>无</td><td>39.0</td><td>50.0</td><td>20.7</td><td>25.4</td><td>10.7</td></tr>
-<tr><td>有</td><td>41.4</td><td>53.3</td><td>26.8</td><td>31.4</td><td>12.6</td></tr>
-<tr><td rowspan="2">228.7B 总参数，540B token</td><td>无</td><td>70.0</td><td>67.5</td><td>44.5</td><td>72.3</td><td>38.6</td></tr>
-<tr><td>有</td><td>70.7</td><td>66.6</td><td>53.7</td><td>74.0</td><td>39.8</td></tr>
-</tbody>
-</table></div>
-<p>代码和数学提升最明显（大模型 HumanEval 提高 9.2），MMLU 在大模型上反而略降。报告的说法是 MTP 在“多数”评测上有提升。</p>
-<p><strong>推理中的用途。</strong> V3 的 MTP 模块可以作为投机解码的草稿：主模型每一步同时得到下一个 token 和一个候选的再下一个 token，下一步一起验证（投机解码见第 23.3 节）。报告测得第二个 token 的接受率在不同主题上为 85%–90%，解码速度（TPS）提高到 1.8 倍。V4 沿用了 MTP；DSpark 报告把 V4 线上服务中的 MTP 投机解码（MTP-1）作为对比基线（第 33.9 节）。</p>
+<h3 id="s-ds-29-4">29.4 Kimi Linear：线性注意力能否胜过全注意力</h3>
+<p><strong>问题。</strong> Agent 轨迹越来越长，KV cache 和解码速度成为瓶颈。线性注意力省 KV，但普遍认为效果不如全注意力。</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear</a>（2025 年 10 月）提出 Kimi Delta Attention（KDA）：在 Gated DeltaNet（第 2.7 节）的基础上，把按头的标量遗忘门改成按通道的细粒度遗忘门，让状态的每个维度以不同速度遗忘。架构是每 3 层 KDA 配 1 层全注意力（MLA），论文的消融中 3:1 最好。</p>
+<p><strong>证据。</strong> 在 48B-A3B、训练 1.4T token 的同条件对比中，KDA 混合模型不只是更省，效果也更好：MMLU-Pro 51.0 对全 MLA 的 47.2，128K 的 RULER 84.3 对 81.3。KV cache 最多减少 75%，1M 上下文时解码吞吐约为 6 倍。</p>
+<p><strong>认知。</strong> 这与 Qwen3.8 论文的结论（第 31.5 节）一致：在合理的混合比例下，线性注意力混合可以在效果上超过全注意力，而不只是“以质量换速度”。两家都选了 3:1。</p>
 
-<h3 id="s-ds-29-4">29.4 数据、超参数与长上下文</h3>
+<h3 id="s-ds-29-5">29.5 K2.5：视觉与并行 Agent</h3>
+<p><a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">K2.5</a>（2026 年 1 月发布，报告 2 月）在 K2 基座上做了两件事。</p>
+<p><strong>原生多模态。</strong> 用 MoonViT-3D 编码图像和视频（视频每 4 帧打包压缩），与文本一起继续预训练约 15T token。论文的对照实验得出一个反直觉的结论：在总 token 数固定时，早期加入、比例较低的视觉数据（10%）比晚期加入、比例更高的（50%）效果更好。更有意思的是两个方向的迁移：只用文本做 SFT，模型就学会了调用视觉工具；而视觉 RL 反过来提升了纯文本能力（MMLU-Pro 84.7 → 86.4，GPQA-Diamond 84.3 → 86.4）。</p>
+<p><strong>并行 Agent（Agent Swarm）。</strong> 长程任务串行执行太慢。K2.5 训练一个编排器，把任务拆给多个并行的子 Agent，子 Agent 冻结、不参与训练（PARL）。奖励除了任务结果，还在早期鼓励“真的去并行”和“子任务完成”，这两项权重逐步退火到 0，避免编排器为了拿奖励而无意义地拆分。延迟用关键路径上的步数衡量，最多缩短到约 1/4.5；BrowseComp 从 74.9 升到 78.4。</p>
+
+<h3 id="s-ds-29-6">29.6 K3 与 K3.1：汇合成 2.8T</h3>
+<p><a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi K3</a>（2026 年 7 月）把前面的探索合到一个 2.8T 总参数、104B 激活的模型里，原生支持视觉和 1M 上下文：</p>
 <ul>
-<li><strong>配比：</strong> 相比 V2 提高了数学和编程数据的比例，并把语种扩展到中英文以外。</li>
-<li><strong>打包：</strong> 采用 Ding et al. (2024) 的文档打包方法以保持文档完整，但训练时不加跨样本的注意力掩码。</li>
-<li><strong>FIM：</strong> 沿用 Coder-V2 的经验，以 0.1 的比例把文档改写成“前缀、后缀、中间”的顺序（PSM 格式），让模型学会根据上下文补全中间内容；报告称这不影响下一个 token 预测的能力。</li>
-<li><strong>Tokenizer：</strong> byte-level BPE，词表扩到 128K，针对多语种压缩率调整了预分词和训练数据。新增了“标点 + 换行”的组合 token，但这会在多行提示词末尾没有换行时造成 token 边界偏差（few-shot 评测中常见），所以训练时随机拆开一部分这类组合 token。</li>
+<li><strong>注意力。</strong> 每 3 层 KDA 配 1 层带门控的 MLA，正是 Kimi Linear 验证过的组合。</li>
+<li><strong>MoE。</strong> 896 个路由专家中每 token 激活 16 个，比 K2 更稀疏；用分位数均衡（Quantile Balancing）做负载均衡。</li>
+<li><strong>残差。</strong> 注意力残差（AttnRes）让每层可以按注意力权重读取前面各层的输出，而不只是加和，与 DeepSeek 的 mHC、Qwen 的门控残差属于同一方向（见本部分结语）。</li>
+<li><strong>优化器。</strong> 按头的 Muon（Per-Head Muon）：注意力参数按头分别做正交化。</li>
+<li><strong>精度。</strong> 从 SFT 起做量化感知训练，MXFP4 权重、MXFP8 激活。</li>
+<li><strong>后训练。</strong> RL 分通用、通用 Agent、代码 Agent 三个领域，每个领域三档推理强度，再用多教师在线蒸馏合成一个模型（第 15.5 节）；训练中创建了 5100 多万个沙箱。</li>
 </ul>
-
-<p><strong>学习率与 batch。</strong> 2K 步预热到 $2.2\times10^{-4}$，保持到 10T token，再用 4.3T token 按余弦降到 $2.2\times10^{-5}$；最后 500B token 中，前 333B 保持 $2.2\times10^{-5}$，后 167B 取 $7.3\times10^{-6}$（与 DeepSeek LLM 的比较见第 27.6 节）。batch 在前 469B token 内从 3072 条序列增加到 15360 条。</p>
-<p><strong>稳定性。</strong> 报告称整个预训练过程中没有出现不可恢复的 loss spike，也没有回滚过。报告没有单独讨论稳定性措施，只在架构部分提到沿用 V2 的做法：在压缩向量后加 RMSNorm，并在宽度瓶颈处乘缩放系数（训练稳定性的一般手段见第 11 章）。</p>
-<p><strong>长上下文。</strong> 预训练（4K）之后，用 YaRN 分两个阶段各训练 1000 步：先扩到 32K（batch 1920），再扩到 128K（batch 480），学习率都取预训练末尾的 $7.3\times10^{-6}$。YaRN 只作用于解耦的 $\mathbf k^R$，$s=40$、$\alpha=1$、$\beta=32$，长度缩放因子改为 $\sqrt t = 0.1\ln s + 1$（V2 用的系数是 0.0707）。</p>
-
-<h3 id="s-ds-29-5">29.5 集群与并行布局</h3>
-<p>V3 在 2048 张 H800 上训练。每个节点 8 张卡，节点内用 NVLink 和 NVSwitch 互联，节点间用 InfiniBand（IB）。H800 是 H100 面向中国市场的版本，计算能力相同，但 NVLink 带宽被削减；报告给出的实测带宽是 NVLink 约 160 GB/s，IB 约 50 GB/s，相差约 3.2 倍。</p>
-<p>训练采用 16 路流水线并行（PP）、跨 8 个节点的 64 路专家并行（EP）和 ZeRO-1 数据并行，<strong>完全不用张量并行（TP）</strong>。TP 的通信在每一层的前向和反向中都要做，对带宽受限的 H800 代价很高（TP 的一般讨论见第 21.4 节）。不用 TP 的前提是每张卡放得下自己那部分模型和激活，30.7 节介绍 V3 为此做的省显存措施。</p>
-<p>这样布局后，主要难题是 EP 的跨节点 All-to-All。报告估计，按朴素的做法，跨节点专家并行的计算和通信时间之比约为 1:1，即 GPU 有近一半时间在等通信。下面两节是 V3 的两项对策：调度上用 DualPipe 把通信藏进计算，路由和 kernel 上压缩 IB 的流量。</p>
-
-<h3 id="s-ds-29-6">29.6 DualPipe：把通信藏进计算</h3>
-<p><strong>做法。</strong> 把每个 chunk（流水线中一个阶段对一个 micro-batch 的计算）拆成四个部分：注意力、All-to-All 分发（dispatch）、MLP、All-to-All 汇总（combine）。反向 chunk 的注意力和 MLP 再像零气泡调度（ZB1P）那样拆成“对输入求梯度”和“对权重求梯度”两部分。然后把<strong>一对</strong>前向 chunk 和反向 chunk 的各部分交错排列：前向在做注意力或 MLP 计算时，反向在做 All-to-All 或 PP 通信，反之亦然。报告还手工调整了分给通信和计算的 SM 比例，使 All-to-All 和 PP 通信都能被完全藏住。</p>
-<p>在调度层面，DualPipe 从流水线的两端同时送入 micro-batch（双向流水），这样稳定阶段的每张卡上总有一个前向 chunk 和一个反向 chunk 可以配对重叠。</p>
-<p><strong>气泡与显存。</strong> 报告的表 2 对比了三种调度（$F$、$B$、$W$ 分别是前向、完整反向、仅权重梯度的时间，$F\&amp;B$ 是重叠执行的一对前向和反向的时间）：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>调度</th><th>气泡</th><th>每卡参数</th><th>每卡激活</th></tr></thead>
-<tbody>
-<tr><td>1F1B</td><td>$(PP-1)(F+B)$</td><td>1×</td><td>$PP$ 份</td></tr>
-<tr><td>ZB1P</td><td>$(PP-1)(F+B-2W)$</td><td>1×</td><td>$PP$ 份</td></tr>
-<tr><td>DualPipe</td><td>$(PP/2-1)(F\&amp;B+B-3W)$</td><td>2×</td><td>$PP+1$ 份</td></tr>
-</tbody>
-</table></div>
-<p><strong>算例（本书估算）。</strong> 取 $PP=16$，按常见的比例设 $F=1$、$B=2$、$W=1$，并假设重叠后的一对 chunk 耗时 $F\&amp;B\approx F+B=3$（计算本身没有变快，只是通信被藏住了）。那么 1F1B 的气泡是 $15\times3=45$，ZB1P 是 $15\times1=15$，DualPipe 是 $7\times(3+2-3)=14$。可见在计算量相同的假设下，DualPipe 的气泡与 ZB1P 相当；它真正的收益在于把每层两次 All-to-All 和 PP 通信放进了计算的时间里。如果不重叠，这部分通信按 1:1 的比例估算，几乎要让训练时间翻倍。</p>
-<p><strong>代价。</strong> DualPipe 要求每张卡保存两份模型参数（两个方向各一份）。报告说明，由于 EP 很大，每张卡上的参数本来就不多，这份代价并不显著。另外它只要求流水线阶段数和 micro-batch 数能被 2 整除，比 Chimera（Li and Hoefler, 2021）的限制宽松；气泡和激活显存都不随 micro-batch 数增加。代码在开源周发布（DeepSeek-AI, 2025a）。</p>
-
-<h3 id="s-ds-29-7">29.7 跨节点 All-to-All 与省显存</h3>
-<p><strong>问题。</strong> V3 的 256 个路由专家分布在 8 个节点、64 张卡上，每个节点 32 个。如果一个 token 的 8 个目标专家恰好落在 8 个不同节点上，它要经 IB 发送 8 次。IB 带宽只有 NVLink 的约 1/3，是整个链路的瓶颈。</p>
-<p><strong>做法：两跳转发。</strong> 一个 token 经 IB 只发给每个目标节点上与源 GPU 编号相同的那张卡，到达后再经 NVLink 立即转发给持有目标专家的卡（图 40）。这样 IB 流量只取决于目标节点的个数 $M$，而不是专家的个数。V3 再在路由上做约束：每个 token 最多发往 4 个节点（节点受限路由，第 3.2 节），选节点的依据是：每个节点上亲和度最高的 $K_r/M$ 个专家的分数之和（$K_r=8$、$M=4$ 时即每节点前 2 名之和），取和最大的 4 个节点，再在这些节点内选 top-8。</p>
-<figure class="viz"><!-- FIG:ch30-dispatch --><figcaption>图 40　节点受限路由下一个 token 的分发路径（示意）。源节点 A 的 G3 只向目标节点 B、C 的 G3 各发一次（IB），到达后由 NVLink 转发给持有目标专家的卡。DeepSeek 的 DeepEP 实现了这种两跳分发，以及对应的反向汇总。</figcaption></figure>
-<p><strong>算例。</strong> 报告的推算是：IB 与 NVLink 的带宽比约 1:3.2，所以 IB 每送达一个节点所花的时间里，NVLink 可以在节点内转发约 3.2 份。一个 token 平均可以在每个节点选 3.2 个专家而不增加额外开销；4 个节点合计约 13 个专家。也就是说，V3 实际只激活 8 个路由专家，通信预算却能支撑到 13 个。Insights 论文给出的更细的口径是 NVLink 200 GB/s（实测约 160）、IB 50 GB/s（考虑小消息和延迟，按 40 GB/s 算），两者约为 4:1。</p>
-<p><strong>kernel。</strong> 通信 kernel 与 MoE 门控算法、集群拓扑联合设计。报告用 warp specialization 把 20 个 SM 划为 10 个通信通道：分发时，IB 发送、IB 到 NVLink 的转发、NVLink 接收由不同的 warp 负责，各自的 warp 数随负载动态调整；汇总时方向相反，转发途中顺带做累加。kernel 用了定制的 PTX 指令并自动调节传输块大小，以减少对 L2 cache 和其他 SM 上计算 kernel 的干扰。H800 共有 132 个 SM，通信占用其中 20 个。这些 kernel 后来开源为 DeepEP（第 20.4、24.3 节）。</p>
-
-<p><strong>省显存，从而不用张量并行。</strong> 30.5 节说过，不用 TP 的前提是每张卡放得下自己那部分模型和激活。V3 为此做了四件事：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>做法</th><th>内容</th><th>代价</th></tr></thead>
-<tbody>
-<tr><td class="nw">重计算 RMSNorm 和 MLA 上投影</td><td>反向时重新计算这些算子的输出，不保存激活</td><td>少量额外计算</td></tr>
-<tr><td class="nw">EMA 放在 CPU</td><td>参数的指数滑动平均用来提前估计学习率衰减后的效果；存在 CPU 内存，每步训练后异步更新</td><td>报告称没有额外的显存和时间开销</td></tr>
-<tr><td class="nw">MTP 与主模型物理共享嵌入和输出头</td><td>DualPipe 把最浅的层（含嵌入）和最深的层（含输出头）放在同一个 PP rank 上，MTP 模块与主模型共享的嵌入和输出头在物理上就是同一份参数和梯度</td><td>依赖 DualPipe 的放置方式</td></tr>
-<tr><td class="nw">低精度存储</td><td>激活以 FP8 缓存，AdamW 的一阶和二阶矩用 BF16（30.8 节）</td><td>需要验证不影响精度</td></tr>
-</tbody>
-</table></div>
-
-<h3 id="s-ds-29-8">29.8 FP8 混合精度训练</h3>
-<p>此前公开的 FP8 训练实践大多停留在较小规模，V3 是少数公开了完整方案的超大规模模型。FP8 的格式与按小块缩放的原理见第 11 章，DeepGEMM 的实现见第 17.5 节。这一节关注 V3 在哪里保留高精度、为什么。</p>
-<p><strong>总体框架。</strong> 线性层的三个矩阵乘（前向 Fprop、对激活求梯度的 Dgrad、对权重求梯度的 Wgrad）都用 FP8 计算，输出 BF16 或 FP32。理论上这让计算速度比 BF16 快一倍，Wgrad 用 FP8 也让激活可以直接以 FP8 缓存。以下部分保留 BF16 或 FP32：嵌入层、输出头、MoE 门控、归一化算子、注意力算子；主权重、权重梯度和优化器状态也保持较高精度，并通过 ZeRO 分摊到各个数据并行 rank。</p>
-<p><strong>细粒度量化。</strong> 激活按 1×128 的小块（每个 token 每 128 个通道）缩放，权重按 128×128 的块缩放，缩放因子在每次计算时根据该块的最大绝对值在线求得，而不是沿用前几步的历史最大值（延迟量化）。因为每块有自己的缩放因子，相当于组内共享了指数位，V3 因此在所有张量上都用精度更高的 E4M3，而不是像此前的做法那样在反向用 E5M2。</p>
-<p><strong>提高累加精度。</strong> 报告发现，H800 Tensor Core 上 FP8 矩阵乘的累加只保留约 14 位：先按最大指数对齐 32 个乘积，只用每个乘积最高的 14 位相加，超出的位截断。对两个随机矩阵、内积维度 $K=4096$ 的测试中，最大相对误差接近 2%。V3 的办法是每累加 $N_C=128$ 个元素（4 条 WGMMA 指令），就把部分和搬到 CUDA Core 上的 FP32 寄存器中累加，同时在这里乘上该段的缩放因子完成反量化。H800 上通常有两个 warpgroup 同时执行，一个在搬运累加时另一个继续做矩阵乘，所以 Tensor Core 的利用率基本不受影响。报告称 128 是能显著改善精度又不引入明显开销的最小间隔。</p>
-<p><strong>低精度存储与通信。</strong></p>
-<ul>
-<li>AdamW 的一阶、二阶矩用 BF16 存储，报告称没有观察到性能下降；主权重和用于梯度累积的梯度仍是 FP32。</li>
-<li>注意力之后那个线性层的输入，反向时还要给注意力算子用，对精度敏感，所以用定制的 E5M6 格式缓存。它在反向中要从 1×128 的分块转成 128×1，为避免再次引入量化误差，缩放因子都取 2 的整数次幂。</li>
-<li>MoE 中 SwiGLU 的输入以 FP8 缓存，反向时重新计算 SwiGLU 的输出。</li>
-<li>MoE 上投影之前的激活先量化成 FP8 再分发，这正好与上投影的 FP8 前向配合，分发的通信量比 BF16 减半；下投影之前的激活梯度也同样处理。前向和反向的汇总（combine）仍用 BF16。</li>
-</ul>
-<p><strong>证据与边界。</strong> 报告在与 V2-Lite 和 V2 规模相近的两个模型上各训练约 1T token，FP8 与 BF16 的相对 loss 误差始终低于 0.25%。附录还记录了一个失败的尝试：为了省去反向中的分块转置，把与 Dgrad 相关的所有张量都按 128×128 的块量化，结果约 16B 的 MoE 模型在训练约 300B token 后发散。报告推测原因是激活梯度沿层链式反传，对精度特别敏感；这也是激活坚持用 1×128 小块、反向时付出转置代价的原因。</p>
-
-<blockquote class="key"><p>V3 的 FP8 训练不是简单地“把 BF16 换成 FP8”：计算密集的矩阵乘用 FP8，对精度敏感的算子、主权重和梯度累积保持高精度，量化的粒度、缩放因子的取法和累加的位置都针对 H800 的具体缺陷做了调整。报告最后把这些工程上的补救写成了对硬件的建议（30.13 节）。</p></blockquote>
-
-<h3 id="s-ds-29-9">29.9 训练成本的口径</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>阶段</th><th>预训练</th><th>上下文扩展</th><th>后训练</th><th>合计</th></tr></thead>
-<tbody>
-<tr><td>H800 GPU 小时</td><td>2664K</td><td>119K</td><td>5K</td><td>2788K</td></tr>
-<tr><td>按 2 美元 / GPU 小时</td><td>532.8 万美元</td><td>23.8 万美元</td><td>1 万美元</td><td>557.6 万美元</td></tr>
-</tbody>
-</table></div>
-<p>报告明确写道，这只包括 V3 正式训练的费用，不包括此前在架构、算法和数据上的研究与消融实验；租用价格也是假设值。因此它衡量的是“已经知道怎么做之后，再训练一次要花多少”，不是开发这个模型的总成本。</p>
-<p><strong>算例（本书估算）。</strong> 每训练 1T token 需要 180K GPU 小时，在 2048 张 H800 上约 $180000/2048/24\approx3.7$ 天，预训练共约 54 天。按 $6ND$ 估算预训练计算量为 $6\times37\times10^9\times14.8\times10^{12}\approx3.3\times10^{24}$ FLOPs（不计注意力），平均每张卡约 $3.3\times10^{24}/(2.664\times10^6\times3600)\approx343$ TFLOPS，约为 H800 BF16 稠密峰值 989 TFLOPS 的 35%。V3 的矩阵乘大多用 FP8，所以按 FP8 峰值算的利用率更低。</p>
-<p>和 V2 对比更能说明问题：每万亿 token 的 GPU 小时，V2 是 172.8K，V3 是 180K，几乎相同；但 V3 的激活参数是 V2 的 $37/21\approx1.8$ 倍。按单位计算量折算，V3 的训练成本约为 V2 的 $(180/37)/(172.8/21)\approx0.59$。第 28.5 节指出 V2 的 MoE 有大量计算被通信和调度抵消；V3 用 FP8、DualPipe 和专用通信 kernel 把这部分找了回来（30.5–30.8 节）。</p>
-
-<h3 id="s-ds-29-10">29.10 后训练：从 R1 蒸馏推理能力</h3>
-<p><strong>推理数据。</strong> 数学、竞赛代码和逻辑题的 SFT 数据由内部的 DeepSeek-R1 模型生成。R1 的回答准确率高，但有过度思考、格式差、过长的问题。V3 的做法分三步：</p>
-<ol>
-<li>为每个领域（代码、数学、通用推理）用 SFT + RL 训练一个专家模型，作为数据生成器；</li>
-<li>每道题构造两种 SFT 样本：〈题目，原始回答〉和〈系统提示词，题目，R1 回答〉，系统提示词引导模型做反思和验证。RL 阶段用高温采样，几百步后，即使没有系统提示词，模型的回答也融合了 R1 的模式；</li>
-<li>用这些专家模型做拒绝采样，得到最终的 SFT 数据，既保留 R1 的推理能力，又保持简洁。</li>
-</ol>
-<p>非推理数据（创意写作、角色扮演、简单问答）由 DeepSeek-V2.5 生成，人工核对。SFT 共 150 万条，训练 2 个 epoch，学习率按余弦从 $5\times10^{-6}$ 降到 $10^{-6}$；多个样本打包进一条序列，但用掩码让它们互不可见。</p>
-<p><strong>蒸馏的效果与代价。</strong> 报告在 V2.5 上做了消融：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>模型</th><th>LiveCodeBench-CoT</th><th>平均长度</th><th>MATH-500</th><th>平均长度</th></tr></thead>
-<tbody>
-<tr><td>V2.5 基线（短思维链数据）</td><td>31.1</td><td>718</td><td>74.6</td><td>769</td></tr>
-<tr><td>V2.5 + R1 蒸馏数据</td><td>37.4</td><td>783</td><td>83.2</td><td>1510</td></tr>
-</tbody>
-</table></div>
-<p>MATH-500 提高了 8.6 分，回答长度几乎翻倍。V3 因此在蒸馏设置上折中了准确率和长度。</p>
-<p><strong>RL。</strong> 奖励分两类：能用规则验证的（数学答案放在指定格式里比对，LeetCode 题跑测试用例）用规则奖励，报告认为这样不容易被利用；答案形式自由或没有标准答案的，用从 V3 SFT 检查点训练的奖励模型，偏好数据中包含得出奖励的思维链，以降低被利用的风险。算法仍是 GRPO，提示词覆盖代码、数学、写作、角色扮演和问答。对难以硬编码反馈的通用场景，V3 用 constitutional AI 的思路，以 V3 自己的投票评估结果作为反馈（报告称之为 self-rewarding）。</p>
-
-<h3 id="s-ds-29-11">29.11 推理部署</h3>
-<p>V3 报告给出的是上线初期的部署方案，采用 prefill 与 decode 分离（PD 分离的一般原理见第 24.2 节）：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>项目</th><th>Prefill</th><th>Decode</th></tr></thead>
-<tbody>
-<tr><td class="nw">最小部署单元</td><td>4 个节点，32 张卡</td><td>40 个节点，320 张卡</td></tr>
-<tr><td class="nw">注意力部分</td><td>TP4 + 序列并行，DP8</td><td>TP4 + 序列并行，DP80</td></tr>
-<tr><td class="nw">MoE 部分</td><td>EP32；每卡 8 个原有专家 + 1 个冗余专家，共 32 个冗余专家</td><td>EP320；每卡 1 个专家，其中 64 张卡放冗余专家和共享专家</td></tr>
-<tr><td class="nw">All-to-All</td><td>与训练相同：先 IB 跨节点，再 NVLink 转发</td><td>IB 点对点直接传输，并用 IBGDA 降低延迟</td></tr>
-<tr><td class="nw">重叠</td><td>两个计算量相近的 micro-batch 交替，一个的注意力和 MoE 与另一个的分发和汇总重叠</td><td>报告时仍在探索；decode 中注意力占时更多，计划让一个 micro-batch 的注意力与另一个的分发 + MoE + 汇总重叠</td></tr>
-</tbody>
-</table></div>
-<p>decode 时把共享专家当作一个总被选中的路由专家，于是每个 token 选 9 个专家。320 张卡恰好是 256 个路由专家各占一张卡，再加 64 张卡放冗余专家和共享专家。冗余专家的集合按线上统计的负载定期（例如每 10 分钟）更新。报告还提到正在探索动态冗余：每张卡放更多专家（如 16 个），每步只激活其中 9 个，每层 All-to-All 之前在线求出全局最优的路由方案。</p>
-<p>两个月后，开源周公开的推理系统已经改为 decode 单元 18 个节点、每卡 2 个路由专家加 1 个共享专家（第 24.3 节）。同一份材料给出了 24 小时的运营数据：V3 和 R1 的推理服务平均占用 226.75 个节点（峰值 278 个），按每张 H800 每小时 2 美元计，日成本 $226.75\times8\times24\times2=87072$ 美元；全部 token 若按 R1 的价格计费，理论成本利润率为 545%，实际收入明显更低（DeepSeek-AI, 2025b）。服务白天用满全部节点，夜间负载低时把节点让给研究和训练。</p>
-
-<h3 id="s-ds-29-12">29.12 结果与局限</h3>
-<p>以下为报告中 V3 Chat 的部分结果，所有模型的输出长度都限制在 8K token：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>评测</th><th>V2.5-0905</th><th>Qwen2.5 72B</th><th>LLaMA-3.1 405B</th><th>Claude-3.5-Sonnet-1022</th><th>GPT-4o-0513</th><th>V3</th></tr></thead>
-<tbody>
-<tr><td>MMLU-Pro</td><td>66.2</td><td>71.6</td><td>73.3</td><td>78.0</td><td>72.6</td><td>75.9</td></tr>
-<tr><td>GPQA-Diamond</td><td>41.3</td><td>49.0</td><td>51.1</td><td>65.0</td><td>49.9</td><td>59.1</td></tr>
-<tr><td>SimpleQA</td><td>10.2</td><td>9.1</td><td>17.1</td><td>28.4</td><td>38.2</td><td>24.9</td></tr>
-<tr><td>MATH-500</td><td>74.7</td><td>80.0</td><td>73.8</td><td>78.3</td><td>74.6</td><td>90.2</td></tr>
-<tr><td>AIME 2024</td><td>16.7</td><td>23.3</td><td>23.3</td><td>16.0</td><td>9.3</td><td>39.2</td></tr>
-<tr><td>Codeforces（百分位）</td><td>35.6</td><td>24.8</td><td>25.3</td><td>20.3</td><td>23.6</td><td>51.6</td></tr>
-<tr><td>SWE-bench Verified</td><td>22.6</td><td>23.8</td><td>24.5</td><td>50.8</td><td>38.8</td><td>42.0</td></tr>
-</tbody>
-</table></div>
-<p>数学和竞赛代码的领先主要来自 R1 蒸馏；英文事实知识（SimpleQA）和软件工程（SWE-bench）仍落后于当时的闭源模型。报告自己列出的局限集中在部署：推荐的部署单元较大，对小团队是负担；端到端生成速度虽然是 V2 的两倍以上，仍有提升空间。</p>
-
-<h3 id="s-ds-29-13">29.13 事后的反思：Insights into DeepSeek-V3</h3>
-<p>2025 年 5 月，DeepSeek 在 ISCA 2025 发表工业论文，从“硬件约束如何塑造了模型”的角度回看 V3（Zhao et al., 2025）。论文的主线是三个问题：显存效率、性价比、推理速度。下面挑出有算例可验证的几处，最后是它对硬件的建议。</p>
-<p><strong>KV cache。</strong> 论文对比了每个 token 的 KV cache（BF16）：V3 为 70.272 KB，Qwen-2.5 72B 为 327.680 KB（4.66×），LLaMA-3.1 405B 为 516.096 KB（7.28×）。V3 的数字可以直接算出：61 层，每层缓存 512 维压缩向量加 64 维 $\mathbf k^R$，$61\times576\times2=70272$ 字节（第 28.3 节对 V2 做过同样的计算）。</p>
-<p><strong>推理速度的上限。</strong> 论文的推算是一个只受通信限制的理想情形：每张卡只放一个专家、一次处理 32 个 token；分发用 FP8（1 字节），汇总用 BF16（2 字节），隐藏维度约 7K，每个 token 发往 8 个路由专家和 1 个共享专家。在 400 Gbps IB（50 GB/s）上，一层的两次 All-to-All 耗时</p>
-$$\frac{(1+2)\times32\times9\times7000\ \text{B}}{50\ \text{GB/s}} = 120.96\ \mu\text s$$
-<p>采用双 micro-batch 重叠，假设计算完全被通信掩盖，每层约 $2\times120.96=241.92\ \mu$s，61 层合计 14.76 ms，即每个 token 的输出间隔（TPOT）下限约 14.76 ms，最多约 67 token/s。换成 GB200 NVL72（单向 900 GB/s），同样的公式给出每次 6.72 μs，上限约 0.82 ms、1200 token/s。论文强调这只是理论值，没有计入小 batch 下 GPU 效率的下降；它要说明的是，大 EP 的 MoE 推理速度上限由互联带宽决定。论文还给出线上 MTP 的第二个 token 接受率为 80%–90%，与 V3 报告的 85%–90% 略有不同。</p>
-<p><strong>多平面胖树网络。</strong> V3 的训练集群用的是多平面的两层胖树（MPFT）：每个节点 8 张卡、8 块 IB 网卡，每对“卡–网卡”接入一个独立的网络平面；另有一块 400 Gbps 的以太网 RoCE 网卡接存储网络（3FS）。用 64 口的 400G IB 交换机，两层胖树每个平面最多接 $64\times64/2=2048$ 个端点，8 个平面共 16384 张卡，论文给出的理论上限正是这个数；由于政策和监管限制，实际只部署了两千多张卡。论文认为它比三层胖树便宜、延迟低，并且平面之间流量隔离，一个平面拥塞不影响其他平面。理想情况下一块网卡应有多个物理端口分别接入不同平面、对上层呈现为一个逻辑接口，这需要网卡支持乱序到达的数据包，ConnectX-7 还做不到。</p>
-<p><strong>LogFMT。</strong> 论文还试验了一种对数格式：在每个 1×128 的块内对绝对值取对数，在块内的最小值和最大值之间均匀编码。在约 7B 的稠密模型上模拟 MoE 的汇总阶段，8 位的 LogFMT 优于 E4M3 和 E5M2，10 位时与 BF16 相当。但后续计算还要转回 BF16 或 FP8 才能用 Tensor Core；GPU 做 log/exp 的吞吐不足、编解码的寄存器压力大，与 All-to-All 融合后开销达 50%–100%，所以最终没有采用，转而建议硬件原生支持压缩和解压。</p>
-
-<p><strong>对硬件的建议。</strong> V3 报告用了两页篇幅向硬件厂商提出建议，Insights 论文又做了扩展。它们几乎都对应着上文中的某项软件补救：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>V3 中的软件补救</th><th>建议的硬件支持</th></tr></thead>
-<tbody>
-<tr><td>132 个 SM 中拿出 20 个做通信转发、搬运和归约，Tensor Core 闲置</td><td>把这些通信任务卸载到专门的协处理器（类似 NVIDIA SHARP）；从计算单元的角度统一 IB（scale-out）和 NVLink（scale-up），用简单的读、写、多播、归约原语访问整个统一的互联域</td></tr>
-<tr><td>每 128 个元素把部分和搬到 CUDA Core 做 FP32 累加</td><td>Tensor Core 内部提高 FP8 累加精度</td></tr>
-<tr><td>在 CUDA Core 上乘每块的缩放因子</td><td>Tensor Core 原生支持分块缩放的矩阵乘</td></tr>
-<tr><td>BF16 激活读出 HBM、量化成 FP8、写回、再读出做矩阵乘</td><td>把 FP8 转换与 TMA 的数据搬运融合，搬运途中完成量化；或在 HBM 附近做计算，读出时直接转成 FP8</td></tr>
-<tr><td>反向时把 1×128 的块读出、反量化、转置、重新量化成 128×1 再写回</td><td>支持矩阵乘之前直接从共享内存按转置读取</td></tr>
-</tbody>
-</table></div>
-<p>报告也指出，按小块缩放与微缩放格式（microscaling，Rouhani et al., 2023）的思路一致，而 NVIDIA 的 Blackwell 已宣布在 Tensor Core 中支持更细粒度的微缩放格式。这一张表大致可以看作 DeepSeek 后来的 Infra 论文（第 33.8、33.9、33.10 节）和 V4 训练选择的背景。</p>
-
-<h3 id="s-ds-29-14">29.14 小结与去向</h3>
+<p><strong>证据与局限。</strong> 官方称，按在留出数据上拟合的扩展曲线，K3 的扩展效率约为 K2 的 2.5 倍（报告没有给出具体的损失与 FLOPs 数字）。BrowseComp 91.2，Terminal-Bench 2.1 88.3。官方博客列出三点局限：对历史思考内容敏感，如果调用框架不回传之前的思考，或中途切换到 K3，生成可能不稳定；在含糊的任务上过于主动；用户体验与 Claude Fable 5、GPT-5.6 Sol 仍有明显差距。</p>
+<p><a href="https://www.kimi.com/en/blog/kimi-k3-1-pro" target="_blank" rel="noopener">K3.1 Pro</a>（2026 年 10 月）架构不变，只是在 K3 上投入多得多的后训练算力，在数百个下游领域联合 RL。最明显的变化是幻觉：在官方的 Hallu Bench Hard 上，按论断统计的幻觉率从 23.4% 降到 8.3%。</p>
 <blockquote class="key"><p><strong>小结</strong></p>
-<p>V3 的模型改动和 Infra 围绕同一个约束：H800 的跨节点带宽有限，而细粒度 MoE 需要大量跨节点通信。模型上，无辅助损失均衡去掉了均衡项对主损失的干扰，节点受限路由限制了 IB 流量；调度上，DualPipe 让一对前向和反向互相掩盖通信；数值上，FP8 同时减少计算、显存和分发的通信量，并在精度敏感处保留高精度。30.9 节估算的“单位计算量的成本约为 V2 的 0.59 倍”，主要来自这些工作。</p></blockquote>
-<div class="table-wrap"><table>
-<thead><tr><th>V3 的做法</th><th>后来的去向</th></tr></thead>
-<tbody>
-<tr><td>V3-Base</td><td>R1-Zero 和 R1 都从 V3-Base 出发（第 30 章）；V3.1、V3.2 在 V3 上继续训练（第 31 章）</td></tr>
-<tr><td>无辅助损失均衡、sigmoid 门控</td><td>V4 保留无辅助损失均衡，门控改为 $\sqrt{\mathrm{softplus}(\cdot)}$，前 3 个 MoE 层改用 hash 路由（第 32 章）；方法的原始论文见第 33.1 节</td></tr>
-<tr><td>MTP</td><td>V4 沿用；V4 线上服务的投机解码以 MTP-1 为基线，DSpark 在此基础上提速（第 33.9 节）</td></tr>
-<tr><td>按小块缩放的 FP8 训练</td><td>V4 继续以 FP8 为主，后训练中对路由专家做 FP4（MXFP4）量化感知训练（第 32 章）</td></tr>
-<tr><td>从 R1 蒸馏推理数据</td><td>V3.2 发展为“各领域专家 + 蒸馏 + 混合 RL”，V4 改为多教师在线蒸馏（第 31、32 章）</td></tr>
-<tr><td>用模型自身投票做通用奖励</td><td>DeepSeek 后来的生成式奖励模型论文（第 33.5 节）</td></tr>
-<tr><td>DeepEP、DeepGEMM、DualPipe、EPLB、3FS</td><td>开源周发布，被 vLLM、SGLang 等推理框架采用（第 24.3、25 章）；上一代集群 Fire-Flyer 的软硬件协同设计见第 33.8 节</td></tr>
-</tbody>
-</table></div>
-<p>V3 的后训练已经在用 R1 生成的推理数据，但 R1 本身怎么来的，报告只用了一句话带过。下一章就讲 R1：从同一个 V3-Base 出发，只用规则奖励做大规模 RL，推理能力能走多远。</p>
+<p>Kimi 的路线从“token 效率”这个判断展开：换 Muon，用 QK-Clip 补上它带来的 logit 爆炸，用改写提高数据利用率；K2 定型了 Agent 数据合成和开放式任务的自评奖励；K2 Thinking 把工具调用当作测试时扩展；Kimi Linear 证明 3:1 的线性混合可以胜过全注意力；K2.5 证明视觉与文本可以互相增益。K3 把这些合到 2.8T 的模型里，K3.1 再把增量放在后训练。</p></blockquote>
+<p>Kimi 在架构上一直自己探路。下一章的智谱 GLM 走了另一种路线：架构大多采用已验证的方案，自己的精力集中在 Agent RL 上。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>. 2024.</li>
-<li>Wang et al. <a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts</a>. 2024.</li>
-<li>Gloeckle et al. <a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Better &amp; Faster Large Language Models via Multi-token Prediction</a>. ICML 2024.</li>
-<li>Li et al. <a href="https://arxiv.org/abs/2401.15077" target="_blank" rel="noopener">EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty</a>. ICML 2024.</li>
-<li>Ding et al. <a href="https://arxiv.org/abs/2404.10830" target="_blank" rel="noopener">Fewer Truncations Improve Language Modeling</a>. ICML 2024.</li>
-<li>Bai et al. <a href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener">Constitutional AI: Harmlessness from AI Feedback</a>. 2022.</li>
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>. 2025.</li>
-<li>Zhao et al. <a href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener">Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures</a>. ISCA 2025.</li>
-<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener">Open Infra Index</a>（开源周各项目入口）. 2025a.</li>
-<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" target="_blank" rel="noopener">DeepSeek-V3/R1 Inference System Overview</a>. 2025b.</li>
-<li>Qi et al. <a href="https://arxiv.org/abs/2401.10241" target="_blank" rel="noopener">Zero Bubble Pipeline Parallelism</a>. ICLR 2024.</li>
-<li>Li and Hoefler. <a href="https://arxiv.org/abs/2107.06925" target="_blank" rel="noopener">Chimera: Efficiently Training Large-Scale Neural Networks with Bidirectional Pipelines</a>. SC 2021.</li>
-<li>Rouhani et al. <a href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener">Microscaling Data Formats for Deep Learning</a>. 2023.</li>
-<li>Peng et al. <a href="https://arxiv.org/abs/2310.18313" target="_blank" rel="noopener">FP8-LM: Training FP8 Large Language Models</a>. 2023.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener">Kimi k1.5: Scaling Reinforcement Learning with LLMs</a>. 2025.</li>
+<li>Liu et al. <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Muon is Scalable for LLM Training</a>. 2025.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2: Open Agentic Intelligence</a>. 2025.</li>
+<li>Moonshot AI. <a href="https://www.kimi.com/en/blog/kimi-k2-thinking" target="_blank" rel="noopener">Introducing Kimi K2 Thinking</a>. 2025.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear: An Expressive, Efficient Attention Architecture</a>. 2025.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi K2.5: Visual Agentic Intelligence</a>. 2026.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi K3: Open Frontier Intelligence</a>；<a href="https://www.kimi.com/blog/kimi-k3" target="_blank" rel="noopener">官方博客</a>. 2026.</li>
+<li>Moonshot AI. <a href="https://www.kimi.com/en/blog/kimi-k3-1-pro" target="_blank" rel="noopener">Kimi K3.1 Pro</a>. 2026.</li>
 </ol>

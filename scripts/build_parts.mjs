@@ -1,7 +1,7 @@
-// Build the tech-report parts of site/llm-basics/index.html:
-// Part 4 (DeepSeek) and Part 5 (Qwen, Kimi, GLM, MiniMax).
+// Build the tech-report part of site/llm-basics/index.html: Part 4
+// (DeepSeek reports and papers, then Kimi, GLM, Qwen and MiniMax).
 //
-// Sources: src/llm-basics-partN/{intro.html, chNN.html, figs/*.svg}, plain HTML
+// Sources: src/llm-basics-partN/{intro.html, chNN.html, outro.html, figs/*.svg}, plain HTML
 // with $…$ / $$…$$ math. The script pre-renders math with KaTeX (HTML output,
 // same as the rest of the page), inlines figures, adds heading anchors, and
 // replaces the PARTN blocks in index.html: content, sidebar TOC and knowledge
@@ -22,34 +22,40 @@ const pagePath = path.join(root, 'site/llm-basics/index.html');
 const PARTS = [
   {
     key: 'PART4', no: '四', dir: 'src/llm-basics-part4', id: 'part-4',
-    title: '第四部分 · 技术报告解读：DeepSeek', short: '技术报告解读：DeepSeek', toc: '第四部分 · DeepSeek 技术报告',
+    title: '第四部分 · 技术报告解读', short: '技术报告解读', toc: '第四部分 · 技术报告解读',
     tocShort: {
-      27: 'DeepSeek LLM', 28: 'DeepSeek-V2：MLA 与 MoE', 29: 'DeepSeek-V3', 30: 'DeepSeek-R1',
-      31: 'DeepSeek-V3.1 与 V3.2', 32: 'DeepSeek-V4 与 V4.1', 33: '其他论文',
+      27: 'DeepSeek 技术报告', 28: 'DeepSeek 论文', 29: 'Kimi 技术报告', 30: 'GLM 技术报告',
+      31: 'Qwen 技术报告', 32: 'MiniMax 技术报告',
     },
-    // Chapters whose sections get an expandable sub-list in the sidebar, with short labels.
+    // Every chapter gets an expandable sub-list of its sections in the sidebar, with these short labels.
     subToc: {
-      33: {
-        '33.1': 'MoE 与负载均衡', '33.2': 'NSA 稀疏注意力', '33.3': 'mHC 与 Engram', '33.4': 'Math-Shepherd 与 GRPO',
-        '33.5': 'GRM 与 Math-V2', '33.6': 'Prover 三代', '33.7': 'Coder 与 CodeI/O', '33.8': 'Fire-Flyer 集群',
-        '33.9': 'DualPath 与 DSpark', '33.10': 'DSec 沙箱', '33.11': 'DeepSeek-VL 与 VL2', '33.12': 'Janus 系列',
-        '33.13': 'DeepSeek-OCR 与 OCR 2', '33.14': '总结：背后的认知',
+      27: {
+        '27.1': 'DeepSeek LLM', '27.2': 'DeepSeek-V2', '27.3': 'DeepSeek-V3', '27.4': 'DeepSeek-R1',
+        '27.5': 'DeepSeek-V3.1 与 V3.2', '27.6': 'DeepSeek-V4 与 V4.1',
       },
+      28: {
+        '28.1': 'MoE 与负载均衡', '28.2': 'NSA 稀疏注意力', '28.3': 'mHC 与 Engram', '28.4': 'Math-Shepherd 与 GRPO',
+        '28.5': 'GRM 与 Math-V2', '28.6': 'Prover 三代', '28.7': 'Coder 与 CodeI/O', '28.8': 'Fire-Flyer 集群',
+        '28.9': 'DualPath 与 DSpark', '28.10': 'DSec 沙箱', '28.11': 'DeepSeek-VL 与 VL2', '28.12': 'Janus 系列',
+        '28.13': 'DeepSeek-OCR 与 OCR 2', '28.14': '总结：背后的认知',
+      },
+      29: {
+        '29.1': 'k1.5 与 Moonlight', '29.2': 'K2：MuonClip', '29.3': 'K2 Thinking', '29.4': 'Kimi Linear',
+        '29.5': 'K2.5', '29.6': 'K3 与 K3.1',
+      },
+      30: { '30.1': 'GLM-4.5', '30.2': 'GLM-5', '30.3': 'GLM-5.1 到 5.3' },
+      31: { '31.1': 'Qwen2 与 Qwen2.5', '31.2': 'Qwen3', '31.3': 'Qwen3-Next', '31.4': 'Qwen3.5', '31.5': 'Qwen3.8 与 Qwen4' },
+      32: { '32.1': 'MiniMax-01 与 M1', '32.2': 'M2', '32.3': 'M2.1 到 M2.7', '32.4': 'M3：MSA', '32.5': 'M4' },
     },
+    outroToc: '结语：横向对比',
     contentAnchor: ['<h2 id="sec-31">', 'before'],
     tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 26 章 RL 训练系统"><span class="tn">26</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
     kmapAnchor: ['<li><a href="#sec-26"><b>26</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
   },
-  {
-    key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
-    title: '第五部分 · 技术报告解读：Qwen、Kimi、GLM 与 MiniMax', short: '技术报告解读：Qwen、Kimi、GLM、MiniMax', toc: '第五部分 · 其他家的技术报告',
-    tocShort: { 34: 'Qwen', 35: 'Kimi', 36: 'GLM', 37: 'MiniMax', 38: '横向对比' },
-    subToc: {},
-    contentAnchor: ['<!-- PART4:END -->', 'after'],
-    tocAnchor: ['<!-- PART4-TOC:END -->', 'after'],
-    kmapAnchor: ['<!-- PART4-KMAP:END -->', 'after'],
-  },
 ];
+
+// Blocks of parts that no longer exist are removed from the page.
+const RETIRED = ['PART5'];
 
 function renderMath(html, file) {
   // Protect <svg>…</svg> and <pre>…</pre>: no math there.
@@ -74,7 +80,7 @@ function renderMath(html, file) {
 }
 
 function addAnchors(html) {
-  return html.replace(/<(h2|h3)( id="([^"]+)"[^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, attrs, id, body) => {
+  return html.replace(/<(h2|h3|h4)( id="([^"]+)"[^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, attrs, id, body) => {
     if (body.includes('class="anchor"')) return m;
     return `<${tag}${attrs}>${body}<a class="anchor" href="#${id}" aria-label="链接到本节">#</a></${tag}>`;
   });
@@ -127,6 +133,17 @@ for (const P of PARTS) {
     body += html.trim() + '\n<hr />\n';
   }
 
+  let outro = null;
+  const outroPath = path.join(srcDir, 'outro.html');
+  if (fs.existsSync(outroPath)) {
+    let html = fs.readFileSync(outroPath, 'utf8');
+    const h2 = html.match(/<h2 id="([^"]+)">([^<]+)<\/h2>/);
+    if (!h2) throw new Error('outro.html: missing <h2 id=…>');
+    outro = { id: h2[1], title: h2[2].trim() };
+    html = addAnchors(renderMath(inlineFigs(html, 'outro.html', srcDir), 'outro.html'));
+    body += html.trim() + '\n<hr />\n';
+  }
+
   // 1. Main content.
   page = replaceBetween(page, `<!-- ${P.key}:BEGIN -->`, `<!-- ${P.key}:END -->`,
     `<h1 id="${P.id}" class="part-title"><span>${P.title}</span></h1>\n` + intro + body, ...P.contentAnchor);
@@ -140,6 +157,7 @@ for (const P of PARTS) {
       const items = subs[c.no].map((s) => `<li class="toc-sec"><a href="#${s.id}" title="${s.no} ${s.title}"><span class="tn">${s.no}</span><span class="tt">${P.subToc[c.no][s.no] || s.title}</span></a></li>`).join('\n');
       return `<li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button>${a}<ul class="toc-sub">\n${items}\n</ul></li>`;
     }).join('\n') +
+    (outro ? `\n<li class="toc-ch"><a href="#${outro.id}" title="${outro.title}"><span class="tn">·</span><span class="tt">${P.outroToc}</span></a></li>` : '') +
     '\n</ul></li>\n';
   page = replaceBetween(page, `<!-- ${P.key}-TOC:BEGIN -->`, `<!-- ${P.key}-TOC:END -->`, toc, ...P.tocAnchor);
 
@@ -147,11 +165,24 @@ for (const P of PARTS) {
   const kmap =
     `<section class="kpart"><a class="khead" href="#${P.id}"><span class="kno">第${P.no}部分</span>${P.short}</a><ul>\n` +
     chapters.map((c) => `<li><a href="#${c.id}"><b>${c.no}</b>${c.title}</a></li>`).join('\n') +
+    (outro ? `\n<li><a href="#${outro.id}"><b>·</b>${outro.title}</a></li>` : '') +
     '\n</ul></section>\n';
   page = replaceBetween(page, `<!-- ${P.key}-KMAP:BEGIN -->`, `<!-- ${P.key}-KMAP:END -->`, kmap, ...P.kmapAnchor);
 
   total += chapters.length;
   report.push(`${P.key}: ${chapters.map((c) => c.no).join(', ')}`);
+}
+
+for (const key of RETIRED) {
+  for (const tag of [key, `${key}-TOC`, `${key}-KMAP`]) {
+    const s = page.indexOf(`<!-- ${tag}:BEGIN -->`);
+    if (s < 0) continue;
+    const endTag = `<!-- ${tag}:END -->`;
+    let e = page.indexOf(endTag, s) + endTag.length;
+    if (page[e] === '\n') e++;
+    if (page[s - 1] === '\n' && page[e - 1] !== '\n') e++;
+    page = page.slice(0, s) + page.slice(e);
+  }
 }
 
 // 4. Header counts.

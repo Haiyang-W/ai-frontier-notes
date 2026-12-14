@@ -1,9 +1,9 @@
-<h2 id="sec-p5-38">第 38 章 横向对比：五家的共识与分歧</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：把 DeepSeek 和这四家放在一起，2024 到 2026 年国内开源大模型在架构、训练和后训练上形成了哪些共识？还有哪些问题各家的答案不同？</p>
+<h2 id="sec-ds-outro">第四部分结语：五家的共识与分歧</h2>
+<blockquote class="lead"><p><strong>结语回答</strong>：把 DeepSeek 和这四家放在一起，2024 到 2026 年国内开源大模型在架构、训练和后训练上形成了哪些共识？还有哪些问题各家的答案不同？</p>
 </blockquote>
-<p>前四章各讲一家。本章换成按问题来读：同一个问题，五家（加上第四部分的 DeepSeek）分别给了什么答案。</p>
+<p>本部分前两章细读了 DeepSeek，后四章各讲一家。结语换成按问题来读：同一个问题，五家分别给了什么答案。</p>
 
-<h3 id="s-p5-38-1">38.1 最新旗舰一览</h3>
+<h3 id="s-ds-outro-1">最新旗舰一览</h3>
 <div class="table-wrap"><table>
 <thead><tr><th>模型</th><th>总参数 / 激活</th><th>注意力</th><th>残差与记忆</th><th>优化器</th><th>上下文</th></tr></thead>
 <tbody>
@@ -16,25 +16,25 @@
 </table></div>
 <p>表中只列官方公开的信息。两年前，同一张表的答案几乎一样：GQA 全注意力、普通残差、AdamW、128K。现在每一列都变了，而且变化的方向高度一致。</p>
 
-<h3 id="s-p5-38-2">38.2 共识：架构</h3>
+<h3 id="s-ds-outro-2">共识：架构</h3>
 <ul>
 <li><strong>更大、更稀疏的 MoE。</strong> 激活比例从 V3 的 37B/671B（约 5.5%）降到 K3 的 104B/2.8T（约 3.7%）、M4 的 66B/2.74T（约 2.4%）、Qwen4 的 3B/35B（约 8.6%，但计入 n-gram 表后更低）。专家数从 256 走向 384、512、896。</li>
 <li><strong>不再让每层都对全部历史做稠密注意力。</strong> 1M 上下文成了标配，五家都改了注意力，路线分成两条（图 78）：稀疏（DeepSeek 的 DSA/CSA、GLM 采用的 DSA、MiniMax 的 MSA、Qwen 的 QSA）和线性混合（Qwen 的 Gated DeltaNet、Kimi 的 KDA）。最新的设计开始组合两者：Qwen4 是“线性 + 稀疏”，DeepSeek-V4 是“压缩 + 稀疏”。</li>
 <li><strong>残差流和记忆成为新的扩展维度。</strong> DeepSeek 的 mHC、Qwen 的门控残差、Kimi 的注意力残差都在改造残差连接；DeepSeek 的 Engram 和 Qwen 的 n-gram 嵌入都在加查表记忆。它们共同的吸引力是：几乎不增加 FLOPs，参数还可以放到加速器之外。</li>
 <li><strong>Muon 取代 AdamW。</strong> Kimi 最早大规模使用，随后 GLM-4.5、DeepSeek-V4、Qwen3.8 都改用 Muon；它带来的稳定性问题各家解法不同：Kimi 用 QK-Clip，DeepSeek 在 query 和 KV 上加 RMSNorm，Qwen 说门控残差加 Muon 本身就足够稳定。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch38-routes --><figcaption>图 78　各家最新旗舰的注意力组合（示意）。左列是负责从全部历史中精确选取信息的层，右列是负责以低成本覆盖全文的层；GLM-5.2 和 MiniMax M4 所有注意力层都是同一种稀疏注意力。</figcaption></figure>
+<figure class="viz"><!-- FIG:labs-routes --><figcaption>图 78　各家最新旗舰的注意力组合（示意）。左列是负责从全部历史中精确选取信息的层，右列是负责以低成本覆盖全文的层；GLM-5.2 和 MiniMax M4 所有注意力层都是同一种稀疏注意力。</figcaption></figure>
 
-<h3 id="s-p5-38-3">38.3 共识：训练与后训练</h3>
+<h3 id="s-ds-outro-3">共识：训练与后训练</h3>
 <ul>
 <li><strong>先训专家，再合并。</strong> GLM-4.5 的专家模型迭代、DeepSeek-V4 的专家 + 在线蒸馏、GLM-5.2 两天合并十多个专家、Kimi K3 的多教师在线蒸馏、MiniMax M4 的 28 个领域专家，都是同一个模式（第 15.5 节）。它把“多种能力在 RL 中互相牵制”转化成“怎样把专家无损合并”。</li>
-<li><strong>小模型用蒸馏，不单独做 RL。</strong> Qwen3 用 1/10 的算力蒸馏出比 RL 更好的小模型（第 34.2 节），与 DeepSeek-R1 的结论一致。</li>
+<li><strong>小模型用蒸馏，不单独做 RL。</strong> Qwen3 用 1/10 的算力蒸馏出比 RL 更好的小模型（第 31.2 节），与 DeepSeek-R1 的结论一致。</li>
 <li><strong>推理强度用档位控制。</strong> Qwen3 尝试把思考与不思考合进一个模型，后来拆开；之后各家普遍改成在推理模型中设 low / high / max 等档位。</li>
-<li><strong>Agent RL 必须异步，环境规模决定上限。</strong> GLM-5 的异步 slime、MiniMax 的 Forge、Kimi K3 的 5100 万个沙箱、DeepSeek 的 DSec（第 33.10 节）。2026 年下半年，GLM-5.3、K3.1、M2.7 这类“底座不变、只改后训练”的版本仍有大幅提升，说明 Agent 能力的增量主要来自环境和后训练。</li>
+<li><strong>Agent RL 必须异步，环境规模决定上限。</strong> GLM-5 的异步 slime、MiniMax 的 Forge、Kimi K3 的 5100 万个沙箱、DeepSeek 的 DSec（第 28.10 节）。2026 年下半年，GLM-5.3、K3.1、M2.7 这类“底座不变、只改后训练”的版本仍有大幅提升，说明 Agent 能力的增量主要来自环境和后训练。</li>
 <li><strong>量化进入训练。</strong> Kimi K2 Thinking 的 INT4、K3 的 MXFP4 都是量化感知训练，部署精度在训练时就确定下来。</li>
 </ul>
 
-<h3 id="s-p5-38-4">38.4 分歧：没有统一答案的问题</h3>
+<h3 id="s-ds-outro-4">分歧：没有统一答案的问题</h3>
 <div class="table-wrap"><table>
 <thead><tr><th>问题</th><th>不同的答案</th></tr></thead>
 <tbody>
@@ -42,11 +42,11 @@
 <tr><td>注意力头多还是少</td><td>Kimi K2 减到 64 个以省推理成本；GLM-4.5 加到 2.5 倍以提升推理</td></tr>
 <tr><td>Agent RL 用什么算法</td><td>多数沿用 GRPO 类的组内比较；GLM-5.2 为长程任务改回带价值模型的 PPO；MiniMax 用 CISPO</td></tr>
 <tr><td>架构自研还是借用</td><td>DeepSeek、Kimi、Qwen、MiniMax 自研注意力；GLM 直到 5.3-Flash 都以采用已验证方案为主</td></tr>
-<tr><td>硬件</td><td>GLM-5 适配 7 个国产平台；MiniMax M4 在华为 950DT 上部署；DeepSeek 的报告围绕 NVIDIA 硬件写协同设计（第 29 章）</td></tr>
+<tr><td>硬件</td><td>GLM-5 适配 7 个国产平台；MiniMax M4 在华为 950DT 上部署；DeepSeek 的报告围绕 NVIDIA 硬件写协同设计（第 27.3 节）</td></tr>
 </tbody>
 </table></div>
 
-<h3 id="s-p5-38-5">38.5 几条可迁移的认知</h3>
+<h3 id="s-ds-outro-5">几条可迁移的认知</h3>
 <ul>
 <li><strong>扩展的瓶颈在移动。</strong> 2024 年是数据量（Qwen2 到 Qwen2.5），2025 年是推理与 RL（Qwen3、K2、M1），2026 年是长上下文的成本与 Agent 环境（所有人）。读一份报告时，先问它在解决哪个瓶颈。</li>
 <li><strong>评测是架构研究的瓶颈。</strong> Qwen 和 Kimi 的对照实验说线性混合更好，MiniMax 的经验说小规模看不出问题。两者不矛盾，说明架构结论高度依赖规模和评测。</li>
@@ -55,7 +55,7 @@
 </ul>
 <blockquote class="key"><p><strong>小结</strong></p>
 <p>五家在两年里走向了相近的架构：超稀疏 MoE、不再处处稠密的注意力、加宽的残差流和查表记忆、Muon，以及 1M 上下文；后训练也收敛到“领域专家 + 在线蒸馏合并 + 大规模异步 Agent RL”。分歧集中在大部分层用线性还是稀疏注意力、RL 算法和硬件路线上。理解这些共识和分歧，比记住任何一个模型的分数更有用。</p></blockquote>
-<p>第五部分到此结束。与第四部分逐篇细读 DeepSeek 不同，这里只抓了各家的脉络；想深入某个机制时，可以回到前三部分的原理章节和第四部分对应的 DeepSeek 论文。</p>
+<p>第四部分到此结束。DeepSeek 的两章逐篇细读，其余四家只抓了脉络；想深入某个机制时，可以回到前三部分的原理章节和第 27、28 章对应的 DeepSeek 报告与论文。</p>
 
 <h4>参考文献</h4>
-<p>本章的数据均来自第 32 章、第 34–37 章引用的技术报告、官方博客和模型卡，不再重复列出。</p>
+<p>结语的数据均来自第 27.6 节和第 29–32 章引用的技术报告、官方博客和模型卡，不再重复列出。</p>

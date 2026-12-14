@@ -1,11 +1,11 @@
-"""Figures for Part 5 (Qwen, Kimi, GLM, MiniMax)."""
+"""Figures for the Kimi, GLM, Qwen and MiniMax chapters of Part 4 (and its intro / outro)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../scripts"))
 from svgfig import Fig
 here = os.path.dirname(__file__)
 out = lambda n: os.path.join(here, n + ".svg")
 
-# ---- Part intro: timeline of four labs (month of first public report / release) ----
+# ---- Part 4 intro: timeline of four labs (month of first public report / release) ----
 lanes = [
     ("Qwen", "s1", [("Qwen2", 2407), ("2.5", 2412), ("Qwen3", 2505), ("3-Next", 2509), ("3.5", 2602), ("3.8", 2608), ("Qwen4", 2612)]),
     ("Kimi", "s2", [("k1.5", 2501), ("Moonlight", 2502), ("K2", 2507), ("Linear", 2510), ("K2 Thinking", 2511), ("K2.5", 2602), ("K3", 2607), ("K3.1", 2610)]),
@@ -32,9 +32,9 @@ for i, (name, c, pts) in enumerate(lanes):
         x = X(ym)
         f.raw(f'<circle cx="{x:.1f}" cy="{y}" r="5" class="{c}f"/>')
         f.text(x, y + (-11 if k % 2 == 0 else 21), lab, "lab2", "middle")
-f.save(out("p5-map"))
+f.save(out("labs-map"))
 
-# ---- ch34: Qwen layer layouts ----
+# ---- Qwen chapter: layer layouts ----
 f = Fig(720, 320, "Qwen 各代的层结构")
 rows = [
     ("Qwen3-235B-A22B", "94 层，全部为全注意力", ["F"] * 8, ""),
@@ -56,9 +56,9 @@ for name, desc, cells, extra in rows:
 f.box(20, 292, 14, 14, "", "s2", rx=3); f.text(40, 304, "全注意力（复杂度 O(n²)）", "lab2")
 f.box(230, 292, 14, 14, "", "s3", rx=3); f.text(250, 304, "线性注意力（固定大小状态）", "lab2")
 f.box(440, 292, 14, 14, "", "s1", rx=3); f.text(460, 304, "稀疏注意力（只读选中的块）", "lab2")
-f.save(out("ch34-layout"))
+f.save(out("qwen-layout"))
 
-# ---- ch35: QK-Clip ----
+# ---- Kimi chapter: QK-Clip ----
 f = Fig(720, 230, "QK-Clip：只缩放 logit 超过阈值的注意力头")
 f.box(20, 70, 150, 60, "每个头的最大 logit", "soft", sub="S = max q·k / √d")
 f.arrow(170, 100, 220, 100)
@@ -68,9 +68,9 @@ f.arrow(340, 110, 400, 160); f.text(352, 150, "否", "lab2")
 f.box(400, 20, 300, 60, "γ = τ / S，W_q 和 W_k 各乘 √γ", "s2", sub="只改这个头的权重，logit 回到 τ")
 f.box(400, 130, 300, 60, "不做任何改动", "soft", sub="大多数头、训练后期的所有头")
 f.text(20, 215, "在优化器更新之后执行，不改梯度和优化器状态。K2 训练 15.5T token 全程没有 loss spike。", "lab2")
-f.save(out("ch35-qkclip"))
+f.save(out("kimi-qkclip"))
 
-# ---- ch36: GLM-5 asynchronous agent RL ----
+# ---- GLM chapter: GLM-5 asynchronous agent RL ----
 f = Fig(720, 250, "GLM-5 的异步 Agent RL")
 f.box(20, 30, 170, 190, "", "soft")
 f.text(105, 52, "环境（1 万+ 个 SWE 仓库等）", "lab2", "middle")
@@ -85,9 +85,9 @@ f.arrow(420, 100, 490, 70); f.arrow(420, 150, 490, 180)
 f.arrow(595, 150, 595, 100, dash=True)
 f.text(605, 130, "异步同步权重", "lab2")
 f.text(20, 242, "生成和训练互不等待：长轨迹不再拖住整个 batch，代价是样本略为 off-policy，需要修正。", "lab2")
-f.save(out("ch36-asyncrl"))
+f.save(out("glm-asyncrl"))
 
-# ---- ch37: MiniMax attention choices ----
+# ---- MiniMax chapter: attention choices ----
 f = Fig(720, 220, "MiniMax 注意力路线的三次转向")
 steps = [
     ("Text-01 / M1", "2025.01–06", "7 层线性 + 1 层 softmax", "s3"),
@@ -103,9 +103,9 @@ for i, (n, d, t, k) in enumerate(steps):
 f.text(20, 160, "线性 → 全：小规模指标看不出多跳推理的差距；低精度状态、前缀缓存、投机解码等基础设施不成熟。", "lab2")
 f.text(20, 182, "全 → 稀疏：1M 上下文下全注意力太贵；稀疏注意力读的仍是原始 KV，检索能力保得住。", "lab2")
 f.text(20, 204, "每次转向都伴随规模扩大：456B → 230B → 428B → 2.74T 总参数。", "lab2")
-f.save(out("ch37-attn"))
+f.save(out("minimax-attn"))
 
-# ---- ch38: attention routes of the latest flagships ----
+# ---- outro: attention routes of the latest flagships ----
 f = Fig(720, 262, "各家最新旗舰的注意力组合")
 cols = [("负责精确选取历史的层", 250), ("负责廉价覆盖全文的层", 520)]
 for t, x in cols:
@@ -123,4 +123,4 @@ for i, (n, a, b, ka, kb) in enumerate(rows):
     f.box(150, y, 200, 32, a, ka, cls="lab2", rx=5)
     f.box(420, y, 200, 32, b, kb, cls="lab2", rx=5)
 f.text(20, 254, "蓝：稀疏或压缩；橙：全注意力；绿：线性。共同点是不再让每层都对全部历史做稠密注意力。", "lab2")
-f.save(out("ch38-routes"))
+f.save(out("labs-routes"))
