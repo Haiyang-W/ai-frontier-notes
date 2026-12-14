@@ -38,8 +38,8 @@
 </ul>
 
 <h3 id="s-ds-32-3">32.3 R1 的多阶段流程：每个阶段的得失</h3>
-<p>R1 的流程如图 37，各阶段的数据和监督信号见第 14.13 节的表。报告的表 3 给出了每个中间检查点的结果，从中可以看出每个阶段的作用：</p>
-<figure class="viz"><!-- FIG:ch32-pipeline --><figcaption>图 37　DeepSeek-R1 的训练流程（据报告图 2 重绘）。三条线都从 V3-Base 出发：R1-Zero 直接做 RL；冷启动 SFT 和推理 RL 得到 Dev2；Dev2 拒绝采样出的推理数据与 V3 的非推理数据一起，从 V3-Base 重新 SFT 得到 Dev3，再经全场景 RL 得到 R1。方框中为 AIME 2024 pass@1（%）。</figcaption></figure>
+<p>R1 的流程如图 38，各阶段的数据和监督信号见第 14.13 节的表。报告的表 3 给出了每个中间检查点的结果，从中可以看出每个阶段的作用：</p>
+<figure class="viz"><!-- FIG:ch32-pipeline --><figcaption>图 38　DeepSeek-R1 的训练流程（据报告图 2 重绘）。三条线都从 V3-Base 出发：R1-Zero 直接做 RL；冷启动 SFT 和推理 RL 得到 Dev2；Dev2 拒绝采样出的推理数据与 V3 的非推理数据一起，从 V3-Base 重新 SFT 得到 Dev3，再经全场景 RL 得到 R1。方框中为 AIME 2024 pass@1（%）。</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>评测</th><th>R1-Zero</th><th>Dev1（冷启动后）</th><th>Dev2（推理 RL 后）</th><th>Dev3（再 SFT 后）</th><th>R1</th></tr></thead>
 <tbody>
