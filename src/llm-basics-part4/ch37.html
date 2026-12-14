@@ -47,10 +47,10 @@
 <p>一个观察（本书的归纳）：V4 的设计重新用上了 NSA 的三个部件，只是组织方式不同。NSA 在同一层里并列压缩、选择、窗口三个分支；V4 把“压缩后全看”和“压缩后再选”分到 HCA 和 CSA 两种层，窗口分支则两种层都有。选择粒度从 NSA 的 64 个 token、DSA 的 1 个 token，变成 V4 的 4 个 token，介于两者之间。打分则始终沿用 DSA 的独立索引器，而不是 NSA 的“复用压缩分支分数”。引入方式也从“在稠密模型上改造”（DSA）回到了“从头稀疏训练”（V4.1），与 NSA 论文“原生可训练”的主张一致。</p>
 
 <h3 id="s-ds-37-3">37.3 mHC：超连接为什么不稳定</h3>
-<p><strong>超连接（HC）。</strong> HC 把残差流从 $C$ 维扩展为 $n\times C$（$n$ 路），每层用三个小映射读写（图 38）：</p>
+<p><strong>超连接（HC）。</strong> HC 把残差流从 $C$ 维扩展为 $n\times C$（$n$ 路），每层用三个小映射读写（图 39）：</p>
 $$\mathbf x_{l+1}=\mathcal H^{\mathrm{res}}_l\mathbf x_l+\mathcal H^{\mathrm{post}\top}_l\,\mathcal F\big(\mathcal H^{\mathrm{pre}}_l\mathbf x_l,\ \mathcal W_l\big)$$
 <p>$\mathcal H^{\mathrm{pre}}\in\mathbb R^{1\times n}$ 把 $n$ 路合成层的输入，$\mathcal H^{\mathrm{post}}$ 把层的输出写回 $n$ 路，$\mathcal H^{\mathrm{res}}\in\mathbb R^{n\times n}$ 在各路之间混合。层内部的计算量不变，所以 HC 提供了一个与 FLOPs 无关的扩展维度：残差流的宽度。三个映射都由输入动态生成，再加上静态偏置。论文的消融显示三者中 $\mathcal H^{\mathrm{res}}$ 的贡献最大。</p>
-<figure class="viz"><!-- FIG:ch37-mhc --><figcaption>图 38　残差连接、超连接与 mHC（示意，$n=4$）。HC 用三个无约束的可学习映射读写 4 路残差流；mHC 把残差映射 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（Sinkhorn-Knopp 投影），把 $\mathcal H^{\mathrm{pre}}$、$\mathcal H^{\mathrm{post}}$ 分别约束为 sigmoid 和 2 倍 sigmoid，保证非负。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch37-mhc --><figcaption>图 39　残差连接、超连接与 mHC（示意，$n=4$）。HC 用三个无约束的可学习映射读写 4 路残差流；mHC 把残差映射 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（Sinkhorn-Knopp 投影），把 $\mathcal H^{\mathrm{pre}}$、$\mathcal H^{\mathrm{post}}$ 分别约束为 sigmoid 和 2 倍 sigmoid，保证非负。</figcaption></figure>
 <p><strong>问题一：数值不稳定。</strong> 普通残差把浅层信号原样传到深层（恒等映射）。HC 跨多层展开后，从第 $l$ 层到第 $L$ 层的信号要乘上 $\prod_{i}\mathcal H^{\mathrm{res}}_{L-i}$，这个乘积不受约束，会逐层放大或衰减。论文用复合映射行和、列和的最大绝对值衡量前向和反向的放大倍数，在 27B 模型上最高接近 3000；训练中 HC 在约 12K 步出现损失突增，与梯度范数的异常同时发生。</p>
 <p><strong>问题二：访存。</strong> FLOPs 不变不等于开销不变。论文统计了每个 token 每层维护残差流的读写量：普通残差读 $2C$、写 $C$；HC 读 $(5n+1)C+n^2+2n$、写 $(3n+1)C+n^2+2n$。$n=4$ 时读写量分别约为普通残差的 10 倍和 13 倍。此外，三个映射的中间激活要保存用于反向传播，显存增加；流水线并行时各阶段之间要传 $n$ 倍的数据。</p>
 

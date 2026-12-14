@@ -26,11 +26,11 @@
 <p><strong>直觉。</strong> MHA 为每个头分别缓存 K 和 V，信息有大量冗余。如果先把 K、V 联合压缩成一个低维向量，只缓存这个向量，用时再还原，缓存就能大幅缩小；只要压缩是可学习的，效果不一定变差。MLA 的原理和公式见第 2.2 节，这里只写 V2 的具体做法和代价。</p>
 <p><strong>做法。</strong> 对第 $t$ 个 token 的输入 $\mathbf h_t$：</p>
 $$\mathbf c^{KV}_t = W^{DKV}\mathbf h_t,\qquad \mathbf k^{C}_t = W^{UK}\mathbf c^{KV}_t,\qquad \mathbf v^{C}_t = W^{UV}\mathbf c^{KV}_t$$
-<p>$\mathbf c^{KV}_t\in\mathbb R^{d_c}$ 是 K、V 共用的压缩向量，$W^{DKV}$ 把它从 $d$ 维压下来，$W^{UK}$、$W^{UV}$ 把它还原成各头的 K、V。推理时只缓存 $\mathbf c^{KV}_t$。由于 $\mathbf q^\top \mathbf k = \mathbf q^\top W^{UK}\mathbf c^{KV}$，$W^{UK}$ 可以并进查询一侧；同理 $W^{UV}$ 可以并进输出投影 $W^O$。这样推理时连 K、V 都不必显式算出（图 29）。为了降低训练时的激活显存，查询也做了低秩压缩（$d_c'=1536$），但这不影响 KV cache。</p>
+<p>$\mathbf c^{KV}_t\in\mathbb R^{d_c}$ 是 K、V 共用的压缩向量，$W^{DKV}$ 把它从 $d$ 维压下来，$W^{UK}$、$W^{UV}$ 把它还原成各头的 K、V。推理时只缓存 $\mathbf c^{KV}_t$。由于 $\mathbf q^\top \mathbf k = \mathbf q^\top W^{UK}\mathbf c^{KV}$，$W^{UK}$ 可以并进查询一侧；同理 $W^{UV}$ 可以并进输出投影 $W^O$。这样推理时连 K、V 都不必显式算出（图 30）。为了降低训练时的激活显存，查询也做了低秩压缩（$d_c'=1536$），但这不影响 KV cache。</p>
 <p><strong>RoPE 为什么要解耦。</strong> RoPE 的旋转矩阵依赖位置。如果直接对 $\mathbf k^C_t$ 加 RoPE，$W^{UK}$ 和查询之间就夹着一个随位置变化的矩阵，矩阵乘法不可交换，$W^{UK}$ 无法再并入查询，推理时只能为所有前缀 token 重新算出 K。V2 的办法是另开一路只负责位置信息：每个头再加一个 $d_h^R$ 维的查询 $\mathbf q^R_{t,i}$，所有头共享一个 $d_h^R$ 维的键 $\mathbf k^R_t$，RoPE 只加在这一路上，然后拼接：</p>
 $$\mathbf q_{t,i} = [\mathbf q^C_{t,i};\ \mathbf q^R_{t,i}],\qquad \mathbf k_{t,i} = [\mathbf k^C_{t,i};\ \mathbf k^R_t]$$
 <p>$\mathbf k^R_t$ 也要缓存，所以每层每个 token 缓存 $d_c + d_h^R$ 个元素。</p>
-<figure class="viz"><!-- FIG:ch29-mla --><figcaption>图 29　DeepSeek-V2 中 MLA 的数据流（维度取自报告第 3.1.2 节）。上路是查询：先压缩到 1536 维，再还原成不带位置的 $\mathbf q^C$ 和带 RoPE 的 $\mathbf q^R$；中路把 K、V 联合压缩成 512 维的 $\mathbf c^{KV}$；下路生成所有头共享的 64 维 RoPE 键 $\mathbf k^R$。橙色框是推理时缓存的全部内容，每层每个 token 共 576 个元素。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch29-mla --><figcaption>图 30　DeepSeek-V2 中 MLA 的数据流（维度取自报告第 3.1.2 节）。上路是查询：先压缩到 1536 维，再还原成不带位置的 $\mathbf q^C$ 和带 RoPE 的 $\mathbf q^R$；中路把 K、V 联合压缩成 512 维的 $\mathbf c^{KV}$；下路生成所有头共享的 64 维 RoPE 键 $\mathbf k^R$。橙色框是推理时缓存的全部内容，每层每个 token 共 576 个元素。</figcaption></figure>
 <p><strong>V2 的配置与算例。</strong> $n_h=128$ 个头，每头 $d_h=128$，$d_c=512=4d_h$，$d_h^R=64=d_h/2$。每层每个 token 的缓存：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>注意力</th><th>每层每 token 缓存的元素数</th><th>V2 配置下的数值</th></tr></thead>
@@ -57,8 +57,8 @@ $$\mathbf q_{t,i} = [\mathbf q^C_{t,i};\ \mathbf q^R_{t,i}],\qquad \mathbf k_{t,
 
 <h3 id="s-ds-29-3">29.3 “KV cache 减少 93.3%”的口径</h3>
 <p>报告摘要中与 DeepSeek 67B 对比的三个数字是：训练成本节省 42.5%、KV cache 减少 93.3%、最大生成吞吐提高到 5.76 倍。其中 KV cache 的数字需要看清口径。</p>
-<p>部署时，V2 的权重转换成 FP8，KV cache 再量化到平均每个元素 6 bit。按这个口径复算（本书估算）：V2 每 token $34560\times6/8\approx25.3$KB；67B 每 token $2\times8\times128\times95=194560$ 个元素，BF16 下约 380KB；$1-25.3/380\approx93.3\%$，正好是报告的数字。如果两边都按 BF16 计算，MLA 本身带来的减少是 $1-34560/194560\approx82\%$（图 30）。也就是说，93.3% 是 MLA 加 KV 量化的合计效果。</p>
-<figure class="viz"><!-- FIG:ch29-kv --><figcaption>图 30　每个 token 的 KV cache（本书按报告的配置估算）。蓝色为 DeepSeek 67B（GQA，95 层，8 个 KV 头，BF16）；橙色为 DeepSeek-V2（MLA，60 层，每层 576 个元素），分别按 BF16 和部署时平均 6 bit 计算。最下面一条与 67B 的比值约为 6.7%，对应报告所说的“减少 93.3%”；只看 MLA 的作用，BF16 下的减少约为 82%。</figcaption></figure>
+<p>部署时，V2 的权重转换成 FP8，KV cache 再量化到平均每个元素 6 bit。按这个口径复算（本书估算）：V2 每 token $34560\times6/8\approx25.3$KB；67B 每 token $2\times8\times128\times95=194560$ 个元素，BF16 下约 380KB；$1-25.3/380\approx93.3\%$，正好是报告的数字。如果两边都按 BF16 计算，MLA 本身带来的减少是 $1-34560/194560\approx82\%$（图 31）。也就是说，93.3% 是 MLA 加 KV 量化的合计效果。</p>
+<figure class="viz"><!-- FIG:ch29-kv --><figcaption>图 31　每个 token 的 KV cache（本书按报告的配置估算）。蓝色为 DeepSeek 67B（GQA，95 层，8 个 KV 头，BF16）；橙色为 DeepSeek-V2（MLA，60 层，每层 576 个元素），分别按 BF16 和部署时平均 6 bit 计算。最下面一条与 67B 的比值约为 6.7%，对应报告所说的“减少 93.3%”；只看 MLA 的作用，BF16 下的减少约为 82%。</figcaption></figure>
 <p><strong>吞吐。</strong> 在一台 8 卡 H800 上，用 67B 线上服务的真实提示词和生成长度分布测试，V2 的生成吞吐超过每秒 5 万 token，是 67B 最大生成吞吐的 5.76 倍；prefill 吞吐超过每秒 10 万 token。这个倍数同时包含了 MLA、FP8 权重、KV 量化和每 token 计算量减少的效果，报告没有拆分各自的贡献。</p>
 
 <h3 id="s-ds-29-4">29.4 DeepSeekMoE 与专家并行的配套机制</h3>

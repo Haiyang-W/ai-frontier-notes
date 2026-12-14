@@ -33,8 +33,8 @@
 
 <h3 id="s-ds-31-3">31.3 跨节点 All-to-All 与节点受限路由</h3>
 <p><strong>问题。</strong> V3 的 256 个路由专家分布在 8 个节点、64 张卡上，每个节点 32 个。如果一个 token 的 8 个目标专家恰好落在 8 个不同节点上，它要经 IB 发送 8 次。IB 带宽只有 NVLink 的约 1/3，是整个链路的瓶颈。</p>
-<p><strong>做法：两跳转发。</strong> 一个 token 经 IB 只发给每个目标节点上与源 GPU 编号相同的那张卡，到达后再经 NVLink 立即转发给持有目标专家的卡（图 32）。这样 IB 流量只取决于目标节点的个数 $M$，而不是专家的个数。V3 再在路由上做约束：每个 token 最多发往 4 个节点（节点受限路由，第 3.2 节），选节点的依据是：每个节点上亲和度最高的 $K_r/M$ 个专家的分数之和（$K_r=8$、$M=4$ 时即每节点前 2 名之和），取和最大的 4 个节点，再在这些节点内选 top-8。</p>
-<figure class="viz"><!-- FIG:ch31-dispatch --><figcaption>图 32　节点受限路由下一个 token 的分发路径（示意）。源节点 A 的 G3 只向目标节点 B、C 的 G3 各发一次（IB），到达后由 NVLink 转发给持有目标专家的卡。DeepSeek 的 DeepEP 实现了这种两跳分发，以及对应的反向汇总。</figcaption></figure>
+<p><strong>做法：两跳转发。</strong> 一个 token 经 IB 只发给每个目标节点上与源 GPU 编号相同的那张卡，到达后再经 NVLink 立即转发给持有目标专家的卡（图 33）。这样 IB 流量只取决于目标节点的个数 $M$，而不是专家的个数。V3 再在路由上做约束：每个 token 最多发往 4 个节点（节点受限路由，第 3.2 节），选节点的依据是：每个节点上亲和度最高的 $K_r/M$ 个专家的分数之和（$K_r=8$、$M=4$ 时即每节点前 2 名之和），取和最大的 4 个节点，再在这些节点内选 top-8。</p>
+<figure class="viz"><!-- FIG:ch31-dispatch --><figcaption>图 33　节点受限路由下一个 token 的分发路径（示意）。源节点 A 的 G3 只向目标节点 B、C 的 G3 各发一次（IB），到达后由 NVLink 转发给持有目标专家的卡。DeepSeek 的 DeepEP 实现了这种两跳分发，以及对应的反向汇总。</figcaption></figure>
 <p><strong>算例。</strong> 报告的推算是：IB 与 NVLink 的带宽比约 1:3.2，所以 IB 每送达一个节点所花的时间里，NVLink 可以在节点内转发约 3.2 份。一个 token 平均可以在每个节点选 3.2 个专家而不增加额外开销；4 个节点合计约 13 个专家。也就是说，V3 实际只激活 8 个路由专家，通信预算却能支撑到 13 个。Insights 论文给出的更细的口径是 NVLink 200 GB/s（实测约 160）、IB 50 GB/s（考虑小消息和延迟，按 40 GB/s 算），两者约为 4:1。</p>
 <p><strong>kernel。</strong> 通信 kernel 与 MoE 门控算法、集群拓扑联合设计。报告用 warp specialization 把 20 个 SM 划为 10 个通信通道：分发时，IB 发送、IB 到 NVLink 的转发、NVLink 接收由不同的 warp 负责，各自的 warp 数随负载动态调整；汇总时方向相反，转发途中顺带做累加。kernel 用了定制的 PTX 指令并自动调节传输块大小，以减少对 L2 cache 和其他 SM 上计算 kernel 的干扰。H800 共有 132 个 SM，通信占用其中 20 个。这些 kernel 后来开源为 DeepEP（第 20.4、24.3 节）。</p>
 
