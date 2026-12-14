@@ -1,87 +1,116 @@
 <h2 id="sec-ds-31">第 31 章 Qwen 技术报告系列解读：从数据规模到架构改造</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：Qwen2 到 Qwen3 主要靠什么变强？Qwen3 为什么把思考和不思考合进一个模型，后来又为什么拆开？从 Qwen3-Next 起，Qwen 为什么转向线性注意力混合架构，到 Qwen4 又加了哪些部件？</p>
+<blockquote class="lead"><p><strong>本章回答</strong>：Qwen2 到 Qwen3 主要靠什么变强？Qwen3 为什么把思考和不思考合进一个模型，后来又为什么拆开？MoE 的 RL 为什么容易崩，GSPO 怎样解决？从 Qwen3-Next 起，Qwen 为什么转向线性注意力混合，门控注意力解决了什么问题？Qwen3.8 的架构论文又给出了哪些反直觉的结论？</p>
 </blockquote>
 <div class="table-wrap"><table>
 <thead><tr><th>版本</th><th>时间</th><th>旗舰规模</th><th>这一代的主题</th></tr></thead>
 <tbody>
 <tr><td>Qwen2</td><td>2024.07</td><td>72B 稠密；57B-A14B MoE</td><td>7T token，GQA，长上下文</td></tr>
-<tr><td>Qwen2.5</td><td>2024.12</td><td>72B 稠密</td><td>18T token，后训练加入 GRPO</td></tr>
-<tr><td>Qwen3</td><td>2025.05</td><td>235B-A22B MoE</td><td>36T token，思考与不思考合一，蒸馏小模型</td></tr>
-<tr><td>Qwen3-Next</td><td>2025.09</td><td>80B-A3B</td><td>线性注意力混合 + 超稀疏 MoE</td></tr>
+<tr><td>Qwen2.5（含 1M 版）</td><td>2024.12–2025.01</td><td>72B 稠密</td><td>18T token，后训练加入 GRPO，渐进式扩到 1M 上下文</td></tr>
+<tr><td>Qwen3</td><td>2025.05</td><td>235B-A22B MoE</td><td>36T token，思考与不思考合一，在线蒸馏小模型；之后提出 GSPO</td></tr>
+<tr><td>Qwen3-Next</td><td>2025.09</td><td>80B-A3B</td><td>线性注意力混合 + 门控注意力 + 超稀疏 MoE</td></tr>
 <tr><td>Qwen3.5</td><td>2026.02</td><td>397B-A17B</td><td>同一架构放大，原生多模态，Agent RL</td></tr>
 <tr><td>Qwen3.8 / Qwen4</td><td>2026.08 / 12</td><td>125B-A6B；35B-A3B（Qwen4 首发）</td><td>稀疏注意力 QSA、n-gram 记忆、门控残差、Muon</td></tr>
 </tbody>
 </table></div>
-<p>Qwen 的特点是“全家桶”：每一代都同时发布从 0.5B 到旗舰的一整套尺寸，覆盖从手机到集群的部署场景。这决定了它的很多选择，例如很早就重视小模型的蒸馏。它的演进可以分成三段：先把稠密模型的数据做大（31.1），再在后训练上统一推理模式（31.2），最后从 Qwen3-Next 起改造架构本身（31.3–31.5）。</p>
+<p>Qwen 的特点是“全家桶”：每一代都同时发布从 0.5B 到旗舰的一整套尺寸，覆盖从手机到集群的部署场景。这决定了它的很多选择，例如很早就重视小模型的蒸馏。它的演进可以分成三段：先把稠密模型的数据做大（第 31.1 节），再在后训练上统一推理模式（第 31.2 节），最后从 Qwen3-Next 起改造架构本身（第 31.3–31.5 节）。</p>
 
 <h3 id="s-ds-31-1">31.1 Qwen2 与 Qwen2.5：架构不动，数据做大</h3>
 <p><strong>问题。</strong> 2024 年的目标是追上 Llama 3。架构上没有太多可做的：Qwen2 用的是当时已成标配的 GQA、SwiGLU、RoPE、RMSNorm（第 4.3 节），变量主要在数据。</p>
-<p><strong>做法。</strong></p>
+<p><strong>Qwen2：数据量与它的天花板。</strong> <a href="https://arxiv.org/abs/2407.10671" target="_blank" rel="noopener">Qwen2</a> 的预训练数据从 Qwen1.5 的 3T 加到 7T，代码、数学和约 30 种语言的比例提高。一个容易被忽视的结果：他们试过 12T 的数据集，对大模型没有明显提升，正式版仍用 7T。MoE 版（57B-A14B）从 7B 稠密模型“升级改造”而来：把 FFN 复制成多份，沿中间维度打乱，再随机重新初始化每个细粒度专家的一半参数，让专家从一开始就不同。</p>
+<p><strong>Qwen2.5：质量把数据量兑现。</strong> <a href="https://arxiv.org/abs/2412.15115" target="_blank" rel="noopener">Qwen2.5</a> 再加到 18T，关键在质量：</p>
 <ul>
-<li><strong>数据量。</strong> <a href="https://arxiv.org/abs/2407.10671" target="_blank" rel="noopener">Qwen2</a> 的预训练数据从 Qwen1.5 的 3T 加到 7T，代码、数学和约 30 种语言的比例提高。<a href="https://arxiv.org/abs/2412.15115" target="_blank" rel="noopener">Qwen2.5</a> 再加到 18T，用 Qwen2-Instruct 做质量过滤，并加入 Qwen2.5-Math、Coder 生成的合成数据。</li>
-<li><strong>长上下文。</strong> 预训练最后阶段从 4K 扩到 32K，RoPE 基数从 1 万调到 100 万，推理时再用 YaRN 和双块注意力（DCA）扩到 128K（第 12.3 节）。这套配方一直沿用到 Qwen3。</li>
-<li><strong>后训练。</strong> Qwen2 用 SFT 加离线、在线 DPO；Qwen2.5 的 SFT 数据超过 100 万条，并在 DPO 之后加入在线 GRPO，奖励来自奖励模型。</li>
+<li>用 Qwen2-Instruct 从多个维度给样本打分过滤；</li>
+<li>调整领域比例：电商、社交媒体、娱乐下采样，科技、科学、学术上采样；</li>
+<li>加入 Qwen2.5-Math、Coder 生成的合成数据；</li>
+<li>在 44M–14B 的模型上拟合 scaling law，用来预测不同规模下的学习率和 batch size。</li>
 </ul>
+<p><strong>后训练。</strong> Qwen2 用 SFT 加离线 DPO，再做“在线 DPO”：奖励模型从每批采样中挑最好和最差的回答组成偏好对。Qwen2.5 的 SFT 数据超过 100 万条；约 15 万对数据做离线 DPO；之后加入在线 GRPO，每题采 8 个回答，奖励来自奖励模型，题目按奖励方差排序，优先训练回答之间差别大的题。</p>
+<p><strong>长上下文。</strong> 预训练最后阶段从 4K 扩到 32K，RoPE 基数从 1 万调到 100 万，推理时再用 YaRN 和双块注意力（DCA）扩到 128K（第 12.3 节）。随后的 <a href="https://arxiv.org/abs/2501.15383" target="_blank" rel="noopener">Qwen2.5-1M</a> 把训练长度分阶段推到 256K（RoPE 基数逐步加到 1000 万），再用 DCA 外推到 1M。逐阶段的结果说明，外推不能代替训练（图 82）：只训到 32K 时，128K 的 RULER 只有 37.6，训到 128K 才到 83.8。它还用稀疏注意力加速 1M 的 prefill，但要先在校准数据上调整稀疏模式，否则 400K 之后的大海捞针准确率掉到约 60%。</p>
+<figure class="viz"><!-- FIG:qwen-1m --><figcaption>图 82　Qwen2.5-14B-1M 逐阶段扩展训练长度时，RULER 128K 的分数。外推（YaRN、DCA）只能补一部分，长上下文能力主要来自真正在长序列上训练。</figcaption></figure>
 <p><strong>证据。</strong> Qwen2.5-72B 基座在 MMLU（86.1 对 85.2）、MATH（62.1 对 53.8）上超过参数多五倍多的 Llama-3-405B 基座。</p>
-<p><strong>认知。</strong> 数据量要配上质量才有用。Qwen2 报告提到一个容易被忽视的结果：用 12T 数据训练，相比 7T 没有明显提升；Qwen2.5 的 18T 加上了模型过滤和合成数据，才把收益兑现出来。Qwen2.5 报告也记录了 RL 的一个问题：奖励模型基准上的分数不能可靠地预测 RL 之后的效果，单独优化某个基准会损害其他能力。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　数据量要配上质量才有用：Qwen2 从 7T 加到 12T 没有收益，Qwen2.5 的 18T 加上了模型过滤、领域重配和合成数据，才把收益兑现出来。Qwen2.5 报告还记录了一个 RL 的问题：奖励模型基准上的分数，不能可靠地预测 RL 之后的效果。奖励模型“考得好”不等于“教得好”。</p></blockquote>
 
 <h3 id="s-ds-31-2">31.2 Qwen3：思考模式的合与分</h3>
 <p><strong>问题。</strong> R1 之后，推理模型和普通对话模型成了两套模型，部署成本翻倍；用户也希望控制“想多久”。另一个问题是小模型：每个尺寸都单独做 RL 太贵。</p>
 <p><strong>做法。</strong> <a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener">Qwen3</a>（2025 年 5 月）在三处同时改动：</p>
 <ul>
-<li><strong>架构与数据。</strong> 旗舰改为 235B-A22B 的 MoE：128 个专家激活 8 个，<strong>去掉了</strong> Qwen2.5-MoE 的共享专家，改用全局 batch 的负载均衡损失（统计负载的范围从单个序列放大到整个 batch，专家更容易按领域分工）。去掉 QKV 偏置、加 QK-Norm 以稳定训练。数据 36T token、119 种语言，是 Qwen2.5 的两倍。</li>
-<li><strong>四阶段后训练。</strong> 长思维链冷启动 → 推理 RL（只用 3995 组题目和验证器，235B 的 AIME'24 在 170 步内从 70.1 升到 85.1）→ 思考模式融合（SFT 中混合两种数据，用 <code>/think</code>、<code>/no_think</code> 切换，不思考时输出空的思考块）→ 通用 RL（20 多类任务）。</li>
-<li><strong>小模型用蒸馏。</strong> 先离线蒸馏大模型两种模式的输出，再在线蒸馏（学生自己采样，按教师的分布打分，第 15.1 节）。Qwen3-8B 上，在线蒸馏只用 RL 约 1/10 的 GPU 时（1800 对 17920），AIME'24 却更高（74.4 对 67.6）。</li>
+<li><strong>架构。</strong> 旗舰改为 235B-A22B 的 MoE：94 层，128 个专家激活 8 个，<strong>去掉了</strong> Qwen2.5-MoE 的共享专家。负载均衡损失改在全局 batch 上统计：只在单个序列内要求均衡，等于强迫每段文本都用遍所有专家；放大到整个 batch，专家才能按领域分工。另外去掉 QKV 偏置、加 QK-Norm 以稳定训练。</li>
+<li><strong>三阶段预训练。</strong> S1 用 30T 以上 token、4K 长度打基础；S2 用约 5T 更高质量的 STEM、代码、推理和合成数据；S3 用数千亿 token 扩到 32K。共 36T token、119 种语言，是 Qwen2.5 的两倍。为了配比，他们给 30T 以上的数据逐条打上教育价值、领域、主题和安全标签，在小代理模型上做实例级的配比实验。</li>
+<li><strong>四阶段后训练。</strong> 长思维链冷启动 → 推理 RL → 思考模式融合 → 通用 RL。推理 RL 只用了 3995 组题目和验证器，235B 的 AIME 2024 在 170 步内从 70.1 升到 85.1。思考模式融合在 SFT 中混合两种数据，用 <code>/think</code>、<code>/no_think</code> 切换，不思考时输出空的思考块。通用 RL 覆盖 20 多类任务，主要提升不思考模式：Arena-Hard 88.5 → 92.8，IFEval 78.4 → 83.2。</li>
+<li><strong>小模型用蒸馏。</strong> 先离线蒸馏大模型两种模式的输出，再在线蒸馏：学生自己采样，按教师的分布打分（第 15.1 节）。在 Qwen3-8B 上，在线蒸馏只用 RL 约 1/10 的 GPU 时（1800 对 17920），AIME 2024 却更高（74.4 对 67.6）。</li>
 </ul>
-<p><strong>一个意外：思考预算。</strong> 融合之后，模型在思考被强行截断时也能给出合理答案。于是可以设定思考预算：思考达到上限就插入一句“停止思考”的指令，让模型直接作答。这个能力没有专门训练，是融合的副产品。</p>
-<p><strong>代价与后续。</strong> 报告承认融合有代价：思考模式融合和通用 RL 之后，数学、代码这类推理任务反而略有下降（Qwen3-32B 思考模式的 AIME'24 从 83.8 降到 81.4）。两个月后的 2507 版改为分别发布 Instruct 与 Thinking 两个模型（<a href="https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507" target="_blank" rel="noopener">模型卡</a>），官方的说法是分开训练质量更好。</p>
-<p><strong>认知。</strong></p>
+<p><strong>一个意外：思考预算。</strong> 融合之后，模型在思考被强行截断时也能给出合理答案。于是可以设定思考预算：思考达到上限就插入一句“停止思考”的指令，让模型直接作答，效果随预算平滑提升。这个能力没有专门训练，是融合的副产品。</p>
+<p><strong>代价与后续。</strong> 报告承认融合有代价：思考模式融合和通用 RL 之后，推理任务反而下降（Qwen3-32B 思考模式的 AIME 2024 从 83.8 降到 81.4，LiveCodeBench 从 68.4 降到 65.7），作者“选择接受这个取舍”。思考模式还让长上下文检索略有下降。两个月后的 2507 版改为分别发布 Instruct 与 Thinking 两个模型（<a href="https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507" target="_blank" rel="noopener">模型卡</a>），官方的说法是分开训练质量更好；Qwen3.5 起不再支持 <code>/think</code> 这类软开关。</p>
+<p><strong>GSPO：MoE 的 RL 为什么不稳。</strong> Qwen3 之后，Qwen 团队发表了 <a href="https://arxiv.org/abs/2507.18071" target="_blank" rel="noopener">GSPO</a>，用于后续模型的 RL。它指出 GRPO 在 MoE 上的两个问题：</p>
+<ul>
+<li><strong>token 级的重要性比值噪声太大。</strong> GRPO 对每个 token 算一个比值 $\pi_\theta/\pi_{\text{old}}$，这是一个单样本估计，长回答中误差层层累积，再经裁剪放大，可能导致不可逆的崩溃。</li>
+<li><strong>专家路由会变。</strong> 在 Qwen3-30B-A3B 上，一次梯度更新后，同一个 rollout 中约 10% 的激活专家就换了。旧策略和新策略用的是不同的子网络，token 级比值就更不可靠。此前的补救是“路由回放”：记录旧策略的路由并在训练时强制使用，代价是显存和通信。</li>
+</ul>
+<p>GSPO 改用序列级的比值 $s_i=\left(\pi_\theta(y_i|x)/\pi_{\text{old}}(y_i|x)\right)^{1/|y_i|}$（按长度归一化的几何平均），对整个回答一起裁剪。这样单个 token 的波动被平均掉，不再需要路由回放；对训练端和推理端的数值误差也更宽容，可以直接用推理引擎算的概率。GSPO 裁掉的 token 比 GRPO 多两个数量级，训练效率反而更高。</p>
+<blockquote class="key insight"><p><strong>认知</strong></p>
 <ul>
 <li><strong>小模型蒸馏比自己做 RL 更划算。</strong> 在线蒸馏用十分之一的算力得到更好的结果，并且提高了 pass@64，而 RL 没有。这与 DeepSeek-R1 的蒸馏结论（第 27.4.6 节）一致。</li>
 <li><strong>一个模型兼顾两种模式会互相牵制。</strong> 之后各家大多用“推理强度档位”（low / high / max）在同一个推理模型里控制思考长度，而不是在思考与不思考之间二选一。</li>
-</ul>
+<li><strong>RL 的不稳定常常来自“估计的粒度”。</strong> 优势是按序列给的，比值却按 token 算，两者粒度不一致；GSPO 把两者对齐到序列级，问题就小了很多。</li>
+</ul></blockquote>
 
 <h3 id="s-ds-31-3">31.3 Qwen3-Next：转向线性注意力混合</h3>
 <p><strong>问题。</strong> Agent 和长文档让上下文长到几十万 token，全注意力的计算随长度平方增长，KV cache 随长度线性增长。DeepSeek 的答案是稀疏注意力（第 27.5.3 节）；Qwen 选了另一条路：线性注意力。</p>
 <p><strong>关键想法。</strong> 线性注意力把历史压进一个固定大小的状态，每步代价与长度无关（第 2.7 节），但纯线性模型的精确检索能力差。折中是混合：大部分层用线性注意力，每隔几层放一层全注意力负责精确检索。</p>
-<figure class="viz"><!-- FIG:qwen-layout --><figcaption>图 76　Qwen 各代的层结构（示意，只画前 8 层）。Qwen3 每层都是全注意力；Qwen3-Next 和 Qwen3.5 每 4 层中 3 层换成 Gated DeltaNet；Qwen3.8 和 Qwen4 再把剩下的全注意力换成 QSA 稀疏注意力，并加入 n-gram 查表嵌入和 4 路门控残差。</figcaption></figure>
-<p><strong>做法。</strong> <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B</a>（2025 年 9 月）每 4 层中 3 层用 Gated DeltaNet（带门控衰减和 delta 更新规则的线性注意力），1 层用加了输出门的全注意力（图 76）。MoE 也变得更稀疏：512 个专家，每 token 激活 10 个路由专家加 1 个共享专家，总参数 80B 只激活 3B。为了稳定训练，用零中心且带权重衰减的 LayerNorm；并加入 MTP。</p>
-<p><strong>证据。</strong> 官方称，基座模型以 Qwen3-32B 约 10% 的训练成本取得更好的效果，32K 以上上下文的推理吞吐约为其 10 倍。注意这里比较的是 80B-A3B 的 MoE 和 32B 的稠密模型，吞吐提升同时来自混合注意力和更少的激活参数。</p>
+<figure class="viz"><!-- FIG:qwen-layout --><figcaption>图 83　Qwen 各代的层结构（示意，只画前 8 层）。Qwen3 每层都是全注意力；Qwen3-Next 和 Qwen3.5 每 4 层中 3 层换成 Gated DeltaNet；Qwen3.8 和 Qwen4 再把剩下的全注意力换成 QSA 稀疏注意力，并加入 n-gram 查表嵌入和 4 路门控残差。</figcaption></figure>
+<p><strong>做法。</strong> <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B</a>（2025 年 9 月）48 层，每 4 层中 3 层用 Gated DeltaNet（带门控衰减和 delta 更新规则的线性注意力），1 层用门控全注意力（图 83）。MoE 变得更稀疏：512 个专家，每 token 激活 10 个路由专家加 1 个共享专家，总参数 80B 只激活 3B。为了稳定训练，用零中心、带权重衰减的归一化，防止归一化层的权重无限增长；并加入 MTP，用于投机解码。</p>
+<p><strong>门控注意力：去掉注意力汇点。</strong> 那 1/4 的全注意力层不是普通注意力。Qwen 团队在此前的论文 <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention for LLMs</a> 中系统比较了在注意力的不同位置加门控，结论是：在注意力输出之后、输出投影之前，每个头各自加一个 sigmoid 门，效果最好。</p>
+<ul>
+<li><strong>效果。</strong> 在 15B-A2B 的 MoE 上训练 400B token，困惑度从 6.026 降到 5.761，MMLU 从 58.79 升到 60.82；加同样多参数的其他方式（多 4 个专家、多几个头）都达不到。</li>
+<li><strong>为什么有效。</strong> 一是 $W_V$ 和 $W_O$ 两个线性映射连乘仍是线性的，中间加门控增加了非线性。二是门控让输出变得稀疏、依赖输入：模型不再需要“注意力汇点”。普通注意力的 softmax 权重之和必须为 1，某个头“不想看任何东西”时，只能把注意力倒在首 token 上。加门控后，它可以直接把输出关掉。首 token 平均得到的注意力从 46.7% 降到 4.8%，异常大的激活值从 1053 降到 94（图 84）。</li>
+<li><strong>稳定性。</strong> 1.7B、48 层的模型在学习率 8e-3 下，基线训练 1T token 会发散，加门控能正常收敛。</li>
+</ul>
+<figure class="viz"><!-- FIG:qwen-sink --><figcaption>图 84　门控注意力的效果。左：首 token 平均得到的注意力从 46.7% 降到 4.8%，注意力汇点基本消失；右：同样深度下，加门控的模型在较大学习率下困惑度明显更低。</figcaption></figure>
+<p><strong>证据。</strong> 官方称，基座模型以 Qwen3-32B 约 10% 的训练成本（15T token）取得更好的效果，32K 以上上下文的推理吞吐约为其 10 倍。注意这里比较的是 80B-A3B 的 MoE 和 32B 的稠密模型，吞吐提升同时来自混合注意力和更少的激活参数。长上下文也有代价：1M 的 RULER 为 80.3，低于全注意力的 Qwen3-235B-A22B-2507 的 84.5。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　注意力汇点不是 Transformer 的必然属性，而是 softmax“权重之和必须为 1”的副作用：头没有“不输出”的选项。给每个头一个门，这个问题和随之而来的异常激活、训练不稳都一起缓解了。一个很小的结构改动，同时改善了效果、稳定性和长上下文。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　门控几乎成了注意力层的标配：Qwen 的门控注意力，Kimi Linear 与 K3 的 sigmoid 输出门（第 29.4、29.6 节），线性注意力本身也大多带门。Qwen 和 Kimi 的报告都发现，输出门用 sigmoid 比 SiLU 或 swish 更好。</p></blockquote>
 
 <h3 id="s-ds-31-4">31.4 Qwen3.5：同一架构放大，原生多模态</h3>
-<p><a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noopener">Qwen3.5-397B-A17B</a>（2026 年 2 月）把 Qwen3-Next 的架构放大到 60 层（15 组“3 层 Gated DeltaNet + 1 层门控注意力”），原生上下文 262K，可扩展到约 1M。这一代的新东西不在语言架构，而在两处：</p>
+<p><a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noopener">Qwen3.5-397B-A17B</a>（2026 年 2 月）把 Qwen3-Next 的架构放大到 60 层（15 组“3 层 Gated DeltaNet + 1 层门控注意力”），隐藏维度 4096，512 个专家激活 10+1 个，原生上下文 262K，可扩展到约 1M。这一代的新东西不在语言架构，而在两处：</p>
 <ul>
-<li><strong>原生多模态。</strong> 预训练一开始就混入图像 token（早期融合），不再另训一个 VL 模型；官方称语言能力与 Qwen3 持平，视觉能力超过单独训练的 Qwen3-VL。语言覆盖扩到 201 种。</li>
-<li><strong>Agent RL。</strong> 官方只给出定性描述：在“百万级 Agent 环境”上用异步 RL 框架训练。效果最明显的是终端类任务：Terminal Bench 2 从 Qwen3-Max-Thinking 的 22.5 升到 52.5；SWE-bench Verified 76.4。</li>
+<li><strong>原生多模态。</strong> 预训练一开始就混入图像 token（早期融合），不再另训一个 VL 模型；官方称语言能力与 Qwen3 持平，视觉能力超过单独训练的 Qwen3-VL。语言覆盖扩到 201 种。这和 Kimi K2.5“视觉早加”的结论一致（第 29.5 节）。</li>
+<li><strong>Agent RL。</strong> 官方只给出定性描述：在“百万级 Agent 环境”上用异步 RL 框架训练。效果最明显的是终端类任务：Terminal Bench 2 为 52.5（同表中 Qwen3-Max-Thinking 为 22.5）；SWE-bench Verified 76.4。</li>
 </ul>
 <p>这一代说明混合架构经得起放大：从 80B 到 397B，Qwen 没有再改注意力的组合方式。之后的 Qwen3.6、3.7 据官方仓库说明也沿用这套设计，但没有公开技术报告。</p>
 
 <h3 id="s-ds-31-5">31.5 Qwen3.8 与 Qwen4：把剩下的全注意力也换掉</h3>
 <p><strong>问题。</strong> 混合架构里那 1/4 的全注意力层，在 1M 上下文下又成了瓶颈；另一方面，DeepSeek 的 mHC、Engram（第 28.3 节）等新部件说明，残差流和查表记忆也是可以扩展的维度。</p>
-<p><strong>做法。</strong> Qwen 发表了一篇架构论文 <a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">On the Design of Qwen3.8-Next Architecture</a>（2026 年 8 月），对每个改动从三方面评估：损失和下游评测、训练与推理成本、对最优超参数和稳定性的影响。结果是四个改动：</p>
+<p><strong>做法。</strong> Qwen 发表了一篇架构论文 <a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">On the Design of Qwen3.8-Next Architecture</a>（2026 年 8 月），对每个改动从三方面评估：损失和下游评测，训练与推理成本，对最优超参数和稳定性的影响。论文的价值很大一部分在消融，下面按部件看。</p>
+<p><strong>线性混合仍然最好。</strong> 在 25B-A3B 的对照实验中（400B token 预训练加 80B token 的 32K 训练），9 项评测平均分：全注意力 49.87，滑动窗口混合 51.15，Gated DeltaNet 混合 53.81，后者 9 项中 8 项胜过全注意力。两个细节：输出门用 sigmoid 比 SiLU 稳定地好；全注意力层去掉 RoPE 的版本，后训练后“无休止生成”明显增多，所以保留 RoPE。这一点与 Kimi Linear 的结论（第 29.4 节）不同，说明 NoPE 是否可行与具体配方有关。</p>
+<p><strong>QSA 稀疏注意力。</strong> 全注意力层换成 Qwen Sparse Attention：</p>
 <ul>
-<li><strong>QSA 稀疏注意力。</strong> 全注意力层换成 Qwen Sparse Attention：一个轻量的 MQA 索引器在按块平均池化后的 key 上打分，每个 query 选出最多 2048 个 token 的块做注意力，思路与 DeepSeek 的 DSA、MiniMax 的 MSA 同类（第 27.5.3 节）。1M 上下文时 kernel 层面 prefill 快 7.6 倍、decode 快 4.9 倍。</li>
-<li><strong>n-gram 嵌入。</strong> 在第 2 层加一个按局部 n-gram 哈希查表的嵌入，与 Engram 同一思路，表可以放在主机内存中异步预取。</li>
-<li><strong>门控残差（Gated Residual）。</strong> 残差流加宽为 4 路，读写时用动态门控，与 mHC 同一方向。</li>
-<li><strong>Muon。</strong> 二维权重矩阵用 Muon，其余用 AdamW（第 10.5 节）。</li>
+<li><strong>索引。</strong> 一个轻量的 MQA 索引器（4 个查询头、1 个共享 key 头），key 先按每 4 个 token 平均池化，索引的代价降为原来的 1/4。每个 query 选出最多 2048 个 token（512 个块）做注意力。思路与 DeepSeek 的 DSA、MiniMax 的 MSA 同类（第 27.5.3、32.4 节）。</li>
+<li><strong>训练。</strong> 先单独训练索引器约 2B token，让它逼近全注意力的分布，再全模型联合训练约 200B token。</li>
+<li><strong>效果比全注意力还好。</strong> 8 项评测平均从 75.9 升到 76.8；长上下文提升更大：RULER 512K–1M 从 90.08 升到 93.00，MRCR 512K 从 30.66 升到 40.53。MTP 的接受长度不变（4.06 对 4.07）。1M 上下文时 kernel 层面 prefill 快 7.6 倍、decode 快 4.9 倍。</li>
+<li><strong>跨层共享索引不划算。</strong> 消融中，跨层共享索引（与 GLM-5.2 的 IndexShare 同类，第 30.3 节）效果低于基线，而用池化降低单层索引成本可以做到不掉点。</li>
 </ul>
-<p><strong>证据。</strong></p>
-<ul>
-<li>在 25B-A3B 的对照实验中，9 项评测平均分：全注意力 49.87，滑动窗口混合 51.15，Gated DeltaNet 混合 53.81。线性混合不只是更省，效果也更好。</li>
-<li>门控残差加 Muon 之后，在 4 倍于最优学习率时旧结构频繁出现 loss spike，新配方保持稳定；正式训练全程没有 spike，也不需要 QK-Clip 这类截断。</li>
-<li>Qwen3.8-Flash-Next（总参数 125B 加 51B n-gram 表，激活 6B）与上一代 397B-A17B 旗舰相比：激活参数 1/3，训练 token 1/3，训练 FLOPs 约 1/9；14 项基座评测中 8 项领先，其余落后不超过 2.6 分。</li>
-<li>论文也如实报告：n-gram 嵌入在<strong>总参数固定</strong>时，相对把参数都给 MoE 没有明显收益；它的价值在于参数可以放到加速器之外。</li>
-</ul>
-<p><strong>Qwen4。</strong> 2026 年 12 月 4 日首发的 <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B</a> 沿用这套设计：40 层，每 4 层 3 层 Gated DeltaNet、1 层 QSA；256 个专家激活 8+1 个；第 2 层 1000 万条目的 n-gram 嵌入（约 20B 参数）；4 路门控残差；原生 1M 上下文。官方称它与旗舰 Qwen4-Max（一个面向长程 Agent 的“超稀疏”模型）共享架构和训练方法，但截至本书写作，Qwen4-Max 的规模和技术报告都没有公开。</p>
+<p><strong>门控残差（Gated Residual，GR）。</strong> 残差流加宽为 4 路，读写时用依赖输入的门控，与 mHC 同一方向。对照见图 85：普通残差 50.91，静态 mHC 52.49，动态 mHC 54.47，GR 54.66。三个发现：读门比写门重要；mHC 中的路间混合矩阵去掉也不影响效果；分析发现 4 路中有 1 路专门负责长程连接（平均跨约 11 层），其余 3 路负责局部。</p>
+<figure class="viz"><!-- FIG:qwen-gr --><figcaption>图 85　Qwen3.8 对残差连接的对照（25B-A3B，560B token，下游平均分）。训练损失只差 0.027，下游平均分差近 4 分。</figcaption></figure>
+<p><strong>n-gram 嵌入。</strong> 在第 2 层加一个按局部 n-gram（二元、三元）哈希查表的嵌入，与 Engram 同一思路。放在第 2 层，是为了让从主机内存预取表项的时间和第 1 层的计算重叠。表越大损失越低，但下游评测很快饱和。论文也如实报告：<strong>总参数固定</strong>时，把参数给 n-gram 表相对给 MoE 专家没有明显收益；它的价值在于这部分参数可以放到加速器之外。</p>
+<p><strong>Muon。</strong> 二维权重矩阵用 Muon，嵌入、输出头、路由器和门控投影仍用 AdamW；拼接在一起的矩阵（如 QKV）先拆开再正交化。稳定性对比很直观：在 4 倍最优学习率下，AdamW 每 1 万步出现 183 次 loss spike，Muon 一次梯度裁剪都没有触发。正式训练全程没有 spike，也不需要 QK-Clip 这类截断。</p>
+<p><strong>超参数也要重新拟合。</strong> 在 156B-A7B 的模型上，按新拟合的 scaling law 选的学习率和 batch（1.76e-3，8.4M）平均分 60.55，沿用 Qwen3.5 的配方（6.8e-4，4.2M）只有 56.41。换了架构和优化器，旧的超参数可能差得很远。</p>
+<p><strong>证据。</strong> Qwen3.8-Flash-Next（总参数 125B 加 51B n-gram 表，激活 6B）与上一代 397B-A17B 旗舰相比：激活参数 1/3，训练 token 1/3，训练 FLOPs 约 1/9；14 项基座评测中 8 项领先，其余落后不超过 2.6 分（Qwen4 的 GitHub 说明把这个比较的基线写成了 Qwen3.7-Plus）。</p>
+<p><strong>论文的总结性教训。</strong> 架构、效率和优化是耦合在一起的系统，不能分开调；预训练指标会误导，例如“稀疏写入”的残差在预训练时看起来没问题，后训练后才变差；评测的吞吐量是架构研究的主要瓶颈。</p>
+<p><strong>Qwen4。</strong> 2026 年 12 月 4 日首发的 <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B</a> 沿用这套设计：40 层，每 4 层 3 层 Gated DeltaNet、1 层 QSA；256 个专家激活 8+1 个；第 2 层 1000 万条目的 n-gram 嵌入（约 20B 参数）；4 路门控残差；1 层 MTP；原生 1M 上下文。推理强度分 xhigh、high、low、off 四档，默认保留之前轮次的思考内容（preserve_thinking）。模型卡还提醒：Agent 任务中调低推理强度，总延迟反而可能更高，因为步骤变多了。官方称它与旗舰 Qwen4-Max（一个面向长程 Agent 的“超稀疏”模型）共享架构和训练方法，但截至本书写作，Qwen4-Max 的规模和技术报告都没有公开。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　Qwen3.8 论文最值得记住的是两句话：<strong>损失会低估结构改动的价值</strong>（mHC 从静态门控改为依赖输入的动态门控，损失只降了 0.002，下游平均分却多了约 2 分），<strong>预训练指标会掩盖后训练才出现的问题</strong>。评一个架构改动，要看下游、要看后训练之后，不能只看损失曲线。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　<strong>小规模、预训练阶段的指标不足以判断架构。</strong> MiniMax 发现线性混合的短板到大规模多跳推理才出现（第 32.2 节），GLM-5 承认 DSA 接入只在小模型上验证（第 30.2 节），Qwen3.8 发现损失和预训练指标都会误导。架构研究的瓶颈，越来越多地落在评测上。</p></blockquote>
 <blockquote class="key"><p><strong>小结</strong></p>
-<p>Qwen 的路线分三段。2024 年架构不动，靠数据从 7T 加到 18T 把稠密模型做大；2025 年上半年靠后训练统一思考模式，并用在线蒸馏低成本地做小模型，后来发现两种模式互相牵制又拆开；从 2025 年下半年起转向架构：先用 3:1 的线性注意力混合解决长上下文，再把剩下的全注意力换成稀疏注意力，并加入查表记忆、宽残差和 Muon。它和 DeepSeek 的路线越走越近，但在“大部分层用什么”上始终选择线性注意力。</p></blockquote>
+<p>Qwen 的路线分三段。2024 年架构不动，靠数据从 7T 加到 18T 把稠密模型做大，并发现数据量要配上质量才有用。2025 年上半年靠后训练统一思考模式，用在线蒸馏低成本地做小模型；后来发现两种模式互相牵制又拆开，并用 GSPO 解决 MoE 的 RL 不稳。从 2025 年下半年起转向架构：先用 3:1 的线性注意力混合加门控注意力解决长上下文，再把剩下的全注意力换成稀疏注意力，并加入查表记忆、宽残差和 Muon。它和 DeepSeek 的路线越走越近，但在“大部分层用什么”上始终选择线性注意力。</p></blockquote>
 <p>Qwen 和 Kimi 最终都选了线性注意力混合。下一章的 MiniMax 恰好相反：它最早押注线性注意力，又是唯一公开退回全注意力的一家。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
 <li>Qwen Team. <a href="https://arxiv.org/abs/2407.10671" target="_blank" rel="noopener">Qwen2 Technical Report</a>. 2024.</li>
 <li>Qwen Team. <a href="https://arxiv.org/abs/2412.15115" target="_blank" rel="noopener">Qwen2.5 Technical Report</a>. 2024.</li>
+<li>Qwen Team. <a href="https://arxiv.org/abs/2501.15383" target="_blank" rel="noopener">Qwen2.5-1M Technical Report</a>. 2025.</li>
 <li>Qwen Team. <a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener">Qwen3 Technical Report</a>. 2025.</li>
+<li>Zheng et al. <a href="https://arxiv.org/abs/2507.18071" target="_blank" rel="noopener">Group Sequence Policy Optimization</a>. 2025.</li>
+<li>Qiu et al. <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free</a>. 2025.</li>
 <li>Qwen Team. <a href="https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507" target="_blank" rel="noopener">Qwen3-235B-A22B-Instruct-2507 模型卡</a>. 2025.</li>
 <li>Qwen Team. <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B 模型卡</a>. 2025.</li>
 <li>Qwen Team. <a href="https://qwen.ai/blog?id=qwen3.5" target="_blank" rel="noopener">Qwen3.5：迈向原生多模态智能体</a>；<a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noopener">模型卡</a>. 2026.</li>

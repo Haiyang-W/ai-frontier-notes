@@ -1,73 +1,105 @@
 <h2 id="sec-ds-32">第 32 章 MiniMax 技术报告系列解读：注意力的三次转向</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：MiniMax 为什么最早押注线性注意力，又为什么在 M2 退回全注意力？M2 系列靠什么在几个月内持续提升 Agent 能力？M3 的块稀疏注意力 MSA 和 DeepSeek 的 DSA 有什么不同？M4 怎样在算力受限的条件下扩展 RL？</p>
+<blockquote class="lead"><p><strong>本章回答</strong>：MiniMax 为什么最早押注线性注意力，lightning attention 怎样让线性注意力在 GPU 上真的变快？M1 的 RL 发现了哪些坑，CISPO 改了什么？M2 为什么退回全注意力？M2 系列靠什么在几个月内持续提升 Agent 能力？M3 的块稀疏注意力 MSA 和 DeepSeek 的 DSA 有什么不同？M4 怎样在算力受限的条件下扩展 RL？</p>
 </blockquote>
 <div class="table-wrap"><table>
 <thead><tr><th>版本</th><th>时间</th><th>规模</th><th>这一代的主题</th></tr></thead>
 <tbody>
-<tr><td>MiniMax-01</td><td>2025.01</td><td>456B-A45.9B</td><td>lightning 线性注意力混合，百万级上下文</td></tr>
-<tr><td>M1</td><td>2025.06</td><td>同上</td><td>线性混合做推理模型，CISPO</td></tr>
+<tr><td>MiniMax-01</td><td>2025.01</td><td>456B-A45.9B</td><td>lightning 线性注意力 7:1 混合，百万级上下文</td></tr>
+<tr><td>M1</td><td>2025.06</td><td>同上</td><td>线性混合做推理模型，CISPO，训推精度对齐</td></tr>
 <tr><td>M2</td><td>2025.10</td><td>230B-A10B</td><td>退回全注意力，交错思考</td></tr>
 <tr><td>M2.1 → M2.7</td><td>2025 年底–2026.03</td><td>同 M2</td><td>Agent RL 框架 Forge，模型参与自我改进</td></tr>
 <tr><td>M3</td><td>2026.06</td><td>428B-A23B</td><td>MSA 块稀疏注意力，1M 上下文，原生多模态</td></tr>
 <tr><td>M4</td><td>2026.12</td><td>2.74T-A66B</td><td>MSA2，RL 算力占比扩大，国产芯片部署</td></tr>
 </tbody>
 </table></div>
-<p>前三章的三家在注意力上都是一路向前。MiniMax 的路线最曲折，也最有信息量：它是最早把线性注意力用到数百 B 规模的一家，又是唯一公开说明“为什么退回全注意力”的一家，之后再转向稀疏注意力（图 77）。</p>
-<figure class="viz"><!-- FIG:minimax-attn --><figcaption>图 77　MiniMax 注意力路线的三次转向。每次转向都写明了理由：线性 → 全，是因为小规模指标掩盖了多跳推理的差距、配套基础设施也不成熟；全 → 稀疏，是因为 1M 上下文下全注意力太贵，而稀疏注意力读的仍是原始 KV。</figcaption></figure>
+<p>前三章的三家在注意力上都是一路向前。MiniMax 的路线最曲折，也最有信息量：它最早把线性注意力用到数百 B 的规模，又是唯一公开说明“为什么退回全注意力”的一家，之后再转向稀疏注意力（图 86）。每次转向都写明了理由，这让它的报告成了理解“注意力该怎么选”的最好材料。</p>
+<figure class="viz"><!-- FIG:minimax-attn --><figcaption>图 86　MiniMax 注意力路线的三次转向。线性 → 全，是因为小规模指标掩盖了多跳推理的差距、配套基础设施也不成熟；全 → 稀疏，是因为 1M 上下文下全注意力太贵，而稀疏注意力读的仍是原始 KV。</figcaption></figure>
 
 <h3 id="s-ds-32-1">32.1 MiniMax-01 与 M1：押注线性注意力</h3>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2501.08313" target="_blank" rel="noopener">MiniMax-01</a>（2025 年 1 月）的 456B 模型每 7 层 lightning attention（一种分块计算的线性注意力）配 1 层 softmax 注意力，训练上下文 1M，推理可外推到 4M。<a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1</a>（2025 年 6 月）在它上面做推理模型，卖点正是线性注意力的长生成优势：生成 10 万 token 时，理论 FLOPs 约为 DeepSeek-R1 的 25%。</p>
-<p><strong>CISPO：别把关键 token 裁掉。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 本来概率低，更新一次后重要性比值就很大，被 PPO/GRPO 的裁剪直接去掉，不再贡献梯度，而它们恰恰是长推理的关键。CISPO 改为裁剪重要性采样权重本身（并停止其梯度），而不是裁掉 token 的更新，所有 token 都保留梯度。在 Qwen2.5-32B 的对照中，CISPO 用一半步数达到 DAPO 的效果（GRPO 的改进见第 14.10 节）。</p>
-<p><strong>精度问题。</strong> M1 还发现训练端和推理端算出的 token 概率相关性只有约 0.9，在小规模稠密模型上没有出现；把输出头（LM head）提高到 FP32 后升到 0.99。RL 全程用 512 张 H800 训练三周，租用成本约 53 万美元。</p>
+<p><strong>问题。</strong> 2024 年底，主流模型的上下文是 128K。MiniMax 想做到百万级，而全注意力的计算随长度平方增长。线性注意力理论上是线性的，但有两个现实问题：在 GPU 上并不快，检索能力也差。</p>
+<p><strong>lightning attention：让线性注意力真的变快。</strong> 线性注意力有两种算法。一种是先算 $QK^\top$（左乘），平方复杂度。另一种是先算 $K^\top V$（右乘），得到一个 $d\times d$ 的状态，线性复杂度。但在因果模型中，右乘要求每个位置只看自己之前的累积状态，也就是一个前缀累加（cumsum），这一步是串行的，在 GPU 上很慢。lightning attention 把序列切成块（图 87）：</p>
+<ul>
+<li><strong>块内</strong>用左乘：块很小，带掩码的普通注意力可以用矩阵乘法并行算；</li>
+<li><strong>块间</strong>用右乘：之前所有块被累积成一个状态 $KV$，当前块直接乘上去，每块结束后更新一次状态。</li>
+</ul>
+<figure class="viz"><!-- FIG:minimax-lightning --><figcaption>图 87　lightning attention 的分块计算。块内用左乘算带掩码的注意力，块间用右乘读取累积状态；串行的前缀累加只在块与块之间发生一次。</figcaption></figure>
+<p>总复杂度为 $O(nd^2+nBd)$（$B$ 为块大小）。报告称它是唯一在各种长度下吞吐都恒定、并且超过 FlashAttention2 的线性注意力，推理 kernel 在 H20 上端到端达到 75% 以上的 MFU。</p>
+<p><strong>为什么混合而不用纯线性。</strong> 纯 lightning 的检索能力有限。MiniMax-01 每 7 层 lightning attention 配 1 层 softmax 注意力，共 80 层。几组对照说明了选择的理由：</p>
+<ul>
+<li><strong>和其他线性注意力比。</strong> 1B 模型上，同样做成混合结构，大海捞针（NIAH）得分：lightning 混合 95.7，HGRN2 混合 91.8，cosFormer2 混合 43.6。</li>
+<li><strong>和滑动窗口比。</strong> 把线性层换成滑动窗口（窗口 256–1024），3B 模型的 NIAH 只有 41–58，lightning 混合为 98.0。滑动窗口看不到窗口外的内容，而线性注意力的状态覆盖全部历史。</li>
+<li><strong>scaling law。</strong> 在 70M 到 7B 的模型上拟合，同样算力下损失：混合 < lightning < softmax。在 28B-A5B、1T token 的 MoE 对照中，混合在 BBH（32.2 对 28.2）、MATH（6.8 对 4.6）上更好，CMMLU 略差。作者自己也说，混合胜过 softmax“有些反直觉”。</li>
+</ul>
+<p>报告也承认，7:1 的比例是在小模型上调出来的，正文没有给出比例的消融。其他选择：32 个专家激活 2 个；RoPE 只加在一半维度上，以便外推；用 PostNorm（DeepNorm）而不是 PreNorm。训练上下文 1M，推理可外推到 4M。为此还专门写了按变长序列切分的 ring attention，以及线性注意力的序列并行 LASP+。</p>
+<p><strong>M1：用线性混合做推理模型。</strong> <a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1</a>（2025 年 6 月）在 01 上继续预训练 7.5T token（70% 为 STEM、代码和推理数据），再做 RL。卖点正是线性注意力的长生成优势：生成 64K token 时，理论 FLOPs 不到 DeepSeek-R1 的一半，10 万 token 时约为 25%。RL 全程用 512 张 H800 训练三周，租用成本约 53 万美元。</p>
+<p><strong>坑一：关键 token 被裁掉。CISPO。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 本来概率低，更新一次后重要性比值就很大，被 PPO/GRPO 的裁剪去掉，不再贡献梯度，而它们恰恰是长推理的转折点。CISPO 改为裁剪重要性采样的权重本身（并停止它的梯度），所有 token 都保留梯度，只是权重有上限（图 88）。在 Qwen2.5-32B 上的对照中，CISPO 用一半步数达到 DAPO 的效果（GRPO 的改进见第 14.10 节）。</p>
+<figure class="viz"><!-- FIG:minimax-cispo --><figcaption>图 88　PPO 式裁剪与 CISPO 的区别。前者让超出范围的 token 失去梯度，后者只限制权重的大小，所有 token 都参与更新。</figcaption></figure>
+<p><strong>坑二：训练端和推理端的概率对不上。</strong> M1 发现训练端和推理端算出的 token 概率，相关性只有约 0.9。逐层排查后定位到输出头（LM head）：这里的激活值特别大，BF16 精度不够。把输出头提到 FP32 后，相关性升到 0.99。这个问题在小规模稠密模型上没有出现。</p>
+<p><strong>坑三：优化器的超参数。</strong> RL 中的梯度范围从 1e-18 到 1e-5，AdamW 的默认 $\epsilon=10^{-8}$ 比大部分梯度还大，更新被“抹平”，训练不收敛。改为 $\beta_2=0.95$、$\epsilon=10^{-15}$ 才正常。</p>
+<p><strong>坑四：重复生成。</strong> 用字符串匹配检测重复不可靠。M1 的规则是：连续 3000 个 token 的概率都超过 0.99，就提前终止。输出长度分阶段从 40K 扩到 80K，每次扩展前都要处理“模式坍缩”带来的不稳定。</p>
+<p><strong>局限。</strong> 报告承认，生成式奖励模型偏好长回答的倾向在 RL 中“经常没能防住”；与 DeepSeek-R1-0528 相比，SWE-bench Verified（56.0 对 57.6）和 SimpleQA（17.9 对 30.1）仍落后。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　线性注意力的速度优势不是理论上算出来的，而是写 kernel 写出来的：块内左乘、块间右乘，才把串行的前缀累加变成矩阵乘法。M1 的四个坑则说明，大规模 RL 中很多问题出在“数值”而不是“算法”：精度、$\epsilon$、裁剪规则。这些在小模型上看不出来。</p></blockquote>
 
 <h3 id="s-ds-32-2">32.2 M2：为什么退回全注意力</h3>
-<p><a href="https://www.minimax.io/news/minimax-m2" target="_blank" rel="noopener">MiniMax-M2</a>（2025 年 10 月）是一个 230B 总参数、只激活 10B 的全注意力模型，主打代码与 Agent。官方专门写了一篇<a href="https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model" target="_blank" rel="noopener">博客</a>解释为什么放弃线性混合，理由有三层：</p>
+<p><a href="https://www.minimax.io/news/minimax-m2" target="_blank" rel="noopener">MiniMax-M2</a>（2025 年 10 月）是一个 230B 总参数、只激活 10B 的全注意力模型，主打代码与 Agent。官方定价约为 Claude Sonnet 4.5 的 8%，速度约为其 2 倍。团队专门写了一篇<a href="https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model" target="_blank" rel="noopener">博客</a>解释为什么放弃线性混合，理由有三层：</p>
 <ul>
-<li><strong>评测看不出问题。</strong> 小规模实验中，混合模型在 MMLU、BBH、MATH、LongBench 上与全注意力持平；放大后才在复杂的多跳推理上出现明显差距。要在难任务上得到统计显著的信号，所需算力增长得非常快，小规模的代理指标靠不住。</li>
-<li><strong>基础设施不成熟。</strong> 很多线性注意力实现受访存限制，理论上的速度优势要几千 token 以上才显现；线性注意力对数值精度更敏感，低精度存状态困难；前缀缓存、投机解码等推理优化也没有成熟的配套。</li>
-<li><strong>改不回来。</strong> 他们还试过从全注意力模型继续训练出滑动窗口混合，效果随上下文变长而下降：检索头、归纳头在预训练早期就已成形，继续训练很难再调整。</li>
+<li><strong>评测看不出问题。</strong> 小规模实验中，混合模型在 MMLU、BBH、MATH、LongBench 上与全注意力持平；放大后才在复杂的多跳推理上出现明显差距。要在难任务上得到统计显著的信号，所需算力增长得非常快。他们为此建了代理指标，但它在大规模上是否与下游相关，仍不知道。</li>
+<li><strong>基础设施不成熟。</strong> 很多线性注意力实现受访存限制，训练中也是如此，理论上的速度优势要几千 token 以上才显现；线性注意力对数值精度更敏感，状态很难用低精度存储；前缀缓存、投机解码等推理优化也没有成熟的配套。</li>
+<li><strong>改不回来。</strong> 他们还试过从全注意力模型继续训练出滑动窗口混合，效果随上下文变长明显下降。原因是检索头、归纳头在预训练早期就已成形，继续训练很难再移动它们。用数据探测找出“必须保留全注意力”的头，理论上可行，但要找全“几乎不可能”。博客还说，问题不在注意力汇点。</li>
 </ul>
-<p>博客的结论是“效果还不够好”，回到线性或混合架构需要更好的数据、评测和基础设施。M2 的另一个特点是交错思考（interleaved thinking）：每次工具调用之间都可以思考，而且之前的思考内容必须原样回传，否则效果下降。</p>
-<p><strong>认知。</strong> 这篇博客和第 29、31 章的结论看似矛盾（Qwen、Kimi 都报告线性混合效果更好），其实指出的是同一件事的两面：线性混合在<strong>从头训练、比例合适、配套齐全</strong>时可以胜出；但小规模评测不足以证明它在大规模、多跳推理上没有短板。对架构改动，评测体系本身就是瓶颈。</p>
+<p>博客的结论是：线性混合“还不够好”，回到线性或混合架构需要更好的数据、评测和基础设施。</p>
+<p><strong>交错思考。</strong> M2 的另一个特点是交错思考（interleaved thinking）：每次工具调用之间都可以思考。MiniMax 在另一篇博客中强调，调用方必须把之前的思考内容原样回传，否则在长程任务中会失去焦点，对工具输出中的干扰也更敏感。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　这篇博客和第 29、31 章的结论看似矛盾（Qwen、Kimi 都报告线性混合效果更好），其实说的是同一件事的两面：线性混合在<strong>从头训练、比例合适、配套齐全</strong>时可以胜出；但小规模评测不足以证明它在大规模、多跳推理上没有短板。选架构不只是选效果，还要看推理生态是否配套：一个更省的架构，如果没有前缀缓存和投机解码，实际服务时可能更贵。</p></blockquote>
 
 <h3 id="s-ds-32-3">32.3 M2.1 到 M2.7：Agent RL 的快速迭代</h3>
-<p>M2 之后的五个月里，MiniMax 在同一个底座上发布了 M2.1、M2.5、M2.7，增量都来自后训练：</p>
+<p>M2 之后的五个月里，MiniMax 在同一个底座上发布了 M2.1、M2.5、M2.7，增量都来自后训练。</p>
+<p><strong>M2.1</strong>（<a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.1" target="_blank" rel="noopener">模型卡</a>）：侧重多语言、多任务的代码能力，SWE-bench Verified 74.0。</p>
+<p><strong>M2.5</strong>（<a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.5" target="_blank" rel="noopener">模型卡</a>，2026 年 2 月）：RL 环境扩到数十万个，配套的是新的 Agent RL 框架 <a href="https://huggingface.co/blog/MiniMax-AI/forge-scalable-agent-rl-framework-and-algorithm" target="_blank" rel="noopener">Forge</a>：</p>
 <ul>
-<li><strong>M2.1</strong>（<a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.1" target="_blank" rel="noopener">模型卡</a>）：侧重多语言、多任务的代码能力，SWE-bench Verified 74.0。</li>
-<li><strong>M2.5</strong>（<a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.5" target="_blank" rel="noopener">模型卡</a>，2026 年 2 月前后）：RL 环境扩到数十万个。新的 Agent RL 框架 Forge 把底层训练推理引擎与 Agent 框架解耦，官方称训练提速约 40 倍；继续用 CISPO，并加入过程奖励。办公类任务（GDPval）开始成为重点。</li>
-<li><strong>M2.7</strong>（<a href="https://www.minimax.io/news/minimax-m27-en" target="_blank" rel="noopener">官方博客</a>，2026 年 3 月 18 日）：官方称这是第一个“深度参与自身进化”的模型：让它自己迭代优化 Agent 框架（scaffold）100 多轮，效果提升约 30%；MLE Bench Lite 奖牌率 66.6%。</li>
+<li><strong>三层解耦。</strong> Agent 一侧（可以是白盒，也可以是只能黑盒调用的现成框架）、中间层（网关和数据池）、训练推理一侧，彼此独立。</li>
+<li><strong>窗口化的 FIFO 调度。</strong> 调度器只从一个滑动窗口内取已完成的轨迹，窗口随最早的任务被消费而前移。本书的理解是：异步 RL 中短轨迹先完成，来一条训一条会让数据偏向简单任务，严格按顺序等又会被长轨迹拖住，窗口是两者的折中。</li>
+<li><strong>前缀树合并。</strong> 同一任务的多条轨迹往往共享很长的前缀（系统提示、前几轮对话）。把它们合成一棵前缀树，共享部分只算一次。官方称训练提速约 40 倍，且在数学上与逐条计算等价。</li>
+<li><strong>算法。</strong> 继续用 CISPO，优势用“剩余回报”减基线；推理、通用问答和 Agent 任务联合训练，不分阶段。奖励除了结果，还有过程奖励（惩罚语言混杂、工具调用错误）和相对完成时间奖励（鼓励并行调用工具）。上下文管理被建模成 Agent 的一个显式动作，在 RL 中一起学习。</li>
 </ul>
-<p><strong>认知。</strong> 与 GLM-5.1 到 5.3 一样（第 30.3 节），这一阶段的提升主要来自 RL 环境的规模和训练框架的效率，而不是底座。M2.7 让模型改进自己的工作流程，是把“模型帮助训练模型”从数据合成扩展到了框架层面。</p>
+<p>效果上，SWE-bench Verified 80.2（Claude Code 框架，4 次平均；模型卡的元数据中写的是 75.8，两处不一致）。同时效率也在提升：每个 SWE 任务平均消耗的 token 从 M2.1 的 372 万降到 352 万，用时从 31.3 分钟降到 22.8 分钟。官方称 MiniMax 内部约 30% 的任务、80% 新提交的代码由 M2.5 完成。</p>
+<p><strong>M2.7</strong>（<a href="https://www.minimax.io/news/minimax-m27-en" target="_blank" rel="noopener">官方博客</a>，2026 年 3 月 18 日）：官方称这是第一个“深度参与自身进化”的模型。它让模型反复执行“分析失败轨迹 → 规划修改 → 改 Agent 框架代码 → 跑评测 → 对比 → 保留或回退”，循环 100 多轮，在内部评测上提升约 30%。模型自己找到的改进包括调整采样温度和重复惩罚、加入循环检测。M2.7 还承担了 RL 团队 30%–50% 的日常工作。在 MLE-Bench Lite（单卡、24 小时做机器学习竞赛）上，平均奖牌率 66.6%。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　与 GLM-5.1 到 5.3 一样（第 30.3 节），这一阶段的提升主要来自 RL 环境的规模和训练框架的效率，而不是底座。Forge 的前缀树合并说明，Agent RL 的效率瓶颈有很多结构性的冗余可挖；M2.7 让模型改进自己的工作流程，把“模型帮助训练模型”从数据合成扩展到了框架层面。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　<strong>上下文管理是 Agent 的一项能力。</strong> DeepSeek-V3.2 测试时丢弃工具历史（第 27.5.8 节），K2 Thinking 隐藏旧的工具输出（第 29.3 节），GLM-5.2 为中途压缩上下文改用 PPO（第 30.3 节），Forge 把上下文管理作为动作放进 RL。长程任务的上下文总会溢出，怎样“忘”成了要学的东西。</p></blockquote>
 
 <h3 id="s-ds-32-4">32.4 M3：块稀疏注意力 MSA</h3>
 <p><strong>问题。</strong> 全注意力在 1M 上下文下的计算和 KV cache 都太贵。要做到 1M，又不想回到线性注意力的老路，选择就落到了稀疏注意力上：它读的仍是原始 KV，检索能力可以保住。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2606.13392" target="_blank" rel="noopener">MiniMax Sparse Attention（MSA）</a>（2026 年 6 月）在每个注意力层加一个索引分支：</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2606.13392" target="_blank" rel="noopener">MiniMax Sparse Attention（MSA）</a>（2026 年 6 月）在每个注意力层加一个索引分支，只比 GQA 多两个投影矩阵：</p>
 <ul>
 <li><strong>索引。</strong> 每个 GQA 组配一个索引 query 头，所有组共享一个索引 key 头。KV 按 128 个 token 分块，块的分数取块内 query·key 的最大值。</li>
-<li><strong>选择。</strong> 每个 GQA 组选 16 个块，外加当前所在的局部块，所以每个 query 最多看 2048 个 token；主分支只在选中的块上做标准 softmax 注意力。</li>
-<li><strong>训练。</strong> 索引分支用 KL 损失向主分支（组内平均）的注意力分布对齐，输入停止梯度，先单独预热索引器。这与 DSA 用 KL 训练闪电索引器（第 27.5.4 节）的思路相同。</li>
-<li><strong>与 DSA、NSA 的区别。</strong> DSA 逐 token 选择，MSA 按块选择、按 GQA 组选择，读取更连续，更接近 NSA（第 28.2 节）。论文的 kernel 以 KV 块为外层循环，在 1M 上下文、H800 上 prefill 快 14.2 倍、decode 快 7.6 倍。</li>
+<li><strong>选择。</strong> 每个 GQA 组选 16 个块，外加当前所在的局部块，每个 query 最多看 2048 个 token；主分支只在选中的块上做标准 softmax 注意力。选 top-k 时不必算 softmax（它不改变排序），直接用原始分数，自写的 top-k kernel 比 PyTorch 快 4–5 倍。</li>
+<li><strong>训练。</strong> 索引分支用 KL 损失向主分支（组内平均）的注意力分布对齐，输入停止梯度，只训练索引投影；开始时先用全注意力预热索引器。这与 DSA 用 KL 训练闪电索引器（第 27.5.4 节）的思路相同。</li>
+<li><strong>kernel。</strong> 以 KV 块为外层循环、把选中同一块的多个 query 拼在一起算，比以 query 为外层循环的算术强度高得多。1M 上下文下，H800 上 prefill 快 14.2 倍、decode 快 7.6 倍。</li>
 </ul>
-<p><strong>证据。</strong> <a href="https://huggingface.co/MiniMaxAI/MiniMax-M3" target="_blank" rel="noopener">M3</a>（2026 年 6 月 1 日）约 428B 总参数、23B 激活，注意力改用 MSA。官方称 1M 上下文时每 token 计算量是 M2 的 1/20，prefill 快 9 倍以上、decode 快 15 倍以上；消融中 MSA 在绝大多数能力上与全注意力持平。M3 从训练第一步就混合多模态数据，支持图像和视频输入，可以操作桌面电脑（OSWorld-Verified 约 70%）。SWE-Bench Pro 59.0。</p>
+<p><strong>与 DSA、NSA 的区别。</strong> DSA 逐 token 选择，MSA 按块、按 GQA 组选择，读取更连续，更接近 NSA（第 28.2 节）。论文只做了定性比较，没有给出与 DSA 的同条件对照。</p>
+<p><strong>证据。</strong> 论文在 109B-A6B 的模型上训练 3T token，1M 上下文时每 token 的注意力计算是 GQA 的 1/28.4，效果持平。结论部分也承认仍有“残余的长上下文检索差距”。<a href="https://huggingface.co/MiniMaxAI/MiniMax-M3" target="_blank" rel="noopener">M3</a>（2026 年 6 月 1 日）约 428B 总参数、23B 激活，注意力改用 MSA。官方称 1M 上下文时每 token 计算量是 M2 的 1/20，prefill 快 9 倍以上、decode 快 15 倍以上。</p>
+<p><strong>多模态与 Agent。</strong> M3 从训练第一步就混合多模态数据。官方的经验是图文交错的数据比合成数据更容易扩展，于是重建了文本预训练管线来产出交错数据。它支持图像和视频输入，可以操作桌面电脑（OSWorld-Verified 约 70%），SWE-Bench Pro 59.0。官方展示的一个案例里，M3 连续 24 小时优化一个 FP8 矩阵乘法 kernel，提交 147 次、调用工具 1959 次，把硬件利用率从 7.6% 提到 71.3%。</p>
+<blockquote class="key consensus"><p><strong>共识</strong>　<strong>稀疏注意力成为长上下文的主流答案。</strong> DeepSeek 的 DSA 与 CSA（第 27.5.3、27.6.2 节）、GLM 采用的 DSA、Qwen 的 QSA（第 31.5 节）、MiniMax 的 MSA，结构几乎相同：一个轻量索引器打分，选出约 2048 个 token，在选中的部分做完整的 softmax 注意力；索引器都用蒸馏的方式向主注意力对齐。差别在粒度（逐 token 还是按块）和是否与线性注意力组合。</p></blockquote>
 
 <h3 id="s-ds-32-5">32.5 M4：算力约束下的扩展</h3>
 <p><a href="https://www.minimax.io/blog/m4" target="_blank" rel="noopener">MiniMax M4</a>（2026 年 12 月，<a href="https://github.com/MiniMax-AI/MiniMax-M4" target="_blank" rel="noopener">技术报告</a>）总参数 2.74T、激活 66B，原生多模态，1M 上下文。官方博客的标题是“算力约束下的智能前沿”，主线是在有限算力下持续扩展 RL。</p>
 <ul>
-<li><strong>MSA2。</strong> 全部 68 个注意力层用第二版稀疏注意力：KV 共享的 MQA、更细粒度的块稀疏、压缩后的多头索引，以及“两层前瞻”的索引预测（官方博客没有展开细节）。每 token 的 KV cache 再降为 1/4，prefill 吞吐 4.48 倍、decode 8 倍。配套的 MFlashKV 把大部分 KV cache 放到 SSD 上，只在 HBM 中保留热块和索引。</li>
-<li><strong>RL 的算力占比。</strong> 官方称 RL 和评测已占研发总算力的 30%–40%；M4 的 RL 用了相当于预训练 20% 的算力，计划提高到 50%。训练方法是在 28 个领域分别训练专家模型，再合并成一个。</li>
-<li><strong>国产芯片部署。</strong> 官方称，在每用户 100 TPS 的输出速度下，M4 部署在华为 950DT 上的吞吐是 Kimi K3.1 部署在 GB300 上的 3 倍；950DT 的 HBM 容量只有 GB300 的一半，算力只有 13%。这个比较中 Kimi 一侧的数字引自第三方，且两边的软件栈不同，只能说明 M4 的推理效率设计有效，不宜理解为芯片性能对比。</li>
-<li><strong>局限。</strong> 官方承认与海外最强模型仍有“明显差距”；截至本书写作，权重尚未开放（官方称将在数周内完成）。</li>
+<li><strong>MSA2。</strong> 全部 68 个注意力层用第二版稀疏注意力：KV 共享的 MQA、更细粒度的块稀疏、压缩后的多头索引，以及“两层前瞻”的索引预测（官方博客没有展开细节）。相比上一版，每 token 的 KV cache 再降为 1/4，prefill 吞吐 4.48 倍、decode 8 倍。配套的 MFlashKV 把大部分 KV cache 放到 SSD 上，只在 HBM 中保留热块和索引；前瞻预测让索引计算和数据加载可以藏在上一层的计算后面。</li>
+<li><strong>RL 的算力占比。</strong> 官方称 RL 和评测已占研发总算力的 30%–40%；M4 的 RL 用了相当于预训练 20% 的算力，计划提高到 50%。训练方法是“先发散再收拢”：在 28 个领域分别训练专家模型，再用多教师在线蒸馏合并成一个。早期版本的 M4 已经承担了约 15% 的研发算力消耗。</li>
+<li><strong>国产芯片部署。</strong> 官方称，在每用户 100 TPS 的输出速度下，M4 部署在华为 950DT 上的吞吐，是 Kimi K3.1 部署在 GB300 上的 3 倍；950DT 的 HBM 容量只有 GB300 的一半，算力只有 13%。这个比较中 Kimi 一侧的数字引自第三方，两边的软件栈也不同，只能说明 M4 的推理效率设计有效，不宜理解为芯片性能对比。</li>
+<li><strong>安全与局限。</strong> 公开版本削弱了网络攻防能力。官方承认与海外最强模型仍有“明显差距”；截至本书写作，权重尚未开放（官方称将很快发布）。</li>
 </ul>
+<blockquote class="key insight"><p><strong>认知</strong>　M4 把一个趋势说得最直白：RL 正在从“预训练之后的一小步”变成和预训练同量级的投入。当 RL 的算力占比升到预训练的 20%–50%，RL 的效率（环境、调度、算法）就和预训练的效率一样关键。M4 的 MSA2 和 MFlashKV 也服务于这一点：Agent RL 的 rollout 本质上是长上下文推理，推理便宜了，RL 才扩得动。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　<strong>主动管控网络攻防能力。</strong> 2026 年下半年，几家同时遇到模型的攻防能力增长过快：GLM-5.3 模型卡说它“提升得比预期快”（第 30.3 节），Kimi K3.1 从训练数据中删去攻防内容（第 29.6 节），MiniMax M4 在公开版本中削弱了这类能力。能力管控开始进入训练流程本身。</p></blockquote>
 <blockquote class="key"><p><strong>小结</strong></p>
-<p>MiniMax 的注意力经历了三次转向：01 和 M1 用 7:1 的线性混合，M2 因为大规模多跳推理的差距和基础设施不成熟退回全注意力，M3、M4 改用块稀疏的 MSA 和 MSA2 做到 1M 上下文。贯穿始终的是 RL：M1 的 CISPO 和精度修正、M2.5 的 Forge、M4 把 RL 算力提到预训练的 20% 并计划到 50%。它留下的最重要的教训是，小规模的代理指标不足以判断一个架构在大规模上的优劣。</p></blockquote>
-<p>四家各自讲完了。本部分最后的结语把它们和 DeepSeek 放在一起比较。</p>
+<p>MiniMax 的注意力经历了三次转向。01 和 M1 用 lightning attention 做 7:1 的线性混合，并靠分块 kernel 让它真正变快；M2 因为大规模多跳推理的差距和推理生态不成熟，退回全注意力；M3、M4 改用块稀疏的 MSA 和 MSA2 做到 1M 上下文。贯穿始终的是 RL：M1 的 CISPO 和一系列数值修正，M2.5 的 Forge，M4 把 RL 算力提到预训练的 20% 并计划到 50%。它留下的最重要的教训是：小规模的代理指标不足以判断一个架构在大规模上的优劣，选架构还要看推理生态。</p></blockquote>
+<p>四家各自讲完了。本部分最后的结语把它们和 DeepSeek 放在一起，按问题比较。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
 <li>MiniMax. <a href="https://arxiv.org/abs/2501.08313" target="_blank" rel="noopener">MiniMax-01: Scaling Foundation Models with Lightning Attention</a>. 2025.</li>
 <li>MiniMax. <a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention</a>. 2025.</li>
-<li>MiniMax. <a href="https://www.minimax.io/news/minimax-m2" target="_blank" rel="noopener">MiniMax M2</a>；<a href="https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model" target="_blank" rel="noopener">Why Did M2 End Up as a Full Attention Model?</a>. 2025.</li>
-<li>MiniMax. <a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.5" target="_blank" rel="noopener">MiniMax-M2.5 模型卡</a>；<a href="https://www.minimax.io/news/minimax-m27-en" target="_blank" rel="noopener">MiniMax M2.7</a>. 2026.</li>
+<li>MiniMax. <a href="https://www.minimax.io/news/minimax-m2" target="_blank" rel="noopener">MiniMax M2</a>；<a href="https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model" target="_blank" rel="noopener">Why Did M2 End Up as a Full Attention Model?</a>；<a href="https://huggingface.co/blog/MiniMax-AI/aligning-to-what" target="_blank" rel="noopener">Aligning to What?</a>. 2025.</li>
+<li>MiniMax. <a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.5" target="_blank" rel="noopener">MiniMax-M2.5 模型卡</a>；<a href="https://huggingface.co/blog/MiniMax-AI/forge-scalable-agent-rl-framework-and-algorithm" target="_blank" rel="noopener">Forge: Scalable Agent RL Framework and Algorithm</a>；<a href="https://www.minimax.io/news/minimax-m27-en" target="_blank" rel="noopener">MiniMax M2.7</a>. 2026.</li>
 <li>Lai et al. <a href="https://arxiv.org/abs/2606.13392" target="_blank" rel="noopener">MiniMax Sparse Attention</a>. 2026.</li>
 <li>MiniMax. <a href="https://www.minimax.io/blog/minimax-m3" target="_blank" rel="noopener">MiniMax M3</a>；<a href="https://huggingface.co/MiniMaxAI/MiniMax-M3" target="_blank" rel="noopener">模型卡</a>. 2026.</li>
 <li>MiniMax. <a href="https://www.minimax.io/blog/m4" target="_blank" rel="noopener">MiniMax M4: The Intelligence Frontier Under Compute Constraints</a>；<a href="https://github.com/MiniMax-AI/MiniMax-M4" target="_blank" rel="noopener">技术报告</a>. 2026.</li>
