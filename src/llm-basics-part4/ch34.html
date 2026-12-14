@@ -31,12 +31,12 @@
 
 <h3 id="s-ds-34-2">34.2 混合注意力：CSA 与 HCA</h3>
 <p><strong>问题。</strong> 第 33.5 节的算例显示，DSA 把主注意力限制在 2048 个 token 之后，长上下文下剩下的大头是索引器：它仍要扫描全部历史 token。KV cache 也没有变小，每个 token 仍要缓存一份 MLA 的压缩向量和一份索引器的 key。要把上下文推到 1M，就得减少需要缓存和扫描的条目本身。</p>
-<p><strong>做法。</strong> V4 沿序列方向压缩 KV，设计了两种注意力层交替堆叠（图 33）：</p>
+<p><strong>做法。</strong> V4 沿序列方向压缩 KV，设计了两种注意力层交替堆叠（图 35）：</p>
 <ul>
 <li><strong>CSA（Compressed Sparse Attention）</strong>：每 $m=4$ 个 token 的 KV 合成一条。每个 token 先算出 KV 向量和一组压缩权重，块内按 softmax 归一化的权重（加上可学习的位置偏置）加权求和；实际实现中相邻块有重叠，每条由 $2m$ 个 token 合成，但序列长度仍压缩为 $1/m$。然后在压缩后的条目上用 DSA：索引器按同样方式压缩自己的 key，为每个压缩条目打分，只选 top-k 条参与注意力。</li>
 <li><strong>HCA（Heavily Compressed Attention）</strong>：每 $m'=128$ 个 token 合成一条，不重叠，不做选择，对全部压缩条目做稠密注意力。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch34-hybrid-attn --><figcaption>图 33　V4 的两种注意力层（示意）。CSA 把 KV 压缩 4 倍，由闪电索引器选出 top-k 条（蓝色）；HCA 把 KV 压缩 128 倍，所有条目都参与。两种层都另外保留最近 128 个未压缩 token 的滑动窗口（绿色），以补上当前块内部和近距离的依赖。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch34-hybrid-attn --><figcaption>图 35　V4 的两种注意力层（示意）。CSA 把 KV 压缩 4 倍，由闪电索引器选出 top-k 条（蓝色）；HCA 把 KV 压缩 128 倍，所有条目都参与。两种层都另外保留最近 128 个未压缩 token 的滑动窗口（绿色），以补上当前块内部和近距离的依赖。</figcaption></figure>
 <p><strong>其他设计。</strong></p>
 <ul>
 <li><strong>共享 KV 的 MQA。</strong> 每个压缩条目只有一个头，维度 $c=512$，同时充当 key 和 value，所有 query 头共享。query 由一个低秩压缩向量 $\mathbf c^Q_t$ 上投影得到，索引器的 query 也共用这个 $\mathbf c^Q_t$。</li>

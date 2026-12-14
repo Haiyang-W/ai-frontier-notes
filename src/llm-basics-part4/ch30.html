@@ -55,8 +55,8 @@ $$g'_{i,t} = \begin{cases} s_{i,t}, & s_{i,t}+b_i \in \mathrm{Topk}(\{s_{j,t}+b_
 <blockquote class="key"><p>无辅助损失均衡的收益，主要来自把均衡的统计范围从“每条序列”放宽到“整个 batch”，让专家可以按领域分工；用偏置代替损失，则避免了均衡项的梯度干扰主损失。代价是均衡只在大 batch 上成立，推理时需要冗余专家来兜底。</p></blockquote>
 
 <h3 id="s-ds-30-3">30.3 多 token 预测（MTP）</h3>
-<p><strong>动机。</strong> 每个位置只预测下一个 token，训练信号比较稀疏。让每个位置再多预测几个 token，可以让训练信号更密集，也可能促使模型提前规划表示。Gloeckle et al. (2024) 用多个并行的输出头同时预测后续 $D$ 个 token；V3 改为<strong>串联</strong>的模块，每一级都保持完整的因果链（图 29）。</p>
-<figure class="viz"><!-- FIG:ch30-mtp --><figcaption>图 29　DeepSeek-V3 的 MTP（深度 $D=1$）。主模型在位置 $i$ 输出 $\mathbf h^0_i$，用输出头预测 $t_{i+1}$。MTP 模块把 $\mathbf h^0_i$ 和 $t_{i+1}$ 的嵌入各自做 RMSNorm、拼接，经矩阵 $M_1$ 投影回 $d$ 维，再经过 1 层 Transformer 和输出头预测 $t_{i+2}$。嵌入层和输出头与主模型共享（虚线）。推理时可以直接丢掉 MTP 模块，也可以把它当作投机解码的草稿。</figcaption></figure>
+<p><strong>动机。</strong> 每个位置只预测下一个 token，训练信号比较稀疏。让每个位置再多预测几个 token，可以让训练信号更密集，也可能促使模型提前规划表示。Gloeckle et al. (2024) 用多个并行的输出头同时预测后续 $D$ 个 token；V3 改为<strong>串联</strong>的模块，每一级都保持完整的因果链（图 31）。</p>
+<figure class="viz"><!-- FIG:ch30-mtp --><figcaption>图 31　DeepSeek-V3 的 MTP（深度 $D=1$）。主模型在位置 $i$ 输出 $\mathbf h^0_i$，用输出头预测 $t_{i+1}$。MTP 模块把 $\mathbf h^0_i$ 和 $t_{i+1}$ 的嵌入各自做 RMSNorm、拼接，经矩阵 $M_1$ 投影回 $d$ 维，再经过 1 层 Transformer 和输出头预测 $t_{i+2}$。嵌入层和输出头与主模型共享（虚线）。推理时可以直接丢掉 MTP 模块，也可以把它当作投机解码的草稿。</figcaption></figure>
 <p><strong>做法。</strong> 第 $k$ 级 MTP 模块对位置 $i$ 计算</p>
 $$\mathbf h'^{\,k}_i = M_k\big[\mathrm{RMSNorm}(\mathbf h^{k-1}_i);\ \mathrm{RMSNorm}(\mathrm{Emb}(t_{i+k}))\big],\qquad \mathbf h^k_{1:T-k} = \mathrm{TRM}_k(\mathbf h'^{\,k}_{1:T-k})$$
 <p>然后用共享的输出头预测 $t_{i+k+1}$。每一级的交叉熵 $\mathcal L^k_{\text{MTP}}$ 取平均后乘权重 $\lambda$ 加到主损失：$\mathcal L_{\text{MTP}} = \frac{\lambda}{D}\sum_{k=1}^D \mathcal L^k_{\text{MTP}}$。V3 取 $D=1$，$\lambda$ 在前 10T token 为 0.3，之后为 0.1。</p>
