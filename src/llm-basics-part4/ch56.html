@@ -15,8 +15,8 @@
 <p>理解要的是抽象语义：“这是一只坐在沙发上的猫”。生成要的是具体细节：每个位置的颜色和纹理，才能把图画出来。一个编码器很难同时满足：用 VQ tokenizer（为重建图像训练）做理解，语义不足；用语义编码器做生成，细节不足。</p>
 
 <h3 id="s-ds-56-2">56.2 做法：解耦视觉编码</h3>
-<figure class="viz"><!-- FIG:ch56-janus --><figcaption>图 65　Janus 的结构（示意）。理解时，图像经 SigLIP 编码；生成时，图像被 VQ tokenizer 切成离散 token，模型逐个预测。两条路径各有自己的适配器，共享中间的自回归 Transformer。</figcaption></figure>
-<p>Janus 给两种任务各配一个编码器（图 65）：理解用 SigLIP-L，特征经适配器送入 Transformer；生成用 VQ tokenizer 把图像变成离散 token，Transformer 像预测下一个词一样预测下一个图像 token，用单独的输出头。中间的 Transformer 共享，损失就是普通的交叉熵，不需要特殊的注意力掩码。生成时用无分类器引导（CFG），训练时 10% 的文本条件被替换成空。</p>
+<figure class="viz"><!-- FIG:ch56-janus --><figcaption>图 66　Janus 的结构（示意）。理解时，图像经 SigLIP 编码；生成时，图像被 VQ tokenizer 切成离散 token，模型逐个预测。两条路径各有自己的适配器，共享中间的自回归 Transformer。</figcaption></figure>
+<p>Janus 给两种任务各配一个编码器（图 66）：理解用 SigLIP-L，特征经适配器送入 Transformer；生成用 VQ tokenizer 把图像变成离散 token，Transformer 像预测下一个词一样预测下一个图像 token，用单独的输出头。中间的 Transformer 共享，损失就是普通的交叉熵，不需要特殊的注意力掩码。生成时用无分类器引导（CFG），训练时 10% 的文本条件被替换成空。</p>
 <p>训练三阶段：先只训练适配器和图像输出头；再统一预训练，数据中理解、纯文本、生成按 2:3:5 混合（前期大量用 ImageNet 学画类别图）；最后指令微调。整个训练约 7 天，用 16 个节点、每节点 8 张 A100。</p>
 
 <h3 id="s-ds-56-3">56.3 结果与消融</h3>

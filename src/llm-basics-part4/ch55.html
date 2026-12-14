@@ -14,13 +14,13 @@
 
 <h3 id="s-ds-55-1">55.1 问题：看清细节与看懂语义</h3>
 <p>当时的开源视觉语言模型大多用一个 CLIP 类编码器，输入 336 或 384 分辨率。这对自然照片够用，但真实场景里大量是网页截图、PDF、图表，文字很小，缩到 384 就看不清了。直接提高 CLIP 的分辨率，token 数和计算量平方增长。</p>
-<p>DeepSeek-VL 用两个编码器分工（图 64）：</p>
+<p>DeepSeek-VL 用两个编码器分工（图 65）：</p>
 <ul>
 <li><strong>SigLIP-L，384×384</strong>：和文本对齐训练过，负责“图里是什么”的语义；输出 576 个 token。</li>
 <li><strong>SAM-B，1024×1024</strong>：分割模型的编码器，对边缘、文字等细节敏感。它的 64×64 特征图先插值到 96×96，再经两层步长为 2 的卷积缩成 24×24，也是 576 个。</li>
 </ul>
 <p>两路特征按位置拼接，得到 576 个 2048 维的 token，经一个两层 MLP 映射到语言模型的输入空间。一张 1024 分辨率的图只占 576 个 token。</p>
-<figure class="viz"><!-- FIG:ch55-hybrid --><figcaption>图 64　DeepSeek-VL 的混合视觉编码器（示意）。低分辨率的 SigLIP 提供语义，高分辨率的 SAM-B 提供细节，两路各 576 个特征按位置拼接，经适配器送入语言模型。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch55-hybrid --><figcaption>图 65　DeepSeek-VL 的混合视觉编码器（示意）。低分辨率的 SigLIP 提供语义，高分辨率的 SAM-B 提供细节，两路各 576 个特征按位置拼接，经适配器送入语言模型。</figcaption></figure>
 
 <h3 id="s-ds-55-2">55.2 训练：先对齐，再联合预训练，最后指令微调</h3>
 <ol>

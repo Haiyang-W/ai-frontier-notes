@@ -15,8 +15,8 @@
 <p>论文先在 1B 模型上把辅助损失系数 $\alpha$ 取 $10^{-2}$、$10^{-3}$、$10^{-4}$、0：系数小则均衡差，甚至路由坍缩；系数大则均衡好、困惑度变差，找不到两全的点。</p>
 
 <h3 id="s-ds-36-2">36.2 做法：只影响选择的偏置</h3>
-<p>每个专家一个偏置 $b_i$，只在选 top-K 时加到路由分数上，计算门控权重时不用（图 45，公式见第 3.2 节）。每个训练步之后，统计该 batch 上每个专家分到的 token 数 $c_i$ 和平均值 $\bar c$，记 $e_i=\bar c-c_i$，按 $b_i\leftarrow b_i+u\cdot\mathrm{sign}(e_i)$ 更新，$u=0.001$。论文强调偏置必须根据历史负载更新：如果用当前序列的负载来调整当前序列的路由，路由结果就会携带后文的信息，破坏因果性。</p>
-<figure class="viz"><!-- FIG:ch36-bias --><figcaption>图 45　无辅助损失均衡的一个训练步（示意）。偏置 $b_i$ 只加在“选哪几个专家”这一步；门控权重仍用原始分数 $s_i$，所以偏置不进入前向输出，也不产生梯度。步末按本 batch 的负载更新偏置：过载的专家减小，欠载的增大。</figcaption></figure>
+<p>每个专家一个偏置 $b_i$，只在选 top-K 时加到路由分数上，计算门控权重时不用（图 46，公式见第 3.2 节）。每个训练步之后，统计该 batch 上每个专家分到的 token 数 $c_i$ 和平均值 $\bar c$，记 $e_i=\bar c-c_i$，按 $b_i\leftarrow b_i+u\cdot\mathrm{sign}(e_i)$ 更新，$u=0.001$。论文强调偏置必须根据历史负载更新：如果用当前序列的负载来调整当前序列的路由，路由结果就会携带后文的信息，破坏因果性。</p>
+<figure class="viz"><!-- FIG:ch36-bias --><figcaption>图 46　无辅助损失均衡的一个训练步（示意）。偏置 $b_i$ 只加在“选哪几个专家”这一步；门控权重仍用原始分数 $s_i$，所以偏置不进入前向输出，也不产生梯度。步末按本 batch 的负载更新偏置：过载的专家减小，欠载的增大。</figcaption></figure>
 
 <h3 id="s-ds-36-3">36.3 结果</h3>
 <p>主干用 DeepSeekMoE 结构（2 共享 + 64 路由，激活 6），门控改用 sigmoid，因为 sigmoid 基线比 softmax 好。两个规模：1B 训练 100B token，3B 训练 200B token；只在 1B 上调更新速度，3B 直接沿用。对照的辅助损失系数取 $\alpha=0.001$。均衡用最大违反度衡量：$\mathrm{MaxVio}=(\max_i \mathrm{Load}_i-\overline{\mathrm{Load}})/\overline{\mathrm{Load}}$，在整个验证集上统计的记为 MaxVio<sub>global</sub>。</p>

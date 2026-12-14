@@ -12,7 +12,7 @@
 </table></div>
 <p>上一章的 Math-Shepherd 解决了 PRM 的标注，但 PPO 本身还需要一个和策略一样大的价值模型。DeepSeekMath 一方面用数据把 7B 模型的数学能力推到当时开源的最高水平，另一方面提出 GRPO 去掉价值模型。GRPO 后来成了 DeepSeek 所有 RL 的基础（第 29.7、31.2 节）。</p>
 <h3 id="s-ds-42-1">42.1 数据管线：从网页里挖数学</h3>
-<p>（继续预训练的一般做法见第 12.5 节）。从 OpenWebMath 中取 50 万条作正例、Common Crawl 中取 50 万个网页作负例，训练一个 fastText 分类器，在去重后的 400 亿个网页中召回数学网页，按分数保留排名靠前的部分。第一轮的正例不够多样，很多数学网页没被召回。于是按域名统计：某个域名下超过 10% 的网页已被召回，就认为它与数学有关（如 mathoverflow.net），再由人工标注其中哪些 URL 路径是数学内容，把这些路径下未被召回的网页补进正例，重新训练分类器。流程见图 51。迭代四轮后得到 3550 万个网页、120B token；第四轮召回的数据约 98% 在第三轮已经有了，于是停止。最后按 10-gram 精确匹配去掉与评测集重合的内容。</p>
+<p>（继续预训练的一般做法见第 12.5 节）。从 OpenWebMath 中取 50 万条作正例、Common Crawl 中取 50 万个网页作负例，训练一个 fastText 分类器，在去重后的 400 亿个网页中召回数学网页，按分数保留排名靠前的部分。第一轮的正例不够多样，很多数学网页没被召回。于是按域名统计：某个域名下超过 10% 的网页已被召回，就认为它与数学有关（如 mathoverflow.net），再由人工标注其中哪些 URL 路径是数学内容，把这些路径下未被召回的网页补进正例，重新训练分类器。流程见图 52。迭代四轮后得到 3550 万个网页、120B token；第四轮召回的数据约 98% 在第三轮已经有了，于是停止。最后按 10-gram 精确匹配去掉与评测集重合的内容。</p>
 <p><strong>语料质量。</strong> 用同一个 1.3B 模型在各语料上各训练 150B token 比较：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>语料</th><th>规模</th><th>GSM8K</th><th>MATH</th><th>CMATH</th></tr></thead>
@@ -25,7 +25,7 @@
 </tbody>
 </table></div>
 <p>已有的数学语料几乎只有英文，中文数学（CMATH）提升有限甚至下降；DeepSeekMath Corpus 包含中文等多种语言，中英文都有提升。它也足够大：其他语料在 150B token 内已重复多轮、很快饱和，它的学习曲线更陡、持续更久。</p>
-<figure class="viz"><!-- FIG:ch42-pipeline --><figcaption>图 51　DeepSeekMath Corpus 的迭代挖掘流程（示意）。fastText 分类器从 Common Crawl 召回数学网页；按域名统计找出数学相关的站点，人工标注其中的数学 URL 路径，把漏掉的网页补进正例，再训练分类器。迭代四轮，第四轮召回的数据约 98% 在第三轮已经有了。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch42-pipeline --><figcaption>图 52　DeepSeekMath Corpus 的迭代挖掘流程（示意）。fastText 分类器从 Common Crawl 召回数学网页；按域名统计找出数学相关的站点，人工标注其中的数学 URL 路径，把漏掉的网页补进正例，再训练分类器。迭代四轮，第四轮召回的数据约 98% 在第三轮已经有了。</figcaption></figure>
 
 <h3 id="s-ds-42-2">42.2 DeepSeekMath-Base 与两个预训练结论</h3>
 <p><strong>DeepSeekMath-Base 7B。</strong> 从 DeepSeek-Coder-Base-v1.5 7B 出发继续训练 500B token：56% 来自 DeepSeekMath Corpus，4% 为 AlgebraicStack（数学代码），10% 为 arXiv，20% 为 GitHub 代码，10% 为中英文自然语言。MATH 达到 36.2%（4-shot 思维链），超过大 77 倍的 Minerva 540B 的 33.6%；GSM8K 为 64.2%。数学训练还提升了通用推理：相比起点，MMLU 从 49.1 升到 54.9，BBH 从 55.2 升到 59.5。</p>

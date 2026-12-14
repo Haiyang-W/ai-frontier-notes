@@ -12,10 +12,10 @@
 </table></div>
 <p>上一章的 NSA 改注意力，本章改残差连接。残差流的宽度是一个与 FLOPs 无关的扩展维度，超连接（Zhu et al., 2025）已经证明加宽它有效，但在 DeepSeek 想要的规模上训练不稳定。mHC 解决的就是这个问题，V4 报告直接采用了它。</p>
 <h3 id="s-ds-39-1">39.1 超连接：加宽残差流</h3>
-<p>HC 把残差流从 $C$ 维扩展为 $n\times C$（$n$ 路），每层用三个小映射读写（图 48）：</p>
+<p>HC 把残差流从 $C$ 维扩展为 $n\times C$（$n$ 路），每层用三个小映射读写（图 49）：</p>
 $$\mathbf x_{l+1}=\mathcal H^{\mathrm{res}}_l\mathbf x_l+\mathcal H^{\mathrm{post}\top}_l\,\mathcal F\big(\mathcal H^{\mathrm{pre}}_l\mathbf x_l,\ \mathcal W_l\big)$$
 <p>$\mathcal H^{\mathrm{pre}}\in\mathbb R^{1\times n}$ 把 $n$ 路合成层的输入，$\mathcal H^{\mathrm{post}}$ 把层的输出写回 $n$ 路，$\mathcal H^{\mathrm{res}}\in\mathbb R^{n\times n}$ 在各路之间混合。层内部的计算量不变，所以 HC 提供了一个与 FLOPs 无关的扩展维度：残差流的宽度。三个映射都由输入动态生成，再加上静态偏置。论文的消融显示三者中 $\mathcal H^{\mathrm{res}}$ 的贡献最大。</p>
-<figure class="viz"><!-- FIG:ch39-mhc --><figcaption>图 48　残差连接、超连接与 mHC（示意，$n=4$）。HC 用三个无约束的可学习映射读写 4 路残差流；mHC 把残差映射 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（Sinkhorn-Knopp 投影），把 $\mathcal H^{\mathrm{pre}}$、$\mathcal H^{\mathrm{post}}$ 分别约束为 sigmoid 和 2 倍 sigmoid，保证非负。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch39-mhc --><figcaption>图 49　残差连接、超连接与 mHC（示意，$n=4$）。HC 用三个无约束的可学习映射读写 4 路残差流；mHC 把残差映射 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（Sinkhorn-Knopp 投影），把 $\mathcal H^{\mathrm{pre}}$、$\mathcal H^{\mathrm{post}}$ 分别约束为 sigmoid 和 2 倍 sigmoid，保证非负。</figcaption></figure>
 
 <h3 id="s-ds-39-2">39.2 HC 的两个问题</h3>
 <p><strong>问题一：数值不稳定。</strong> 普通残差把浅层信号原样传到深层（恒等映射）。HC 跨多层展开后，从第 $l$ 层到第 $L$ 层的信号要乘上 $\prod_{i}\mathcal H^{\mathrm{res}}_{L-i}$，这个乘积不受约束，会逐层放大或衰减。论文用复合映射行和、列和的最大绝对值衡量前向和反向的放大倍数，在 27B 模型上最高接近 3000；训练中 HC 在约 12K 步出现损失突增，与梯度范数的异常同时发生。</p>

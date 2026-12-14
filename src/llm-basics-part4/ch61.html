@@ -12,8 +12,8 @@
 <p>上一章的 DeepEncoder 把图块按固定的光栅顺序交给解码器。可是多栏排版、表格、图文混排的文档，正确的阅读顺序往往不是从左到右、从上到下。顺序错了，解码器就要自己在 token 之间来回找，容易漏读或重复。</p>
 
 <h3 id="s-ds-61-1">61.1 视觉因果流</h3>
-<figure class="viz"><!-- FIG:ch61-mask --><figcaption>图 71　DeepEncoder V2 的注意力掩码（示意，4 个视觉 token + 4 个查询）。视觉 token 之间互相可见（双向）；查询能看到全部视觉 token 和排在自己前面的查询（因果）。查询的输出按顺序送给解码器，相当于编码器先“按语义顺序读一遍”。</figcaption></figure>
-<p>OCR 2 保留了 SAM-base 和卷积压缩，把后面的 CLIP 换成一个语言模型结构的编码器（Qwen2-0.5B）。输入序列分两段（图 71）：</p>
+<figure class="viz"><!-- FIG:ch61-mask --><figcaption>图 72　DeepEncoder V2 的注意力掩码（示意，4 个视觉 token + 4 个查询）。视觉 token 之间互相可见（双向）；查询能看到全部视觉 token 和排在自己前面的查询（因果）。查询的输出按顺序送给解码器，相当于编码器先“按语义顺序读一遍”。</figcaption></figure>
+<p>OCR 2 保留了 SAM-base 和卷积压缩，把后面的 CLIP 换成一个语言模型结构的编码器（Qwen2-0.5B）。输入序列分两段（图 72）：</p>
 <ul>
 <li><strong>视觉 token</strong>：彼此双向注意力，和普通视觉编码器一样整合全图信息。</li>
 <li><strong>因果流查询</strong>：数量与视觉 token 相同的可学习向量，接在后面；每个查询能看到所有视觉 token，以及排在它前面的查询。</li>

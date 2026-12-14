@@ -12,13 +12,13 @@
 <p>前面的多模态模型都把图像当作要理解的对象。DeepSeek-OCR 把问题反过来：长上下文的代价随 token 数增长（V3.2 和 V4 为此改了注意力，第 32、33 章），而一张图能装下很多字。如果 100 个视觉 token 就能还原 1000 个文字 token，图像就是一种 10 倍的文本压缩。OCR 是检验这一点最直接的任务：看图，把字原样输出。</p>
 
 <h3 id="s-ds-60-1">60.1 DeepEncoder：高分辨率、少 token</h3>
-<figure class="viz"><!-- FIG:ch60-encoder --><figcaption>图 69　DeepEncoder（示意）。1024×1024 的图像先由窗口注意力的 SAM-base 切成 4096 个块，卷积压缩 16 倍到 256 个，再由全局注意力的 CLIP-large 处理。计算量大的全局注意力只作用在 256 个 token 上。</figcaption></figure>
-<p>要看清小字，分辨率要高；要压缩，token 要少；高分辨率下全局注意力又很贵。DeepEncoder 把三者串起来（图 69）：先用窗口注意力的 SAM-base（80M）处理 4096 个图块，只在局部窗口内算注意力，代价低；再用两层卷积把 token 数压到 1/16；最后用全局注意力的 CLIP-large（300M）在 256 个 token 上整合全图。这与 DeepSeek-VL 用 SAM 看细节、CLIP 类模型看语义的思路一脉相承（第 55 章），只是从“并联”改为“串联”。</p>
+<figure class="viz"><!-- FIG:ch60-encoder --><figcaption>图 70　DeepEncoder（示意）。1024×1024 的图像先由窗口注意力的 SAM-base 切成 4096 个块，卷积压缩 16 倍到 256 个，再由全局注意力的 CLIP-large 处理。计算量大的全局注意力只作用在 256 个 token 上。</figcaption></figure>
+<p>要看清小字，分辨率要高；要压缩，token 要少；高分辨率下全局注意力又很贵。DeepEncoder 把三者串起来（图 70）：先用窗口注意力的 SAM-base（80M）处理 4096 个图块，只在局部窗口内算注意力，代价低；再用两层卷积把 token 数压到 1/16；最后用全局注意力的 CLIP-large（300M）在 256 个 token 上整合全图。这与 DeepSeek-VL 用 SAM 看细节、CLIP 类模型看语义的思路一脉相承（第 55 章），只是从“并联”改为“串联”。</p>
 <p>通过改变输入分辨率，同一个编码器支持多种模式：Tiny 64 个 token（512×512）、Small 100 个（640）、Base 256 个（1024）、Large 400 个（1280），以及切图的 Gundam 模式（约 800 个）。解码器是一个 3B 的 DeepSeekMoE，激活约 570M。</p>
 
 <h3 id="s-ds-60-2">60.2 压缩比与还原精度</h3>
-<figure class="viz"><!-- FIG:ch60-ratio --><figcaption>图 70　Fox 基准上压缩比（文字 token 数 ÷ 视觉 token 数）与还原精度的关系。两条线分别是 64 和 100 个视觉 token。10 倍以内精度在 90% 以上，超过 10 倍后快速下降。</figcaption></figure>
-<p>论文在 Fox 基准上取了 100 页、每页 600–1300 个文字 token 的英文文档，用 64 或 100 个视觉 token 测还原精度（图 70）。压缩比在 10 倍以内时精度约 97%；到 19.7 倍时只剩 59.1%。论文认为超过 10 倍后下降有两个原因：版面更复杂，以及文字在 512 或 640 分辨率下已经模糊。</p>
+<figure class="viz"><!-- FIG:ch60-ratio --><figcaption>图 71　Fox 基准上压缩比（文字 token 数 ÷ 视觉 token 数）与还原精度的关系。两条线分别是 64 和 100 个视觉 token。10 倍以内精度在 90% 以上，超过 10 倍后快速下降。</figcaption></figure>
+<p>论文在 Fox 基准上取了 100 页、每页 600–1300 个文字 token 的英文文档，用 64 或 100 个视觉 token 测还原精度（图 71）。压缩比在 10 倍以内时精度约 97%；到 19.7 倍时只剩 59.1%。论文认为超过 10 倍后下降有两个原因：版面更复杂，以及文字在 512 或 640 分辨率下已经模糊。</p>
 <p>在文档解析基准 OmniDocBench（v1，编辑距离越低越好）上，Small 模式（100 个 token）的中文结果优于 GOT-OCR2.0（256 个 token），英文则不如；Gundam 模式（不到 800 个 token）整体优于平均每页 6000 多个 token 的 MinerU2.0。</p>
 
 <h3 id="s-ds-60-3">60.3 “光学遗忘”与证据边界</h3>

@@ -18,8 +18,8 @@
 <p>PD 分离部署（第 24.2 节）让问题更严重：KV 只由 prefill 节点读入，prefill 节点的存储网卡被打满，decode 节点的存储网卡几乎闲置。</p>
 
 <h3 id="s-ds-52-2">52.2 做法：第二条读取路径</h3>
-<figure class="viz"><!-- FIG:ch52-dualpath --><figcaption>图 61　DualPath 的两条 KV 读取路径（示意）。原有路径：prefill 节点经自己的存储网卡从 3FS 读 KV。新增路径：decode 节点经它的存储网卡读入，再通过计算网络用 RDMA 逐层传给 prefill 节点。两条路径分担后，两类节点的存储网卡都得到利用。</figcaption></figure>
-<p>既然 decode 节点的存储网卡闲着，就让它代读（图 61）。KV 先读进 decode 节点的缓冲区，再经计算网络（每节点 8 张 400 Gbps 网卡，带宽远大于存储网卡）用 RDMA 传给 prefill 节点，按层传输，prefill 可以边收边算。这样存储带宽的总量不变，但两类节点的网卡都用上了。</p>
+<figure class="viz"><!-- FIG:ch52-dualpath --><figcaption>图 62　DualPath 的两条 KV 读取路径（示意）。原有路径：prefill 节点经自己的存储网卡从 3FS 读 KV。新增路径：decode 节点经它的存储网卡读入，再通过计算网络用 RDMA 逐层传给 prefill 节点。两条路径分担后，两类节点的存储网卡都得到利用。</figcaption></figure>
+<p>既然 decode 节点的存储网卡闲着，就让它代读（图 62）。KV 先读进 decode 节点的缓冲区，再经计算网络（每节点 8 张 400 Gbps 网卡，带宽远大于存储网卡）用 RDMA 传给 prefill 节点，按层传输，prefill 可以边收边算。这样存储带宽的总量不变，但两类节点的网卡都用上了。</p>
 <ul>
 <li><strong>选路。</strong> 一个中心调度器为每个请求选择从哪一侧读：选读取队列较短的一侧。把一个请求拆成两半分别读可能更好，论文留作以后的工作。</li>
 <li><strong>流量隔离。</strong> 新路径的 KV 流量和模型推理本身的通信（如 MoE 的 All-to-All）共用计算网络。论文用 InfiniBand 虚拟通道把推理通信放在高优先级通道上，保留约 99% 的带宽，保证 KV 传输不拖慢模型执行。</li>

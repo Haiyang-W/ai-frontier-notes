@@ -30,9 +30,9 @@
 <p>存储流量和计算流量走同一张网。为了不互相拖累，论文用 InfiniBand 的服务等级把 HFReduce、NCCL、3FS 和其他流量映射到不同的虚拟通道；路由用静态路由，因为自适应路由会让拥塞扩散得更严重。V3 的集群改为多平面网络、存储网络单独用一张以太网卡（第 30.13 节），可以看作对这一设计的升级。</p>
 
 <h3 id="s-ds-51-3">51.3 HFReduce：在 CPU 上做 allreduce</h3>
-<figure class="viz"><!-- FIG:ch51-hfreduce --><figcaption>图 60　HFReduce 的 allreduce（示意）。8 张卡的梯度先经 PCIe 异步拷到主机内存，CPU 用 SIMD 指令把它们加起来；节点之间用双二叉树在 IB 上做 allreduce；结果再拷回各卡。每份数据只过一次 PCIe，NCCL 的 ring 算法则要来回多次。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch51-hfreduce --><figcaption>图 61　HFReduce 的 allreduce（示意）。8 张卡的梯度先经 PCIe 异步拷到主机内存，CPU 用 SIMD 指令把它们加起来；节点之间用双二叉树在 IB 上做 allreduce；结果再拷回各卡。每份数据只过一次 PCIe，NCCL 的 ring 算法则要来回多次。</figcaption></figure>
 <p><strong>问题。</strong> 数据并行每一步都要对梯度做 allreduce。NCCL 的 ring 算法在没有 NVLink 的机器上，所有卡间流量都挤在 PCIe 上，每单位数据要占用约 $(2n-1)/n$ 倍的 PCIe 双向带宽；当时的 EPYC Rome CPU 还限制了 GPU 到网卡的直接传输速度。实测 NCCL 的节点间 allreduce 带宽只有 1.6–4.8 GB/s。</p>
-<p><strong>做法。</strong> HFReduce 把节点内的归约交给 CPU（图 60）：</p>
+<p><strong>做法。</strong> HFReduce 把节点内的归约交给 CPU（图 61）：</p>
 <ol>
 <li>各卡把梯度异步拷到主机内存（小数据用 GDRCopy，大数据用 cudaMemcpyAsync），不占 GPU 的计算核心；</li>
 <li>CPU 用 SIMD 指令把 8 份梯度相加；</li>

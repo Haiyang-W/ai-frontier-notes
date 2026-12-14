@@ -1,0 +1,50 @@
+<h2 id="sec-ds-27">第 27 章 DeepSeek 全景：七条线、三十五篇论文</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：DeepSeek 发表了哪些论文？它们可以分成哪几条线，彼此怎样衔接？第四部分按什么顺序读？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">范围</td><td>DeepSeek-AI 署名、或主要由 DeepSeek 团队完成的技术报告和论文，截至 2026 年 12 月共 35 篇（另有 1 篇与 LLM 无关，不讲）</td></tr>
+<tr><td class="nw">组织</td><td>每章一篇论文（V3 及其事后反思合为一章）；先讲主干模型，再按线讲方法论文</td></tr>
+<tr><td class="nw">每章结构</td><td>“本章回答”列出问题 → 信息表 → 承接上一章 → 问题、做法、结果 → 小结 → 引出下一章</td></tr>
+</tbody>
+</table></div>
+<p>前三部分讲了大模型的原理、训练和 Infra。第四部分换一个角度：看一家公司怎样把这些技术组合成真实的模型，在哪里取舍，又在哪里走了弯路。选 DeepSeek，是因为它的论文最完整：从基座、架构、RL 到集群、推理系统，几乎每一步都有公开的报告，而且多数附有开源权重或代码。</p>
+
+<h3 id="s-ds-27-1">27.1 七条线</h3>
+<figure class="viz"><!-- FIG:ch27-map --><figcaption>图 35　DeepSeek 论文时间线（按 arXiv 首次提交的月份）。七条线并行推进：方法先在专门的论文里验证，再汇入主干模型。</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>线</th><th>论文</th><th>章</th></tr></thead>
+<tbody>
+<tr><td>主干模型</td><td>DeepSeek LLM、V2、V3、R1、V3.1/V3.2、V4、V4.1-Flash</td><td>28–34</td></tr>
+<tr><td>架构</td><td>DeepSeekMoE、无辅助损失负载均衡、ESFT、NSA、mHC、Engram</td><td>35–40</td></tr>
+<tr><td>奖励与数学推理</td><td>Math-Shepherd、DeepSeekMath（GRPO）、DeepSeek-GRM、DeepSeekMath-V2</td><td>41–44</td></tr>
+<tr><td>形式化证明</td><td>Prover、Prover-V1.5、Prover-V2</td><td>45–47</td></tr>
+<tr><td>代码</td><td>Coder、Coder-V2、CodeI/O</td><td>48–50</td></tr>
+<tr><td>系统</td><td>Fire-Flyer AI-HPC、DualPath、DSpark、DSec</td><td>51–54</td></tr>
+<tr><td>多模态</td><td>DeepSeek-VL、Janus、JanusFlow、VL2、Janus-Pro、OCR、OCR 2</td><td>55–61</td></tr>
+</tbody>
+</table></div>
+<p>没有 arXiv 论文的材料，如 2025 年 2 月开源周的 FlashMLA、DeepEP、DeepGEMM、3FS 和推理系统概览，分散在第 30 章和第三部分（第 24 章）中讲。</p>
+
+<h3 id="s-ds-27-2">27.2 线与线怎样衔接</h3>
+<p>各条线不是孤立的。一个反复出现的模式是：方法先在一篇专门的论文中、在较小规模上验证，再进入下一代主干模型。</p>
+<ul>
+<li><strong>架构 → 主干。</strong> DeepSeekMoE（35）成为 V2 的 FFN；无辅助损失负载均衡（36）用于 V3；NSA（38）演变为 V3.2 的 DSA，再到 V4 的 CSA/HCA；mHC（39）进入 V4，Engram（40）进入 V4.1。</li>
+<li><strong>奖励 → 推理。</strong> DeepSeekMath 提出 GRPO（42），成为 R1（31）的 RL 算法；Prover-V1.5、Prover-V2 也用 GRPO 训练（46、47）。</li>
+<li><strong>主干 → 专门模型。</strong> Coder-V2 从 V2 的中间检查点继续训练（49）；Prover-V2 用 V3 分解子目标（47）；VL2 用 DeepSeekMoE 和 MLA 做语言模型（58）。</li>
+<li><strong>系统 ↔ 主干。</strong> Fire-Flyer（51）对下一代集群的设想在 V3 中实现；V3 起线上用 MTP 做投机解码，V4 换成了 DSpark（53）；Agent RL 的需求催生了 DualPath（52）和 DSec（54）。</li>
+</ul>
+
+<h3 id="s-ds-27-3">27.3 怎么读</h3>
+<p>建议先按顺序读主干的七章（28–34），它们构成一条完整的故事：从 scaling law 定超参数，到 MoE 和 MLA 降成本，到 FP8 和 DualPipe 把 671B 训出来，到 RL 激发推理，再到稀疏注意力、百万上下文和 KV cache 压缩。读主干时遇到某个方法想深入，再跳到对应的方法章节。每章开头都写明承接哪一章，结尾写明引出哪一章，可以顺着读，也可以按线跳读。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>DeepSeek 的 35 篇论文可以分为七条线：主干、架构、奖励与数学推理、形式化证明、代码、系统、多模态。方法论文验证新想法，主干模型把它们组合起来，系统论文让它们跑得起、用得起。</p></blockquote>
+<p>下一章从第一个基座模型 DeepSeek LLM 开始。它没有新架构，做的是一件基础的事：用小规模实验，把大模型的超参数定下来。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>DeepSeek-AI. <a href="https://huggingface.co/deepseek-ai" target="_blank" rel="noopener">Hugging Face: deepseek-ai</a>（模型与论文列表）.</li>
+<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener">Open Infra Index</a>（2025 年 2 月开源周）.</li>
+</ol>

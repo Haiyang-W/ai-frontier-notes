@@ -16,8 +16,8 @@
 <p>通用大模型的数学推理依赖启发式、近似和从数据中学到的猜测模式，常常跳步、隐含假设；证明助手不允许任何含糊、隐含假设或省略的细节。所以 DeepSeek-V3 这样的模型能解出 AIME 的答案，却很难直接写出能通过 Lean 检查的完整证明。反过来，专门的证明器写 Lean 很熟练，但不擅长规划长证明。</p>
 
 <h3 id="s-ds-47-2">47.2 子目标分解：大模型写草图，小模型补细节</h3>
-<figure class="viz"><!-- FIG:ch47-subgoal --><figcaption>图 56　Prover-V2 的冷启动数据合成（示意）。DeepSeek-V3 先用自然语言分析题目，再写出 Lean 证明草图：一串 <code>have</code> 子目标，每个以 <code>sorry</code> 占位。7B 证明器逐个证明子目标（前面的子目标可作为前提）。全部证出后自动拼成完整证明，再和 V3 的思维链配对，成为带思维链的训练样本。</figcaption></figure>
-<p>做法分三步（图 56）：</p>
+<figure class="viz"><!-- FIG:ch47-subgoal --><figcaption>图 57　Prover-V2 的冷启动数据合成（示意）。DeepSeek-V3 先用自然语言分析题目，再写出 Lean 证明草图：一串 <code>have</code> 子目标，每个以 <code>sorry</code> 占位。7B 证明器逐个证明子目标（前面的子目标可作为前提）。全部证出后自动拼成完整证明，再和 V3 的思维链配对，成为带思维链的训练样本。</figcaption></figure>
+<p>做法分三步（图 57）：</p>
 <ol>
 <li><strong>写草图。</strong> 提示 DeepSeek-V3 先用自然语言分析题目、拆成步骤，再把每一步写成一个 Lean 的 <code>have</code> 语句，证明部分留作 <code>sorry</code>。只要求高层草图，不要求细节，避开通用模型最弱的部分。</li>
 <li><strong>证子目标。</strong> 每个 <code>have</code> 变成一个独立的小定理，前面的子目标作为前提，由 7B 证明器递归求解。所有子目标都证出后，就能自动拼成原定理的完整证明。</li>

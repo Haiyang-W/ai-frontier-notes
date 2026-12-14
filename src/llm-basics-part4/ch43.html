@@ -25,8 +25,8 @@
 </ul>
 
 <h3 id="s-ds-43-4">43.4 推理时扩展与结果</h3>
-<p>并行采样 $k$ 次，把每次给出的分数相加，相当于把 1 到 10 分的刻度细化了 $k$ 倍。由于有的采样质量差，论文又训练了一个元奖励模型（标量模型，判断一次原则加评语的采样是否正确），只用元奖励最高的 $k_{\mathrm{meta}}$ 次采样投票（图 52），默认取 $k_{\mathrm{meta}}=k/2$。</p>
-<figure class="viz"><!-- FIG:ch43-grm --><figcaption>图 52　DeepSeek-GRM 的推理时扩展（示意，$k=4$）。同一组回答并行采样 $k$ 次“原则 + 评语 + 分数”；元奖励模型给每次采样打分，只保留最好的 $k_{\mathrm{meta}}$ 次，把它们给出的分数相加，得到最终奖励。</figcaption></figure>
+<p>并行采样 $k$ 次，把每次给出的分数相加，相当于把 1 到 10 分的刻度细化了 $k$ 倍。由于有的采样质量差，论文又训练了一个元奖励模型（标量模型，判断一次原则加评语的采样是否正确），只用元奖励最高的 $k_{\mathrm{meta}}$ 次采样投票（图 53），默认取 $k_{\mathrm{meta}}=k/2$。</p>
+<figure class="viz"><!-- FIG:ch43-grm --><figcaption>图 53　DeepSeek-GRM 的推理时扩展（示意，$k=4$）。同一组回答并行采样 $k$ 次“原则 + 评语 + 分数”；元奖励模型给每次采样打分，只保留最好的 $k_{\mathrm{meta}}$ 次，把它们给出的分数相加，得到最终奖励。</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>模型</th><th>Reward Bench</th><th>PPE 偏好</th><th>PPE 正确性</th><th>RMB</th><th>总分</th></tr></thead>
 <tbody>

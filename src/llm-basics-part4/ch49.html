@@ -24,7 +24,7 @@
 <p><strong>代码 RL 的奖励。</strong> 后训练先做 SFT（代码 2 万条、数学 3 万条，加上 V2 的通用指令数据），再用 GRPO 做 RL（第 42 章），约 4 万条代码和数学提示词。数学用标准答案判对错。代码看起来可以直接用编译器和测试用例给 0/1 奖励，但论文认为测试用例往往不够，0/1 信号有噪声；于是用编译器的结果作为数据训练一个奖励模型，再用奖励模型打分。在内部的 LeetCode 测试集上，用奖励模型的效果明显好于直接用编译器信号。</p>
 
 <h3 id="s-ds-49-3">49.3 结果</h3>
-<figure class="viz"><!-- FIG:ch49-bench --><figcaption>图 58　DeepSeek-Coder-V2-Instruct 与同期闭源模型（数据：Coder-V2 论文表 3、4、7）。HumanEval 和 MBPP+ 已接近或超过闭源模型；更接近真实竞赛的 LiveCodeBench 与 GPT-4o 持平；需要修改整个仓库的 SWE-bench 上差距最大。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch49-bench --><figcaption>图 59　DeepSeek-Coder-V2-Instruct 与同期闭源模型（数据：Coder-V2 论文表 3、4、7）。HumanEval 和 MBPP+ 已接近或超过闭源模型；更接近真实竞赛的 LiveCodeBench 与 GPT-4o 持平；需要修改整个仓库的 SWE-bench 上差距最大。</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>评测</th><th>Coder-V2 236B</th><th>GPT-4o-0513</th><th>GPT-4-Turbo-0409</th><th>Claude-3-Opus</th></tr></thead>
 <tbody>
@@ -36,7 +36,7 @@
 <tr><td>MATH</td><td>75.7</td><td>76.6</td><td>73.4</td><td>60.1</td></tr>
 </tbody>
 </table></div>
-<p>在函数级的代码生成和数学上，Coder-V2 已经与 GPT-4o、GPT-4 Turbo 相当，这是开源模型第一次在这些评测上追上闭源模型（图 58）。差距最大的是 SWE-bench：需要读懂整个仓库、多步定位和修改的真实任务。论文的解释是指令遵循能力不足，导致复杂场景表现差。16B 的 Lite 版本 HumanEval 为 81.1，超过了 v1 的 33B。</p>
+<p>在函数级的代码生成和数学上，Coder-V2 已经与 GPT-4o、GPT-4 Turbo 相当，这是开源模型第一次在这些评测上追上闭源模型（图 59）。差距最大的是 SWE-bench：需要读懂整个仓库、多步定位和修改的真实任务。论文的解释是指令遵循能力不足，导致复杂场景表现差。16B 的 Lite 版本 HumanEval 为 81.1，超过了 v1 的 33B。</p>
 <p>代码数据也没有损害通用能力：相比 DeepSeek-V2 Chat，236B 的 MMLU 从 78.1 升到 79.2，Arena-Hard 从 41.6 升到 65.0；但 TriviaQA 等知识类评测和 MT-Bench 等对话评测略低。</p>
 
 <blockquote class="key"><p><strong>小结</strong></p>

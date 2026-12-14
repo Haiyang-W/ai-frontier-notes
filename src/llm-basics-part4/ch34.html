@@ -46,7 +46,7 @@ $$C^l=H_{L/2}W^{KV}_l,\qquad Z^l=H_{L/2}W^{Z}_l,\qquad l\gt L/2$$
 <h3 id="s-ds-34-3">34.3 CSA2：跨层复用 KV 和 top-k</h3>
 <p>CSA2 保留 V4 的 CSA 主体：压缩 KV、闪电索引器选 top-k，再与滑动窗口 KV 一起做注意力。改动有三处。</p>
 <p><strong>压缩器简化。</strong> CSA 中每个压缩条目由 $2m$ 个相邻 token 合成，相邻条目的来源有重叠，并带绝对位置嵌入；CSA2 去掉了重叠和位置嵌入。CSA 的索引器 key 由单独的压缩路径从隐状态得到；CSA2 直接对主 KV 条目做投影得到。两处都是为了简化实现、提高训练效率。CSA2 也允许压缩比 $m=1$，即不压缩。</p>
-<p><strong>三种模式。</strong> 每层在设计时固定为下面一种，三种模式都由本层计算自己的 query 和滑动窗口 KV（图 43）：</p>
+<p><strong>三种模式。</strong> 每层在设计时固定为下面一种，三种模式都由本层计算自己的 query 和滑动窗口 KV（图 44）：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>模式</th><th>主 KV 与索引器 key</th><th>top-k 选择</th></tr></thead>
 <tbody>
@@ -56,7 +56,7 @@ $$C^l=H_{L/2}W^{KV}_l,\qquad Z^l=H_{L/2}W^{Z}_l,\qquad l\gt L/2$$
 </tbody>
 </table></div>
 <p>共享主 KV 和索引器 key 节省存储，复用 top-k 节省索引计算；Reindex 让各层看到的条目可以不同，又不增加存储。V4.1-Flash 的具体配置：编码器去掉前 2 层后的 18 层分为 3 组，每组 6 层，首层 Full、其余 Reuse，压缩比 $m=2$；解码器 20 层分为 5 组，每组 4 层，第一组首层 Full，其余组首层 Reindex，压缩比 $m=1$。所有层的 top-k 都是 512。</p>
-<figure class="viz"><!-- FIG:ch34-layers --><figcaption>图 43　V4.1-Flash 的层与 KV cache。编码器的 3 个 Full 层各产生一份压缩 2 倍的全局 KV，解码器只有第 21 层产生一份不压缩的全局 KV（由第 20 层的输出投影而来），其余 36 层要么只用纯滑动窗口，要么复用前面的 KV。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch34-layers --><figcaption>图 44　V4.1-Flash 的层与 KV cache。编码器的 3 个 Full 层各产生一份压缩 2 倍的全局 KV，解码器只有第 21 层产生一份不压缩的全局 KV（由第 20 层的输出投影而来），其余 36 层要么只用纯滑动窗口，要么复用前面的 KV。</figcaption></figure>
 <p><strong>分层稀疏索引器。</strong> 跨层复用减少了索引器运行的次数，但每次运行仍要扫描全部历史。在解码器中，第 21 层（Full）打分时顺便做块级粗选：以 8 个位置为一块，每块取块内最高分，选出最高的 2048 块，共 16384 个候选位置；后面 4 个 Reindex 层只在这个候选池中打分。这样后续索引器的计算量与上下文长度无关。这一机制在后训练阶段引入，训练和推理用同样的候选限制。</p>
 <p><strong>算例：890 字节是怎么来的（按报告配置推算）。</strong> 主 KV 条目 512 维，用 FP4（每维 0.5 字节），每 16 维一个 E4M3 缩放因子（1 字节）：$256+32=288$ 字节。索引器 key 128 维，用 MXFP4（每 32 维一个缩放因子）：$64+4=68$ 字节。一份全局 KV 每个条目共 356 字节。</p>
 <div class="table-wrap"><table>

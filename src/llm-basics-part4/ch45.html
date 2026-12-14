@@ -17,8 +17,8 @@
 <p>思路是让模型自己造数据：把大量自然语言数学题自动翻译成 Lean 4 定理（自动形式化），再让证明器去证；证出来的就成为新的训练数据，用它训练出更强的证明器，再证更多题。</p>
 
 <h3 id="s-ds-45-2">45.2 数据管线</h3>
-<figure class="viz"><!-- FIG:ch45-pipeline --><figcaption>图 54　DeepSeek-Prover 的数据管线（示意）。自然语言题目经自动形式化得到 Lean 4 定理；打分模型和“假设矛盾检查”去掉坏的定理；证明器同时尝试证明原命题和它的否定，任一方被 Lean 验证通过，证明就进入训练集；用新数据训练的证明器进入下一轮。</figcaption></figure>
-<p>管线分四步（图 54）：</p>
+<figure class="viz"><!-- FIG:ch45-pipeline --><figcaption>图 55　DeepSeek-Prover 的数据管线（示意）。自然语言题目经自动形式化得到 Lean 4 定理；打分模型和“假设矛盾检查”去掉坏的定理；证明器同时尝试证明原命题和它的否定，任一方被 Lean 验证通过，证明就进入训练集；用新数据训练的证明器进入下一轮。</figcaption></figure>
+<p>管线分四步（图 55）：</p>
 <ol>
 <li><strong>收集题目。</strong> 从网上抓取高中和本科的练习、考试和竞赛题，清洗后得到 869,659 道，以代数和数论为主。</li>
 <li><strong>自动形式化。</strong> 翻译模型从 DeepSeekMath-Base 7B 初始化，先在 MMA 数据集（mathlib 定理由 GPT-4 反译成自然语言）上微调，学会“把题目翻译成 Lean 4，只写定理声明”。</li>
