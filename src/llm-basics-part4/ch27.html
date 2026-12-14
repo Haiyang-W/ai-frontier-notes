@@ -1,50 +1,135 @@
-<h2 id="sec-ds-27">第 27 章 DeepSeek 全景：七条线、三十五篇论文</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：DeepSeek 发表了哪些论文？它们可以分成哪几条线，彼此怎样衔接？第四部分按什么顺序读？</p>
+<h2 id="sec-ds-27">第 27 章 DeepSeek LLM：从 scaling law 定超参数</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：DeepSeek 的第一个基座模型做了哪些后来一直沿用的决定？怎样用小规模实验定出 7B 和 67B 的学习率与 batch？为什么用“每 token 的非嵌入 FLOPs”代替参数量来表示模型规模？数据质量怎样改变“算力该分给模型还是分给数据”？</p>
 </blockquote>
+
 <div class="table-wrap"><table>
 <thead><tr><th>项目</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td class="nw">范围</td><td>DeepSeek-AI 署名、或主要由 DeepSeek 团队完成的技术报告和论文，截至 2026 年 12 月共 35 篇（另有 1 篇与 LLM 无关，不讲）</td></tr>
-<tr><td class="nw">组织</td><td>每章一篇论文（V3 及其事后反思合为一章）；先讲主干模型，再按线讲方法论文</td></tr>
-<tr><td class="nw">每章结构</td><td>“本章回答”列出问题 → 信息表 → 承接上一章 → 问题、做法、结果 → 小结 → 引出下一章</td></tr>
+<tr><td class="nw">报告</td><td><a href="https://arxiv.org/abs/2401.02954" target="_blank" rel="noopener">DeepSeek LLM: Scaling Open-Source Language Models with Longtermism</a>（arXiv 2401.02954，v1，2024 年 1 月）</td></tr>
+<tr><td class="nw">模型</td><td>7B（30 层，MHA）和 67B（95 层，GQA，8 个 KV 头），稠密模型</td></tr>
+<tr><td class="nw">数据</td><td>2T token，以中文和英文为主；上下文 4096</td></tr>
+<tr><td class="nw">后训练</td><td>约 150 万条指令数据做 SFT，再做 DPO</td></tr>
+<tr><td class="nw">主要贡献</td><td>超参数的 scaling law；用非嵌入 FLOPs/token 表示模型规模；数据质量影响最优的模型 / 数据分配</td></tr>
 </tbody>
 </table></div>
-<p>前三部分讲了大模型的原理、训练和 Infra。第四部分换一个角度：看一家公司怎样把这些技术组合成真实的模型，在哪里取舍，又在哪里走了弯路。选 DeepSeek，是因为它的论文最完整：从基座、架构、RL 到集群、推理系统，几乎每一步都有公开的报告，而且多数附有开源权重或代码。</p>
 
-<h3 id="s-ds-27-1">27.1 七条线</h3>
-<figure class="viz"><!-- FIG:ch27-map --><figcaption>图 35　DeepSeek 论文时间线（按 arXiv 首次提交的月份）。七条线并行推进：方法先在专门的论文里验证，再汇入主干模型。</figcaption></figure>
+<p>第四部分开头的全景图列出了 DeepSeek 的七条线。本章起先讲主干，从 DeepSeek LLM 开始：它是 DeepSeek 的第一个基座模型，架构上没有新东西，却定下了此后一直沿用的做法，即先用小规模实验把超参数和数据配比算清楚，再训练大模型。</p>
+
+<h3 id="s-ds-27-1">27.1 背景：先把 scaling law 做扎实</h3>
+<p>2023 年底，开源社区主要在训练 7B、13B、34B、70B 这几种固定尺寸的模型，LLaMA 系列是事实上的架构和性能标杆。报告认为这时的 scaling law 研究有两个缺口：Kaplan et al. (2020) 和 Chinchilla（Hoffmann et al., 2022）对“算力增加时模型和数据各该放大多少”给出了相差很大的结论；两者都没有系统讨论学习率和 batch 这些超参数怎样随规模变化。</p>
+<p>DeepSeek LLM 的定位因此不是新架构，而是<strong>先用小规模实验把超参数和规模分配定准，再训练大模型</strong>。架构基本沿用 LLaMA，报告的篇幅主要花在第 3 节的 scaling 实验上。这种“先在小规模上拟合规律，再一次放大”的做法贯穿了 DeepSeek 后来的所有报告。</p>
+
+<h3 id="s-ds-27-2">27.2 数据、tokenizer 与架构</h3>
+<p><strong>跨 dump 去重。</strong> 数据处理分去重、过滤、重新配比三步。报告的一个具体发现是：对整个 Common Crawl 的 91 个 dump 一起去重，比在单个 dump 内去重多删掉约 4 倍的文档。</p>
 <div class="table-wrap"><table>
-<thead><tr><th>线</th><th>论文</th><th>章</th></tr></thead>
+<thead><tr><th>参与去重的 dump 数</th><th>1</th><th>2</th><th>6</th><th>12</th><th>16</th><th>22</th><th>41</th><th>91</th></tr></thead>
+<tbody><tr><td class="nw">去重率（%）</td><td>22.2</td><td>46.7</td><td>55.7</td><td>69.9</td><td>75.7</td><td>76.3</td><td>81.6</td><td>89.8</td></tr></tbody>
+</table></div>
+<p>91 个 dump 合在一起时，近九成文档是重复的。这说明 Common Crawl 不同时间的快照之间重复非常严重，只在 dump 内去重会让模型反复看到同样的网页（去重方法见第 9 章）。</p>
+<p><strong>Tokenizer。</strong> byte-level BPE，预分词时不让换行、标点和中日韩字符跨类别合并，数字拆成单个数字（与 LLaMA 相同）。常规 token 10 万个，加 15 个特殊 token，共 100015 个；训练时把词表大小设为 102400，留出余量并方便计算。</p>
+<p><strong>架构。</strong> 微观设计和 LLaMA 一致：Pre-Norm + RMSNorm、SwiGLU（中间维度 $\tfrac{8}{3}d_{\text{model}}$）、RoPE。67B 用 GQA 降低推理成本。和 LLaMA 2 70B 不同的是，67B 把参数加在<strong>深度</strong>上（95 层，$d_{\text{model}}=8192$），而不是加宽 FFN；7B 用 30 层。报告给出的理由是层数便于流水线切分，并且加深效果更好，但没有给出加深与加宽的对照实验。</p>
+
+<h3 id="s-ds-27-3">27.3 超参数的 scaling law</h3>
+<p><strong>问题。</strong> 大模型上没法网格搜索学习率和 batch。能不能在小算力上找到规律，外推到大算力？</p>
+<p><strong>做法。</strong> 先在 $C=10^{17}$ FLOPs 上对 batch 和学习率做网格搜索，发现泛化误差在一大片区域内都接近最低。于是把“误差不超过最低值 0.25%”的配置都算作近似最优，在 $10^{17}$ 到 $2\times10^{19}$ 的算力上收集这些点，拟合出：</p>
+$$\eta_{\text{opt}} = 0.3118\cdot C^{-0.1250},\qquad B_{\text{opt}} = 0.2920\cdot C^{0.3271}$$
+<p>其中 $C$ 是训练算力（FLOPs），$\eta_{\text{opt}}$ 是最优学习率，$B_{\text{opt}}$ 是最优 batch 大小（报告没有注明单位；按下面的算例，以 token 计时与实际配置吻合）。算力越大，batch 越大、学习率越小。拟合时用的多阶段学习率（第 27.6 节）让不同算力的实验可以共用第一阶段，降低了实验成本。第 10.3 节把这组公式作为“拟合超参数的 scaling law”这条路线的例子；这里用它复算两个正式模型的配置。</p>
+<p><strong>算例：公式能否给出 7B 和 67B 的实际配置。</strong> 用第 27.4 节的 $C=MD$ 计算训练算力（本书估算）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>$M$（FLOPs/token）</th><th>$C=M\cdot 2\text{T}$</th><th>公式给出的 $\eta$</th><th>实际 $\eta$</th><th>公式给出的 $B$</th><th>实际 $B$（序列数 × 4096）</th></tr></thead>
 <tbody>
-<tr><td>主干模型</td><td>DeepSeek LLM、V2、V3、R1、V3.1/V3.2、V4、V4.1-Flash</td><td>28–34</td></tr>
-<tr><td>架构</td><td>DeepSeekMoE、无辅助损失负载均衡、ESFT、NSA、mHC、Engram</td><td>35–40</td></tr>
-<tr><td>奖励与数学推理</td><td>Math-Shepherd、DeepSeekMath（GRPO）、DeepSeek-GRM、DeepSeekMath-V2</td><td>41–44</td></tr>
-<tr><td>形式化证明</td><td>Prover、Prover-V1.5、Prover-V2</td><td>45–47</td></tr>
-<tr><td>代码</td><td>Coder、Coder-V2、CodeI/O</td><td>48–50</td></tr>
-<tr><td>系统</td><td>Fire-Flyer AI-HPC、DualPath、DSpark、DSec</td><td>51–54</td></tr>
-<tr><td>多模态</td><td>DeepSeek-VL、Janus、JanusFlow、VL2、Janus-Pro、OCR、OCR 2</td><td>55–61</td></tr>
+<tr><td class="nw">7B</td><td>$4.23\times10^{10}$</td><td>$8.5\times10^{22}$</td><td>$4.25\times10^{-4}$</td><td>$4.2\times10^{-4}$</td><td>9.2M token</td><td>2304 × 4096 ≈ 9.4M token</td></tr>
+<tr><td class="nw">67B</td><td>$4.97\times10^{11}$</td><td>$9.9\times10^{23}$</td><td>$3.12\times10^{-4}$</td><td>$3.2\times10^{-4}$</td><td>20.7M token</td><td>4608 × 4096 ≈ 18.9M token</td></tr>
 </tbody>
 </table></div>
-<p>没有 arXiv 论文的材料，如 2025 年 2 月开源周的 FlashMLA、DeepEP、DeepGEMM、3FS 和推理系统概览，分散在第 30 章和第三部分（第 24 章）中讲。</p>
+<p>两个模型的实际学习率和 batch 都落在公式预测值附近，说明正式训练直接用了这组公式。67B 的 $M$ 按 $72n_{\text{layer}}d^2$ 估算，没有扣除 GQA 少掉的 K、V 投影，略偏大。</p>
+<p><strong>局限。</strong> 报告自己指出两点：最优超参数只建模为算力 $C$ 的函数，没有考虑其他因素；同样的算力、不同的模型 / 数据分配下，最优区域也会稍有移动。另外，这组系数依赖于当时的模型结构和数据，换一套设置要重新拟合。</p>
 
-<h3 id="s-ds-27-2">27.2 线与线怎样衔接</h3>
-<p>各条线不是孤立的。一个反复出现的模式是：方法先在一篇专门的论文中、在较小规模上验证，再进入下一代主干模型。</p>
+<h3 id="s-ds-27-4">27.4 用非嵌入 FLOPs/token 表示模型规模</h3>
+<p><strong>问题。</strong> scaling law 常写成 $C=6ND$，$N$ 用参数量。Kaplan 用非嵌入参数 $N_1$，Chinchilla 用全部参数 $N_2$。两者都没算注意力本身的计算（$QK^\top$ 和乘 $V$），$N_2$ 又把几乎不贡献计算量的词表算了进去。小模型上，这两项误差都很大。</p>
+<p><strong>做法。</strong> 报告改用每个 token 的非嵌入 FLOPs $M$ 表示模型规模，训练算力写作 $C=MD$。三种表示的差别是：</p>
+$$6N_1 = 72\,n_{\text{layer}}d_{\text{model}}^2,\qquad 6N_2 = 72\,n_{\text{layer}}d_{\text{model}}^2 + 6\,n_{\text{vocab}}d_{\text{model}},\qquad M = 72\,n_{\text{layer}}d_{\text{model}}^2 + 12\,n_{\text{layer}}d_{\text{model}}\,l_{\text{seq}}$$
+<p>$72n_{\text{layer}}d^2$ 是线性层的前向加反向计算（每层 $12d^2$ 个参数，每个参数 6 FLOPs）；$12n_{\text{layer}}d\,l_{\text{seq}}$ 是注意力分数和加权求和的前向加反向计算，随序列长度 $l_{\text{seq}}$ 增长。</p>
+<p><strong>算例。</strong> 报告的表 3 列出了不同规模下 $6N_1/M$ 和 $6N_2/M$ 的比值（$n_{\text{vocab}}=102400$，$l_{\text{seq}}=4096$）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>$n_{\text{layer}}$</th><th>$d_{\text{model}}$</th><th>$N_1$</th><th>$N_2$</th><th>$M$</th><th>$6N_1/M$</th><th>$6N_2/M$</th></tr></thead>
+<tbody>
+<tr><td>8</td><td>512</td><td>25.2M</td><td>77.6M</td><td>352M</td><td>0.43</td><td>1.32</td></tr>
+<tr><td>24</td><td>1024</td><td>302M</td><td>407M</td><td>3.02B</td><td>0.60</td><td>0.81</td></tr>
+<tr><td>32</td><td>4096</td><td>6.44B</td><td>6.86B</td><td>45.1B</td><td>0.85</td><td>0.91</td></tr>
+<tr><td>80</td><td>8192</td><td>64.4B</td><td>65.3B</td><td>419B</td><td>0.92</td><td>0.94</td></tr>
+</tbody>
+</table></div>
+<p>以 $n_{\text{layer}}=8,\ d=512$ 为例：$M = 72\times8\times512^2 + 12\times8\times512\times4096 \approx 1.51\times10^8 + 2.01\times10^8 = 3.52\times10^8$，注意力部分比线性层还大，所以 $6N_1$ 只算到 $M$ 的 43%；而 $6N_2$ 加上了 $6\times102400\times512\approx3.1\times10^8$ 的词表项，又高估到 132%。模型越大，线性层占比越高，三种表示越接近。拟合 scaling law 的实验恰恰集中在小模型上，所以这个误差会直接影响拟合出的指数。</p>
+<p>这个修正后来的处境值得一提：DeepSeek 自己从 V2 开始转向 MoE，每 token 激活的计算和总参数脱钩，用“FLOPs/token”而不是“参数量”来表示规模更加必要。第 10.2 节的 $6ND$ 估算在大模型、短序列下仍然够用，但序列一长（例如 128K），注意力项就不能忽略。</p>
+
+<h3 id="s-ds-27-5">27.5 最优分配与数据质量</h3>
+<p>用 IsoFLOP 方法（固定算力，扫描模型 / 数据的分配，找出误差最低点），在 $10^{17}$ 到 $3\times10^{20}$ FLOPs 的 8 个算力上各做约 10 种分配，拟合出：</p>
+$$M_{\text{opt}} = 0.1715\cdot C^{0.5243},\qquad D_{\text{opt}} = 5.8316\cdot C^{0.4757}$$
+<p>指数 $a=0.5243$、$b=0.4757$ 接近 Chinchilla 的各占一半。用同一组拟合外推验证集损失，7B 和 67B 的实际损失落在曲线上，报告据此称小规模实验可以准确预测约 1000 倍算力下的表现。</p>
+<p><strong>数据质量改变指数。</strong> 报告在三份数据上重复了拟合：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>做法（数据）</th><th>模型指数 $a$</th><th>数据指数 $b$</th></tr></thead>
+<tbody>
+<tr><td>OpenAI（OpenWebText2）</td><td>0.73</td><td>0.27</td></tr>
+<tr><td>Chinchilla（MassiveText）</td><td>0.49</td><td>0.51</td></tr>
+<tr><td>DeepSeek（早期内部数据）</td><td>0.450</td><td>0.550</td></tr>
+<tr><td>DeepSeek（当前内部数据）</td><td>0.524</td><td>0.476</td></tr>
+<tr><td>DeepSeek（OpenWebText2）</td><td>0.578</td><td>0.422</td></tr>
+</tbody>
+</table></div>
+<p>按报告的内部评估，三份数据的质量从低到高依次是早期数据、当前数据、OpenWebText2。质量越高，$a$ 越大：增加的算力更应该分给模型。报告给出的直觉是高质量数据逻辑清楚、充分训练后更容易预测，于是把算力用在更大的模型上更划算；它也据此解释了 Kaplan 与 Chinchilla 结论的差别。这是一种推测，报告没有给出更直接的证据。</p>
+<p><strong>算例：7B 和 67B 离“计算最优”有多远（本书估算）。</strong> 把第 27.3 节的算力代入上式：7B 的算力 $8.5\times10^{22}$ 对应的最优点是 $M_{\text{opt}}\approx1.8\times10^{11}$、$D_{\text{opt}}\approx0.47$T，即一个 $M$ 约为 7B 四倍的模型只训练约 0.5T token；67B 的算力 $9.9\times10^{23}$ 对应 $M_{\text{opt}}\approx6.6\times10^{11}$、$D_{\text{opt}}\approx1.5$T，与实际的 $4.97\times10^{11}$ 和 2T 相差不大。也就是说，67B 大致按计算最优训练，7B 则远多于计算最优所需的数据。报告没有讨论这一点；更小的模型用更多数据训练，一般是为了降低推理成本（第 10.2 节）。</p>
+
+<blockquote class="key"><p>DeepSeek LLM 的 scaling 实验给后续工作留下了三条做法：学习率和 batch 用拟合公式按算力确定；模型规模按每 token 的计算量而不是参数量来衡量；scaling 系数依赖数据质量，必须在自己的数据上重新拟合，不能照搬别人的指数。</p></blockquote>
+
+<h3 id="s-ds-27-6">27.6 多阶段学习率</h3>
+<p>报告用多阶段（阶梯式）学习率代替余弦学习率：2000 步预热到最大值，训练到 80% 的 token 时降到最大值的 31.6%，到 90% 时再降到 10%（图 36）。</p>
+<figure class="viz"><!-- FIG:ch28-lr --><figcaption>图 36　DeepSeek LLM 的多阶段学习率（蓝色实线）与余弦学习率（橙色虚线）。横轴为已训练的 token 比例，纵轴为学习率相对最大值的比例。预热只有 2000 步，图中按示意画出。多阶段调度的前 80% 学习率不变，因此同一个模型想多训练一些数据时，可以从第一阶段末尾的检查点接着训练。</figcaption></figure>
+<p><strong>为什么这样做。</strong> 余弦调度的形状取决于总训练量，一旦决定多训练一些数据，整条曲线都要重来。多阶段调度的第一阶段和总量无关，第一阶段的检查点可以直接复用。报告在 1.6B 参数、100B token 的实验中看到，两种调度的训练损失走势不同，但最终损失基本一致；调整三段的比例能再好一点，但为了兼顾复用比例，最终选了 80% / 10% / 10%。</p>
+<p><strong>后来的演化。</strong> V2 沿用了这种“预热加阶梯衰减”，改成在约 60% 和 90% 的 token 处各乘 0.316。V3 改成了另一种分段方式：先恒定 $2.2\times10^{-4}$ 到 10T token，再用 4.3T token 按余弦降到 $2.2\times10^{-5}$，最后 500B token 分两段恒定。两者共同的思路是让前面很长一段学习率保持不变，衰减集中在末尾，与第 10.6 节介绍的 WSD 调度相近。</p>
+
+<h3 id="s-ds-27-7">27.7 对齐：SFT、DPO 与重复问题</h3>
+<p><strong>数据。</strong> 约 150 万条中英文指令数据：有用性数据 120 万条（通用语言任务 31.2%、数学 46.6%、代码 22.2%），安全数据 30 万条。数学和代码占了有用性数据的近七成。</p>
+<p><strong>SFT。</strong> 7B 训练 4 个 epoch，67B 只训练 2 个 epoch，因为 67B 过拟合明显；学习率分别为 $10^{-5}$ 和 $5\times10^{-6}$。</p>
+<p><strong>重复问题。</strong> 报告用 3868 条提示词测量“回答停不下来、不断重复一段文字”的比例，发现数学 SFT 数据越多，重复率越高。报告的解释是数学数据中的推理模式相似，较弱的模型学不会这些模式，就会重复输出。两种办法都能在基本保持评测分数的同时降低重复：</p>
 <ul>
-<li><strong>架构 → 主干。</strong> DeepSeekMoE（35）成为 V2 的 FFN；无辅助损失负载均衡（36）用于 V3；NSA（38）演变为 V3.2 的 DSA，再到 V4 的 CSA/HCA；mHC（39）进入 V4，Engram（40）进入 V4.1。</li>
-<li><strong>奖励 → 推理。</strong> DeepSeekMath 提出 GRPO（42），成为 R1（31）的 RL 算法；Prover-V1.5、Prover-V2 也用 GRPO 训练（46、47）。</li>
-<li><strong>主干 → 专门模型。</strong> Coder-V2 从 V2 的中间检查点继续训练（49）；Prover-V2 用 V3 分解子目标（47）；VL2 用 DeepSeekMoE 和 MLA 做语言模型（58）。</li>
-<li><strong>系统 ↔ 主干。</strong> Fire-Flyer（51）对下一代集群的设想在 V3 中实现；V3 起线上用 MTP 做投机解码，V4 换成了 DSpark（53）；Agent RL 的需求催生了 DualPath（52）和 DSec（54）。</li>
+<li><strong>两阶段 SFT：</strong> 第一阶段用全部数据，第二阶段只用对话数据。7B 上，重复率从 2.0% 降到 1.4%，IFEval 从 38.0 升到 41.2，HumanEval 不变（48.2），GSM8K 从 63.9 变为 63.0。</li>
+<li><strong>DPO：</strong> 用 DeepSeek Chat 自己生成候选回答构造有用性和无害性的偏好对，训练 1 个 epoch（学习率 $5\times10^{-6}$，batch 512）。报告称 DPO 提升了开放式生成能力，对标准评测影响很小。</li>
 </ul>
+<p>这里能看到后来 R1 的影子：数学和代码数据对推理分数有直接帮助，但会伤害对话的可读性，需要专门的阶段来修复（第 30 章）。</p>
 
-<h3 id="s-ds-27-3">27.3 怎么读</h3>
-<p>建议先按顺序读主干的七章（28–34），它们构成一条完整的故事：从 scaling law 定超参数，到 MoE 和 MLA 降成本，到 FP8 和 DualPipe 把 671B 训出来，到 RL 激发推理，再到稀疏注意力、百万上下文和 KV cache 压缩。读主干时遇到某个方法想深入，再跳到对应的方法章节。每章开头都写明承接哪一章，结尾写明引出哪一章，可以顺着读，也可以按线跳读。</p>
+<h3 id="s-ds-27-8">27.8 评测中的几个发现</h3>
+<p><strong>SFT 学到的是格式，不是推理。</strong> 对话模型在 BBH 等推理任务上只有小幅提升，报告的判断是 SFT 学到的是推理路径的正确格式，而不是推理能力本身；GSM8K、HumanEval 提升 20 分以上，则被解释为基座在这两类任务上欠拟合，SFT 数据补充了知识。</p>
+<p><strong>选择题数据只提高选择题分数。</strong> 在对齐阶段加入 2000 万道中文选择题后，7B Chat 的 MMLU 从 49.4 升到 60.9，C-Eval 从 47.0 升到 71.3，CMMLU 从 49.7 升到 73.8；但生成式的 TriviaQA 不变（57.9），内部的 ChineseQA 从 75.0 降到 74.4。报告因此决定在预训练和 SFT 中都不使用选择题数据，理由是这只会让模型过拟合评测，用户在对话中感受不到提升。</p>
+<p><strong>预训练末尾加指令数据，与在 SFT 里加效果相当。</strong> 在预训练最后 10% 加入 500 万条指令数据（主要是选择题），基座的评测分数提高了，但 SFT 之后的最终结果与“在 SFT 阶段加同样的数据”几乎一样。</p>
+<p><strong>用新题检验泛化。</strong> 为避免数据污染，报告用模型发布前不久才出现的题目做评测：2023 年 7–11 月的 126 道 LeetCode 周赛题、匈牙利高中数学考试（33 题，人工评分）和 IFEval。67B Chat 在三项上分别是 17.5、58、55.5，7B Chat 是 4.7、28.5、41.2。报告指出，一些小模型在 GSM8K、MBPP 等常规评测上接近 67B，但在这些新题上差距很大。</p>
+<p><strong>系统提示词对大小模型的影响相反。</strong> 加入系统提示词后，7B 的 MT-Bench 从 7.15 降到 7.11，67B 从 8.35 升到 8.58。</p>
 
-<blockquote class="key"><p><strong>小结</strong></p>
-<p>DeepSeek 的 35 篇论文可以分为七条线：主干、架构、奖励与数学推理、形式化证明、代码、系统、多模态。方法论文验证新想法，主干模型把它们组合起来，系统论文让它们跑得起、用得起。</p></blockquote>
-<p>下一章从第一个基座模型 DeepSeek LLM 开始。它没有新架构，做的是一件基础的事：用小规模实验，把大模型的超参数定下来。</p>
+<h3 id="s-ds-27-9">27.9 这份报告留下了什么</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>这份报告的做法</th><th>后来的去向</th></tr></thead>
+<tbody>
+<tr><td>按算力拟合学习率和 batch</td><td>V2、V3 报告直接给出超参数，没有再公布拟合过程</td></tr>
+<tr><td>多阶段学习率</td><td>V2 沿用阶梯衰减；V3 改为“长期恒定 + 末尾余弦衰减”（第 27.6 节）</td></tr>
+<tr><td>稠密模型 + GQA</td><td>同月发布的 DeepSeekMoE 转向细粒度 MoE（第 33.1 节），V2 用 MLA 替换 GQA（第 28 章）</td></tr>
+<tr><td>约 10 万的词表</td><td>V2 沿用 100K 词表，V3 扩大到 128K</td></tr>
+<tr><td>SFT + DPO</td><td>V2 改为 SFT 加基于 GRPO 的 RL（第 28 章）</td></tr>
+<tr><td>数学、代码数据会增加重复</td><td>R1 用冷启动和多阶段训练处理可读性问题（第 30 章）</td></tr>
+</tbody>
+</table></div>
+<p>这份报告的模型本身很快被 MoE 版本取代，但它确立了 DeepSeek 写报告的风格：把 scaling 实验、失败的尝试（选择题数据、预训练加指令数据）和评测中的反常现象都写出来，而不只报告最终分数。</p>
+
+<p>DeepSeek LLM 把 scaling law 和数据做扎实了，但 67B 稠密模型的训练和推理都很贵。四个月后的 V2 在同样的数据管线上换掉了架构，下一章看它怎样把每个 token 的计算和 KV cache 都降下来。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
-<li>DeepSeek-AI. <a href="https://huggingface.co/deepseek-ai" target="_blank" rel="noopener">Hugging Face: deepseek-ai</a>（模型与论文列表）.</li>
-<li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener">Open Infra Index</a>（2025 年 2 月开源周）.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2401.02954" target="_blank" rel="noopener">DeepSeek LLM: Scaling Open-Source Language Models with Longtermism</a>. 2024.</li>
+<li>Kaplan et al. <a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Scaling Laws for Neural Language Models</a>. 2020.</li>
+<li>Hoffmann et al. <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models</a>. NeurIPS 2022.</li>
+<li>Touvron et al. <a href="https://arxiv.org/abs/2307.09288" target="_blank" rel="noopener">Llama 2: Open Foundation and Fine-Tuned Chat Models</a>. 2023.</li>
+<li>Rafailov et al. <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</a>. NeurIPS 2023.</li>
+<li>Zhou et al. <a href="https://arxiv.org/abs/2311.07911" target="_blank" rel="noopener">Instruction-Following Evaluation for Large Language Models</a>. 2023.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a>. 2024.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>. 2024.</li>
 </ol>

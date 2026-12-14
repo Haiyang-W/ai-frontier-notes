@@ -53,19 +53,37 @@ function addAnchors(html) {
   });
 }
 
+function inlineFigs(html, f) {
+  return html.replace(/<!-- FIG:([\w-]+) -->/g, (_, name) => {
+    const svg = path.join(srcDir, 'figs', name + '.svg');
+    if (!fs.existsSync(svg)) throw new Error(`${f}: missing figure ${svg}`);
+    return fs.readFileSync(svg, 'utf8').trim();
+  });
+}
+// Chapters whose sections get an expandable sub-list in the sidebar, with short labels.
+const SUB_TOC = {
+  33: {
+    '33.1': 'MoE 与负载均衡', '33.2': 'NSA 稀疏注意力', '33.3': 'mHC 与 Engram', '33.4': 'Math-Shepherd 与 GRPO',
+    '33.5': 'GRM 与 Math-V2', '33.6': 'Prover 三代', '33.7': 'Coder 与 CodeI/O', '33.8': 'Fire-Flyer 集群',
+    '33.9': 'DualPath 与 DSpark', '33.10': 'DSec 沙箱', '33.11': 'DeepSeek-VL 与 VL2', '33.12': 'Janus 系列',
+    '33.13': 'DeepSeek-OCR 与 OCR 2', '33.14': '方法总结',
+  },
+};
+const introPath = path.join(srcDir, 'intro.html');
+const intro = fs.existsSync(introPath) ? renderMath(inlineFigs(fs.readFileSync(introPath, 'utf8'), 'intro.html'), 'intro.html').trim() + '\n' : '';
 const files = fs.readdirSync(srcDir).filter((f) => /^ch\d+\.html$/.test(f)).sort();
 const chapters = [];
 let body = '';
+const subs = {};
 for (const f of files) {
   let html = fs.readFileSync(path.join(srcDir, f), 'utf8');
   const h2 = html.match(/<h2 id="([^"]+)">第 (\d+) 章 ([^<]+)<\/h2>/);
   if (!h2) throw new Error(`${f}: missing <h2 id=…>第 N 章 …</h2>`);
   chapters.push({ id: h2[1], no: h2[2], title: h2[3].trim() });
-  html = html.replace(/<!-- FIG:([\w-]+) -->/g, (_, name) => {
-    const svg = path.join(srcDir, 'figs', name + '.svg');
-    if (!fs.existsSync(svg)) throw new Error(`${f}: missing figure ${svg}`);
-    return fs.readFileSync(svg, 'utf8').trim();
-  });
+  if (SUB_TOC[h2[2]]) {
+    subs[h2[2]] = [...html.matchAll(/<h3 id="([^"]+)">([\d.]+) ([^<]+)<\/h3>/g)].map((m) => ({ id: m[1], no: m[2], title: m[3].trim() }));
+  }
+  html = inlineFigs(html, f);
   html = addAnchors(renderMath(html, f));
   body += html.trim() + '\n<hr />\n';
 }
@@ -89,7 +107,7 @@ page = replaceBetween(
   page,
   '<!-- PART4:BEGIN -->',
   '<!-- PART4:END -->',
-  `<h1 id="${PART_ID}" class="part-title"><span>${PART_TITLE}</span></h1>\n` + body,
+  `<h1 id="${PART_ID}" class="part-title"><span>${PART_TITLE}</span></h1>\n` + intro + body,
   '<h2 id="sec-31">',
   'before'
 );
@@ -97,17 +115,17 @@ page = replaceBetween(
 // 2. Sidebar TOC, after the Part 3 list.
 // Short sidebar labels keep every TOC entry on one line; the full title is the tooltip.
 const TOC_SHORT = {
-  28: 'DeepSeek LLM', 29: 'DeepSeek-V2：MLA 与 MoE', 30: 'DeepSeek-V3', 31: 'DeepSeek-R1',
-  32: 'DeepSeek-V3.1 与 V3.2', 33: 'DeepSeek-V4：百万上下文', 34: 'DeepSeek-V4.1-Flash',
-  35: 'DeepSeekMoE', 36: '无辅助损失均衡', 37: 'ESFT', 38: 'NSA', 39: 'mHC', 40: 'Engram',
-  41: 'Math-Shepherd', 42: 'DeepSeekMath 与 GRPO', 43: 'DeepSeek-GRM', 44: 'DeepSeekMath-V2',
-  45: 'DeepSeek-Prover', 46: 'Prover-V1.5', 47: 'Prover-V2', 48: 'DeepSeek-Coder', 49: 'Coder-V2', 50: 'CodeI/O',
-  51: 'Fire-Flyer AI-HPC', 52: 'DualPath', 53: 'DSpark', 54: 'DSec', 55: 'DeepSeek-VL', 56: 'Janus', 57: 'JanusFlow',
-  58: 'DeepSeek-VL2', 59: 'Janus-Pro', 60: 'DeepSeek-OCR', 61: 'DeepSeek-OCR 2', 27: 'DeepSeek 全景', 62: '总结',
+  27: 'DeepSeek LLM', 28: 'DeepSeek-V2：MLA 与 MoE', 29: 'DeepSeek-V3', 30: 'DeepSeek-R1',
+  31: 'DeepSeek-V3.1 与 V3.2', 32: 'DeepSeek-V4 与 V4.1', 33: '其他论文',
 };
 const toc =
   `<li class="toc-part"><a href="#${PART_ID}" title="${PART_TITLE}">${PART_TOC}</a><ul>\n` +
-  chapters.map((c) => `<li class="toc-ch"><a href="#${c.id}" title="第 ${c.no} 章 ${c.title}"><span class="tn">${c.no}</span><span class="tt">${TOC_SHORT[c.no] || c.title}</span></a></li>`).join('\n') +
+  chapters.map((c) => {
+    const a = `<a href="#${c.id}" title="第 ${c.no} 章 ${c.title}"><span class="tn">${c.no}</span><span class="tt">${TOC_SHORT[c.no] || c.title}</span></a>`;
+    if (!subs[c.no]) return `<li class="toc-ch">${a}</li>`;
+    const items = subs[c.no].map((s) => `<li class="toc-sec"><a href="#${s.id}" title="${s.no} ${s.title}"><span class="tn">${s.no}</span><span class="tt">${SUB_TOC[c.no][s.no] || s.title}</span></a></li>`).join('\n');
+    return `<li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button>${a}<ul class="toc-sub">\n${items}\n</ul></li>`;
+  }).join('\n') +
   '\n</ul></li>\n';
 page = replaceBetween(
   page,

@@ -1,0 +1,18 @@
+<blockquote class="lead"><p><strong>第四部分回答</strong>：前三部分讲的原理、训练与 Infra，在一家公司的真实模型里怎样组合、取舍？DeepSeek 发表了哪些论文，按什么顺序读？</p>
+</blockquote>
+<p>选 DeepSeek，是因为它的论文最完整：从基座、架构、RL 到集群、推理系统，几乎每一步都有公开的报告，而且多数附有开源权重或代码。截至 2026 年 12 月，与 LLM 相关的报告和论文共 35 篇，可以分成七条线（图 35）。</p>
+<figure class="viz"><!-- FIG:ch27-map --><figcaption>图 35　DeepSeek 论文时间线（按 arXiv 首次提交的月份）。七条线并行推进：方法先在专门的论文里验证，再汇入主干模型。</figcaption></figure>
+<p>第四部分共七章。前六章按时间讲主干技术报告，写得最详细；第七章把其余论文按主题合并，重点看它们解决了什么问题、怎样进入主干。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>章</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">第 27 章</td><td>DeepSeek LLM：用 scaling law 定超参数</td></tr>
+<tr><td class="nw">第 28 章</td><td>DeepSeek-V2：MLA 与经济的 MoE</td></tr>
+<tr><td class="nw">第 29 章</td><td>DeepSeek-V3：模型、训练与 Infra（含事后反思 Insights into DeepSeek-V3）</td></tr>
+<tr><td class="nw">第 30 章</td><td>DeepSeek-R1：用强化学习激发推理</td></tr>
+<tr><td class="nw">第 31 章</td><td>DeepSeek-V3.1 与 V3.2：稀疏注意力与 Agent</td></tr>
+<tr><td class="nw">第 32 章</td><td>DeepSeek-V4 与 V4.1-Flash：百万上下文与 KV cache 压缩</td></tr>
+<tr><td class="nw">第 33 章</td><td>其他论文：架构、奖励与数学推理、形式化证明、代码、系统、多模态，以及全书的方法总结</td></tr>
+</tbody>
+</table></div>
+<p>建议先按顺序读主干六章，它们是一条完整的故事：从 scaling law 定超参数，到 MoE 和 MLA 降成本，到 FP8 和 DualPipe 把 671B 训出来，到 RL 激发推理，再到稀疏注意力、百万上下文和 KV cache 压缩。读到某个部件想深入时，再跳到第 33 章对应的小节。</p>
