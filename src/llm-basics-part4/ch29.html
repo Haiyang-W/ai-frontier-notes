@@ -1,0 +1,160 @@
+<h2 id="sec-ds-29">第 29 章 DeepSeek-V2：MLA 与经济的 MoE</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：DeepSeek-V2 要同时降低训练成本和推理成本，分别靠什么？MLA 把 KV cache 压到多小，“减少 93.3%”是怎么算出来的？细粒度 MoE 在专家并行下带来了哪些新问题，V2 怎样控制通信和负载？V2 的 RL 和后来的 R1 有什么不同？</p>
+</blockquote>
+
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">报告</td><td><a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a>（arXiv 2405.04434，2024 年 5 月；本章核对的是 v5）</td></tr>
+<tr><td class="nw">模型</td><td>236B 总参数，每 token 激活 21B；60 层，$d=5120$；上下文 128K</td></tr>
+<tr><td class="nw">架构</td><td>注意力用 MLA，FFN 用 DeepSeekMoE（除第 1 层外全部是 MoE 层）</td></tr>
+<tr><td class="nw">数据与训练</td><td>8.1T token，H800 集群；每万亿 token 172.8K GPU 小时</td></tr>
+<tr><td class="nw">后训练</td><td>150 万条 SFT 数据；两阶段 GRPO（先推理，后人类偏好）</td></tr>
+<tr><td class="nw">同时发布</td><td>DeepSeek-V2-Lite：15.7B 总参数、2.4B 激活（附录 B）</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s-ds-29-1">29.1 背景：67B 的两笔成本</h3>
+<p>DeepSeek 67B（第 28 章）是一个稠密模型，有两笔成本难以下降。</p>
+<ul>
+<li><strong>训练：</strong> 每个 token 要经过全部 67B 参数。报告给出的实测值是每训练 1T token 需要 300.6K 个 H800 GPU 小时。</li>
+<li><strong>推理：</strong> 67B 已经用了 GQA（8 个 KV 头），每个 token 的 KV cache 仍有约 380KB（BF16，本书估算：$2\times8\times128\times95$ 个元素）。KV cache 决定了一张卡上能同时服务多少请求，也就决定了生成吞吐（第 22.4 节）。</li>
+</ul>
+<p>两种常见的省法都有代价。GQA、MQA 减少 KV 头，但会损失效果：报告附录 D.1 在 1.33T token 上训练了三个约 7B 的稠密模型，MMLU 上 MHA 为 45.2，GQA（8 组）为 41.2，MQA 为 37.9。稠密模型换成 MoE 可以减少计算，但细粒度专家在专家并行时通信很重。V2 的两项设计分别对应这两个问题：<strong>MLA 负责推理时的 KV cache，DeepSeekMoE 负责训练和推理的计算量</strong>。</p>
+
+<h3 id="s-ds-29-2">29.2 MLA：缓存一个潜在向量</h3>
+<p><strong>直觉。</strong> MHA 为每个头分别缓存 K 和 V，信息有大量冗余。如果先把 K、V 联合压缩成一个低维向量，只缓存这个向量，用时再还原，缓存就能大幅缩小；只要压缩是可学习的，效果不一定变差。MLA 的原理和公式见第 2.2 节，这里只写 V2 的具体做法和代价。</p>
+<p><strong>做法。</strong> 对第 $t$ 个 token 的输入 $\mathbf h_t$：</p>
+$$\mathbf c^{KV}_t = W^{DKV}\mathbf h_t,\qquad \mathbf k^{C}_t = W^{UK}\mathbf c^{KV}_t,\qquad \mathbf v^{C}_t = W^{UV}\mathbf c^{KV}_t$$
+<p>$\mathbf c^{KV}_t\in\mathbb R^{d_c}$ 是 K、V 共用的压缩向量，$W^{DKV}$ 把它从 $d$ 维压下来，$W^{UK}$、$W^{UV}$ 把它还原成各头的 K、V。推理时只缓存 $\mathbf c^{KV}_t$。由于 $\mathbf q^\top \mathbf k = \mathbf q^\top W^{UK}\mathbf c^{KV}$，$W^{UK}$ 可以并进查询一侧；同理 $W^{UV}$ 可以并进输出投影 $W^O$。这样推理时连 K、V 都不必显式算出（图 27）。为了降低训练时的激活显存，查询也做了低秩压缩（$d_c'=1536$），但这不影响 KV cache。</p>
+<p><strong>RoPE 为什么要解耦。</strong> RoPE 的旋转矩阵依赖位置。如果直接对 $\mathbf k^C_t$ 加 RoPE，$W^{UK}$ 和查询之间就夹着一个随位置变化的矩阵，矩阵乘法不可交换，$W^{UK}$ 无法再并入查询，推理时只能为所有前缀 token 重新算出 K。V2 的办法是另开一路只负责位置信息：每个头再加一个 $d_h^R$ 维的查询 $\mathbf q^R_{t,i}$，所有头共享一个 $d_h^R$ 维的键 $\mathbf k^R_t$，RoPE 只加在这一路上，然后拼接：</p>
+$$\mathbf q_{t,i} = [\mathbf q^C_{t,i};\ \mathbf q^R_{t,i}],\qquad \mathbf k_{t,i} = [\mathbf k^C_{t,i};\ \mathbf k^R_t]$$
+<p>$\mathbf k^R_t$ 也要缓存，所以每层每个 token 缓存 $d_c + d_h^R$ 个元素。</p>
+<figure class="viz"><!-- FIG:ch29-mla --><figcaption>图 27　DeepSeek-V2 中 MLA 的数据流（维度取自报告第 3.1.2 节）。上路是查询：先压缩到 1536 维，再还原成不带位置的 $\mathbf q^C$ 和带 RoPE 的 $\mathbf q^R$；中路把 K、V 联合压缩成 512 维的 $\mathbf c^{KV}$；下路生成所有头共享的 64 维 RoPE 键 $\mathbf k^R$。橙色框是推理时缓存的全部内容，每层每个 token 共 576 个元素。</figcaption></figure>
+<p><strong>V2 的配置与算例。</strong> $n_h=128$ 个头，每头 $d_h=128$，$d_c=512=4d_h$，$d_h^R=64=d_h/2$。每层每个 token 的缓存：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>注意力</th><th>每层每 token 缓存的元素数</th><th>V2 配置下的数值</th></tr></thead>
+<tbody>
+<tr><td>MHA</td><td>$2n_hd_h$</td><td>$2\times128\times128=32768$</td></tr>
+<tr><td>GQA（$n_g$ 组）</td><td>$2n_gd_h$</td><td>$n_g=8$ 时为 2048</td></tr>
+<tr><td>MLA</td><td>$d_c+d_h^R$</td><td>$512+64=576$</td></tr>
+</tbody>
+</table></div>
+<p>576 个元素只有同配置 MHA 的 1.76%，相当于只有 $576/(2\times128)=2.25$ 组的 GQA。乘以 60 层，每个 token 共缓存 34560 个元素，BF16 下约 67.5KB。</p>
+<p><strong>效果的证据。</strong> 附录 D.2 在两个规模上比较了只换注意力的 MoE 模型：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>设置</th><th>每 token KV 缓存（元素）</th><th>BBH</th><th>MMLU</th><th>C-Eval</th><th>CMMLU</th></tr></thead>
+<tbody>
+<tr><td>约 16B MoE，MHA，1.33T token</td><td>110.6K</td><td>37.9</td><td>48.7</td><td>51.6</td><td>52.3</td></tr>
+<tr><td>约 16B MoE，MLA，1.33T token</td><td>15.6K</td><td>39.0</td><td>50.0</td><td>50.9</td><td>53.4</td></tr>
+<tr><td>约 250B MoE，MHA，420B token</td><td>860.2K</td><td>46.6</td><td>57.5</td><td>57.9</td><td>60.7</td></tr>
+<tr><td>约 250B MoE，MLA，420B token</td><td>34.6K</td><td>50.7</td><td>59.0</td><td>59.2</td><td>62.5</td></tr>
+</tbody>
+</table></div>
+<p>MLA 的缓存是 MHA 的 14%（小模型）和 4%（大模型）；两个规模共八组对比中，MLA 七组更好，只有小模型的 C-Eval 略差。报告据此称 MLA 比 MHA 更强。需要注意的是，这是四个困难评测上的对比，每个规模只有一组实验，大模型也只训练了 420B token。</p>
+
+<blockquote class="key"><p>MLA 用两次额外的线性变换换来缓存的大幅缩小：训练时多算一次压缩和还原，推理时把还原矩阵吸收进查询和输出投影。RoPE 不能直接加在压缩后的 K 上，否则吸收不成立，所以位置信息要单独走一个所有头共享的小维度键。KV cache 小了，同一张卡能放下更大的 batch，decode 的吞吐随之提高。</p></blockquote>
+
+<h3 id="s-ds-29-3">29.3 “KV cache 减少 93.3%”的口径</h3>
+<p>报告摘要中与 DeepSeek 67B 对比的三个数字是：训练成本节省 42.5%、KV cache 减少 93.3%、最大生成吞吐提高到 5.76 倍。其中 KV cache 的数字需要看清口径。</p>
+<p>部署时，V2 的权重转换成 FP8，KV cache 再量化到平均每个元素 6 bit。按这个口径复算（本书估算）：V2 每 token $34560\times6/8\approx25.3$KB；67B 每 token $2\times8\times128\times95=194560$ 个元素，BF16 下约 380KB；$1-25.3/380\approx93.3\%$，正好是报告的数字。如果两边都按 BF16 计算，MLA 本身带来的减少是 $1-34560/194560\approx82\%$（图 28）。也就是说，93.3% 是 MLA 加 KV 量化的合计效果。</p>
+<figure class="viz"><!-- FIG:ch29-kv --><figcaption>图 28　每个 token 的 KV cache（本书按报告的配置估算）。蓝色为 DeepSeek 67B（GQA，95 层，8 个 KV 头，BF16）；橙色为 DeepSeek-V2（MLA，60 层，每层 576 个元素），分别按 BF16 和部署时平均 6 bit 计算。最下面一条与 67B 的比值约为 6.7%，对应报告所说的“减少 93.3%”；只看 MLA 的作用，BF16 下的减少约为 82%。</figcaption></figure>
+<p><strong>吞吐。</strong> 在一台 8 卡 H800 上，用 67B 线上服务的真实提示词和生成长度分布测试，V2 的生成吞吐超过每秒 5 万 token，是 67B 最大生成吞吐的 5.76 倍；prefill 吞吐超过每秒 10 万 token。这个倍数同时包含了 MLA、FP8 权重、KV 量化和每 token 计算量减少的效果，报告没有拆分各自的贡献。</p>
+
+<h3 id="s-ds-29-4">29.4 DeepSeekMoE 与专家并行的配套机制</h3>
+<p><strong>结构。</strong> V2 的 FFN 采用 DeepSeekMoE 的两个设计（第 36 章）：把专家切得更细，以及单独设立始终激活的共享专家。每个 MoE 层有 2 个共享专家和 160 个路由专家，每个专家的中间维度为 1536，每个 token 激活 6 个路由专家。门控用 softmax 计算亲和度，取前 $K_r$ 个：</p>
+$$\mathbf h'_t = \mathbf u_t + \sum_{i=1}^{N_s}\mathrm{FFN}^{(s)}_i(\mathbf u_t) + \sum_{i=1}^{N_r} g_{i,t}\,\mathrm{FFN}^{(r)}_i(\mathbf u_t),\qquad g_{i,t}=\begin{cases}s_{i,t}, & s_{i,t}\in\mathrm{Topk}(\{s_{j,t}\},K_r)\\ 0, & \text{否则}\end{cases}$$
+<p>其中 $N_s=2$、$N_r=160$、$K_r=6$，$s_{i,t}=\mathrm{Softmax}_i(\mathbf u_t^\top\mathbf e_i)$ 是 token 与第 $i$ 个专家中心向量 $\mathbf e_i$ 的亲和度。低秩压缩和细粒度专家会改变各层输出的尺度，报告在压缩向量之后加了 RMSNorm，并在宽度瓶颈处乘了额外的缩放系数，以保证训练稳定。</p>
+<p><strong>问题：细粒度专家让通信变贵。</strong> 专家并行时，160 个路由专家平均放在 $D=8$ 张卡上。一个 token 激活 6 个专家，最坏情况下要发往 6 张卡，通信量与 token 涉及的卡数成正比。V2 加了三项机制（专家并行的基本做法见第 21.7 节）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>机制</th><th>做法</th><th>V2 的设置</th></tr></thead>
+<tbody>
+<tr><td class="nw">设备受限路由</td><td>先按每张卡上专家的最高亲和度选出 $M$ 张卡，再在这些卡的专家里选前 $K_r$ 个</td><td>$M=3$；报告称 $M\ge3$ 时效果与不受限的 top-K 基本一致</td></tr>
+<tr><td class="nw">三项均衡损失</td><td>专家级（防止路由坍缩）、设备级（各卡计算量均衡）、通信级（各卡接收的 token 数均衡）</td><td>$\alpha_1=0.003$，$\alpha_2=0.05$，$\alpha_3=0.02$</td></tr>
+<tr><td class="nw">设备级 token 丢弃</td><td>每张卡的容量因子取 1.0，超出时丢掉亲和度最低的 token</td><td>约 10% 的训练序列永不丢弃，使推理时可以选择丢或不丢；评测时不丢</td></tr>
+</tbody>
+</table></div>
+<p>设备受限路由保证每张卡最多发出 $MT$ 个隐状态，通信均衡损失再促使每张卡接收的量也接近 $MT$。这三项机制都依赖辅助损失或硬性截断。辅助损失会干扰语言建模的梯度，token 丢弃会让部分 token 跳过被选中的路由专家，这正是 V3 改用无辅助损失均衡、并且不再丢弃 token 的出发点（第 30 章）。</p>
+
+<h3 id="s-ds-29-5">29.5 预训练与训练成本</h3>
+<p><strong>数据。</strong> 处理流程与 67B 相同，规模扩大到 8.1T token，中文 token 比英文多约 12%。报告提到改进了清洗流程以找回误删的数据，增加了中文数据，改进了质量过滤，并过滤了带有特定地域文化价值观的争议内容。附录 E 指出，这种过滤让 V2 在 MMLU 的 Humanity-Moral 子集上偏弱；三名标注者在该子集的 420 道题上与标准答案的一致率只有 42.1%–66.7%，报告据此认为该子集的答案本身有争议。Tokenizer 与 67B 相同（100K 词表）。</p>
+<p><strong>超参数。</strong> 最大学习率 $2.4\times10^{-4}$，阶梯衰减（约 60% 和 90% 的 token 处各乘 0.316）；batch 在前 225B token 内从 2304 条序列增加到 9216 条，之后保持不变；序列长度 4K。</p>
+<p><strong>并行。</strong> 16 路零气泡流水线并行、8 路专家并行和 ZeRO-1 数据并行，<strong>不用张量并行</strong>。激活参数少，加上部分算子重计算，单卡放得下，省掉了张量并行的通信（第 21.4 节）。共享专家的计算与专家并行的 all-to-all 通信重叠；通信、路由和跨专家的线性计算都写了专门的 CUDA kernel；MLA 基于改进的 FlashAttention-2 实现。</p>
+<p><strong>成本的算例。</strong> 每训练 1T token，67B 需要 300.6K GPU 小时，V2 需要 172.8K，节省 $1-172.8/300.6\approx42.5\%$。V2 整个预训练约为 $8.1\times172.8\text{K}\approx1.4\text{M}$ GPU 小时（本书估算）。值得注意的是，按激活参数计算，V2 每 token 的计算量只有 67B 的 $21/67\approx1/3.2$，但 GPU 小时只少了 1.74 倍。按 $6N$ 估算（不计注意力），67B 每卡的有效算力约为 $6\times67\times10^{9}\times10^{12}/(300.6\times10^3\times3600)\approx371$ TFLOPS，V2 只有约 203 TFLOPS（本书估算）。MoE 节省的计算，有相当一部分被通信、路由和更小的矩阵乘抵消了。这也是 V3 在通信和流水线上花大力气的原因（第 31 章）。</p>
+
+<h3 id="s-ds-29-6">29.6 长上下文扩展</h3>
+<p>预训练之后，用 YaRN 把上下文从 4K 扩到 128K（YaRN 见第 2.6 节和第 12.3 节）。因为只有解耦的 $\mathbf k^R$ 带 RoPE，YaRN 也只作用在这一路上。设置为缩放倍数 $s=40$、$\alpha=1$、$\beta=32$，目标长度 160K。由于注意力结构不同，报告调整了控制注意力熵的长度缩放因子：</p>
+$$\sqrt t = 0.0707\ln s + 1$$
+<p>$t$ 是 softmax 的温度修正，系数按最小化困惑度选取。扩展时只用 32K 的序列额外训练 1000 步（batch 576 条序列），但模型在 128K 的大海捞针测试中各个位置都表现良好。只在较短长度上训练、在更长长度上使用，是 YaRN 类方法的常见做法。</p>
+
+<h3 id="s-ds-29-7">29.7 对齐：两阶段 GRPO</h3>
+<p><strong>SFT。</strong> 150 万条数据（有用性 120 万、安全 30 万），相比 67B 时提高了质量，以减少幻觉、提高写作能力；训练 2 个 epoch，学习率 $5\times10^{-6}$。</p>
+<p><strong>RL 算法。</strong> V2 是第一个用 GRPO 做对齐的 DeepSeek 主干模型。GRPO 来自三个月前的 DeepSeekMath（第 38 章）：每个问题采样一组回答，用组内奖励的均值和标准差算优势，不需要和策略同样大小的价值模型，省下训练成本（推导见第 14.10 节）。</p>
+<p><strong>两阶段。</strong> 报告观察到推理数据（数学、代码）上的 RL 和通用数据不同：数学和代码能力可以在更长的训练中持续提升。因此先做推理对齐，再做人类偏好对齐：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>阶段</th><th>奖励</th><th>奖励模型的数据</th></tr></thead>
+<tbody>
+<tr><td class="nw">1. 推理对齐</td><td>代码和数学的奖励模型 $RM_{\text{reasoning}}$</td><td>代码偏好来自编译器反馈，数学偏好来自标准答案</td></tr>
+<tr><td class="nw">2. 人类偏好对齐</td><td>$c_1 RM_{\text{helpful}} + c_2 RM_{\text{safety}} + c_3 RM_{\text{rule}}$</td><td>人工整理的偏好数据，经过质量过滤和比例调整</td></tr>
+</tbody>
+</table></div>
+<p>奖励模型都从 V2 Chat (SFT) 初始化，用逐点或成对的损失训练。和后来的 R1 相比，这里即使是数学和代码，奖励也来自<strong>学出来的奖励模型</strong>，而不是直接对答案做规则判断；R1 改为规则奖励，理由之一正是神经奖励模型在大规模 RL 中容易被利用（第 32 章）。</p>
+<p><strong>系统。</strong> 训练和推理用不同的并行策略（hybrid engine），生成用大 batch 的 vLLM，模型在 CPU 和 GPU 之间按调度卸载和加载（第 26.2 节）。</p>
+<p><strong>结果。</strong> 与 SFT 版本相比，RL 版本的数学和代码进一步提升，开放式对话提升明显：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>评测</th><th>67B Chat</th><th>V2 Chat (SFT)</th><th>V2 Chat (RL)</th></tr></thead>
+<tbody>
+<tr><td>MATH（4-shot）</td><td>32.6</td><td>52.7</td><td>53.9</td></tr>
+<tr><td>HumanEval（0-shot）</td><td>73.8</td><td>76.8</td><td>81.1</td></tr>
+<tr><td>LiveCodeBench（2023.09–2024.04）</td><td>18.3</td><td>28.7</td><td>32.5</td></tr>
+<tr><td>BBH（3-shot）</td><td>71.7</td><td>81.3</td><td>79.7</td></tr>
+<tr><td>MT-Bench</td><td>8.35</td><td>8.62</td><td>8.97</td></tr>
+<tr><td>AlpacaEval 2.0（长度控制胜率）</td><td>16.6</td><td>30.0</td><td>38.9</td></tr>
+</tbody>
+</table></div>
+<p><strong>报告的三点讨论。</strong></p>
+<ul>
+<li><strong>SFT 数据量：</strong> 有工作认为一万条以内的 SFT 数据就够了；V2 的实验中，少于一万条时 IFEval 明显下降。报告的解释是学会特定技能需要一定量的数据，模型越大需要的越少，但不能完全省掉。</li>
+<li><strong>对齐税：</strong> 人类偏好对齐提升了开放式生成，但会伤害部分标准评测，例如上表中 BBH 从 81.3 降到 79.7。报告称通过数据处理和训练策略取得了可以接受的折中。</li>
+<li><strong>在线与离线：</strong> 偏好对齐中，在线 RL 明显优于离线方法，所以 V2 投入了大量工程来实现在线 RL 框架。报告也说明这一结论可能随场景变化。这和第 28 章用 DPO 的做法形成对比。</li>
+</ul>
+
+<h3 id="s-ds-29-8">29.8 DeepSeek-V2-Lite</h3>
+<p>V2-Lite 是同样架构的小模型：27 层，$d=2048$，16 个头，$d_c=512$，不压缩查询；每层 2 个共享专家和 64 个路由专家，激活 6 个；共 15.7B 参数、2.4B 激活，在同一份语料上从头训练 5.7T token。和同为 2T token 训练的早期模型相比：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>模型</th><th>结构</th><th>激活 / 总参数</th><th>训练 token</th><th>MMLU</th><th>GSM8K</th><th>MATH</th></tr></thead>
+<tbody>
+<tr><td>DeepSeek 7B</td><td>MHA + 稠密</td><td>6.9B / 6.9B</td><td>2T</td><td>48.2</td><td>17.4</td><td>3.3</td></tr>
+<tr><td>DeepSeekMoE 16B</td><td>MHA + MoE</td><td>2.8B / 16.4B</td><td>2T</td><td>45.0</td><td>18.8</td><td>4.3</td></tr>
+<tr><td>DeepSeek-V2-Lite</td><td>MLA + MoE</td><td>2.4B / 15.7B</td><td>5.7T</td><td>58.3</td><td>41.1</td><td>17.1</td></tr>
+</tbody>
+</table></div>
+<p>V2-Lite 的训练数据多了近两倍，数据质量也不同，所以这张表不能当作架构的对照实验；它的价值在于提供了一个可以在少量 GPU 上复现 MLA 和 DeepSeekMoE 的模型。</p>
+
+<h3 id="s-ds-29-9">29.9 这份报告留下了什么</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>V2 的做法</th><th>后来的去向</th></tr></thead>
+<tbody>
+<tr><td>MLA</td><td>V3 原样沿用（$d_c=512$，$d_h^R=64$）；V3.2 在 MLA 之上加稀疏注意力（第 33 章）；V4 改用压缩稀疏注意力（第 34 章）</td></tr>
+<tr><td>2 个共享 + 160 个路由专家，激活 6 个</td><td>V3 改为 1 个共享 + 256 个路由专家，激活 8 个</td></tr>
+<tr><td>softmax 门控，三项均衡损失，token 丢弃</td><td>V3 改为 sigmoid 门控、无辅助损失均衡加很小的序列级辅助损失，不丢弃 token（第 30 章）</td></tr>
+<tr><td>设备受限路由（最多 3 张卡）</td><td>V3 改为节点受限路由（最多 4 个节点），以配合跨节点的 IB 带宽</td></tr>
+<tr><td>YaRN 扩展到 128K</td><td>V3 沿用 YaRN，分两个阶段扩展</td></tr>
+<tr><td>奖励模型 + 两阶段 GRPO</td><td>R1 改为规则奖励的大规模推理 RL（第 32 章）</td></tr>
+<tr><td>不用张量并行，计算与通信重叠</td><td>V3 进一步发展为 DualPipe 和专用的通信 kernel（第 31 章）</td></tr>
+</tbody>
+</table></div>
+
+<blockquote class="key"><p><strong>小结</strong></p><p>V2 的贡献是把“便宜”拆成两件事来做：MLA 降低推理时每个 token 的缓存，DeepSeekMoE 降低每个 token 的计算。两者的收益都要靠配套工程才能兑现：MLA 需要解耦 RoPE 和矩阵吸收，MoE 需要受限路由、均衡损失和通信优化。报告里的 42.5%、93.3%、5.76 倍都是端到端的系统数字，混合了架构、量化和工程的贡献，引用时要说明口径。</p></blockquote>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a>. 2024.</li>
+<li>Dai et al. <a href="https://arxiv.org/abs/2401.06066" target="_blank" rel="noopener">DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models</a>. ACL 2024.</li>
+<li>Shao et al. <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>. 2024.</li>
+<li>Ainslie et al. <a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>. EMNLP 2023.</li>
+<li>Peng et al. <a href="https://arxiv.org/abs/2309.00071" target="_blank" rel="noopener">YaRN: Efficient Context Window Extension of Large Language Models</a>. ICLR 2024.</li>
+<li>Qi et al. <a href="https://arxiv.org/abs/2401.10241" target="_blank" rel="noopener">Zero Bubble Pipeline Parallelism</a>. ICLR 2024.</li>
+<li>Riquelme et al. <a href="https://arxiv.org/abs/2106.05974" target="_blank" rel="noopener">Scaling Vision with Sparse Mixture of Experts</a>. NeurIPS 2021.</li>
+<li>Ouyang et al. <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Training Language Models to Follow Instructions with Human Feedback</a>. NeurIPS 2022.</li>
+</ol>
