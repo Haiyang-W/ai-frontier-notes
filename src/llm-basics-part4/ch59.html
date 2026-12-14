@@ -1,0 +1,41 @@
+<h2 id="sec-ds-59">第 59 章 Janus-Pro：数据和规模带来的提升</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：架构不变，Janus-Pro 改了哪些训练设置？加了哪些数据？从 1.3B 扩到 7B，理解和生成各提升多少？还剩什么局限？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2501.17811" target="_blank" rel="noopener">Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling</a>（Chen et al., DeepSeek-AI；arXiv 2501.17811，2025 年 1 月，v1）</td></tr>
+<tr><td class="nw">改动</td><td>架构与 Janus 相同；调整三阶段训练；理解加约 9000 万样本、生成加约 7200 万张合成美学图；模型扩到 7B</td></tr>
+<tr><td class="nw">结果</td><td>7B：GenEval 0.80（DALL-E 3 0.67、SD3-Medium 0.74）、DPG-Bench 84.19、MMBench 79.2</td></tr>
+</tbody>
+</table></div>
+<p>Janus（第 56 章）证明了解耦编码的思路，但规模只有 1.3B，生成短提示时不稳定、画质一般。Janus-Pro 与 R1 同月发布，不改架构，只改三件事：训练策略、数据、模型规模。</p>
+
+<h3 id="s-ds-59-1">59.1 训练策略</h3>
+<ul>
+<li><strong>第一阶段加长。</strong> 只训练适配器和图像头的步数从 1 万加到 2 万，让模型在 LLM 冻结时就充分学会按 ImageNet 类别画图。</li>
+<li><strong>第二阶段去掉 ImageNet。</strong> Janus 在这一阶段约三分之二的生成步数花在 ImageNet 类别图上；Janus-Pro 改为直接用普通文生图数据，效率更高。</li>
+<li><strong>第三阶段改比例。</strong> 理解、纯文本、生成的配比从 7:3:10 调为 5:1:4。</li>
+</ul>
+
+<h3 id="s-ds-59-2">59.2 数据与规模</h3>
+<ul>
+<li><strong>理解数据</strong>：参考 VL2（第 58 章）加入约 9000 万条样本，包括图片描述、文档和图表数据；微调阶段加入表情包、中文对话等。</li>
+<li><strong>生成数据</strong>：真实图像数据噪声大，导致生成不稳定。加入约 7200 万张合成的高美学图像，与真实数据 1:1 混合。论文认为这让收敛更快、输出更稳定、更好看。</li>
+<li><strong>规模</strong>：语言模型从 1.5B 扩到 7B（Janus-Pro 论文把 Janus 的语言模型写作 1.5B，Janus 论文自己写的是 1.3B）。7B 训练约 14 天，用 32 个节点。</li>
+</ul>
+
+<h3 id="s-ds-59-3">59.3 结果与局限</h3>
+<figure class="viz"><!-- FIG:ch59-geneval --><figcaption>图 68　Janus 系列在 GenEval 上的总分（越高越好）。Janus-Pro-7B 达到 0.80，超过 DALL-E 3 和 SD3-Medium；1B 版本也有 0.73。</figcaption></figure>
+<p>生成：GenEval 从 Janus 的 0.61 升到 0.80（图 68），计数从 0.30 升到 0.59，位置关系从 0.46 升到 0.79；DPG-Bench 84.19。理解：MMBench 从 69.4 升到 79.2，MMMU 从 30.5 升到 41.0。论文称 7B 版本除 GQA 外全部超过 13B 的 TokenFlow-XL。</p>
+<p>局限仍在分辨率：输入只有 384×384，OCR 等细粒度任务受限；生成图像分辨率低，加上 VQ tokenizer 的重建损失，细节不足。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>Janus-Pro 架构没变，提升来自三方面：去掉低效的 ImageNet 阶段、加入大量理解数据和合成美学图、扩到 7B。统一模型在 GenEval 上超过了专门的文生图模型，但 384 的分辨率限制了细节。</p></blockquote>
+<p>Janus 系列到此为止。DeepSeek 多模态的下一个工作换了方向：不再问“模型怎样看懂图像”，而是问“图像能否成为压缩文本的方式”。这就是下一章的 DeepSeek-OCR。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Chen et al. <a href="https://arxiv.org/abs/2501.17811" target="_blank" rel="noopener">Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling</a>. 2025.</li>
+<li>Ghosh et al. <a href="https://arxiv.org/abs/2310.11513" target="_blank" rel="noopener">GenEval: An Object-Focused Framework for Evaluating Text-to-Image Alignment</a>. NeurIPS 2023.</li>
+</ol>

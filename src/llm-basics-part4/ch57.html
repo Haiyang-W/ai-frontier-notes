@@ -1,0 +1,40 @@
+<h2 id="sec-ds-57">第 57 章 JanusFlow：把流匹配放进语言模型</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：不用离散 token，语言模型能不能直接用流匹配（rectified flow）生成图像？需要加多少额外模块？表示对齐（REPA）起什么作用？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2411.07975" target="_blank" rel="noopener">JanusFlow: Harmonizing Autoregression and Rectified Flow for Unified Multimodal Understanding and Generation</a>（Ma et al.，DeepSeek-AI 等；arXiv 2411.07975，2024 年 11 月；本章核对 v2）</td></tr>
+<tr><td class="nw">做法</td><td>理解沿用 SigLIP；生成在 SDXL-VAE 的隐空间做流匹配，语言模型直接预测速度场；轻量编解码器（约 70M）；REPA 把语言模型中间层与 SigLIP 特征对齐</td></tr>
+<tr><td class="nw">结果</td><td>1.3B：GenEval 0.63、DPG-Bench 80.09、MJHQ FID 9.51；理解 MMBench 74.9</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 Janus 用 VQ 离散 token 生成图像，信息在量化时有损失。扩散和流匹配在连续空间生成，画质通常更好。以前把两者结合，往往要在语言模型外再接一个扩散模型。JanusFlow 的问题是：能不能不加大模块，让语言模型自己做流匹配？</p>
+
+<h3 id="s-ds-57-1">57.1 做法</h3>
+<figure class="viz"><!-- FIG:ch57-flow --><figcaption>图 66　JanusFlow 的生成过程（示意）。从噪声 $z_0$ 出发，每一步把当前的隐变量和时间 t 经轻量编码器送入语言模型，语言模型输出速度 v，按 $z_{t+\Delta t}=z_t+v\,\Delta t$ 更新；走到 t = 1 后由 SDXL-VAE 解码成图像。</figcaption></figure>
+<p>流匹配的思路是：从噪声 $z_0$ 到真实图像 $x$ 画一条直线，$z_t=t\,x+(1-t)\,z_0$；训练模型预测这条线上的速度。生成时从噪声出发，沿预测的速度一步步走到 $t=1$（图 66）。</p>
+<ul>
+<li><strong>语言模型就是速度预测器。</strong> 隐变量经一个小编码器（2×2 分块 + 两个 ConvNeXt 块）变成 token，和时间嵌入一起送入语言模型；输出经小解码器变成速度。编解码器加起来约 70M 参数，没有单独的扩散网络。普通的因果注意力就够用。</li>
+<li><strong>理解沿用 Janus 的思路。</strong> 理解用 SigLIP，生成用 VAE 隐空间，两套表示分开。</li>
+<li><strong>表示对齐（REPA）。</strong> 让语言模型第 6 层的特征和 SigLIP 对同一张图的特征尽量相似（余弦相似度），梯度不回传到 SigLIP。这相当于告诉生成路径“这张图在语义上是什么”。</li>
+</ul>
+
+<h3 id="s-ds-57-2">57.2 结果与消融</h3>
+<p>在 1.3B 规模上，JanusFlow 的 GenEval 为 0.63（Janus 0.61、SDXL 0.55），DPG-Bench 80.09，MJHQ FID 9.51（Janus 10.10）。理解也比 Janus 好：MMBench 74.9 对 69.4，SEED 70.5 对 63.7。</p>
+<p>消融（256 分辨率的小实验）说明了两点：</p>
+<ul>
+<li>去掉 REPA，FID 从 17.61 变差到 19.84，图文一致性（CLIP 分数）从 26.40 降到 24.94。</li>
+<li>理解和生成共用一个 VAE 空间的编码器，理解指标大幅下降（POPE 78.13 对 84.73）。解耦仍然必要。</li>
+</ul>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>JanusFlow 说明，语言模型本身就能当流匹配的速度预测器，只需两个约 70M 的小编解码器，不必外接扩散模型。解耦的视觉表示仍然必要，而 REPA 用理解编码器的语义来指导生成，明显改善了画质和图文一致性。</p></blockquote>
+<p>Janus 系列在 1.3B 上验证了统一模型的思路。同一时期，理解这条线也在升级：下一章的 DeepSeek-VL2 把 DeepSeek-VL 换成 MoE 语言模型，并支持任意长宽比的高分辨率图像。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Ma et al. <a href="https://arxiv.org/abs/2411.07975" target="_blank" rel="noopener">JanusFlow: Harmonizing Autoregression and Rectified Flow for Unified Multimodal Understanding and Generation</a>. 2024.</li>
+<li>Liu et al. <a href="https://arxiv.org/abs/2209.03003" target="_blank" rel="noopener">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>. ICLR 2023.</li>
+<li>Yu et al. <a href="https://arxiv.org/abs/2410.06940" target="_blank" rel="noopener">Representation Alignment for Generation (REPA)</a>. 2024.</li>
+</ol>

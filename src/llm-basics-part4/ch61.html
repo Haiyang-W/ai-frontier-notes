@@ -1,0 +1,46 @@
+<h2 id="sec-ds-61">第 61 章 DeepSeek-OCR 2：让编码器决定阅读顺序</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：按光栅顺序（从左上到右下）排列视觉 token 有什么问题？“视觉因果流”怎样让编码器重新排序？换成语言模型做编码器后，文档解析提升了多少，哪些地方反而变差？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td class="nw">论文</td><td><a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">DeepSeek-OCR 2: Visual Causal Flow</a>（DeepSeek-AI；arXiv 2601.20552，2026 年 1 月，v1）</td></tr>
+<tr><td class="nw">做法</td><td>DeepEncoder V2：把 CLIP 换成语言模型结构的编码器（Qwen2-0.5B）；视觉 token 之间双向注意力，后接同样数量的可学习查询，查询之间因果注意力；只有查询的输出送入解码器</td></tr>
+<tr><td class="nw">结果</td><td>OmniDocBench v1.5 总分 91.09（OCR 1 为 87.36）；阅读顺序编辑距离 0.085 → 0.057；线上重复输出率 6.25% → 4.17%</td></tr>
+</tbody>
+</table></div>
+<p>上一章的 DeepEncoder 把图块按固定的光栅顺序交给解码器。可是多栏排版、表格、图文混排的文档，正确的阅读顺序往往不是从左到右、从上到下。顺序错了，解码器就要自己在 token 之间来回找，容易漏读或重复。</p>
+
+<h3 id="s-ds-61-1">61.1 视觉因果流</h3>
+<figure class="viz"><!-- FIG:ch61-mask --><figcaption>图 71　DeepEncoder V2 的注意力掩码（示意，4 个视觉 token + 4 个查询）。视觉 token 之间互相可见（双向）；查询能看到全部视觉 token 和排在自己前面的查询（因果）。查询的输出按顺序送给解码器，相当于编码器先“按语义顺序读一遍”。</figcaption></figure>
+<p>OCR 2 保留了 SAM-base 和卷积压缩，把后面的 CLIP 换成一个语言模型结构的编码器（Qwen2-0.5B）。输入序列分两段（图 71）：</p>
+<ul>
+<li><strong>视觉 token</strong>：彼此双向注意力，和普通视觉编码器一样整合全图信息。</li>
+<li><strong>因果流查询</strong>：数量与视觉 token 相同的可学习向量，接在后面；每个查询能看到所有视觉 token，以及排在它前面的查询。</li>
+</ul>
+<p>只有查询的输出送给解码器。因为查询是因果的，第 k 个查询可以根据“前面已经读了什么”决定“接下来读哪里”，从而把视觉信息重新排成一条有顺序的流。论文试过用交叉注意力（类似 mBART 的编码器-解码器结构）实现，没有收敛。</p>
+<p>视觉 token 数为 $256+144k$（一张 1024 全图加 k 张 768 局部切图，k 为 0–6），即 256 到 1120 个，比 OCR 1 Gundam 模式的上限 1156 略少。解码器不变。</p>
+
+<h3 id="s-ds-61-2">61.2 结果</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>OmniDocBench v1.5</th><th>OCR 1</th><th>OCR 2</th></tr></thead>
+<tbody>
+<tr><td>总分（越高越好）</td><td>87.36</td><td>91.09</td></tr>
+<tr><td>文字编辑距离（越低越好）</td><td>0.073</td><td>0.048</td></tr>
+<tr><td>公式 CDM</td><td>84.14</td><td>90.31</td></tr>
+<tr><td>表格 TEDS</td><td>85.25</td><td>87.75</td></tr>
+<tr><td>阅读顺序编辑距离（越低越好）</td><td>0.085</td><td>0.057</td></tr>
+</tbody>
+</table></div>
+<p>阅读顺序的改善最直接地验证了设计意图。在线上，没有标准答案可比，论文用重复输出率衡量质量：用户图片上从 6.25% 降到 4.17%，PDF 预训练数据上从 3.69% 降到 2.88%。</p>
+<p>需要注意的结果：同一张表上 PaddleOCR-VL 总分 92.86，高于 OCR 2；书籍和报纸两类的文字编辑距离反而变差（报纸 0.131 → 0.139），论文归因于 token 上限对文字密集的报纸不够，以及相关训练数据只有 25 万条。</p>
+
+<blockquote class="key"><p><strong>小结</strong></p>
+<p>OCR 2 让编码器自己决定视觉信息的顺序：视觉 token 双向整合全图，因果查询按语义一个接一个地“读”，再把读出的序列交给解码器。阅读顺序和整体解析质量都明显提升。论文自己也说，这只是语言模型式编码器的初步验证，真正的二维推理需要更长的因果流，“还有很长的路”。</p></blockquote>
+<p>多模态的七章到此结束。从 DeepSeek-VL 到 OCR 2，主线是不断借用语言主干的成果：DeepSeek LLM、DeepSeekMoE、MLA，到 OCR 2 连编码器也变成了语言模型。下一章总结整个第四部分：DeepSeek 这些论文背后有哪些共同的方法。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">DeepSeek-OCR 2: Visual Causal Flow</a>. 2026.</li>
+<li>Wei et al. <a href="https://arxiv.org/abs/2510.18234" target="_blank" rel="noopener">DeepSeek-OCR: Contexts Optical Compression</a>. 2025.</li>
+</ol>
