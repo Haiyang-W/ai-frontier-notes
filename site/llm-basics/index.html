@@ -6806,7 +6806,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </tbody>
 </table></div>
-<p>按同一方向比较，节点内 NVLink 的带宽（H100 单向约 450GB/s）比节点间网络高约一个数量级。因此，通信最频繁的并行（TP）放在节点内，通信较少的并行（PP、DP）跨节点。这是第 21 章中并行策略组合的出发点。</p>
+<p><strong style="color:var(--accent);background:var(--accent-soft);padding:1px 4px;border-radius:4px">按同一方向比较，节点内 NVLink 的带宽（H100 单向约 450GB/s）比节点间网络高约一个数量级。因此，通信最频繁的并行（TP）放在节点内，通信较少的并行（PP、DP）跨节点。</strong>这是第 21 章中并行策略组合的出发点。</p>
 <p><strong>RDMA 与 GPUDirect</strong></p>
 <p><strong>RDMA</strong>（远程直接内存访问）允许网卡直接读写对方机器的内存，不经过 CPU 和操作系统内核，延迟低、CPU 开销小。InfiniBand 原生支持 RDMA，RoCE 则是基于以太网的 RDMA。<strong>GPUDirect RDMA</strong> 更进一步，让网卡直接读写 GPU 显存，省去先拷贝到 CPU 内存的步骤。</p>
 <p><strong>NVSHMEM</strong> 让 GPU 之间按“全局共享内存”的方式直接读写。DeepSeek 开源的 <a href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener">DeepEP</a> 初版用它实现低延迟的 All-to-All，后续版本改为基于 NCCL 的后端。</p>
