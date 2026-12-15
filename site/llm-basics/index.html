@@ -7673,12 +7673,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <blockquote class="key"><p><strong>speculative decoding 是无损的，</strong> 草稿只影响速度、不影响输出分布。能快多少由接受率 α 和草稿开销 c 决定，而且只在 decode 受带宽限制、验证多个 token 几乎免费时才划算。下一节的各种草稿方法，都是在提高 α 和降低 c 之间找平衡。</p></blockquote>
 
 <h3 id="s-151">23.4 草稿模型<a class="anchor" href="#s-151" aria-label="链接到本节">#</a></h3>
-<p>speculative decoding 的效果取决于草稿：既要猜得准（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 高），又要便宜（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 低）。常见的草稿来源有五类，越往后越多地利用目标模型自己的内部状态，也猜得越准。</p>
-<p><strong>查找已有文本。</strong> 不用模型，直接从 prompt 和已生成的内容里找匹配的片段当草稿（n-gram、prompt lookup），或在历史请求建成的后缀树里匹配（suffix decoding）。几乎零成本，在代码修改、RAG 这类大量照抄原文的场景中接受率很高，其他场景帮助有限。</p>
+<p>speculative decoding 的效果取决于草稿：既要猜得准（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 高），又要便宜（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 低）。常见的做法有以下几类，越往后越多地利用目标模型自己的内部状态。</p>
 <p><strong>独立的小模型。</strong> 用同系列小模型做草稿最直接，但要单独部署、词表须一致，且只看到 token，不够准。</p>
 <p><strong>在目标模型上加预测头。</strong> Medusa 在最后一层隐状态上接几个头，分别猜后面第 1、2、3 个 token，几乎不增成本（<a href="https://arxiv.org/abs/2401.10774" target="_blank" rel="noopener">Cai et al., 2024</a>）。每个头给几个候选，组成一棵候选树，用树状注意力 mask 在一次前向中验证所有路径，取被接受的最长一条。缺点是各头相互独立：猜第 3 个的头不知道第 2 个选了什么，越往后越不准。</p>
 <p><strong>EAGLE：一层的自回归草稿模型。</strong> 草稿模型只有一层 Transformer，输入目标模型的特征和刚采样出的 token，逐个往后猜（<a href="https://arxiv.org/abs/2401.15077" target="_blank" rel="noopener">Li et al., 2024</a>）。比 Medusa 多的一步，是把实际采样出的 token 告诉草稿，后面的猜测才能对上。它在 LLaMA2-Chat 70B 上加速 2.7 到 3.5 倍。EAGLE-2 让候选树随上下文动态展开：置信度高的分支多展开几层，低的及早剪掉，加速提高到 3.05 到 4.26 倍（<a href="https://arxiv.org/abs/2406.16858" target="_blank" rel="noopener">Li et al., 2024</a>）。EAGLE-3 改为直接预测 token，并融合多层特征，草稿能随训练数据增加持续变好，最高加速 6.5 倍；在 SGLang 中 batch 为 64 时，吞吐仍提高 1.38 倍（<a href="https://arxiv.org/abs/2503.01840" target="_blank" rel="noopener">Li et al., 2025</a>）。</p>
 <p><strong>MTP：模型自带的草稿。</strong> 预训练时就带上多 token 预测（MTP）模块，推理时就是现成的草稿。DeepSeek-V3 在主模型后串接一层 Transformer 作为 MTP 模块，结构与 EAGLE 相近，区别是和主模型一起预训练（<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>）。每轮只多猜 1 个 token，第 2 个 token 的接受率为 85% 到 90%，生成速度约 1.8 倍，接近 2 倍的上限。Meta 则在末端并行接多个输出头，一次预测 4 个 token，推理最多快 3 倍（<a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Gloeckle et al., 2024</a>）。GLM-4.5、Qwen3-Next、MiMo 等也带 MTP 层，vLLM 和 SGLang 可直接用作草稿。</p>
+<p><strong>DSpark：并行猜，再补一点串行。</strong> MTP 每轮只多猜 1 个，想多猜几个，两类草稿各有缺陷：自回归草稿（如 EAGLE-3）猜得准，但逐个生成，草稿越长越慢；并行草稿一次前向给出所有位置，快，但各位置独立预测，越往后越不连贯。DeepSeek 的 DSpark 用并行骨干一次做完重活，再加一个极轻的串行头，只根据前一个采样出的 token 修正下一个位置，草稿延迟仅增加 0.2% 到 1.3%，接受长度最多提升约 30%（<a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">Cheng et al., 2026</a>）。它还按系统负载决定每个请求验证几个：轻载时 4 到 6 个，重载时减少，以免注定被拒的 token 占用 batch。在 V4 的真实流量上，同吞吐下单用户生成速度比 MTP 提升 57% 到 85%，V4.1-Flash 因此用 DSpark 取代了 MTP（第 28.9 节）。</p>
 <p><strong>怎么选。</strong></p>
 <div class="table-wrap"><table>
 <colgroup>
@@ -7694,10 +7694,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </thead>
 <tbody>
-<tr><td>n-gram、suffix</td><td>不需要</td><td>输出大量照抄输入，如代码修改、RAG</td></tr>
 <tr><td>独立小模型</td><td>同词表的小模型</td><td>已有现成的小模型</td></tr>
 <tr><td>EAGLE-3</td><td>一层草稿模型</td><td>通用；开源模型多有现成权重</td></tr>
 <tr><td>MTP</td><td>预训练时一并训练</td><td>模型自带 MTP 层时首选</td></tr>
+<tr><td>DSpark</td><td>预训练后单独训练</td><td>想一次猜多个，且要兼顾高并发吞吐</td></tr>
 </tbody>
 </table></div>
 <h3 id="s-154">23.5 量化基础<a class="anchor" href="#s-154" aria-label="链接到本节">#</a></h3>
