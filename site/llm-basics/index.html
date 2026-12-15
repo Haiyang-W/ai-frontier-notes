@@ -7227,6 +7227,28 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>故障恢复。</strong> 万卡规模的训练平均每几小时就会中断一次：Llama 3 在 54 天的预训练中经历了 419 次意外中断。系统需要自动检测故障、隔离坏节点并从最近的 checkpoint 重启。checkpoint 的间隔则要在保存开销与故障时丢失的进度之间权衡。</p>
 <h3 id="s-139a">21.13 万卡训练的常见问题与对策<a class="anchor" href="#s-139a" aria-label="链接到本节">#</a></h3>
 <p>把千亿到万亿参数的模型放到上万张卡上训练，难点不只是并行怎么切：卡越多，故障越频繁，一张慢卡就能拖住全体；训练一跑几个月，数值问题也更容易暴露。公开资料中直接对应“万卡 + 万亿参数”的报告很少，下面综合 Llama 3 405B（16K H100）、MegaScale（12,288 卡训练 175B）、Gemini、DeepSeek-V3（671B）和 Kimi K2（1T）的经验，按训练阶段整理。</p>
+<p><strong>模型变大后新出现的问题。</strong> 模型本身变大，也会带来小模型上遇不到的问题，按重要性排列：</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 40%" />
+<col style="width: 44%" />
+</colgroup>
+<thead>
+<tr>
+<th>问题</th>
+<th>为什么大模型才突出</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>只能跑一次</td><td>一次正式训练要占用几个月的集群，无法像小模型那样反复调参和重跑；最优学习率和 batch 还会随规模变化，不能照搬</td><td>在两三个小规模上确认趋势，用 scaling law 预测最终 loss；用超参数 scaling law 或 μP 把小模型上调好的超参数迁移过去（第 10.3、10.7 节）</td></tr>
+<tr><td>训练更不稳定</td><td>模型越大越容易出现 loss spike，注意力和输出 logits 容易失控增长，一次发散可能浪费数天算力</td><td>QK-Norm、z-loss、QK-Clip 等结构手段，加上监控和回滚（第 11 章）；这类不稳定在小模型上用更大的学习率也能复现，可以先在小模型上研究（<a href="https://arxiv.org/abs/2309.14322" target="_blank" rel="noopener">Wortsman et al., 2023</a>）</td></tr>
+<tr><td>单卡、单节点都放不下</td><td>70B 的模型状态约 1.1TB，超过一个 8 卡节点的显存后，只能跨节点切分，慢网络开始拖后腿</td><td>多维并行，让通信最多的维度留在节点内（第 21.8、21.9 节）</td></tr>
+<tr><td>batch 有上限，卡却越来越多</td><td>超过临界 batch 后，加大 batch 只是浪费算力；卡数比序列数还多时，数据并行分不下去</td><td>多出来的卡交给 TP、PP 等模型并行（第 10.6、21.9 节）</td></tr>
+<tr><td>数据不够用</td><td>最优数据量随参数量增长（第 10.2 节），前沿模型已用到十几到三十几 T token，高质量文本有限；同一批数据重复到约 4 个 epoch 后，收益迅速下降</td><td>适度重复，加上合成与改写数据（第 9.1、9.6 节）</td></tr>
+</tbody>
+</table></div>
 <p><strong>上线前：先把有问题的机器筛掉。</strong> 新集群里总有少数机器偏慢。MegaScale 用 CUDA event 给各机器计时，发现约 0.5% 的机器明显偏慢，剔除后各次运行的峰值 MFU 才趋于一致（<a href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener">Jiang et al., 2024</a>）。上线前通常要跑一轮诊断：网卡回环与网卡之间的带宽测试、节点内的 All-to-All 测试、同一交换机下相邻机器的 <span style="white-space:nowrap">All-Reduce</span> 测试。Gemini Ultra 还在每个 TPU SuperPod 中留出少量 cube 作热备，用于替换故障机器和滚动维护（<a href="https://arxiv.org/abs/2312.11805" target="_blank" rel="noopener">Gemini Team, 2023</a>）。</p>
 <p><strong>预训练：故障是常态。</strong> Gemini 报告指出，加速器数量增加，硬件的平均故障间隔会按比例缩短。在万卡规模上，常见的问题和对策如下：</p>
 <div class="table-wrap"><table>
