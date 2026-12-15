@@ -10953,6 +10953,10 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h2 id="sec-cr-33">第 33 章 Megatron-LM：大规模训练的参考实现<a class="anchor" href="#sec-cr-33" aria-label="链接到本节">#</a></h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：Megatron 的代码怎样组织，训练一步要经过哪些函数？一个模型怎样“搭”出来，换注意力或换成 MoE 时改哪里？第 21 章讲的 TP、PP、DP、EP 在代码里各对应什么，通信怎样藏到计算后面？它又怎样被 verl 这类 RL 框架拿去当训练引擎？</p>
 </blockquote>
+<blockquote class="key"><p><strong>一分钟看懂 Megatron</strong></p>
+<p><strong>为谁服务。</strong> 要从头训练几十亿到上万亿参数大模型的团队。它也是很多框架底下的“发动机”：NeMo、verl 等都直接调用它来做前向、反向和参数更新。</p>
+<p><strong>解决什么问题。</strong> 模型大到一张卡放不下、一张卡算不完，只能让几百上千张卡一起算。难点有两个：怎样把模型切开分给这么多卡，以及卡与卡之间传数据的时间怎样不拖慢计算。切得不好，GPU 大部分时间都在等数据。</p>
+<p><strong>核心思想。</strong> 从多个方向同时切：一层里的大矩阵切给几张卡（张量并行），不同的层分给不同的卡（流水线并行），不同的数据分给不同的模型副本（数据并行），不同的专家分给不同的卡（专家并行）。然后把每次通信拆小，塞进计算的空档里，让传数据和算数据同时进行。用户的代码写得像在单卡上跑，切分和通信全部由框架接管。</p></blockquote>
 <div class="table-wrap"><table>
 <thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
 <tbody>
@@ -11115,6 +11119,10 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h2 id="sec-cr-34">第 34 章 verl：把 RL 写成单进程程序<a class="anchor" href="#sec-cr-34" aria-label="链接到本节">#</a></h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：RL 训练要协调生成、打分、算 log 概率、更新等多个阶段，verl 怎样让算法代码写起来像单进程程序？V1 版本为什么让数据绕开控制器？同一套 PPO 循环怎样同时支持同步、共置异步、分离异步三种模式？训练引擎和推理引擎之间的权重怎样同步？</p>
 </blockquote>
+<blockquote class="key"><p><strong>一分钟看懂 verl</strong></p>
+<p><strong>为谁服务。</strong> 想用强化学习（RL）对大模型做后训练的人：RLHF、数学和代码推理的 RL、Agent 的 RL。DAPO、Seed-Thinking-v1.5 等工作都是用它训练的。</p>
+<p><strong>解决什么问题。</strong> RL 的一步要让好几个模型轮流干活：推理引擎（如 vLLM）先生成回答，奖励函数打分，训练引擎（如 Megatron）算概率、更新参数，再把新参数交还给推理引擎。每个环节本身都是一个几十上百张卡的分布式程序，用的软件还各不相同。难点在于把它们串成一个流程，既方便改算法，又不让 GPU 空等。</p>
+<p><strong>核心思想。</strong> 指挥和干活分开。一个“总指挥”进程写 RL 算法的流程，写起来就像单机上的 Python 脚本；具体的生成和训练交给各组 GPU 上的“工人”，而工人用的是现成的推理引擎和训练引擎。verl 自己不发明引擎，只负责编排：谁在哪组卡上、什么时候算、数据和权重怎样在它们之间传递。</p></blockquote>
 <div class="table-wrap"><table>
 <thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
 <tbody>
@@ -11266,6 +11274,10 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 <h2 id="sec-cr-35">第 35 章 uni-agent：训练现成的 Agent 程序<a class="anchor" href="#sec-cr-35" aria-label="链接到本节">#</a></h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：在 verl 之上，为什么还需要一层专门的 Agent 框架？怎样不改一行代码，就用 RL 训练 Claude Code 这类现成的 Agent 程序？Agent 通过文本 API 和模型对话，训练却需要逐 token 对齐的轨迹，中间怎样转换？几百轮、十几万 token 的长轨迹给推理和调度带来了哪些新问题？</p>
 </blockquote>
+<blockquote class="key"><p><strong>一分钟看懂 uni-agent</strong></p>
+<p><strong>为谁服务。</strong> 想用 RL 训练会写代码、会操作终端的 Agent 的人，特别是想直接训练 Claude Code、Codex 这类现成 Agent 程序，而不是自己重写一个简化版的人。</p>
+<p><strong>解决什么问题。</strong> Agent 任务的一条轨迹往往有几百轮、十几万 token，每一轮都要在隔离的沙箱里执行命令。现成的 Agent 程序各有自己的循环逻辑，只会通过文本 API 跟模型对话；RL 训练却必须精确知道模型逐个 token 生成了什么。这两者之间隔着一道墙。</p>
+<p><strong>核心思想。</strong> 不改 Agent，只改它连接的“模型地址”。uni-agent 的网关（Gateway）装成一个普通的模型 API，Agent 照常调用；网关在背后把请求转给 verl 的推理引擎，同时把每一轮对话原样记录成 token 级的训练轨迹。Agent 照常干活，训练数据在旁边自动生成，再交给 verl 去训练。</p></blockquote>
 <div class="table-wrap"><table>
 <thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
 <tbody>

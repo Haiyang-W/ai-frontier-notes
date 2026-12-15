@@ -1,6 +1,10 @@
 <h2 id="sec-cr-35">第 35 章 uni-agent：训练现成的 Agent 程序</h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：在 verl 之上，为什么还需要一层专门的 Agent 框架？怎样不改一行代码，就用 RL 训练 Claude Code 这类现成的 Agent 程序？Agent 通过文本 API 和模型对话，训练却需要逐 token 对齐的轨迹，中间怎样转换？几百轮、十几万 token 的长轨迹给推理和调度带来了哪些新问题？</p>
 </blockquote>
+<blockquote class="key"><p><strong>一分钟看懂 uni-agent</strong></p>
+<p><strong>为谁服务。</strong> 想用 RL 训练会写代码、会操作终端的 Agent 的人，特别是想直接训练 Claude Code、Codex 这类现成 Agent 程序，而不是自己重写一个简化版的人。</p>
+<p><strong>解决什么问题。</strong> Agent 任务的一条轨迹往往有几百轮、十几万 token，每一轮都要在隔离的沙箱里执行命令。现成的 Agent 程序各有自己的循环逻辑，只会通过文本 API 跟模型对话；RL 训练却必须精确知道模型逐个 token 生成了什么。这两者之间隔着一道墙。</p>
+<p><strong>核心思想。</strong> 不改 Agent，只改它连接的“模型地址”。uni-agent 的网关（Gateway）装成一个普通的模型 API，Agent 照常调用；网关在背后把请求转给 verl 的推理引擎，同时把每一轮对话原样记录成 token 级的训练轨迹。Agent 照常干活，训练数据在旁边自动生成，再交给 verl 去训练。</p></blockquote>
 <div class="table-wrap"><table>
 <thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
 <tbody>
