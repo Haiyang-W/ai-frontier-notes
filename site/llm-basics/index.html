@@ -146,6 +146,10 @@ tbody tr:hover{background:color-mix(in srgb,var(--bg-soft) 70%,transparent)}
 .kpart li a{display:flex;gap:8px;padding:3px 0;color:var(--muted);font-size:14px;line-height:1.5}
 .kpart li a:hover{color:var(--accent);text-decoration:none}
 .kpart li b{flex:none;width:1.7em;text-align:right;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.news{list-style:none;padding:0;margin:14px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.news li{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--line);line-height:1.6}
+.news li:first-child{border-top:none}
+.news time{flex:none;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
 figure.viz{margin:26px 0;padding:16px 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;--s1:#257de0;--s2:#f47230;--s3:#00b894}
 [data-theme="dark"] figure.viz{--s1:#338ced;--s2:#e76624;--s3:#00a888}
 figure.viz svg{display:block;width:100%;height:auto;overflow:visible}
@@ -246,6 +250,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
     <input class="search" id="tocSearch" type="search" placeholder="筛选章节…">
     <ul id="toc">
 <li class="toc-ch toc-top"><a href="#sec-1">知识地图</a></li>
+<li class="toc-ch toc-top"><a href="#news">News</a></li>
 <li class="toc-part"><a href="#part-1">第一部分 · 模型基础</a><ul>
 <li class="toc-ch"><a href="#sec-2" title="第 1 章 Tokenizer：文本怎么变成数字"><span class="tn">1</span><span class="tt">Tokenizer：文本变数字</span></a></li>
 <li class="toc-ch"><a href="#sec-3" title="第 2 章 Transformer 结构"><span class="tn">2</span><span class="tt">Transformer 结构</span></a></li>
@@ -394,6 +399,10 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <!-- PART4-KMAP:END -->
 
 </div>
+<h2 id="news">News<a class="anchor" href="#news" aria-label="链接到本节">#</a></h2>
+<ul class="news">
+<li><time datetime="2026-12-10">2026-12-10</time><span>更新 LLM 基础（第一至三部分）与技术报告解读（第四部分）。</span></li>
+</ul>
 <h1 id="part-1" class="part-title"><span>第一部分 · 模型基础</span></h1>
 <h2 id="sec-2">第 1 章 Tokenizer：文本怎么变成数字<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：模型看到的不是字，而是 token。token 是怎么切出来的？词表大小怎么选？有哪些坑？</p>
