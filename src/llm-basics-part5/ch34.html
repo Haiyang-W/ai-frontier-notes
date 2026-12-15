@@ -1,10 +1,8 @@
 <h2 id="sec-cr-34">第 34 章 verl：把 RL 写成单进程程序</h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：RL 训练要协调生成、打分、算 log 概率、更新等多个阶段，verl 怎样让算法代码写起来像单进程程序？V1 版本为什么让数据绕开控制器？同一套 PPO 循环怎样同时支持同步、共置异步、分离异步三种模式？训练引擎和推理引擎之间的权重怎样同步？</p>
 </blockquote>
-<blockquote class="key"><p><strong>一分钟看懂 verl</strong></p>
-<p><strong>为谁服务。</strong> 想用强化学习（RL）对大模型做后训练的人：RLHF、数学和代码推理的 RL、Agent 的 RL。DAPO、Seed-Thinking-v1.5 等工作都是用它训练的。</p>
-<p><strong>解决什么问题。</strong> RL 的一步要让好几个模型轮流干活：推理引擎（如 vLLM）先生成回答，奖励函数打分，训练引擎（如 Megatron）算概率、更新参数，再把新参数交还给推理引擎。每个环节本身都是一个几十上百张卡的分布式程序，用的软件还各不相同。难点在于把它们串成一个流程，既方便改算法，又不让 GPU 空等。</p>
-<p><strong>核心思想。</strong> 指挥和干活分开。一个“总指挥”进程写 RL 算法的流程，写起来就像单机上的 Python 脚本；具体的生成和训练交给各组 GPU 上的“工人”，而工人用的是现成的推理引擎和训练引擎。verl 自己不发明引擎，只负责编排：谁在哪组卡上、什么时候算、数据和权重怎样在它们之间传递。</p></blockquote>
+<blockquote class="key"><p>verl 是大模型强化学习（RL）后训练的编排框架。RL 的一步不是一次前向反向，而是一条流水：推理引擎生成回答，奖励函数打分，训练引擎计算概率并更新参数，新参数再同步回推理引擎。每个环节都是独立的分布式程序，难点在于把它们串起来，并让 GPU 尽量不空等。</p>
+<p>它的核心设计是控制与计算分离：一个单进程的控制器按算法顺序发出指令，写起来像单机脚本；生成和训练由各组 GPU 上的 worker 执行，复用 vLLM、SGLang、FSDP、Megatron 等现成引擎。verl 本身不实现模型计算，它管的是资源放置、执行顺序，以及数据和权重在各环节之间怎样流动。</p></blockquote>
 <div class="table-wrap"><table>
 <thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
 <tbody>
