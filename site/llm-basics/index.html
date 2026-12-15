@@ -7622,7 +7622,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h2 id="sec-23">第 23 章 推理加速<a class="anchor" href="#sec-23" aria-label="链接到本节">#</a></h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：推理引擎怎样把很多请求拼成一批？speculative decoding 为什么能在不改变输出分布的情况下加速，什么时候划算？草稿从哪里来，EAGLE 和 MTP 有什么不同？GPTQ、AWQ、FP8 等量化方法有什么区别，怎么选？</p>
 </blockquote>
-<p>第 22 章说明，decode 受显存带宽限制：每生成一个 token 都要把权重和 KV cache 读一遍。本章的方法沿三条路线缓解这个瓶颈：把更多请求拼成一批，共用同一次权重读取（第 23.1–23.2 节）；一次前向产出或验证多个 token（第 23.3–23.4 节）；用更少的字节表示权重和 KV（第 23.5–23.6 节）。另一条路线是少读一些 KV，即稀疏注意力，见第 18.5 节。</p>
+<p>第 22 章说明，decode 受显存带宽限制：每生成一个 token 都要把权重和 KV cache 读一遍。本章的方法沿三条路线缓解这个瓶颈：把更多请求拼成一批，共用同一次权重读取（第 23.1–23.2 节）；一次前向产出或验证多个 token（第 23.3–23.4 节）；用更少的字节表示权重和 KV（第 23.5 节）。另一条路线是少读一些 KV，即稀疏注意力，见第 18.5 节。</p>
 <h3 id="s-148">23.1 continuous batching<a class="anchor" href="#s-148" aria-label="链接到本节">#</a></h3>
 <p>第 22 章说明，decode 需要大 batch 才能充分利用算力。问题在于，不同请求的输出长度相差很大，如何把它们组织成 batch：</p>
 <div class="table-wrap"><table>
@@ -7700,92 +7700,68 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr><td>DSpark</td><td>预训练后单独训练</td><td>想一次猜多个，且要兼顾高并发吞吐</td></tr>
 </tbody>
 </table></div>
-<h3 id="s-154">23.5 量化基础<a class="anchor" href="#s-154" aria-label="链接到本节">#</a></h3>
-<p><strong>定义。</strong> 量化把高精度数值映射到低精度。以均匀仿射量化为例，对 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 位整数：</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.836em;vertical-align:-0.686em;"></span><span class="mord"><span class="mord mathrm">clamp</span></span><span class="mord"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mord mathrm">round</span></span><span class="mord"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="delimsizing size2">)</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0935em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.8em;vertical-align:-0.65em;"></span><span class="mord">1</span><span class="mord"><span class="delimsizing size2">)</span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mclose">)</span></span></span></span></span></p>
-<p>其中 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 为缩放因子，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span> 为零点。对称量化取 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> 改用有符号整数范围 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mopen">(</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣</span><span class="mord mathnormal">x</span><span class="mord">∣/</span><span class="mopen">(</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span>。</p>
-<p><strong>粒度。</strong> 缩放因子可以每张量一个（最粗）、每通道一个，或每组一个（例如每 128 个元素，最细、最准，但要额外存储缩放因子）。</p>
-<p><strong>离群值。</strong> 量化的核心难点在于离群值。<a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener">Dettmers et al. (2022)</a> 发现，规模超过约 6.7B 的模型中，激活的少数通道会系统性地出现比其他通道大数十倍的数值。按最大值确定缩放因子时，其余数值只能落在少数几个量化格点上，精度严重损失。激活还随输入变化，无法提前处理，因此激活比权重难量化得多。</p>
-<p><strong>PTQ 与 QAT。</strong> 训练后量化（PTQ）只需少量校准数据，成本低；量化感知训练（QAT）在训练时模拟量化误差，效果最好但需要训练。</p>
-<h3 id="s-155">23.6 量化方法<a class="anchor" href="#s-155" aria-label="链接到本节">#</a></h3>
-<p>用 W<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>A<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 表示权重 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 位、激活 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 位。</p>
+<h3 id="s-154">23.5 量化<a class="anchor" href="#s-154" aria-label="链接到本节">#</a></h3>
+<p>decode 受带宽限制，每生成一个 token 都要把权重和 KV cache 读一遍（第 16.6 节）。量化用更少的位数表示这些数：权重从 16 位降到 4 位，每步要读的字节就只剩 1/4，省下的显存还能留给 KV cache 多放请求。</p>
+<p><strong>怎么量化。</strong> 最常见的是对称均匀量化：取一组数中绝对值的最大值，算出缩放因子 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>，把每个数除以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 后取整，落到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 位整数的格点上；用的时候再乘回 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.836em;vertical-align:-0.686em;"></span><span class="mord"><span class="mord mathrm">round</span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7751em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">max</span><span class="mopen">∣</span><span class="mord mathnormal">x</span><span class="mclose">∣</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>一个缩放因子管多大范围，称为粒度。每张量一个最省；每通道一个更准；每组（如 128 个元素）一个最准，代价是要多存一些缩放因子。按量化发生的时机，训练后量化（PTQ）只需少量校准数据，成本低；量化感知训练（QAT）在训练时就模拟量化误差，效果最好，但要重新训练。</p>
+<p><strong>难点在离群值。</strong> 规模超过约 6.7B 的模型，激活中会有少数通道系统性地比其他通道大几十倍（<a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener">Dettmers et al., 2022</a>）。缩放因子由最大值决定，于是其余的数只能挤在少数几个格点上，精度损失严重。<strong style="color:var(--accent);background:var(--accent-soft);padding:1px 4px;border-radius:4px">权重是固定的，可以离线仔细处理；激活随输入变化，只能在线量化，所以激活比权重难量化得多。</strong>下面的方法大多围绕这一点设计，记号 W<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>A<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 表示权重 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 位、激活 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 位。</p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 27%" />
-<col style="width: 20%" />
-<col style="width: 52%" />
+<col style="width: 18%" />
+<col style="width: 55%" />
 </colgroup>
 <thead>
 <tr>
 <th>方法</th>
 <th>类型</th>
-<th>核心思想</th>
+<th>思路</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>GPTQ（<a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">Frantar et al., 2023</a>）</td>
 <td>W4A16</td>
-<td>逐层量化，利用二阶信息（Hessian）把每个权重的量化误差补偿到尚未量化的权重上</td>
+<td>逐层量化，用二阶信息（Hessian）把每个权重的量化误差补偿到还没量化的权重上</td>
 </tr>
 <tr>
 <td>AWQ（<a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">Lin et al., 2024</a>）</td>
 <td>W4A16</td>
-<td>根据激活大小找出约 1% 的重要通道，量化前放大这些通道的权重加以保护</td>
+<td>按激活大小找出约 1% 的重要通道，量化前放大这些通道的权重加以保护</td>
 </tr>
 <tr>
 <td>SmoothQuant（<a href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener">Xiao et al., 2023</a>）</td>
 <td>W8A8</td>
-<td>按通道缩放，把激活中的离群值“迁移”到权重上，使两者都易于量化</td>
+<td>按通道缩放，把激活的离群值“搬”到权重上，两边都好量化</td>
 </tr>
 <tr>
-<td>LLM.int8()（<a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener">Dettmers et al., 2022</a>）</td>
-<td>W8A8 混合</td>
-<td>把离群特征维度拆出来用 FP16 计算，其余用 INT8，几乎无损；拆分带来额外开销，速度不一定更快</td>
-</tr>
-<tr>
-<td class="nw">FP8</td>
+<td>FP8（<a href="https://arxiv.org/abs/2209.05433" target="_blank" rel="noopener">Micikevicius et al., 2022</a>）</td>
 <td>W8A8</td>
-<td>Hopper 及以上 GPU 原生支持，通常接近无损，是当前服务端的首选之一（<a href="https://arxiv.org/abs/2209.05433" target="_blank" rel="noopener">Micikevicius et al., 2022</a>）</td>
+<td>Hopper 及以上 GPU 原生支持，通常接近无损，服务端常用</td>
 </tr>
 <tr>
-<td>NVFP4 / MXFP4</td>
-<td>4 位浮点 + 块缩放</td>
-<td>Blackwell 原生支持；gpt-oss 的 MoE 权重以 MXFP4 发布（<a href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener">Rouhani et al., 2023</a>）</td>
-</tr>
-<tr>
-<td class="nw">HQQ</td>
-<td>权重</td>
-<td>不需要校准数据，直接优化权重的量化误差，量化速度很快</td>
-</tr>
-<tr>
-<td>KV cache 量化</td>
-<td>FP8 / INT8</td>
-<td>提高并发和上下文长度（第 22.7 节）</td>
+<td>NVFP4 / MXFP4（<a href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener">Rouhani et al., 2023</a>）</td>
+<td class="nw">4 位浮点 + 块缩放</td>
+<td>Blackwell 原生支持；gpt-oss 的 MoE 权重以 MXFP4 发布</td>
 </tr>
 <tr>
 <td>GGUF k-quant</td>
-<td>多种位宽（如 Q4_K_M）</td>
-<td>llama.cpp 的格式，按超级块分层存储缩放因子，重要的层用更高位宽；用于 CPU、Mac 和端侧</td>
+<td>多种位宽</td>
+<td>llama.cpp 格式，重要层用更高位宽，用于 CPU、Mac 和端侧</td>
 </tr>
 <tr>
-<td>NF4（<a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener">Dettmers et al., 2023</a>）</td>
-<td>4 位</td>
-<td>按正态分布分位数设计的格点，bitsandbytes 实现，QLoRA 训练使用</td>
-</tr>
-<tr>
-<td class="nw">QAT</td>
+<td>QAT</td>
 <td>任意</td>
-<td>训练时模拟量化；Kimi K2 Thinking 通过量化感知训练直接发布 INT4 权重</td>
+<td>训练时模拟量化；Kimi K2 Thinking 由此直接发布 INT4 权重</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>W4A16 为什么能加速。</strong> W4A16 在计算时仍将权重反量化为 16 位，计算量并未减少；但 decode 受带宽限制，读取的字节减少到 1/4，于是延迟显著下降（第 16.6 节）。反过来，在大 batch 下计算成为瓶颈，W8A8 能真正用上低精度的矩阵乘法单元，更有优势。</p>
-<p><strong>如何选择</strong></p>
+<p><strong>W4A16 为什么能加速。</strong> 计算时权重仍反量化回 16 位，计算量没减少；但 decode 受带宽限制，读的字节少到 1/4，延迟明显下降。batch 大时计算成为瓶颈，W8A8 能真正用上低精度矩阵乘法单元，更有优势。</p>
 <div class="table-wrap"><table>
 <colgroup>
-<col style="width: 40%" />
-<col style="width: 60%" />
+<col style="width: 32%" />
+<col style="width: 68%" />
 </colgroup>
 <thead>
 <tr>
@@ -7795,11 +7771,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </thead>
 <tbody>
 <tr>
-<td>H100 / H200 服务</td>
+<td class="nw">H100 / H200 服务</td>
 <td>FP8（权重与激活），再加 FP8 KV cache</td>
 </tr>
 <tr>
-<td>显存紧张、单请求延迟优先</td>
+<td class="nw">显存紧张、单请求延迟优先</td>
 <td>W4A16（AWQ / GPTQ），decode 加速明显</td>
 </tr>
 <tr>
@@ -7816,7 +7792,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </tbody>
 </table></div>
-<p>量化后一定要分任务评测。量化损失往往集中在数学、代码、长上下文和长推理上，只看平均分会漏掉问题。推理模型对量化更加敏感，因为长思维链中的小误差会逐步累积。</p>
+<p><strong style="color:var(--accent);background:var(--accent-soft);padding:1px 4px;border-radius:4px">量化后一定要分任务评测。</strong>量化损失往往集中在数学、代码、长上下文和长推理上，只看平均分会漏掉问题。推理模型尤其敏感，因为长思维链中的小误差会逐步累积。</p>
 <h4>参考文献</h4>
 <ol type="1">
 <li>Yu et al. <a href="https://www.usenix.org/conference/osdi22/presentation/yu" target="_blank" rel="noopener">Orca: A Distributed Serving System for Transformer-Based Generative Models</a>. OSDI 2022.</li>
@@ -7831,52 +7807,14 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>vLLM Team. <a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/" target="_blank" rel="noopener">Speculative Decoding</a>. vLLM 文档.</li>
 <li>Gloeckle et al. <a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Better &amp; Faster Large Language Models via Multi-token Prediction</a>. ICML 2024.</li>
 <li>DeepSeek-AI. <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>. 2024.</li>
-<li>Dong et al. <a href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener">XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models</a>. MLSys 2025.</li>
-<li>Schuster et al. <a href="https://arxiv.org/abs/2207.07061" target="_blank" rel="noopener">Confident Adaptive Language Modeling</a>. NeurIPS 2022.</li>
 <li>Dettmers et al. <a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>. NeurIPS 2022.</li>
 <li>Frantar et al. <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a>. ICLR 2023.</li>
 <li>Lin et al. <a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration</a>. MLSys 2024.</li>
 <li>Xiao et al. <a href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener">SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models</a>. ICML 2023.</li>
 <li>Micikevicius et al. <a href="https://arxiv.org/abs/2209.05433" target="_blank" rel="noopener">FP8 Formats for Deep Learning</a>. 2022.</li>
 <li>Rouhani et al. <a href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener">Microscaling Data Formats for Deep Learning</a>. 2023.</li>
-<li>Dettmers et al. <a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener">QLoRA: Efficient Finetuning of Quantized LLMs</a>. NeurIPS 2023.</li>
 </ol>
 <hr />
-<h3 id="s-153">23.7 其他优化<a class="anchor" href="#s-153" aria-label="链接到本节">#</a></h3>
-<div class="table-wrap"><table>
-<colgroup>
-<col style="width: 34%" />
-<col style="width: 65%" />
-</colgroup>
-<thead>
-<tr>
-<th>技术</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CUDA Graphs</td>
-<td>把 decode 一步中的数百次 kernel 启动录制为一张图一次执行，消除 CPU 启动开销，小 batch 时效果明显</td>
-</tr>
-<tr>
-<td>torch.compile / kernel 融合</td>
-<td>把多个小算子融合为一个，减少显存读写（第 17.3 节）</td>
-</tr>
-<tr>
-<td class="nw">量化</td>
-<td>减少访存（第 23.5 节）</td>
-</tr>
-<tr>
-<td class="nw">结构化输出加速</td>
-<td>XGrammar（<a href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener">Dong et al., 2025</a>）等后端把语法约束的开销降到可以忽略</td>
-</tr>
-<tr>
-<td class="nw">早退与层跳过</td>
-<td>让容易预测的 token 少经过几层就输出（<a href="https://arxiv.org/abs/2207.07061" target="_blank" rel="noopener">Schuster et al., 2022</a>）；被跳过的层没有算出这个 token 的 KV，与批处理和 KV cache 难以兼容，主流推理引擎很少使用</td>
-</tr>
-</tbody>
-</table></div>
 <h2 id="sec-24">第 24 章 大规模推理部署<a class="anchor" href="#sec-24" aria-label="链接到本节">#</a></h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：模型放不进一张卡、请求量又很大时，推理服务怎样切分和部署？prefill 和 decode 为什么要分开？大规模 MoE 模型的推理有什么特殊之处？</p>
 </blockquote>
