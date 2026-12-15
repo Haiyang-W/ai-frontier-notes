@@ -7673,48 +7673,18 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <blockquote class="key"><p><strong>speculative decoding 是无损的，</strong> 草稿只影响速度、不影响输出分布。能快多少由接受率 α 和草稿开销 c 决定，而且只在 decode 受带宽限制、验证多个 token 几乎免费时才划算。下一节的各种草稿方法，都是在提高 α 和降低 c 之间找平衡。</p></blockquote>
 
 <h3 id="s-151">23.4 草稿模型<a class="anchor" href="#s-151" aria-label="链接到本节">#</a></h3>
-<p>speculative decoding 的效果几乎完全取决于草稿：既要准（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 高），又要便宜（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 低）。各种方法的演进，就是在这两点上找更好的平衡。</p>
-<p><strong>独立的小模型。</strong> 用同系列的小模型做草稿，最直接。缺点是要单独训练和部署，词表必须一致；小模型只看得到 token，猜得不够准。</p>
-<p><strong>不用模型：查找已有文本。</strong> n-gram 或 prompt lookup 从 prompt 和已生成的内容中找匹配的片段，作为草稿；suffix decoding 用历史请求构建的后缀树做匹配。几乎零成本，在代码修改、RAG 等大量复制原文的场景中接受率很高，其他场景则帮助有限。</p>
-<p><strong>在目标模型上加预测头。</strong> Medusa 在目标模型最后一层的隐状态上接多个头，分别预测其后第 1、2、3 个 token（<a href="https://arxiv.org/abs/2401.10774" target="_blank" rel="noopener">Cai et al., 2024</a>）。草稿直接复用了目标模型的隐状态，几乎不增加成本。每个头给出几个候选，组合起来是一棵候选树；验证时把整棵树摊平放进一次前向，用树状注意力 mask 让每个节点只看到自己的祖先，一次就能检查多条候选路径，取最长的被接受路径。缺点是各个头互相独立，预测第 3 个 token 的头不知道第 2 个 token 实际选了什么，越往后越不准。</p>
-<p><strong>EAGLE：在特征层面自回归。</strong> EAGLE 的观察是，在倒数第二层的特征上做自回归，比在 token 上做更容易（<a href="https://arxiv.org/abs/2401.15077" target="_blank" rel="noopener">Li et al., 2024</a>）。它的草稿模型只有一层 Transformer，输入目标模型的特征和已经采样出的下一个 token，自回归地预测后续特征，再用目标模型的输出头得到 token。把采样出的 token 也作为输入，是为了消除采样带来的不确定性：同一个特征后面可能接不同的 token，告诉草稿“实际选了哪一个”，后续预测才对得上。LLaMA2-Chat 70B 上加速 2.7 到 3.5 倍。后续两个版本分别改进了“猜多少”和“猜多准”：</p>
-<ul>
-<li><strong>EAGLE-2</strong>（<a href="https://arxiv.org/abs/2406.16858" target="_blank" rel="noopener">Li et al., 2024</a>）。草稿树的形状不再固定，而是根据上下文动态生成：草稿模型的置信度可以近似接受率，置信度高的分支多展开几层，低的及早剪掉。加速 3.05 到 4.26 倍，比 EAGLE-1 快 20% 到 40%。</li>
-<li><strong>EAGLE-3</strong>（<a href="https://arxiv.org/abs/2503.01840" target="_blank" rel="noopener">Li et al., 2025</a>）。去掉了对特征的预测损失，直接预测 token；输入不再只用顶层特征，而是融合多层特征。去掉特征损失后，草稿模型能随训练数据增加持续变好。最高加速 6.5 倍，比 EAGLE-2 快约 1.4 倍；在 SGLang 中 batch 为 64 时吞吐仍提高 1.38 倍。</li>
-</ul>
-<p><strong>MTP：模型自带的草稿。</strong> 如果预训练时就带上多 token 预测（MTP）模块，推理时它就是现成的草稿，不需要另外训练：</p>
-<div class="table-wrap"><table>
-<colgroup>
-<col style="width: 21%" />
-<col style="width: 44%" />
-<col style="width: 34%" />
-</colgroup>
-<thead>
-<tr>
-<th>版本</th>
-<th>结构</th>
-<th>用途</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Meta（<a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Gloeckle et al., 2024</a>）</td>
-<td>共享主干，末端并行接 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个输出头，分别预测其后第 1 到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个 token</td>
-<td>训练时作为辅助任务提升效果；推理时可作草稿</td>
-</tr>
-<tr>
-<td>DeepSeek-V3（<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>）</td>
-<td>在主模型之后串接一个 MTP 模块（一层 Transformer，共享 embedding 与输出头），输入为主模型的隐状态与下一个 token 的 embedding，预测再下一个 token，保持完整的因果链</td>
-<td>训练时提供更密集的信号；推理时作草稿，第 2 个 token 的接受率约 85% 到 90%，生成速度约 1.8 倍</td>
-</tr>
-</tbody>
-</table></div>
-<p>DeepSeek-V3 的 MTP 与 EAGLE 结构相近：都以目标模型的隐状态和下一个 token 为输入，串行地预测下一个位置，区别在于它在预训练时就和主模型一起训练。比较加速比时要看一次猜几个 token：Meta 的模型一次预测 4 个 token，报告推理最多快 3 倍；DeepSeek-V3 只用 1 个 MTP 模块，每轮只多猜 1 个 token，上限是 2 倍，1.8 倍已接近上限。GLM-4.5、Qwen3-Next、MiMo 等模型也带有 MTP 层，vLLM 和 SGLang 可以直接用它做 speculative decoding。</p>
+<p>speculative decoding 的效果取决于草稿：既要猜得准（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 高），又要便宜（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> 低）。常见的草稿来源有五类，越往后越多地利用目标模型自己的内部状态，也猜得越准。</p>
+<p><strong>查找已有文本。</strong> 不用模型，直接从 prompt 和已生成的内容里找匹配的片段当草稿（n-gram、prompt lookup），或在历史请求建成的后缀树里匹配（suffix decoding）。几乎零成本，在代码修改、RAG 这类大量照抄原文的场景中接受率很高，其他场景帮助有限。</p>
+<p><strong>独立的小模型。</strong> 用同系列小模型做草稿最直接，但要单独部署、词表须一致，且只看到 token，不够准。</p>
+<p><strong>在目标模型上加预测头。</strong> Medusa 在最后一层隐状态上接几个头，分别猜后面第 1、2、3 个 token，几乎不增成本（<a href="https://arxiv.org/abs/2401.10774" target="_blank" rel="noopener">Cai et al., 2024</a>）。每个头给几个候选，组成一棵候选树，用树状注意力 mask 在一次前向中验证所有路径，取被接受的最长一条。缺点是各头相互独立：猜第 3 个的头不知道第 2 个选了什么，越往后越不准。</p>
+<p><strong>EAGLE：一层的自回归草稿模型。</strong> 草稿模型只有一层 Transformer，输入目标模型的特征和刚采样出的 token，逐个往后猜（<a href="https://arxiv.org/abs/2401.15077" target="_blank" rel="noopener">Li et al., 2024</a>）。比 Medusa 多的一步，是把实际采样出的 token 告诉草稿，后面的猜测才能对上。它在 LLaMA2-Chat 70B 上加速 2.7 到 3.5 倍。EAGLE-2 让候选树随上下文动态展开：置信度高的分支多展开几层，低的及早剪掉，加速提高到 3.05 到 4.26 倍（<a href="https://arxiv.org/abs/2406.16858" target="_blank" rel="noopener">Li et al., 2024</a>）。EAGLE-3 改为直接预测 token，并融合多层特征，草稿能随训练数据增加持续变好，最高加速 6.5 倍；在 SGLang 中 batch 为 64 时，吞吐仍提高 1.38 倍（<a href="https://arxiv.org/abs/2503.01840" target="_blank" rel="noopener">Li et al., 2025</a>）。</p>
+<p><strong>MTP：模型自带的草稿。</strong> 预训练时就带上多 token 预测（MTP）模块，推理时就是现成的草稿。DeepSeek-V3 在主模型后串接一层 Transformer 作为 MTP 模块，结构与 EAGLE 相近，区别是和主模型一起预训练（<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>）。每轮只多猜 1 个 token，第 2 个 token 的接受率为 85% 到 90%，生成速度约 1.8 倍，接近 2 倍的上限。Meta 则在末端并行接多个输出头，一次预测 4 个 token，推理最多快 3 倍（<a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Gloeckle et al., 2024</a>）。GLM-4.5、Qwen3-Next、MiMo 等也带 MTP 层，vLLM 和 SGLang 可直接用作草稿。</p>
+<p><strong>怎么选。</strong></p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 22%" />
-<col style="width: 26%" />
-<col style="width: 52%" />
+<col style="width: 28%" />
+<col style="width: 50%" />
 </colgroup>
 <thead>
 <tr>
@@ -7724,26 +7694,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </thead>
 <tbody>
-<tr>
-<td class="nw">n-gram、suffix</td>
-<td>不需要</td>
-<td>输出大量复制输入的场景，如代码修改、RAG</td>
-</tr>
-<tr>
-<td class="nw">独立小模型</td>
-<td>同词表的小模型</td>
-<td>已有现成小模型时</td>
-</tr>
-<tr>
-<td class="nw">EAGLE-3</td>
-<td>一层草稿模型</td>
-<td>通用，开源模型多有现成的草稿权重</td>
-</tr>
-<tr>
-<td class="nw">MTP</td>
-<td>预训练时一并训练</td>
-<td>模型自带 MTP 层时首选</td>
-</tr>
+<tr><td>n-gram、suffix</td><td>不需要</td><td>输出大量照抄输入，如代码修改、RAG</td></tr>
+<tr><td>独立小模型</td><td>同词表的小模型</td><td>已有现成的小模型</td></tr>
+<tr><td>EAGLE-3</td><td>一层草稿模型</td><td>通用；开源模型多有现成权重</td></tr>
+<tr><td>MTP</td><td>预训练时一并训练</td><td>模型自带 MTP 层时首选</td></tr>
 </tbody>
 </table></div>
 <h3 id="s-154">23.5 量化基础<a class="anchor" href="#s-154" aria-label="链接到本节">#</a></h3>
