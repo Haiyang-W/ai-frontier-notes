@@ -6874,11 +6874,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <figure class="viz"><svg viewBox="0 0 744 236" role="img" aria-label="并行方式按切分对象分为六类：DP 切数据，ZeRO/FSDP 切模型状态，TP 切层内矩阵，PP 切层，CP/SP 切序列，EP 切专家"><rect x="302.0" y="8" width="140" height="34" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1.2"/><text class="lab" x="372.0" y="30.0" text-anchor="middle">要切什么？</text><line x1="372.0" y1="42" x2="372.0" y2="58" style="stroke:var(--muted);stroke-width:1"/><line x1="59.5" y1="58" x2="684.5" y2="58" style="stroke:var(--muted);stroke-width:1"/><line x1="59.5" y1="58" x2="59.5" y2="96" style="stroke:var(--muted);stroke-width:1"/><text x="59.5" y="80" text-anchor="middle" style="font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:6px">数据</text><rect x="1.5" y="96" width="116" height="130" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/><text x="59.5" y="124" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--text)">DP</text><text x="59.5" y="144" text-anchor="middle" style="font-size:12px;fill:var(--muted)">数据并行</text><line x1="13.5" y1="158" x2="105.5" y2="158" style="stroke:var(--line);stroke-width:1"/><text x="59.5" y="182" text-anchor="middle" style="font-size:12px;fill:var(--text)">每卡一份完整模型</text><text x="59.5" y="201" text-anchor="middle" style="font-size:12px;fill:var(--text)">各算不同数据</text><line x1="184.5" y1="58" x2="184.5" y2="96" style="stroke:var(--muted);stroke-width:1"/><text x="184.5" y="80" text-anchor="middle" style="font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:6px">模型状态</text><rect x="126.5" y="96" width="116" height="130" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/><text x="184.5" y="124" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--text)">ZeRO / FSDP</text><text x="184.5" y="144" text-anchor="middle" style="font-size:12px;fill:var(--muted)">分片数据并行</text><line x1="138.5" y1="158" x2="230.5" y2="158" style="stroke:var(--line);stroke-width:1"/><text x="184.5" y="182" text-anchor="middle" style="font-size:12px;fill:var(--text)">优化器状态、梯度</text><text x="184.5" y="201" text-anchor="middle" style="font-size:12px;fill:var(--text)">和权重分到各卡</text><line x1="309.5" y1="58" x2="309.5" y2="96" style="stroke:var(--muted);stroke-width:1"/><text x="309.5" y="80" text-anchor="middle" style="font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:6px">层内矩阵</text><rect x="251.5" y="96" width="116" height="130" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/><text x="309.5" y="124" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--text)">TP</text><text x="309.5" y="144" text-anchor="middle" style="font-size:12px;fill:var(--muted)">张量并行</text><line x1="263.5" y1="158" x2="355.5" y2="158" style="stroke:var(--line);stroke-width:1"/><text x="309.5" y="182" text-anchor="middle" style="font-size:12px;fill:var(--text)">一层的矩阵</text><text x="309.5" y="201" text-anchor="middle" style="font-size:12px;fill:var(--text)">拆到多卡</text><line x1="434.5" y1="58" x2="434.5" y2="96" style="stroke:var(--muted);stroke-width:1"/><text x="434.5" y="80" text-anchor="middle" style="font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:6px">层</text><rect x="376.5" y="96" width="116" height="130" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/><text x="434.5" y="124" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--text)">PP</text><text x="434.5" y="144" text-anchor="middle" style="font-size:12px;fill:var(--muted)">流水线并行</text><line x1="388.5" y1="158" x2="480.5" y2="158" style="stroke:var(--line);stroke-width:1"/><text x="434.5" y="182" text-anchor="middle" style="font-size:12px;fill:var(--text)">不同层</text><text x="434.5" y="201" text-anchor="middle" style="font-size:12px;fill:var(--text)">放在不同卡</text><line x1="559.5" y1="58" x2="559.5" y2="96" style="stroke:var(--muted);stroke-width:1"/><text x="559.5" y="80" text-anchor="middle" style="font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:6px">序列</text><rect x="501.5" y="96" width="116" height="130" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/><text x="559.5" y="124" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--text)">CP / SP</text><text x="559.5" y="144" text-anchor="middle" style="font-size:12px;fill:var(--muted)">上下文 / 序列并行</text><line x1="513.5" y1="158" x2="605.5" y2="158" style="stroke:var(--line);stroke-width:1"/><text x="559.5" y="182" text-anchor="middle" style="font-size:12px;fill:var(--text)">长序列</text><text x="559.5" y="201" text-anchor="middle" style="font-size:12px;fill:var(--text)">拆到多卡</text><line x1="684.5" y1="58" x2="684.5" y2="96" style="stroke:var(--muted);stroke-width:1"/><text x="684.5" y="80" text-anchor="middle" style="font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:6px">专家</text><rect x="626.5" y="96" width="116" height="130" rx="4" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/><text x="684.5" y="124" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--text)">EP</text><text x="684.5" y="144" text-anchor="middle" style="font-size:12px;fill:var(--muted)">专家并行</text><line x1="638.5" y1="158" x2="730.5" y2="158" style="stroke:var(--line);stroke-width:1"/><text x="684.5" y="182" text-anchor="middle" style="font-size:12px;fill:var(--text)">不同专家</text><text x="684.5" y="201" text-anchor="middle" style="font-size:12px;fill:var(--text)">放在不同卡</text></svg></figure>
 <div class="table-wrap"><table>
 <colgroup>
-<col style="width: 11%" />
-<col style="width: 25%" />
-<col style="width: 32%" />
-<col style="width: 11%" />
-<col style="width: 18%" />
+<col style="width: 14%" />
+<col style="width: 19%" />
+<col style="width: 26%" />
+<col style="width: 20%" />
+<col style="width: 21%" />
 </colgroup>
 <thead>
 <tr>
@@ -6893,23 +6893,23 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr>
 <td class="nw">DP</td>
 <td>数据</td>
-<td>每步梯度 All-Reduce</td>
+<td>每步梯度 <span style="white-space:nowrap">All-Reduce</span></td>
 <td>中</td>
 <td>任意，可跨节点</td>
 </tr>
 <tr>
-<td>ZeRO / FSDP</td>
+<td class="nw">ZeRO / FSDP</td>
 <td>优化器状态、梯度、权重</td>
-<td>Reduce-Scatter、All-Gather</td>
-<td>中（ZeRO-3 约为 DP 的 1.5 倍）</td>
+<td><span style="white-space:nowrap">Reduce-Scatter</span>、<span style="white-space:nowrap">All-Gather</span></td>
+<td>中（<span style="white-space:nowrap">ZeRO-3</span> 约为 DP 的 1.5 倍）</td>
 <td>任意</td>
 </tr>
 <tr>
 <td class="nw">TP</td>
 <td>层内矩阵</td>
-<td>每层前向 2 次 All-Reduce</td>
+<td>每层前向 2 次 <span style="white-space:nowrap">All-Reduce</span></td>
 <td>大</td>
-<td>节点内，通常不超过 8</td>
+<td>节点内，通常不超过&nbsp;8</td>
 </tr>
 <tr>
 <td class="nw">PP</td>
@@ -6928,7 +6928,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr>
 <td class="nw">EP</td>
 <td>MoE 专家</td>
-<td>每层 2 次 All-to-All</td>
+<td>每层 2 次 <span style="white-space:nowrap">All-to-All</span></td>
 <td>中到大</td>
 <td>节点内或跨节点</td>
 </tr>
