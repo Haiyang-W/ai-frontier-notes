@@ -1,5 +1,5 @@
-// Build the tech-report part of site/llm-basics/index.html: Part 4
-// (DeepSeek reports and papers, then Kimi, GLM, Qwen and MiniMax).
+// Build the generated parts of site/llm-basics/index.html: Part 4 (tech reports of DeepSeek,
+// Kimi, GLM, Qwen and MiniMax) and Part 5 (walkthroughs of Megatron-LM, verl and uni-agent).
 //
 // Sources: src/llm-basics-partN/{intro.html, chNN.html, outro.html, figs/*.svg}, plain HTML
 // with $…$ / $$…$$ math. The script pre-renders math with KaTeX (HTML output,
@@ -52,10 +52,33 @@ const PARTS = [
     tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 26 章 RL 训练系统"><span class="tn">26</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
     kmapAnchor: ['<li><a href="#sec-26"><b>26</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
   },
+  {
+    key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
+    title: '第五部分 · 代码仓解读', short: '代码仓解读', toc: '第五部分 · 代码仓解读',
+    tocShort: { 33: 'Megatron-LM', 34: 'verl', 35: 'uni-agent' },
+    subToc: {
+      33: {
+        '33.1': '仓库地图与调用链', '33.2': '用 spec 搭模型', '33.3': '张量并行与序列并行', '33.4': '进程组',
+        '33.5': '流水线调度', '33.6': '数据并行与分布式优化器', '33.7': 'MoE 层', '33.8': '给 RL 用',
+      },
+      34: {
+        '34.1': '定位与演进', '34.2': '单控制器', '34.3': '一个训练步', '34.4': '训练引擎抽象',
+        '34.5': 'Rollout 与 Agent Loop', '34.6': '三种训练模式', '34.7': '权重同步',
+      },
+      35: {
+        '35.1': '问题与整体结构', '35.2': 'Task Runner', '35.3': 'Gateway', '35.4': 'Framework',
+        '35.5': '长程 rollout 的优化', '35.6': '公开的结果',
+      },
+    },
+    outroToc: '结语：三层的分工',
+    contentAnchor: ['<!-- PART4:END -->\n', 'after'],
+    tocAnchor: ['<!-- PART4-TOC:END -->\n', 'after'],
+    kmapAnchor: ['<!-- PART4-KMAP:END -->\n', 'after'],
+  },
 ];
 
 // Blocks of parts that no longer exist are removed from the page.
-const RETIRED = ['PART5'];
+const RETIRED = [];
 
 function renderMath(html, file) {
   // Protect <svg>…</svg> and <pre>…</pre>: no math there.

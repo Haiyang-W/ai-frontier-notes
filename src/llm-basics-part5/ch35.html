@@ -1,0 +1,108 @@
+<h2 id="sec-cr-35">第 35 章 uni-agent：训练现成的 Agent 程序</h2>
+<blockquote class="lead"><p><strong>本章回答</strong>：在 verl 之上，为什么还需要一层专门的 Agent 框架？怎样不改一行代码，就用 RL 训练 Claude Code 这类现成的 Agent 程序？Agent 通过文本 API 和模型对话，训练却需要逐 token 对齐的轨迹，中间怎样转换？几百轮、十几万 token 的长轨迹给推理和调度带来了哪些新问题？</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
+<tbody>
+<tr><td class="nw">35.1</td><td>要解决的问题与整体结构</td><td><code>uni_agent/</code></td></tr>
+<tr><td class="nw">35.2</td><td>Task Runner：任务、Agent、工具、沙箱</td><td><code>tasks/</code>、<code>agents/</code>、<code>tools/</code>、<code>sandbox/</code></td></tr>
+<tr><td class="nw">35.3</td><td>Gateway：从文本 API 到 token 轨迹</td><td><code>gateway/session/</code></td></tr>
+<tr><td class="nw">35.4</td><td>Framework：并发、容错与打包</td><td><code>framework/</code></td></tr>
+<tr><td class="nw">35.5</td><td>长程 rollout 的系统优化</td><td><code>agent_aware_router/</code></td></tr>
+<tr><td class="nw">35.6</td><td>公开的结果</td><td><code>docs/source/benchmark/</code></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="s-cr-35-1">35.1 要解决的问题与整体结构</h3>
+<p>第 34.5 节说过，verl 的 Agent Loop 要求用 verl 的接口把 Agent 循环重写一遍。这对 ReAct 这样几十行的循环没问题，但实际想训练的 Agent 往往是现成的程序：Claude Code、Codex、mini-SWE-agent 这类 harness，有自己的循环、工具、上下文压缩和子 Agent 逻辑，而且通常运行在一个隔离的沙箱里。重写它们既费力，又会让训练时的行为和部署时不一致。</p>
+<p><a href="https://github.com/verl-project/uni-agent" target="_blank" rel="noopener">uni-agent</a> 是 verl-project 在 2026 年 5 月发布的 Agent 训练框架，以子模块的方式引用 verl。它的思路是：Agent 程序怎么写都行，只要它通过标准的模型 API（OpenAI 或 Anthropic 格式）调用模型，uni-agent 就在 API 这一层截住所有请求，转给 verl 的推理副本，并把对话还原成训练需要的 token 轨迹。整体分三层（图 101）：</p>
+<ul>
+<li><strong>Task Runner</strong>：在沙箱里跑一个 episode，产出带奖励的 <code>TaskResult</code>。评测和训练用同一套代码。</li>
+<li><strong>Gateway</strong>：给每个 episode 一个专属的模型地址，对外说 OpenAI / Anthropic 协议，对内是 token 进、token 出，同时逐 token 记录轨迹。</li>
+<li><strong>Framework</strong>：同时调度成千上万个 episode，隔离故障，把轨迹和奖励打包写进 verl 的 TransferQueue。</li>
+</ul>
+<figure class="viz"><!-- FIG:ch35-arch --><figcaption>图 101　uni-agent 的执行路径。Framework 为每个 episode 在 Gateway 上开一个会话，把会话地址作为“模型地址”交给 Agent；Agent 在沙箱里照常调用 API，Gateway 把请求转成 token 发给 verl 的推理副本；episode 结束后，Framework 取回轨迹，配上奖励，写入训练队列。</figcaption></figure>
+<p>本章以 2026 年 12 月的 main 分支为准。uni-agent 的文档（<code>docs/source/concepts/</code>）写得很细，标明了每个接口的契约，适合配合代码阅读。</p>
+
+<h3 id="s-cr-35-2">35.2 Task Runner：任务、Agent、工具、沙箱</h3>
+<p>一个 episode 由四个互相正交的部件组成，各自只管一件事：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>部件</th><th>负责</th><th>例子</th></tr></thead>
+<tbody>
+<tr><td class="nw">Task</td><td>解决什么问题、怎样算成功：管理 episode 的生命周期，启动和关闭沙箱，最后验证并打分</td><td>SWE-bench、Terminal-Bench、DeepEyes、Triton kernel，以及任何 Harbor 格式的任务</td></tr>
+<tr><td class="nw">Agent</td><td>怎样解题：拿到已启动的沙箱和消息列表，运行求解循环</td><td>白盒：ReAct、MemAgent；黑盒：Claude Code、Codex、mini-SWE-agent 等</td></tr>
+<tr><td class="nw">Tool / Toolbox</td><td>模型可见的动作和跨轮状态，只有白盒 Agent 需要</td><td>文件编辑、有状态的 shell、提交</td></tr>
+<tr><td class="nw">Sandbox</td><td>隔离的执行环境：命令执行、文件传输、可选的端口暴露</td><td>Docker、Modal、E2B、veFaaS、GKE 等十种后端</td></tr>
+</tbody>
+</table></div>
+<p><strong>白盒与黑盒。</strong> 白盒 Agent 的循环由 uni-agent 自己运行：调模型、解析工具调用、在沙箱里执行、把结果追加进对话。黑盒 Agent 是装在沙箱里的外部程序，uni-agent 只做三件事：确保程序已安装，把模型地址写进它认的环境变量（如 Claude Code 的 <code>ANTHROPIC_BASE_URL</code>），然后用 <code>sandbox.exec()</code> 启动它。程序怎样调工具、怎样管理上下文，uni-agent 一概不管；Task 在程序退出后检查沙箱里的状态（例如跑单元测试）来打分。</p>
+<p><strong>配置。</strong> 部件用 YAML 组合，分两层：任务级配置给出默认的 Agent、沙箱、采样参数；样本级配置给出每条数据的 prompt、镜像、预算，递归合并到任务级配置上。所以一个 batch 里可以混合不同的任务、不同的沙箱镜像，甚至不同的 Agent。模型地址不在这两层里，由运行时注入，样本配置无法改写它。</p>
+<pre class="sourceCode yaml"><code class="sourceCode yaml"><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> swe_bench</span>
+<span class="at">  </span><span class="fu">sandbox</span><span class="kw">:</span>
+<span class="at">    </span><span class="fu">provider</span><span class="kw">:</span><span class="at"> e2b</span>
+<span class="at">    </span><span class="fu">runtime_timeout</span><span class="kw">:</span><span class="at"> </span><span class="dv">7200</span>
+<span class="at">  </span><span class="fu">agent</span><span class="kw">:</span>
+<span class="at">    </span><span class="fu">name</span><span class="kw">:</span><span class="at"> claude_code      </span><span class="co"># 换成 react 并列出 tools，就是白盒循环</span>
+<span class="at">    </span><span class="fu">max_turns</span><span class="kw">:</span><span class="at"> </span><span class="dv">200</span>
+<span class="at">    </span><span class="fu">run_timeout</span><span class="kw">:</span><span class="at"> </span><span class="dv">4800</span></code></pre>
+
+<h3 id="s-cr-35-3">35.3 Gateway：从文本 API 到 token 轨迹</h3>
+<p>这是 uni-agent 最核心的一层。先看问题出在哪里。</p>
+<p><strong>问题一：文本 API 是无状态的。</strong> 黑盒 Agent 每一轮都把完整的对话历史以文本形式发过来。最直接的做法是每轮把历史套上对话模板、重新分词。但分词不是可逆的：模型上一轮生成的 token 解码成文本，再编码回来，BPE 的切分可能变了。这样训练时看到的 token 序列与 rollout 时实际生成的不同，记录下来的 log 概率对不上，推理端的前缀缓存也会失效。</p>
+<p><strong>问题二：一次调用当一个样本会把轨迹切碎。</strong> 如果把每次 API 调用都当作独立样本，一条 200 轮的轨迹就变成 200 个样本，每个都重复携带前面的全部历史，而且失去了“同一条轨迹共享一个结果奖励”的结构。</p>
+<p><strong>做法：每个会话保留一份原样的 token 缓冲。</strong> Gateway 在每个 session 里维护一条 token 序列。新请求到来时，用滚动的消息哈希判断它的历史是否与已有的某条链一致；一致的话，只把新增的消息（通常是工具返回）编码后接到缓冲末尾，标记 mask=0，然后把整个 token 序列直接交给推理引擎；生成的 token 原样接上，标记 mask=1，同时记下 log 概率、模型版本和 MoE 路由。真实的 harness 行为比“一直追加”复杂，Gateway 用三种操作应对（图 102）：</p>
+<ul>
+<li><strong>追加</strong>：历史与当前链一致，原地延长。</li>
+<li><strong>分叉</strong>：harness 压缩了上下文、开了子 Agent，或换了工具列表，历史对不上任何链。这时旧链收尾，新链以改写后的上下文为 prompt（mask=0）开始。一个 session 可能因此产出多条轨迹，但每个生成的 token 只属于一条，只训练一次。</li>
+<li><strong>回滚</strong>：客户端只改写了最后一条 assistant 消息，就把缓冲、mask 和逐 token 元数据退回到这一轮开始前的快照，重新编码，避免为此新开一条链。</li>
+</ul>
+<figure class="viz"><!-- FIG:ch35-gateway --><figcaption>图 102　Gateway 维护的 token 缓冲（示意）。蓝色是模型生成、参与损失的 token；灰色是 prompt、工具返回或改写后的上下文，只作条件。</figcaption></figure>
+<p>还有几处细节体现了对真实 harness 的适配：</p>
+<ul>
+<li><strong>重试去重。</strong> 网络超时后 harness 常常重发完全相同的请求。原请求还在生成时，相同的请求会等待并共享原请求的结果，只生成一次、只记一次。代价是有意的并发重复采样也会被合并，因此提供了开关。</li>
+<li><strong>子 Agent 的身份。</strong> Claude Code 的请求头带有会话、Agent 和父 Agent 的 ID，Gateway 据此把同一 session 里不同子 Agent 的请求分到不同的链上，避免相同的请求被错误合并。</li>
+<li><strong>采样参数归训练方。</strong> 温度、top-p 等由训练配置决定，Agent 请求里带的这些参数默认被忽略，只允许改 <code>max_tokens</code> 和 <code>stop</code>，以免 harness 悄悄改变采样分布。</li>
+</ul>
+<blockquote class="key insight"><p><strong>认知</strong>　训练数据的保真度，往往在<strong>系统边界</strong>上丢失：文本 API 把 token 变成字符串，重新分词再变回来时，序列已经不是模型当初生成的那条了。uni-agent 的做法是在边界上只传“增量”，已生成的 token 永不重新编码。这和第 33.8 节的路由回放是同一类问题：rollout 和训练必须看到逐位相同的东西，重要性比才有意义。</p></blockquote>
+
+<h3 id="s-cr-35-4">35.4 Framework：并发、容错与打包</h3>
+<p>Agent episode 的时长差异极大，失败的方式也五花八门：容器内存溢出、网络中断、RPC 卡死。Framework 把故障限制在单个 session 内：</p>
+<ul>
+<li><strong>两级超时。</strong> 每个 session 有墙钟时间上限，与 Agent 自己的步数上限无关。超时后先让 Task 正常关闭沙箱，清理时间也超了就强制取消，以收回并发名额。</li>
+<li><strong>兄弟隔离。</strong> GRPO 一组里的某条轨迹崩溃，只中止它自己的会话，不影响同组其他轨迹。一个 prompt 只要有一条成功就算完成，全部失败才算失败。</li>
+<li><strong>按 runner 限流。</strong> 每种 runner 有自己的并发上限，防止压垮某个沙箱后端或外部服务，同时让推理副本保持满载。一个 batch 里可以混合白盒和黑盒 Agent。</li>
+</ul>
+<p><strong>episode 结束后的打包流程：</strong> Gateway 收尾，输出逐 token 的轨迹；按配置选择保留哪几条链（全部、最长的一条，或自定义函数，例如丢掉 harness 生成标题的那条小对话）；可选的后处理；解析奖励，并把同一 session 的结果奖励广播给它分出的所有链；最后写入 TransferQueue，交给 verl 训练。</p>
+<p><strong>未完成的 episode 怎样处理。</strong> 开启 <code>mask_unfinished_episode</code> 时，没有正常结束的轨迹仍然写入，但 mask 全部置零，不产生策略梯度。文档特别指出一个容易忽略的后果：它的奖励仍然留在组里，参与 GRPO 组内均值和标准差的计算，从而影响同组其他轨迹的优势；它自己优势为零，却仍要付出一次完整的前向反向。所以这个开关的含义是“让基线保持诚实”，而不是“把样本从 batch 里拿掉”。</p>
+
+<h3 id="s-cr-35-5">35.5 长程 rollout 的系统优化</h3>
+<p>文档给出的典型负载是 128K 到 256K 的上下文、上百轮交互，工具执行的耗时长尾很重。这带来几个单轮 RL 中不明显的问题。</p>
+<p><strong>问题一：KV cache 被反复驱逐。</strong> 一个 session 在等工具返回时，它的前缀 KV 还占着显存。别的请求进来，推理引擎会把这些空闲前缀驱逐掉；等它下一轮回来，前缀不命中，只能重新 prefill 整段历史。一个 session 的工作集可能占到副本 KV 容量的一半以上，于是形成“填满 → 驱逐 → 不命中 → 重算”的循环。</p>
+<p><strong>做法：二级 KV 缓存加感知缓存的路由。</strong> 被驱逐的 KV 块不丢弃，而是卸载到基于 Mooncake 的分布式主机内存池里，下一轮回来时从那里取回。路由器（Agent Aware Router）为每个请求给各副本打分：</p>
+$$\text{remaining}_i = \text{avail}_i - L \cdot (1 - \text{hit}_i)$$
+<p>其中 $\text{avail}_i$ 是副本 $i$ 剩余的 KV 容量（按路由器自己记录的在飞请求占用计算），$L$ 是 prompt 长度，$\text{hit}_i$ 是这个请求在副本 $i$ 上的前缀命中率，$L(1-\text{hit}_i)$ 就是需要重算的 token 数。先排除剩余容量低于阈值的副本，再在其余副本中选 $\text{remaining}$ 最大的。回来的 session 在原副本上命中率高、需要重算的少，自然倾向留在原地；原副本过载时，它会被迁到有余量的副本，从二级缓存取回前缀。</p>
+<p>文档报告，在 16 个推理副本上，这套路由让各副本的收尾负载更均匀，rollout 最长尾从 280.3 分钟降到 259.3 分钟，推理吞吐提高 1.35 倍。</p>
+<p><strong>问题二：长尾拖住整批。</strong> 这是第 34.6 节三种训练模式要解决的问题，uni-agent 直接使用 verl 的这几种模式。文档中的“混合异步”就是 verl 的 separate_async 打开借卡开关：一组专职推理的卡持续生成，训练卡在缓冲的样本低于水位线时把自己借给推理。暂停时只暂停模型侧的生成，沙箱保持运行，恢复后从 Gateway 记录的 token 前缀继续。配合流式派发（有空位就补发新 prompt），文档给出的加速比见图 103：长程 Agent 负载上，三种异步模式比同步快 2.1 到 3.2 倍；单轮数学推理只快 1.56 到 1.76 倍。轨迹越长、长度越不均匀，异步越划算。</p>
+<figure class="viz"><!-- FIG:ch35-speedup --><figcaption>图 103　三种异步模式相对同步训练的端到端吞吐加速比。数据来自 uni-agent 文档：Qwen3-Coder-MoE，64 卡；“流式派发”为加上流式数据派发后的数字。</figcaption></figure>
+<p><strong>问题三：训推不一致。</strong> 异步加低精度 rollout 时，重要性比里混着两种偏差：策略落后（样本来自旧权重）和系统差异（算子实现、MoE 路由翻转、FP8/FP4 推理与 BF16 训练的精度差）。uni-agent 从源头减少后者：Gateway 逐 token 记录 MoE 路由，训练时回放（R3，第 33.8 节）；通过 VeOmni 做量化感知训练，训练前向使用与推理相同的 FP8/FP4 分块量化，再把量化好的权重直接同步给推理端，避免二次量化。</p>
+
+<h3 id="s-cr-35-6">35.6 公开的结果</h3>
+<p>以下数字都来自仓库文档，是作者在自己的配置下测得的，评测设置不完全统一，适合看量级而不是精确比较。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>场景</th><th>模型</th><th>Agent</th><th>训练引擎 / 硬件</th><th>评测</th><th>训练前 → 后</th></tr></thead>
+<tbody>
+<tr><td>SWE</td><td>Qwen3-Coder-30B-A3B</td><td>ReAct（白盒）</td><td>Megatron / NVIDIA</td><td>SWE-bench Verified</td><td>47.8% → 55.4%</td></tr>
+<tr><td>SWE</td><td>Qwen3.5-4B</td><td>Claude Code（黑盒）</td><td>VeOmni / NVIDIA</td><td>SWE-bench Verified</td><td>46.6% → 59.0%</td></tr>
+<tr><td>SWE</td><td>Qwen3.5-9B</td><td>DeepSeek Harness（黑盒）</td><td>Megatron / 昇腾</td><td>SWE-bench Verified</td><td>53.6% → 59.4%</td></tr>
+<tr><td>多模态</td><td>Qwen3.5-4B</td><td>ReAct</td><td>FSDP2 / 昇腾</td><td>DeepEyes 验证集</td><td>50.0% → 79.2%</td></tr>
+<tr><td>Kernel</td><td>Qwen3.6-35B</td><td>Claude Code</td><td>Megatron / GPU + NPU</td><td>DrKernel 验证集</td><td>20.3 → 36.9</td></tr>
+</tbody>
+</table></div>
+<p>训练过程中的现象也值得一看：Qwen3.5-4B 用黑盒 Claude Code 训练 70 步，平均回答长度从 48.3K 增加到 88.9K token，轮数从 115 增加到 240，即模型学会了更深入地多轮探索；Qwen3-Coder-30B-A3B 那组在共置异步加路由回放下，平均 staleness 保持在 0.7 步以下，rollout 与训练的 K3 KL 散度在 $10^{-3}$ 量级。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　uni-agent 的价值不在某个算法，而在<strong>把“训练什么 Agent”和“怎样训练”彻底解耦</strong>：Agent 只需要会调标准 API，训练框架只需要拿到对齐的 token 轨迹，中间的 Gateway 负责保真。这让“用 RL 改进一个现成的 Agent 产品”变得和“在 ReAct 上做 RL”差不多直接。代价是系统复杂度转移到了 Gateway 和调度上：会话、链、回滚、重试去重、二级 KV 缓存，每一项都是为真实 harness 的某种行为打的补丁。</p></blockquote>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Ding et al. <a href="https://github.com/verl-project/uni-agent" target="_blank" rel="noopener">Uni-Agent: Build, Run, and Train Agents at Scale</a>. GitHub, 2026（README、<code>docs/source/concepts/</code>、<code>docs/source/benchmark/rl-training.md</code>），2026 年 12 月 15 日 main 分支（commit d36fe63）。</li>
+<li>kvcache-ai. <a href="https://github.com/kvcache-ai/Mooncake" target="_blank" rel="noopener">Mooncake</a>. GitHub.</li>
+</ol>
