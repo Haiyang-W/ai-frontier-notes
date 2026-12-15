@@ -3142,7 +3142,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p>回滚依赖足够频繁的 checkpoint。万卡规模的训练还要应对硬件故障，checkpoint 的保存与恢复见第 21.12 节。</p>
+<p>回滚依赖足够频繁的 checkpoint。万卡规模的训练还要应对硬件故障，checkpoint 的保存与恢复见第 21.12 节，万卡训练的常见问题见第 21.13 节。</p>
 <h3 id="s-58">11.6 训练监控<a class="anchor" href="#s-58" aria-label="链接到本节">#</a></h3>
 <p>spike 往往有前兆：在 loss 上升之前，梯度范数或某些 logits 已经开始异常。因此大规模训练要持续监控下面这些指标，并为异常设置自动告警：</p>
 <div class="table-wrap"><table>
@@ -6866,7 +6866,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-21">第 21 章 并行训练<a class="anchor" href="#sec-21" aria-label="链接到本节">#</a></h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：模型太大放不下、训练太慢时，有哪些切分方式？各自切的是什么、通信什么、适合放在哪一层网络？给定模型和集群，怎样一步步确定并行配置？用什么框架，MFU 偏低时怎样排查，故障后怎样恢复？</p>
+<blockquote class="lead"><p><strong>本章回答</strong>：模型太大放不下、训练太慢时，有哪些切分方式？各自切的是什么、通信什么、适合放在哪一层网络？给定模型和集群，怎样一步步确定并行配置？用什么框架，MFU 偏低时怎样排查，故障后怎样恢复？万卡规模上还会遇到哪些问题？</p>
 </blockquote>
 <p>第 19 章给出了显存账：要切分哪些东西、各有多大；第 20 章给出了通信账：每种切分要传多少数据、走哪种网络。本章把两本账放在一起，介绍各种切分方式以及它们的组合。</p>
 <h3 id="s-128">21.1 总览<a class="anchor" href="#s-128" aria-label="链接到本节">#</a></h3>
@@ -7225,6 +7225,39 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>保存内容。</strong> 续训需要模型权重、优化器状态、学习率调度器状态、数据加载的位置和随机数状态，缺一不可，否则续训的结果与不中断时不一致。</p>
 <p><strong>分布式与异步保存。</strong> 分布式 checkpoint 让每张卡只保存自己的分片、并行写入；PyTorch DCP 支持在更换卡数后重新切分加载。异步保存先把状态拷贝到 CPU 内存，再在后台写盘，训练几乎不停顿。</p>
 <p><strong>故障恢复。</strong> 万卡规模的训练平均每几小时就会中断一次：Llama 3 在 54 天的预训练中经历了 419 次意外中断。系统需要自动检测故障、隔离坏节点并从最近的 checkpoint 重启。checkpoint 的间隔则要在保存开销与故障时丢失的进度之间权衡。</p>
+<h3 id="s-139a">21.13 万卡训练的常见问题与对策<a class="anchor" href="#s-139a" aria-label="链接到本节">#</a></h3>
+<p>把千亿到万亿参数的模型放到上万张卡上训练，难点不只是并行怎么切：卡越多，故障越频繁，一张慢卡就能拖住全体；训练一跑几个月，数值问题也更容易暴露。公开资料中直接对应“万卡 + 万亿参数”的报告很少，下面综合 Llama 3 405B（16K H100）、MegaScale（12,288 卡训练 175B）、Gemini、DeepSeek-V3（671B）和 Kimi K2（1T）的经验，按训练阶段整理。</p>
+<p><strong>上线前：先把有问题的机器筛掉。</strong> 新集群里总有少数机器偏慢。MegaScale 用 CUDA event 给各机器计时，发现约 0.5% 的机器明显偏慢，剔除后各次运行的峰值 MFU 才趋于一致（<a href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener">Jiang et al., 2024</a>）。上线前通常要跑一轮诊断：网卡回环与网卡之间的带宽测试、节点内的 All-to-All 测试、同一交换机下相邻机器的 <span style="white-space:nowrap">All-Reduce</span> 测试。Gemini Ultra 还在每个 TPU SuperPod 中留出少量 cube 作热备，用于替换故障机器和滚动维护（<a href="https://arxiv.org/abs/2312.11805" target="_blank" rel="noopener">Gemini Team, 2023</a>）。</p>
+<p><strong>预训练：故障是常态。</strong> Gemini 报告指出，加速器数量增加，硬件的平均故障间隔会按比例缩短。在万卡规模上，常见的问题和对策如下：</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 42%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th>问题</th>
+<th>公开数字</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>硬件故障</td><td>Llama 3 在 54 天预训练中意外中断 419 次，约 78% 确认是硬件问题，GPU 相关的占 58.7%，其中 HBM3 显存故障 72 次（<a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama Team, 2024</a>）</td><td>自动检测、隔离坏节点、从 checkpoint 重启；这 54 天里只有 3 次需要大量人工介入，有效训练时间超过 90%</td></tr>
+<tr><td>恢复太慢</td><td>MegaScale 一次持续数周的训练重启了 100 多次</td><td>两阶段 checkpoint：几秒内写到主机内存，再在后台写入 HDFS；检测与诊断平均不到 10 分钟，15 分钟内追回进度。Gemini 从内存中的冗余副本直接恢复，goodput 从 85% 提到 97%</td></tr>
+<tr><td>慢节点与卡死</td><td>Llama 3：一张慢卡就能拖慢上千张卡；MegaScale 发现个别主机的前向计算慢约 10%</td><td>按通信耗时找出嫌疑 rank；Llama 3 的 NCCLX 在超时时自动转储集合通信记录。MegaScale 剔除慢主机后 MFU 提升约 0.7%</td></tr>
+<tr><td>MFU 越跑越低</td><td>MegaScale：各 rank 发起 Reduce-Scatter 的时间越来越错开</td><td>根源是不规律的垃圾回收和部分 PyTorch 操作，修改后不再下降</td></tr>
+<tr><td>网卡抖动</td><td>网卡掉线几秒，期间丢包</td><td>调大 NCCL 超时；改善网卡、光缆和交换机之间的链路质量</td></tr>
+<tr><td>静默数据损坏（SDC）</td><td>算错但不报错。Gemini 预计每一两周就会碰到一次；Llama 3 的中断中有 6 次</td><td>确定性重放，找出算错的机器；在空闲机器和热备上主动扫描</td></tr>
+<tr><td>环境</td><td>Llama 3：午间气温高，吞吐随时段波动 <span style="white-space:nowrap">1–2%</span>；上万张卡同时启停，功耗瞬间波动几十兆瓦</td><td>前者计入性能基线；后者报告称仍是继续扩大规模的难题</td></tr>
+</tbody>
+</table></div>
+
+<p><strong>预训练：数值稳定。</strong> 模型越大、训练越长，loss spike 越难避免。PaLM 540B 训练中出现过约 20 次 spike，做法是退回到 spike 前约 100 步的 checkpoint，并跳过 spike 前后约 200–500 个 batch（<a href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener">Chowdhery et al., 2022</a>）。后来的报告更多在架构和优化器上提前防范：DeepSeek-V3 整个训练没有出现不可恢复的 spike，也没有回滚（<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>）；Kimi K2 用 MuonClip 训练了 15.5T token，loss 没有出现 spike（<a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi Team, 2025</a>）。具体手段见第 11 章。</p>
+<p><strong>预训练：MoE 的跨节点通信。</strong> 万亿参数的模型基本都是 MoE，专家并行的 All-to-All 要跨节点走 IB。DeepSeek-V3 集群中 NVLink 带宽约 160GB/s，是 IB（50GB/s）的 3.2 倍，所以限制每个 token 最多发往 4 个节点：先经 IB 发到目标节点上编号相同的卡，再经 NVLink 转发；再用 DualPipe 把通信藏在计算后面（第 21.5、21.7 节）。</p>
+<p><strong>长上下文扩展：并行配置跟着变。</strong> 序列变长后激活随之增长，需要加入上下文并行。Llama 3 405B 在 16K 卡上训练 8K 序列时用 TP8 · CP1 · PP16 · DP128，MFU 41%；扩到 128K 序列时改为 TP8 · CP16 · PP16 · DP8，MFU 降到 38%。换配置意味着 checkpoint 要按新的切分重新加载，这正是分布式 checkpoint 支持重新切分的用处（第 21.12 节）。</p>
+<p><strong>后训练与 RL：权重在训练和推理之间搬运。</strong> RL 每轮更新完参数，都要把新权重同步给负责采样的推理引擎。Kimi K2 让两者部署在同一批机器上、轮流占用 GPU，由 checkpoint engine 把完整参数广播到所有节点，推理引擎再取自己需要的分片，1T 模型完整更新一次不到 30 秒（<a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi Team, 2025</a>）。RL 系统的其他问题见第 26 章。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　万卡训练的目标不是不出故障，而是让故障的代价变小。提高有效训练时间靠三件事：快速发现（心跳、超时转储、慢节点排查），快速恢复（内存 checkpoint、热备），以及少出数值问题（把稳定性放进架构和优化器，而不是事后回滚）。Llama 3 和 MegaScale 的有效训练时间都在 90% 以上，Gemini 的 goodput 达到 97%（两者口径略有不同）。</p></blockquote>
 <h4>参考文献</h4>
 <ol type="1">
 <li>Rajbhandari et al. <a href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener">ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a>. SC 2020.</li>
@@ -7242,6 +7275,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Lepikhin et al. <a href="https://arxiv.org/abs/2006.16668" target="_blank" rel="noopener">GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding</a>. 2020.</li>
 <li>Llama Team. <a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">The Llama 3 Herd of Models</a>. 2024.</li>
 <li>Liang et al. <a href="https://arxiv.org/abs/2410.06511" target="_blank" rel="noopener">TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training</a>. ICLR 2025.</li>
+<li>Jiang et al. <a href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener">MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs</a>. NSDI 2024.</li>
+<li>Gemini Team. <a href="https://arxiv.org/abs/2312.11805" target="_blank" rel="noopener">Gemini: A Family of Highly Capable Multimodal Models</a>. 2023.</li>
+<li>Chowdhery et al. <a href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener">PaLM: Scaling Language Modeling with Pathways</a>. 2022.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2: Open Agentic Intelligence</a>. 2025.</li>
 </ol>
 <hr />
 <h2 id="sec-22">第 22 章 推理基础与 KV cache<a class="anchor" href="#sec-22" aria-label="链接到本节">#</a></h2>
