@@ -25,8 +25,8 @@
 <li>在 44M–14B 的模型上拟合 scaling law，用来预测不同规模下的学习率和 batch size。</li>
 </ul>
 <p><strong>后训练。</strong> Qwen2 用 SFT 加离线 DPO，再做“在线 DPO”：奖励模型从每批采样中挑最好和最差的回答组成偏好对。Qwen2.5 的 SFT 数据超过 100 万条；约 15 万对数据做离线 DPO；之后加入在线 GRPO，每题采 8 个回答，奖励来自奖励模型，题目按奖励方差排序，优先训练回答之间差别大的题。</p>
-<p><strong>长上下文。</strong> 预训练最后阶段从 4K 扩到 32K，RoPE 基数从 1 万调到 100 万，推理时再用 YaRN 和双块注意力（DCA）扩到 128K（第 12.3 节）。随后的 <a href="https://arxiv.org/abs/2501.15383" target="_blank" rel="noopener">Qwen2.5-1M</a> 把训练长度分阶段推到 256K（RoPE 基数逐步加到 1000 万），再用 DCA 外推到 1M。逐阶段的结果说明，外推不能代替训练（图 82）：只训到 32K 时，128K 的 RULER 只有 37.6，训到 128K 才到 83.8。它还用稀疏注意力加速 1M 的 prefill，但要先在校准数据上调整稀疏模式，否则 400K 之后的大海捞针准确率掉到约 60%。</p>
-<figure class="viz"><!-- FIG:qwen-1m --><figcaption>图 82　Qwen2.5-14B-1M 逐阶段扩展训练长度时，RULER 128K 的分数。外推（YaRN、DCA）只能补一部分，长上下文能力主要来自真正在长序列上训练。</figcaption></figure>
+<p><strong>长上下文。</strong> 预训练最后阶段从 4K 扩到 32K，RoPE 基数从 1 万调到 100 万，推理时再用 YaRN 和双块注意力（DCA）扩到 128K（第 12.3 节）。随后的 <a href="https://arxiv.org/abs/2501.15383" target="_blank" rel="noopener">Qwen2.5-1M</a> 把训练长度分阶段推到 256K（RoPE 基数逐步加到 1000 万），再用 DCA 外推到 1M。逐阶段的结果说明，外推不能代替训练（图 83）：只训到 32K 时，128K 的 RULER 只有 37.6，训到 128K 才到 83.8。它还用稀疏注意力加速 1M 的 prefill，但要先在校准数据上调整稀疏模式，否则 400K 之后的大海捞针准确率掉到约 60%。</p>
+<figure class="viz"><!-- FIG:qwen-1m --><figcaption>图 83　Qwen2.5-14B-1M 逐阶段扩展训练长度时，RULER 128K 的分数。外推（YaRN、DCA）只能补一部分，长上下文能力主要来自真正在长序列上训练。</figcaption></figure>
 <p><strong>证据。</strong> Qwen2.5-72B 基座在 MMLU（86.1 对 85.2）、MATH（62.1 对 53.8）上超过参数多五倍多的 Llama-3-405B 基座。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　数据量要配上质量才有用：Qwen2 从 7T 加到 12T 没有收益，Qwen2.5 的 18T 加上了模型过滤、领域重配和合成数据，才把收益兑现出来。Qwen2.5 报告还记录了一个 RL 的问题：奖励模型基准上的分数，不能可靠地预测 RL 之后的效果。奖励模型“考得好”不等于“教得好”。</p></blockquote>
 
@@ -57,15 +57,15 @@
 <h3 id="s-ds-31-3">31.3 Qwen3-Next：转向线性注意力混合</h3>
 <p><strong>问题。</strong> Agent 和长文档让上下文长到几十万 token，全注意力的计算随长度平方增长，KV cache 随长度线性增长。DeepSeek 的答案是稀疏注意力（第 27.5.3 节）；Qwen 选了另一条路：线性注意力。</p>
 <p><strong>关键想法。</strong> 线性注意力把历史压进一个固定大小的状态，每步代价与长度无关（第 2.7 节），但纯线性模型的精确检索能力差。折中是混合：大部分层用线性注意力，每隔几层放一层全注意力负责精确检索。</p>
-<figure class="viz"><!-- FIG:qwen-layout --><figcaption>图 83　Qwen 各代的层结构（示意，只画前 8 层）。Qwen3 每层都是全注意力；Qwen3-Next 和 Qwen3.5 每 4 层中 3 层换成 Gated DeltaNet；Qwen3.8 和 Qwen4 再把剩下的全注意力换成 QSA 稀疏注意力，并加入 n-gram 查表嵌入和 4 路门控残差。</figcaption></figure>
-<p><strong>做法。</strong> <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B</a>（2025 年 9 月）48 层，每 4 层中 3 层用 Gated DeltaNet（带门控衰减和 delta 更新规则的线性注意力），1 层用门控全注意力（图 83）。MoE 变得更稀疏：512 个专家，每 token 激活 10 个路由专家加 1 个共享专家，总参数 80B 只激活 3B。为了稳定训练，用零中心、带权重衰减的归一化，防止归一化层的权重无限增长；并加入 MTP，用于投机解码。</p>
+<figure class="viz"><!-- FIG:qwen-layout --><figcaption>图 84　Qwen 各代的层结构（示意，只画前 8 层）。Qwen3 每层都是全注意力；Qwen3-Next 和 Qwen3.5 每 4 层中 3 层换成 Gated DeltaNet；Qwen3.8 和 Qwen4 再把剩下的全注意力换成 QSA 稀疏注意力，并加入 n-gram 查表嵌入和 4 路门控残差。</figcaption></figure>
+<p><strong>做法。</strong> <a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B</a>（2025 年 9 月）48 层，每 4 层中 3 层用 Gated DeltaNet（带门控衰减和 delta 更新规则的线性注意力），1 层用门控全注意力（图 84）。MoE 变得更稀疏：512 个专家，每 token 激活 10 个路由专家加 1 个共享专家，总参数 80B 只激活 3B。为了稳定训练，用零中心、带权重衰减的归一化，防止归一化层的权重无限增长；并加入 MTP，用于投机解码。</p>
 <p><strong>门控注意力：去掉注意力汇点。</strong> 那 1/4 的全注意力层不是普通注意力。Qwen 团队在此前的论文 <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention for LLMs</a> 中系统比较了在注意力的不同位置加门控，结论是：在注意力输出之后、输出投影之前，每个头各自加一个 sigmoid 门，效果最好。</p>
 <ul>
 <li><strong>效果。</strong> 在 15B-A2B 的 MoE 上训练 400B token，困惑度从 6.026 降到 5.761，MMLU 从 58.79 升到 60.82；加同样多参数的其他方式（多 4 个专家、多几个头）都达不到。</li>
-<li><strong>为什么有效。</strong> 一是 $W_V$ 和 $W_O$ 两个线性映射连乘仍是线性的，中间加门控增加了非线性。二是门控让输出变得稀疏、依赖输入：模型不再需要“注意力汇点”。普通注意力的 softmax 权重之和必须为 1，某个头“不想看任何东西”时，只能把注意力倒在首 token 上。加门控后，它可以直接把输出关掉。首 token 平均得到的注意力从 46.7% 降到 4.8%，异常大的激活值从 1053 降到 94（图 84）。</li>
+<li><strong>为什么有效。</strong> 一是 $W_V$ 和 $W_O$ 两个线性映射连乘仍是线性的，中间加门控增加了非线性。二是门控让输出变得稀疏、依赖输入：模型不再需要“注意力汇点”。普通注意力的 softmax 权重之和必须为 1，某个头“不想看任何东西”时，只能把注意力倒在首 token 上。加门控后，它可以直接把输出关掉。首 token 平均得到的注意力从 46.7% 降到 4.8%，异常大的激活值从 1053 降到 94（图 85）。</li>
 <li><strong>稳定性。</strong> 1.7B、48 层的模型在学习率 8e-3 下，基线训练 1T token 会发散，加门控能正常收敛。</li>
 </ul>
-<figure class="viz"><!-- FIG:qwen-sink --><figcaption>图 84　门控注意力的效果。左：首 token 平均得到的注意力从 46.7% 降到 4.8%，注意力汇点基本消失；右：同样深度下，加门控的模型在较大学习率下困惑度明显更低。</figcaption></figure>
+<figure class="viz"><!-- FIG:qwen-sink --><figcaption>图 85　门控注意力的效果。左：首 token 平均得到的注意力从 46.7% 降到 4.8%，注意力汇点基本消失；右：同样深度下，加门控的模型在较大学习率下困惑度明显更低。</figcaption></figure>
 <p><strong>证据。</strong> 官方称，基座模型以 Qwen3-32B 约 10% 的训练成本（15T token）取得更好的效果，32K 以上上下文的推理吞吐约为其 10 倍。注意这里比较的是 80B-A3B 的 MoE 和 32B 的稠密模型，吞吐提升同时来自混合注意力和更少的激活参数。长上下文也有代价：1M 的 RULER 为 80.3，低于全注意力的 Qwen3-235B-A22B-2507 的 84.5。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　注意力汇点不是 Transformer 的必然属性，而是 softmax“权重之和必须为 1”的副作用：头没有“不输出”的选项。给每个头一个门，这个问题和随之而来的异常激活、训练不稳都一起缓解了。一个很小的结构改动，同时改善了效果、稳定性和长上下文。</p></blockquote>
 <blockquote class="key consensus"><p><strong>共识</strong>　门控几乎成了注意力层的标配：Qwen 的门控注意力，Kimi Linear 与 K3 的 sigmoid 输出门（第 29.4、29.6 节），线性注意力本身也大多带门。Qwen 和 Kimi 的报告都发现，输出门用 sigmoid 比 SiLU 或 swish 更好。</p></blockquote>
@@ -89,8 +89,8 @@
 <li><strong>效果比全注意力还好。</strong> 8 项评测平均从 75.9 升到 76.8；长上下文提升更大：RULER 512K–1M 从 90.08 升到 93.00，MRCR 512K 从 30.66 升到 40.53。MTP 的接受长度不变（4.06 对 4.07）。1M 上下文时 kernel 层面 prefill 快 7.6 倍、decode 快 4.9 倍。</li>
 <li><strong>跨层共享索引不划算。</strong> 消融中，跨层共享索引（与 GLM-5.2 的 IndexShare 同类，第 30.3 节）效果低于基线，而用池化降低单层索引成本可以做到不掉点。</li>
 </ul>
-<p><strong>门控残差（Gated Residual，GR）。</strong> 残差流加宽为 4 路，读写时用依赖输入的门控，与 mHC 同一方向。对照见图 85：普通残差 50.91，静态 mHC 52.49，动态 mHC 54.47，GR 54.66。三个发现：读门比写门重要；mHC 中的路间混合矩阵去掉也不影响效果；分析发现 4 路中有 1 路专门负责长程连接（平均跨约 11 层），其余 3 路负责局部。</p>
-<figure class="viz"><!-- FIG:qwen-gr --><figcaption>图 85　Qwen3.8 对残差连接的对照（25B-A3B，560B token，下游平均分）。训练损失只差 0.027，下游平均分差近 4 分。</figcaption></figure>
+<p><strong>门控残差（Gated Residual，GR）。</strong> 残差流加宽为 4 路，读写时用依赖输入的门控，与 mHC 同一方向。对照见图 86：普通残差 50.91，静态 mHC 52.49，动态 mHC 54.47，GR 54.66。三个发现：读门比写门重要；mHC 中的路间混合矩阵去掉也不影响效果；分析发现 4 路中有 1 路专门负责长程连接（平均跨约 11 层），其余 3 路负责局部。</p>
+<figure class="viz"><!-- FIG:qwen-gr --><figcaption>图 86　Qwen3.8 对残差连接的对照（25B-A3B，560B token，下游平均分）。训练损失只差 0.027，下游平均分差近 4 分。</figcaption></figure>
 <p><strong>n-gram 嵌入。</strong> 在第 2 层加一个按局部 n-gram（二元、三元）哈希查表的嵌入，与 Engram 同一思路。放在第 2 层，是为了让从主机内存预取表项的时间和第 1 层的计算重叠。表越大损失越低，但下游评测很快饱和。论文也如实报告：<strong>总参数固定</strong>时，把参数给 n-gram 表相对给 MoE 专家没有明显收益；它的价值在于这部分参数可以放到加速器之外。</p>
 <p><strong>Muon。</strong> 二维权重矩阵用 Muon，嵌入、输出头、路由器和门控投影仍用 AdamW；拼接在一起的矩阵（如 QKV）先拆开再正交化。稳定性对比很直观：在 4 倍最优学习率下，AdamW 每 1 万步出现 183 次 loss spike，Muon 一次梯度裁剪都没有触发。正式训练全程没有 spike，也不需要 QK-Clip 这类截断。</p>
 <p><strong>超参数也要重新拟合。</strong> 在 156B-A7B 的模型上，按新拟合的 scaling law 选的学习率和 batch（1.76e-3，8.4M）平均分 60.55，沿用 Qwen3.5 的配方（6.8e-4，4.2M）只有 56.41。换了架构和优化器，旧的超参数可能差得很远。</p>

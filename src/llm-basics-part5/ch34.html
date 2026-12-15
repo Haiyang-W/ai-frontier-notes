@@ -41,7 +41,7 @@
 <li><strong>多控制器</strong>：每张卡上都跑完整的 RL 循环，控制逻辑和计算交织在一起。通信最少，但算法代码和 FSDP 或 Megatron 绑死，换训练后端就要重写循环。</li>
 <li><strong>单控制器</strong>：一个进程写 RL 循环，把计算发给远程的多进程 worker。算法代码像单机程序一样好写、好改，代价是控制器和 worker 之间要传数据。</li>
 </ul>
-<p>verl 选了后者（图 98）。<code>PPOTrainer.fit()</code> 在单个 Ray actor 里运行，它调用的 <code>actor_rollout_wg.update_actor(batch)</code> 看起来是普通的方法调用，背后是一组 worker 的并行执行。</p>
+<p>verl 选了后者（图 99）。<code>PPOTrainer.fit()</code> 在单个 Ray actor 里运行，它调用的 <code>actor_rollout_wg.update_actor(batch)</code> 看起来是普通的方法调用，背后是一组 worker 的并行执行。</p>
 <p><strong>怎样做到。</strong> 控制器调用一组 worker 的方法，总要做三件事：把数据按 DP 切开，分发给各个 worker，收回结果拼起来。verl 用一个装饰器把这三件事声明在 worker 的方法上：</p>
 <pre class="sourceCode python"><code class="sourceCode python"><span class="kw">class</span> ActorRolloutRefWorker(Worker):
     <span class="at">@register</span>(dispatch_mode<span class="op">=</span>make_nd_compute_dataproto_dispatch_fn(mesh_name<span class="op">=</span><span class="st">"actor"</span>))
@@ -52,13 +52,13 @@
 metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></pre>
 <p><code>WorkerGroup</code> 在构造时读取这些装饰器，为自己生成同名方法。分发方式有好几种：<code>ONE_TO_ALL</code> 把同一份参数发给所有 worker（如初始化模型）；按 DP 切分的模式会先查询每个 worker 在并行网格中的 DP 编号，把第 $i$ 份数据发给 DP 编号为 $i$ 的所有 rank（同一个 TP、PP 组内的 rank 拿到同一份），结果只从每组中指定的一个 rank 收回。TP、PP 的细节对控制器完全不可见。</p>
 <p><strong>资源池与共置。</strong> 每组 worker 放在一个资源池（一组 GPU）上。Actor、Rollout、Ref 通常合成一个 worker 类、放在同一个池上，这样 Actor 和 Rollout 在同一张卡上，权重同步不出卡；Ref 与 Actor 共置时，LoRA 训练可以直接把关掉 adapter 的 Actor 当 Ref 用。</p>
-<figure class="viz"><!-- FIG:ch34-controller --><figcaption>图 98　verl 的单控制器结构（V1）。控制器向各组 worker 发方法调用，只携带样本的 key；张量本身由 worker 直接从 TransferQueue 读写。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch34-controller --><figcaption>图 99　verl 的单控制器结构（V1）。控制器向各组 worker 发方法调用，只携带样本的 key；张量本身由 worker 直接从 TransferQueue 读写。</figcaption></figure>
 <p><strong>V1 的关键变化：数据不再经过控制器。</strong> 在旧版本中，每次调用都要把整个 batch 的张量发到控制器、切开、再发给 worker。数学题的回答只有几千 token 时问题不大；Agent 轨迹动辄十几万 token、一个 batch 数千条，单个控制器进程就成了瓶颈。V1 引入 TransferQueue（TQ）作为样本存储：每条样本有一个 key，如 <code>{uid}_{session}_{index}</code>，各阶段的结果（log 概率、优势……）按字段写回同一个 key。控制器只传 <code>KVBatchMeta</code>（key 列表加少量标签），worker 方法外面包了一层 <code>tqbridge</code>，进入方法前按 key 从 TQ 取出自己那份数据，返回时把结果写回 TQ。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　单控制器的代价是数据要经过控制器，V1 的做法是<strong>控制面和数据面分开</strong>：控制器只决定“谁对哪些样本做什么”，数据在 worker 和存储之间直接流动。这和分布式系统里元数据服务器与数据节点分开是同一个思路，也是后面异步训练能成立的前提：样本可以在 TQ 里等待、被丢弃或被晚一步消费，而控制器不必持有它们。</p></blockquote>
 
 <h3 id="s-cr-34-3">34.3 一个训练步</h3>
-<p>V1 的 <code>_step_once()</code> 把一次本地更新写成九个阶段（图 99），每个阶段都是控制器对某组 worker 的一次调用，或者控制器自己的一段计算：</p>
-<figure class="viz"><!-- FIG:ch34-step --><figcaption>图 99　verl V1 一个训练步的九个阶段。绿色由数据加载器从回放缓冲取样，蓝色在 Actor 上执行，橙色在 Critic 上执行，灰色是控制器或奖励函数。下方两个框是训练模式可以改写的钩子。</figcaption></figure>
+<p>V1 的 <code>_step_once()</code> 把一次本地更新写成九个阶段（图 100），每个阶段都是控制器对某组 worker 的一次调用，或者控制器自己的一段计算：</p>
+<figure class="viz"><!-- FIG:ch34-step --><figcaption>图 100　verl V1 一个训练步的九个阶段。绿色由数据加载器从回放缓冲取样，蓝色在 Actor 上执行，橙色在 Critic 上执行，灰色是控制器或奖励函数。下方两个框是训练模式可以改写的钩子。</figcaption></figure>
 <p>几个值得注意的地方：</p>
 <ul>
 <li><strong>生成不在这九步里。</strong> 第一步是从回放缓冲取样，而不是调用生成。生成由一个独立的流式数据加载器 actor 驱动，结果写进 TQ。这样同步和异步只是“缓冲里的样本何时生成”的区别，主循环不用变。</li>
@@ -114,8 +114,8 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 
     <span class="kw">def</span> on_step_end(<span class="va">self</span>):            <span class="co"># 训练完：唤醒副本并同步新权重</span>
         <span class="va">self</span>.checkpoint_manager.update_weights(<span class="va">self</span>.global_steps)</code></pre>
-<p>共置异步在 <code>on_sample_end</code> 里先中止所有未完成的请求再睡眠，在 <code>on_step_end</code> 里同步权重后恢复生成；分离异步则改写了更多逻辑。三种模式的时间线见图 100：</p>
-<figure class="viz"><!-- FIG:ch34-modes --><figcaption>图 100　三种训练模式的 GPU 时间线（示意）。sync 每轮都要等最长的样本；colocate_async 中途打断、下轮续写；separate_async 推理和训练各用一组卡，训练按 mini-batch 推进。</figcaption></figure>
+<p>共置异步在 <code>on_sample_end</code> 里先中止所有未完成的请求再睡眠，在 <code>on_step_end</code> 里同步权重后恢复生成；分离异步则改写了更多逻辑。三种模式的时间线见图 101：</p>
+<figure class="viz"><!-- FIG:ch34-modes --><figcaption>图 101　三种训练模式的 GPU 时间线（示意）。sync 每轮都要等最长的样本；colocate_async 中途打断、下轮续写；separate_async 推理和训练各用一组卡，训练按 mini-batch 推进。</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>模式</th><th>推理资源</th><th>做法</th><th>代价</th></tr></thead>
 <tbody>

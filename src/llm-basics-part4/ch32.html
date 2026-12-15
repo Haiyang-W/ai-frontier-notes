@@ -12,17 +12,17 @@
 <tr><td>M4</td><td>2026.12</td><td>2.74T-A66B</td><td>MSA2，RL 算力占比扩大，国产芯片部署</td></tr>
 </tbody>
 </table></div>
-<p>前三章的三家在注意力上都是一路向前。MiniMax 的路线最曲折，也最有信息量：它最早把线性注意力用到数百 B 的规模，又是唯一公开说明“为什么退回全注意力”的一家，之后再转向稀疏注意力（图 86）。每次转向都写明了理由，这让它的报告成了理解“注意力该怎么选”的最好材料。</p>
-<figure class="viz"><!-- FIG:minimax-attn --><figcaption>图 86　MiniMax 注意力路线的三次转向。线性 → 全，是因为小规模指标掩盖了多跳推理的差距、配套基础设施也不成熟；全 → 稀疏，是因为 1M 上下文下全注意力太贵，而稀疏注意力读的仍是原始 KV。</figcaption></figure>
+<p>前三章的三家在注意力上都是一路向前。MiniMax 的路线最曲折，也最有信息量：它最早把线性注意力用到数百 B 的规模，又是唯一公开说明“为什么退回全注意力”的一家，之后再转向稀疏注意力（图 87）。每次转向都写明了理由，这让它的报告成了理解“注意力该怎么选”的最好材料。</p>
+<figure class="viz"><!-- FIG:minimax-attn --><figcaption>图 87　MiniMax 注意力路线的三次转向。线性 → 全，是因为小规模指标掩盖了多跳推理的差距、配套基础设施也不成熟；全 → 稀疏，是因为 1M 上下文下全注意力太贵，而稀疏注意力读的仍是原始 KV。</figcaption></figure>
 
 <h3 id="s-ds-32-1">32.1 MiniMax-01 与 M1：押注线性注意力</h3>
 <p><strong>问题。</strong> 2024 年底，主流模型的上下文是 128K。MiniMax 想做到百万级，而全注意力的计算随长度平方增长。线性注意力理论上是线性的，但有两个现实问题：在 GPU 上并不快，检索能力也差。</p>
-<p><strong>lightning attention：让线性注意力真的变快。</strong> 线性注意力有两种算法。一种是先算 $QK^\top$（左乘），平方复杂度。另一种是先算 $K^\top V$（右乘），得到一个 $d\times d$ 的状态，线性复杂度。但在因果模型中，右乘要求每个位置只看自己之前的累积状态，也就是一个前缀累加（cumsum），这一步是串行的，在 GPU 上很慢。lightning attention 把序列切成块（图 87）：</p>
+<p><strong>lightning attention：让线性注意力真的变快。</strong> 线性注意力有两种算法。一种是先算 $QK^\top$（左乘），平方复杂度。另一种是先算 $K^\top V$（右乘），得到一个 $d\times d$ 的状态，线性复杂度。但在因果模型中，右乘要求每个位置只看自己之前的累积状态，也就是一个前缀累加（cumsum），这一步是串行的，在 GPU 上很慢。lightning attention 把序列切成块（图 88）：</p>
 <ul>
 <li><strong>块内</strong>用左乘：块很小，带掩码的普通注意力可以用矩阵乘法并行算；</li>
 <li><strong>块间</strong>用右乘：之前所有块被累积成一个状态 $KV$，当前块直接乘上去，每块结束后更新一次状态。</li>
 </ul>
-<figure class="viz"><!-- FIG:minimax-lightning --><figcaption>图 87　lightning attention 的分块计算。块内用左乘算带掩码的注意力，块间用右乘读取累积状态；串行的前缀累加只在块与块之间发生一次。</figcaption></figure>
+<figure class="viz"><!-- FIG:minimax-lightning --><figcaption>图 88　lightning attention 的分块计算。块内用左乘算带掩码的注意力，块间用右乘读取累积状态；串行的前缀累加只在块与块之间发生一次。</figcaption></figure>
 <p>总复杂度为 $O(nd^2+nBd)$（$B$ 为块大小）。报告称它是唯一在各种长度下吞吐都恒定、并且超过 FlashAttention2 的线性注意力，推理 kernel 在 H20 上端到端达到 75% 以上的 MFU。</p>
 <p><strong>为什么混合而不用纯线性。</strong> 纯 lightning 的检索能力有限。MiniMax-01 每 7 层 lightning attention 配 1 层 softmax 注意力，共 80 层。几组对照说明了选择的理由：</p>
 <ul>
@@ -32,8 +32,8 @@
 </ul>
 <p>报告也承认，7:1 的比例是在小模型上调出来的，正文没有给出比例的消融。其他选择：32 个专家激活 2 个；RoPE 只加在一半维度上，以便外推；用 PostNorm（DeepNorm）而不是 PreNorm。训练上下文 1M，推理可外推到 4M。为此还专门写了按变长序列切分的 ring attention，以及线性注意力的序列并行 LASP+。</p>
 <p><strong>M1：用线性混合做推理模型。</strong> <a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1</a>（2025 年 6 月）在 01 上继续预训练 7.5T token（70% 为 STEM、代码和推理数据），再做 RL。卖点正是线性注意力的长生成优势：生成 64K token 时，理论 FLOPs 不到 DeepSeek-R1 的一半，10 万 token 时约为 25%。RL 全程用 512 张 H800 训练三周，租用成本约 53 万美元。</p>
-<p><strong>坑一：关键 token 被裁掉。CISPO。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 本来概率低，更新一次后重要性比值就很大，被 PPO/GRPO 的裁剪去掉，不再贡献梯度，而它们恰恰是长推理的转折点。CISPO 改为裁剪重要性采样的权重本身（并停止它的梯度），所有 token 都保留梯度，只是权重有上限（图 88）。在 Qwen2.5-32B 上的对照中，CISPO 用一半步数达到 DAPO 的效果（GRPO 的改进见第 14.10 节）。</p>
-<figure class="viz"><!-- FIG:minimax-cispo --><figcaption>图 88　PPO 式裁剪与 CISPO 的区别。前者让超出范围的 token 失去梯度，后者只限制权重的大小，所有 token 都参与更新。</figcaption></figure>
+<p><strong>坑一：关键 token 被裁掉。CISPO。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 本来概率低，更新一次后重要性比值就很大，被 PPO/GRPO 的裁剪去掉，不再贡献梯度，而它们恰恰是长推理的转折点。CISPO 改为裁剪重要性采样的权重本身（并停止它的梯度），所有 token 都保留梯度，只是权重有上限（图 89）。在 Qwen2.5-32B 上的对照中，CISPO 用一半步数达到 DAPO 的效果（GRPO 的改进见第 14.10 节）。</p>
+<figure class="viz"><!-- FIG:minimax-cispo --><figcaption>图 89　PPO 式裁剪与 CISPO 的区别。前者让超出范围的 token 失去梯度，后者只限制权重的大小，所有 token 都参与更新。</figcaption></figure>
 <p><strong>坑二：训练端和推理端的概率对不上。</strong> M1 发现训练端和推理端算出的 token 概率，相关性只有约 0.9。逐层排查后定位到输出头（LM head）：这里的激活值特别大，BF16 精度不够。把输出头提到 FP32 后，相关性升到 0.99。这个问题在小规模稠密模型上没有出现。</p>
 <p><strong>坑三：优化器的超参数。</strong> RL 中的梯度范围从 1e-18 到 1e-5，AdamW 的默认 $\epsilon=10^{-8}$ 比大部分梯度还大，更新被“抹平”，训练不收敛。改为 $\beta_2=0.95$、$\epsilon=10^{-15}$ 才正常。</p>
 <p><strong>坑四：重复生成。</strong> 用字符串匹配检测重复不可靠。M1 的规则是：连续 3000 个 token 的概率都超过 0.99，就提前终止。输出长度分阶段从 40K 扩到 80K，每次扩展前都要处理“模式坍缩”带来的不稳定。</p>
