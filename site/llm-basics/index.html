@@ -7082,45 +7082,52 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <blockquote class="key"><p><strong>按通信频率由内向外摆放。</strong> 通信最频繁的 TP 放在带宽最高的节点内；每层两次 All-to-All 的 EP 次之；只在阶段边界传激活的 PP 可以跨节点；每步只同步一次梯度的 DP 放在最外层。</p></blockquote>
 
 <h3 id="s-136">21.9 并行配置算例<a class="anchor" href="#s-136" aria-label="链接到本节">#</a></h3>
-<p>下面用一个示意算例走一遍选择过程。数字经过取整，只用来说明思路。</p>
-<p><strong>问题。</strong> 在 1024 张 H100（128 个 8 卡节点）上训练一个 70B 的稠密模型：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span>，80 层，序列长度 8192，全局 batch 约 4M token（512 条序列）。</p>
-<p><strong>第一步：只用数据并行加 ZeRO-3 行不行？</strong> 模型状态 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">70</span><span class="mord text"><span class="mord">B</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.1</span></span></span></span>TB，切到 1024 张卡上每卡约 1GB，显存没有问题。但这样做有三个障碍。首先，全局 batch 只有 512 条序列，比卡数还少，纯数据并行连每卡一条都分不到。其次，每张卡要计算完整的层，一条 8K 序列的激活即使用了 FlashAttention 也有约 182GB（第 19.2 节），只能靠完整重计算，多付出约 1/3 的运算。最后是通信：ZeRO-3 每处理一个 micro-batch，都要通过跨节点网络收集两遍完整参数（前向、反向各一次），每卡收发约 280GB，以 50GB/s 计算要 5 秒以上；而按 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">6</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span> 和 45% 的 MFU 估算，整个全局 batch 的计算只需约 3.9 秒。通信远超计算，无法被掩盖。</p>
-<p><strong>第二步：节点内用张量并行。</strong> 取 TP=8，放在一个节点内，走 NVLink。每层激活降到约 285MB（加上序列并行和 FlashAttention），但每张卡仍要保存 1/8 的模型状态，约 140GB，还是放不下。</p>
-<p><strong>第三步：加流水线并行。</strong> 取 PP=4，每 4 个节点组成一个模型副本，每张卡持有 20 层的 1/8。模型状态降到每卡约 35GB。再在数据并行维度上用 ZeRO-1 切分优化器状态，每卡模型状态降到约 10GB。激活方面，1F1B 调度下第一个阶段最多同时保存 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 个 micro-batch 的激活，每个覆盖 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal">p</span></span></span></span> 层，合计约 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">285</span></span></span></span>MB <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">23</span></span></span></span>GB。总计 30GB 出头，放得下，还有余量。</p>
-<p><strong>第四步：剩下的卡做数据并行。</strong> DP <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1024/</span><span class="mopen">(</span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span>。每个数据并行组分到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">512/32</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span> 条序列，即 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span> 个 micro-batch。1F1B 的 bubble 为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/16</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">19%</span></span></span></span>，偏高。改用交错调度，每张卡负责 5 个各 4 层的层段（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>），bubble 降到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/80</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">4%</span></span></span></span>。</p>
-<p><strong>第五步：检查通信能否被掩盖。</strong></p>
+<p>下面用一个示意算例走一遍选择过程，数字经过取整。</p>
+<p><strong>问题。</strong> 在 1024 张 H100（128 个 8 卡节点）上训练 70B 稠密模型：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span>，80 层，序列长度 8192，全局 batch 为 512 条序列（约 4M token）。</p>
+<p><strong>只用 DP 加 ZeRO-3 不行。</strong> 显存够用：模型状态 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">70</span><span class="mord text"><span class="mord">B</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1.1</span><span class="mord text"><span class="mord">TB</span></span></span></span></span>，分到 1024 张卡上每卡约 1GB。问题在别处：512 条序列不够 1024 张卡分；每张卡要算完整的层，一条 8K 序列的激活约 182GB（第 19.2 节），只能全部重计算；每个 micro-batch 都要跨节点收两遍完整参数，每卡约 280GB，要 5 秒以上，比整个 batch 的计算（约 3.9 秒）还长。</p>
+<p><strong>按通信量从大到小逐层安排。</strong></p>
 <div class="table-wrap"><table>
 <colgroup>
-<col style="width: 23%" />
-<col style="width: 44%" />
+<col style="width: 18%" />
 <col style="width: 31%" />
+<col style="width: 51%" />
+</colgroup>
+<thead>
+<tr>
+<th>步骤</th>
+<th>选择</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>节点内切矩阵</td><td>TP = 8，走 NVLink</td><td>每层激活约 285MB，但模型状态每卡仍约 140GB，放不下</td></tr>
+<tr><td>跨节点切层</td><td>PP = 4，每卡持有 20 层的 1/8</td><td>模型状态降到约 35GB，加 ZeRO-1 后约 10GB；激活约 23GB，合计 30GB 出头</td></tr>
+<tr><td>剩下的卡做 DP</td><td>DP = 1024/(8×4) = 32</td><td>每组 16 个 micro-batch，1F1B 的 bubble <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/16</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">19%</span></span></span></span>，交错调度（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>）降到 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/80</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">4%</span></span></span></span></td></tr>
+</tbody>
+</table></div>
+
+<p><strong>检查通信能否被计算掩盖。</strong></p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 30%" />
+<col style="width: 40%" />
 </colgroup>
 <thead>
 <tr>
 <th>通信</th>
-<th>估算</th>
+<th>耗时</th>
 <th>对比</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td class="nw">张量并行（节点内）</td>
-<td>每层每个 micro-batch 前向、反向共 4 次 All-Reduce，每次约 134MB，合计约 2ms</td>
-<td>这一层在每张卡上的计算约 11ms；需要靠序列并行和重叠进一步隐藏</td>
-</tr>
-<tr>
-<td>流水线并行（跨节点）</td>
-<td>每个 micro-batch 在阶段间传一次约 134MB 的激活，约 3ms</td>
-<td>一个阶段处理一个 micro-batch 约需 200ms 以上，可以忽略</td>
-</tr>
-<tr>
-<td class="nw">数据并行（跨节点）</td>
-<td>每卡持有约 22 亿参数，BF16 梯度约 4.4GB，同步一次约 0.17s</td>
-<td>每步计算约 3.9s，占比约 4%，还可以与最后一个 micro-batch 的反向重叠</td>
-</tr>
+<tr><td>TP 的 All-Reduce（节点内）</td><td>每层约 2ms</td><td>每层计算约 11ms，靠序列并行和重叠隐藏</td></tr>
+<tr><td>PP 的激活传递（跨节点）</td><td>每个 micro-batch 约 3ms</td><td>每个阶段要 200ms 以上，可忽略</td></tr>
+<tr><td>DP 的梯度同步（跨节点）</td><td>每步约 0.17s</td><td>每步计算约 3.9s，占约 4%，还能与反向重叠</td></tr>
 </tbody>
 </table></div>
-<p>得到的配置是 TP8 · PP4（交错）· DP32 + ZeRO-1。实际系统中还要用小规模试跑来校准：测量真实的单层耗时和通信耗时，再微调 micro-batch 大小、PP 的度数和重计算策略。Llama 3 405B 在 16384 张 H100 上的配置为 TP8 · PP16 · DP128（第 21.8 节），思路与此相同，只是模型更大，流水线更深。</p>
+
+<p>最终配置是 <strong>TP8 · PP4（交错）· DP32 + ZeRO-1</strong>。实际中还要小规模试跑，测出真实耗时后再微调。<span style="white-space:nowrap">Llama 3 405B</span> 在 16384 张 H100 上用的是 TP8 · PP16 · DP128（第 21.8 节），思路相同，只是流水线更深。</p>
 <h3 id="s-137">21.10 训练框架<a class="anchor" href="#s-137" aria-label="链接到本节">#</a></h3>
 <div class="table-wrap"><table>
 <colgroup>
