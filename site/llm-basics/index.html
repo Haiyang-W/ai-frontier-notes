@@ -7257,6 +7257,32 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>预训练：MoE 的跨节点通信。</strong> 万亿参数的模型基本都是 MoE，专家并行的 All-to-All 要跨节点走 IB。DeepSeek-V3 集群中 NVLink 带宽约 160GB/s，是 IB（50GB/s）的 3.2 倍，所以限制每个 token 最多发往 4 个节点：先经 IB 发到目标节点上编号相同的卡，再经 NVLink 转发；再用 DualPipe 把通信藏在计算后面（第 21.5、21.7 节）。</p>
 <p><strong>长上下文扩展：并行配置跟着变。</strong> 序列变长后激活随之增长，需要加入上下文并行。Llama 3 405B 在 16K 卡上训练 8K 序列时用 TP8 · CP1 · PP16 · DP128，MFU 41%；扩到 128K 序列时改为 TP8 · CP16 · PP16 · DP8，MFU 降到 38%。换配置意味着 checkpoint 要按新的切分重新加载，这正是分布式 checkpoint 支持重新切分的用处（第 21.12 节）。</p>
 <p><strong>后训练与 RL：权重在训练和推理之间搬运。</strong> RL 每轮更新完参数，都要把新权重同步给负责采样的推理引擎。Kimi K2 让两者部署在同一批机器上、轮流占用 GPU，由 checkpoint engine 把完整参数广播到所有节点，推理引擎再取自己需要的分片，1T 模型完整更新一次不到 30 秒（<a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi Team, 2025</a>）。RL 系统的其他问题见第 26 章。</p>
+<p><strong>一线工程经验。</strong> 技术报告很少写日常运维中的细节。下面这些来自公开的一线记录：Imbue 搭建 4,088 张 H100 的集群并训练 70B 模型的复盘（<a href="https://imbue.com/research/70b-infrastructure/" target="_blank" rel="noopener">Imbue, 2024</a>），Meta 训练 OPT-175B 的日志（<a href="https://github.com/facebookresearch/metaseq/tree/main/projects/OPT/chronicles" target="_blank" rel="noopener">Zhang et al., 2022</a>），BigScience 训练 BLOOM-176B 的日志（<a href="https://github.com/bigscience-workshop/bigscience/blob/master/train/tr11-176B-ml/chronicles.md" target="_blank" rel="noopener">BigScience, 2022</a>），以及 Stas Bekman 的 <em>Machine Learning Engineering</em>（<a href="https://github.com/stas00/ml-engineering" target="_blank" rel="noopener">Bekman, 2023</a>）。这些训练的规模比万卡小，但同样的问题在万卡上只会更频繁。</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 80%" />
+</colgroup>
+<thead>
+<tr>
+<th>经验</th>
+<th>一线记录</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>新机器先体检再上线</td><td>Imbue：约 10% 的机器开不了机（网线没接、电源或 NVMe 坏、GPU 或网卡识别不到），约四分之一的主机要重插 PCIe 线。上线前逐台检查 dmesg 中没有 Xid 错误、ECC 正常、NVLink 拓扑完整，再长时间跑 IB 带宽测试（约 15 分钟）来抓负载下才抖动的链路</td></tr>
+<tr><td>预留备用机</td><td>OPT：平均每天坏 2 台，申请了 12 台备用；有一次 5 台同时宕机，当时备用只有 4 台。Imbue 建议比训练所需多准备 10–20% 的机器，Bekman 建议 5–10%</td></tr>
+<tr><td>坏机器会反复坏</td><td>Imbue：每周约 3% 的机器出问题，而且集中在少数几台“惯犯”上。只有通过全部检查的机器才进入训练用的机器池，修好的机器也要重新过检</td></tr>
+<tr><td>checkpoint 间隔按损失算</td><td>BLOOM：2.3TB 的 checkpoint 写盘只要 40 秒。有一次在保存前 2 步崩溃，丢了 7.3 小时，之后改为每 100 步（约 3 小时）保存一次，开销约 0.37%</td></tr>
+<tr><td>能随时优雅地停下</td><td>BLOOM 用一个开关文件：训练循环每步检查，文件出现就先保存 checkpoint 再退出。另一个开关只保存不退出，用来在 loss spike 前后留快照</td></tr>
+<tr><td>卡死比崩溃难查</td><td>BLOOM 在 eval 时卡住，NCCL 没有超时，GPU 一直 100% 空转，仅第一次就损失约 18 小时；最后在所有节点上用 py-spy 打印调用栈，对比找出与众不同的 rank，原因是 eval 前缺少同步和验证集 DataLoader 死锁。Imbue 遇到 NCCL 超时后所有 rank 一起报错、看不出源头，只好给 NCCL 打补丁加日志</td></tr>
+<tr><td>慢节点靠二分查</td><td>BLOOM 吞吐从 149 掉到 140 TFLOPS，靠轮流排除节点找到一块慢 GPU，单测只慢约 2.5%。Imbue 把出问题的 48 台机器分别分成 6 组和 8 组交叉定位；MFU 只有预期的十分之一，多半是 IB 交换机坏了</td></tr>
+<tr><td>Python 垃圾回收</td><td>Imbue：一个进程做垃圾回收，就能拖慢其他所有进程。做法是关闭自动回收，所有进程统一定时回收（MegaScale 也遇到过，见上表）</td></tr>
+<tr><td>机房环境</td><td>Imbue：热风回流让交换机端口有时超过 70°C；MFU 每 15 秒掉到 70% 一次，查 GPU 降频原因才发现是散热、风扇或电源问题</td></tr>
+<tr><td>续训要真的接上</td><td>Bekman：续训时没恢复随机数状态和数据读取位置，模型会重复看同样的数据，loss 假性偏低；建议在训练早期故意中断、续训几次来验证。BLOOM 还遇到梯度裁剪的 bug 让各 TP rank 上的 LayerNorm 权重悄悄变得不一致</td></tr>
+<tr><td>锁定依赖版本</td><td>OPT：Megatron 从 v2.4 意外升级到 v2.6，一行改动就改变了激活范数的走势。云厂商的支持团队还误删过整个集群，恢复后有 16 台机器过不了检查</td></tr>
+</tbody>
+</table></div>
 <blockquote class="key insight"><p><strong>认知</strong>　万卡训练的目标不是不出故障，而是让故障的代价变小。提高有效训练时间靠三件事：快速发现（心跳、超时转储、慢节点排查），快速恢复（内存 checkpoint、热备），以及少出数值问题（把稳定性放进架构和优化器，而不是事后回滚）。Llama 3 和 MegaScale 的有效训练时间都在 90% 以上，Gemini 的 goodput 达到 97%（两者口径略有不同）。</p></blockquote>
 <h4>参考文献</h4>
 <ol type="1">
@@ -7279,6 +7305,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Gemini Team. <a href="https://arxiv.org/abs/2312.11805" target="_blank" rel="noopener">Gemini: A Family of Highly Capable Multimodal Models</a>. 2023.</li>
 <li>Chowdhery et al. <a href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener">PaLM: Scaling Language Modeling with Pathways</a>. 2022.</li>
 <li>Kimi Team. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2: Open Agentic Intelligence</a>. 2025.</li>
+<li>Imbue. <a href="https://imbue.com/research/70b-infrastructure/" target="_blank" rel="noopener">From bare metal to a 70B model: infrastructure set-up and scripts</a>. 2024.</li>
+<li>Zhang et al. <a href="https://github.com/facebookresearch/metaseq/tree/main/projects/OPT/chronicles" target="_blank" rel="noopener">OPT-175B Logbook and Chronicles</a>; <a href="https://arxiv.org/abs/2205.01068" target="_blank" rel="noopener">OPT: Open Pre-trained Transformer Language Models</a>. 2022.</li>
+<li>BigScience. <a href="https://github.com/bigscience-workshop/bigscience/blob/master/train/tr11-176B-ml/chronicles.md" target="_blank" rel="noopener">BLOOM-176B Training Chronicles</a>. 2022.</li>
+<li>Bekman. <a href="https://github.com/stas00/ml-engineering" target="_blank" rel="noopener">Machine Learning Engineering Open Book</a>. 2023.</li>
 </ol>
 <hr />
 <h2 id="sec-22">第 22 章 推理基础与 KV cache<a class="anchor" href="#sec-22" aria-label="链接到本节">#</a></h2>
