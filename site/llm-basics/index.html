@@ -8053,7 +8053,89 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>设一个服务正在为 30 个请求做 decode，这时来了一个新请求：system prompt 1600 个 token，与之前的请求相同，用户消息 3400 个 token。下面跟着这个请求走一遍。</p>
 <p><strong>第 1 步：进入 API Server。</strong> 服务端套用 chat 模板，分词得到 5000 个 token，连同采样参数一起通过 ZMQ 发给 EngineCore，放进等待队列。</p>
 <p><strong>第 2 步：调度器分配 token 预算。</strong> V1 的调度器没有单独的 prefill 阶段和 decode 阶段：每个请求都记录已经算了多少 token、一共要算多少 token，调度器每一步只决定给每个请求再算几个 token（<a href="https://docs.vllm.ai/en/latest/design/arch_overview.html" target="_blank" rel="noopener">vLLM 文档：Architecture Overview</a>）。一步能处理的 token 总数上限为 <code>--max-num-batched-tokens</code>，例如 2048。调度器先照顾正在运行的请求：30 个 decode 请求每个需要 1 个 token，共 30 个。剩下的预算再按先来先服务的顺序分给等待队列中的请求。</p>
-<p><strong>第 3 步：查 prefix cache，分配 KV 块。</strong> 调度器先查 prefix cache。前 1600 个 token 正好是 100 个完整的块，它们的哈希都能在缓存中找到，于是直接复用，不再计算（第 22.6 节）。剩下 3400 个 token 需要计算。本步预算还剩 2018 个，所以这个请求本步只处理前 2018 个 token，其余留到下一步继续，这就是分块 prefill（第 23.2 节）。KV cache 管理器为这些 token 分配新的块；如果块不够，就要抢占其他请求（第 25.4 节）。</p>
+<p><strong>第 3 步：查 prefix cache，分配 KV 块。</strong> 前 1600 个 token 正好占满 100 个块。调度器在缓存中查到了这 100 个块的哈希，可以直接复用它们的 KV（第 22.6 节）。用户消息的 3400 个 token 分两轮算（见下图）。第一轮算 2048 − 30 = 2018 个，第二轮算剩下的 1382 个，这就是分块 prefill（第 23.2 节）。KV cache 管理器为这些 token 分配新的块；如果块不够，就要抢占其他请求（第 25.4 节）。</p>
+<figure class="viz">
+  <svg id="vllm-request" viewBox="0 0 720 332" preserveAspectRatio="xMinYMin meet" role="img" aria-label="新请求有 5000 个输入 token。前 1600 个命中缓存，第一次前向计算 2018 个，第二次复用前 3618 个的 KV，只算余下的 1382 个，采样出第一个 token。随后逐个生成，结束时释放 KV 块。">
+    <style>
+      #vllm-request text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
+      #vllm-request .note{font-size:13px;fill:var(--muted)}
+      #vllm-request .reuse{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-request .compute{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-request .output{fill:var(--s3);fill-opacity:.13;stroke:var(--s3)}
+      #vllm-request .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-request .bar{transform:translate(117px,0)}
+      #vllm-request .result{transform:translate(643px,0)}
+      @media(max-width:640px){
+        #vllm-request{aspect-ratio:480/422}
+        #vllm-request text{font-size:17.5px}
+        #vllm-request .note{font-size:16px}
+        #vllm-request .second .result{transform:translate(416px,-6px)}
+        #vllm-request .spine{height:364px}
+        #vllm-request .timeline{transform:scale(1.5)}
+        #vllm-request .bar{transform:translate(26px,38px)}
+        #vllm-request .result{transform:translate(416px,0)}
+        #vllm-request .budget{transform:translate(-58px,34px)}
+        #vllm-request .first{transform:translateY(32px)}
+        #vllm-request .second{transform:translateY(60px)}
+        #vllm-request .tail{transform:translateY(90px)}
+        #vllm-request .desktop{display:none}
+      }
+    </style>
+    <g class="timeline">
+      <g fill="var(--card)" stroke="var(--muted)" stroke-width="1.4">
+        <rect class="spine" x="9" y="32" width="2" height="274" fill="var(--line)" stroke="none"/>
+        <circle cx="10" cy="32" r="4"/><circle class="first" cx="10" cy="126" r="4"/><circle class="second" cx="10" cy="194" r="4"/>
+        <g class="tail"><circle cx="10" cy="262" r="4"/><circle cx="10" cy="306" r="4"/></g>
+      </g>
+      <text class="lab" x="24" y="37">请求入队</text>
+      <g class="bar" text-anchor="middle">
+        <rect class="neutral" x="0" y="12" width="142" height="40" rx="5"/>
+        <rect class="neutral" x="146" y="12" width="304" height="40" rx="5"/>
+        <text x="71" y="37">系统提示 1600</text><text x="298" y="37">用户消息 3400</text>
+      </g>
+      <text class="result note" text-anchor="middle" y="37">共 5000 个 token</text>
+      <text class="budget note" x="342" y="84" text-anchor="middle">新请求的首轮预算　2048 − 30 × 1 = 2018 个 token</text>
+      <g class="first">
+        <text class="lab" x="24" y="131">第一次前向</text>
+        <g class="bar" text-anchor="middle">
+          <rect class="reuse" x="0" y="106" width="142" height="40" rx="5"/>
+          <rect class="compute" x="146" y="106" width="178" height="40" rx="5"/>
+          <rect class="neutral" x="328" y="106" width="122" height="40" rx="5" style="stroke:var(--muted)" stroke-dasharray="4 3"/>
+          <text x="71" y="131">命中缓存 1600</text><text class="lab" x="235" y="131">计算 2018</text><text x="389" y="131">待算 1382</text>
+        </g>
+        <text class="result note" text-anchor="middle" y="131">暂无输出</text>
+      </g>
+      <g class="desktop" style="fill:none;stroke:var(--muted);stroke-width:1.1">
+        <path d="M188 151v17m-4-4 4 4 4-4M352 151v17m-4-4 4 4 4-4M506 151v17m-4-4 4 4 4-4"/>
+        <path d="M574 194h13m-4-4 4 4-4 4"/>
+      </g>
+      <g class="second">
+        <text class="lab" x="24" y="199">第二次前向</text>
+        <g class="bar" text-anchor="middle">
+          <rect class="reuse" x="0" y="174" width="324" height="40" rx="5"/>
+          <rect class="compute" x="328" y="174" width="122" height="40" rx="5"/>
+          <text x="162" y="199">复用 KV　1600 + 2018 = 3618</text><text class="lab" x="389" y="199">计算 1382</text>
+        </g>
+        <g class="result" text-anchor="middle">
+          <rect class="output" x="-51" y="176" width="102" height="36" rx="6"/>
+          <text class="lab" y="199">首个 token</text>
+        </g>
+      </g>
+      <g class="tail">
+        <text class="lab" x="24" y="267">后续解码</text>
+        <text x="117" y="267">每轮生成 1 个 token，流式返回给客户端</text>
+        <g class="desktop" text-anchor="middle">
+          <rect class="output" x="457" y="246" width="88" height="32" rx="5"/>
+          <rect class="output" x="558" y="246" width="88" height="32" rx="5"/>
+          <text x="501" y="267">第 2 个</text><text x="602" y="267">第 3 个</text><text x="676" y="267">…</text>
+        </g>
+        <text class="lab" x="24" y="311">请求结束</text>
+        <text x="117" y="311">引用计数归零的 KV 块回到空闲队列，仍可复用</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>蓝色表示复用 KV，橙色表示本轮计算。假设新请求每轮都能分到 2018 个 token。如果没有命中前缀缓存，两轮只能算完 4036 个，还剩 964 个要算，首个 token 就得等到第三轮。</figcaption>
+</figure>
 <p><strong>第 4 步：执行一次前向。</strong> worker 把本步所有请求的 token（30 个 decode token 加 2018 个 prefill token）首尾相接拼成一条长序列，不做 padding；注意力 kernel 根据每个请求的 block table 和位置信息，只让每个 token 看到自己请求中的 KV。V1 会把上一步的输入张量缓存下来，每步只更新有变化的部分，以减少 CPU 侧准备输入的开销。</p>
 <p><strong>第 5 步：采样。</strong> 每个需要输出 token 的位置得到 logits 后，按各自的采样参数（温度、top-p 等）采样。如果开启了结构化输出，先用语法约束屏蔽不合法的 token；如果开启了 speculative decoding，还要验证草稿 token（第 23.3 节）。这个新请求本步还没处理完 prompt，不输出 token；下一步处理完剩下的 1382 个 token 后，输出第一个 token。</p>
 <p><strong>第 6 步：返回结果。</strong> EngineCore 把新 token 追加到各请求中，交回 API Server，反分词、检查停止条件，然后以流式方式返回给客户端（第 22.2 节）。此后这个请求每一步得到 1 个 token 的预算，直到生成结束。</p>
