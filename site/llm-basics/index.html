@@ -8232,13 +8232,181 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>cache salt 用于隔离：多租户服务中，不同用户的请求即使前缀相同，加上不同的 salt 后也不会互相命中，避免通过缓存命中带来的时间差推测出别人的 prompt。</p>
 <h3 id="s-163a">25.5 关键实现<a class="anchor" href="#s-163a" aria-label="链接到本节">#</a></h3>
 <p>第 25.3 节按时间顺序走了一遍请求的旅程。本节换个角度，看 V1 为了让 GPU 不空等、显存不浪费，在实现上做了哪些设计。它们大多针对同一个问题：decode 的一步只有几毫秒到几十毫秒，CPU 侧任何多余的工作都会直接变成 GPU 的空闲。</p>
-<p><strong>一切都是“这一步给这个请求算几个 token”。</strong> 调度器不区分 prefill 和 decode，只记录每个请求已算的 token 数和需要算到的位置（第 25.3 节）。这个抽象把几件看似不同的事统一了起来：新请求的 prefill 是一次要算很多个 token；分块 prefill 是只给它一部分预算；decode 是每步算 1 个；带 speculative decoding 的 decode 是每步算 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个（1 个已确定的 token 加 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个草稿，一起交给目标模型验证）。所以 V1 里分块 prefill、prefix caching 和 speculative decoding 可以自由组合，不需要为每种组合写单独的调度逻辑。</p>
+<h4>25.5.1 调度：只记每个请求算几个 token</h4>
+<p><strong>一切都是“这一步给这个请求算几个 token”。</strong> 调度器不区分 prefill 和 decode，只记录每个请求已算的 token 数和需要算到的位置（第 25.3 节）。这个抽象把几件看似不同的事统一了起来：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>情形</th>
+<th>这一步给这个请求算几个 token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新请求的 prefill</td>
+<td>一次要算很多个</td>
+</tr>
+<tr>
+<td>分块 prefill</td>
+<td>只给它一部分预算</td>
+</tr>
+<tr>
+<td>decode</td>
+<td>每步算 1 个</td>
+</tr>
+<tr>
+<td>带 speculative decoding 的 decode</td>
+<td>每步算 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个（1 个已确定的 token 加 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个草稿，一起交给目标模型验证）</td>
+</tr>
+</tbody>
+</table></div>
+<p>所以 V1 里分块 prefill、prefix caching 和 speculative decoding 可以自由组合，不需要为每种组合写单独的调度逻辑。</p>
+<h4>25.5.2 准备输入：让 CPU 少做事</h4>
 <p><strong>扁平化的 batch 与 slot mapping。</strong> 本步所有请求的 token 首尾相接成一条序列，不做 padding。kernel 靠几组元数据区分它们：每个请求的 query 从哪里开始、到哪里结束，每个请求已有多长，以及每个请求的 block table（逻辑块到物理块的映射）。其中 slot mapping 给出本步每个新 token 的 K、V 要写到 KV cache 的哪个位置，等于“物理块号 × 块大小 + 块内偏移”。例如块大小为 16，某个请求的第 37 个 token（从 0 计）落在它的第 2 个逻辑块、块内偏移 5；若这个逻辑块映射到物理块 812，这个 token 的 slot 就是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">812</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12997</span></span></span></span>。前向时，模型先按 slot mapping 把新算出的 K、V 写进缓存，注意力 kernel 再按 block table 读取历史 KV（<a href="https://vllm.ai/blog/2025-09-05-anatomy-of-vllm" target="_blank" rel="noopener">Gordić, 2025</a>）。</p>
+<figure class="viz">
+  <svg id="vllm-slot" viewBox="0 0 720 300" role="img" aria-label="本步三个请求的 token 首尾相接成一条序列：请求 A 做 prefill，占位置 0 到 3；请求 B 和 C 各做 decode，C 的 token 位于第 37 个位置。query 的起止为 0、4、5、6。C 的 block table 把逻辑块 2 映射到物理块 812，位置 37 落在第 2 块、块内偏移 5，所以写入 slot 812 × 16 + 5 = 12997。">
+    <style>
+      #vllm-slot text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
+      #vllm-slot .note{font-size:13px;fill:var(--muted)}
+      #vllm-slot .ra{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-slot .rb{fill:var(--s3);fill-opacity:.13;stroke:var(--s3)}
+      #vllm-slot .rc{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-slot .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-slot .hit{fill:var(--s2);fill-opacity:.55;stroke:var(--s2)}
+      #vllm-slot .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <text class="lab" x="20" y="65">扁平 batch</text>
+    <g text-anchor="middle">
+      <text class="note" x="281" y="28">请求 A：prefill 4 个</text>
+      <text class="note" x="494" y="28">B：decode</text>
+      <text class="note" x="584" y="28">C：decode</text>
+      <rect class="ra" x="120" y="40" width="76" height="40" rx="5"/><text x="158" y="65">位置 0</text>
+      <rect class="ra" x="202" y="40" width="76" height="40" rx="5"/><text x="240" y="65">位置 1</text>
+      <rect class="ra" x="284" y="40" width="76" height="40" rx="5"/><text x="322" y="65">位置 2</text>
+      <rect class="ra" x="366" y="40" width="76" height="40" rx="5"/><text x="404" y="65">位置 3</text>
+      <rect class="rb" x="456" y="40" width="76" height="40" rx="5"/><text x="494" y="65">位置 19</text>
+      <rect class="rc" x="546" y="40" width="76" height="40" rx="5"/><text class="lab" x="584" y="65">位置 37</text>
+    </g>
+    <text class="note" x="120" y="106">query 起止：0, 4, 5, 6</text>
+    <path class="flow" d="M584 84v62m-4-4 4 4 4-4"/>
+    <text class="note" x="574" y="122" text-anchor="end">37 ÷ 16 = 2 余 5：第 2 块，偏移 5</text>
+    <text class="lab" x="20" y="173">block table</text>
+    <text class="note" x="120" y="173">请求 C：逻辑块 → 物理块</text>
+    <g text-anchor="middle">
+      <rect class="neutral" x="332" y="150" width="96" height="36" rx="5"/><text x="380" y="173">0 → 103</text>
+      <rect class="neutral" x="436" y="150" width="96" height="36" rx="5"/><text x="484" y="173">1 → 57</text>
+      <rect class="rc" x="540" y="150" width="96" height="36" rx="5"/><text class="lab" x="588" y="173">2 → 812</text>
+    </g>
+    <path class="flow" d="M588 190v8q0 6-6 6H457q-6 0-6 6v6m-4-4 4 4 4-4"/>
+    <text class="lab" x="20" y="241">KV cache</text>
+    <text class="note" x="120" y="241">物理块 812，16 个 slot</text>
+    <g>
+      <rect class="neutral" x="330" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="352" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="374" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="396" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="418" y="222" width="20" height="28" rx="3"/>
+      <rect class="hit" x="440" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="462" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="484" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="506" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="528" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="550" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="572" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="594" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="616" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="638" y="222" width="20" height="28" rx="3"/>
+      <rect class="neutral" x="660" y="222" width="20" height="28" rx="3"/>
+    </g>
+    <g class="note" text-anchor="middle">
+      <text class="note" x="340" y="266">0</text><text class="note" x="450" y="266">5</text><text class="note" x="670" y="266">15</text>
+    </g>
+    <text class="lab" x="330" y="292">slot = 812 × 16 + 5 = 12997</text>
+  </svg>
+  <figcaption>本步三个请求不做 padding，首尾相接成一条序列。下方只画请求 C 写入 KV 的路径；物理块号是示意。</figcaption>
+</figure>
 <p><strong>持久化的输入张量。</strong> 相邻两步的 batch 大部分相同：多数请求还在，只是每个多了一个 token。V1 把输入张量缓存在 GPU 上，每步只写入有变化的部分，而不是每步在 CPU 上重新构造再整体拷贝（<a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener">vLLM Team, 2025</a>）。</p>
 <p><strong>异步调度。</strong> 即使 CPU 侧已经很轻，“调度、执行、处理结果”串行进行时，GPU 仍要在每两步之间等 CPU。异步调度让 CPU 在 GPU 执行第 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 步时就为第 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 步做调度；第 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 步的输出 token 此时还不知道，先用占位符代替，等结果出来再填入（<a href="https://docs.vllm.ai/en/latest/design/arch_overview.html" target="_blank" rel="noopener">vLLM 文档</a>）。</p>
+<figure class="viz">
+  <svg id="vllm-async" viewBox="0 0 720 262" role="img" aria-label="串行调度时，CPU 处理完第 N 步的结果、调度好第 N+1 步之后，GPU 才能开始下一步，两步之间 GPU 空等。异步调度时，CPU 在 GPU 执行第 N 步的同时调度第 N+1 步，GPU 连续执行。">
+    <style>
+      #vllm-async text{font-size:12.5px;fill:var(--text);text-anchor:middle}
+      #vllm-async text.lab{font-size:13px;text-anchor:start}
+      #vllm-async text.lane{font-size:13px;fill:var(--muted);text-anchor:start}
+      #vllm-async text.note{font-size:13px;fill:var(--muted);text-anchor:start}
+      #vllm-async .cpu{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-async .gpu{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-async .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-async .idle{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+      #vllm-async .idle + text{fill:var(--muted)}
+    </style>
+    <text class="lab" x="20" y="20">串行：调度、执行、处理结果依次进行</text>
+    <text class="lane" x="20" y="50">CPU</text><text class="lane" x="20" y="84">GPU</text>
+    <g>
+      <rect class="cpu" x="80" y="32" width="60" height="26" rx="4"/><text x="110" y="50">调度 N</text>
+      <rect class="neutral" x="270" y="32" width="50" height="26" rx="4"/><text x="295" y="50">处理</text>
+      <rect class="cpu" x="320" y="32" width="60" height="26" rx="4"/><text x="350" y="50">调度 N+1</text>
+      <rect class="neutral" x="510" y="32" width="50" height="26" rx="4"/><text x="535" y="50">处理</text>
+      <rect class="cpu" x="560" y="32" width="60" height="26" rx="4"/><text x="590" y="50">调度 N+2</text>
+      <rect class="gpu" x="140" y="66" width="130" height="26" rx="4"/><text x="205" y="84">执行 N</text>
+      <rect class="idle" x="270" y="66" width="110" height="26" rx="4"/><text x="325" y="84">空等</text>
+      <rect class="gpu" x="380" y="66" width="130" height="26" rx="4"/><text x="445" y="84">执行 N+1</text>
+      <rect class="idle" x="510" y="66" width="110" height="26" rx="4"/><text x="565" y="84">空等</text>
+      <rect class="gpu" x="620" y="66" width="80" height="26" rx="4"/><text x="660" y="84">执行 N+2</text>
+    </g>
+    <text class="lab" x="20" y="134">异步：GPU 执行第 N 步时，CPU 调度第 N+1 步</text>
+    <text class="lane" x="20" y="164">CPU</text><text class="lane" x="20" y="198">GPU</text>
+    <g>
+      <rect class="cpu" x="80" y="146" width="60" height="26" rx="4"/><text x="110" y="164">调度 N</text>
+      <rect class="cpu" x="150" y="146" width="60" height="26" rx="4"/><text x="180" y="164">调度 N+1</text>
+      <rect class="neutral" x="270" y="146" width="50" height="26" rx="4"/><text x="295" y="164">处理</text>
+      <rect class="cpu" x="326" y="146" width="60" height="26" rx="4"/><text x="356" y="164">调度 N+2</text>
+      <rect class="neutral" x="400" y="146" width="50" height="26" rx="4"/><text x="425" y="164">处理</text>
+      <rect class="cpu" x="456" y="146" width="60" height="26" rx="4"/><text x="486" y="164">调度 N+3</text>
+      <rect class="neutral" x="530" y="146" width="50" height="26" rx="4"/><text x="555" y="164">处理</text>
+      <rect class="cpu" x="586" y="146" width="60" height="26" rx="4"/><text x="616" y="164">调度 N+4</text>
+      <rect class="gpu" x="140" y="180" width="130" height="26" rx="4"/><text x="205" y="198">执行 N</text>
+      <rect class="gpu" x="270" y="180" width="130" height="26" rx="4"/><text x="335" y="198">执行 N+1</text>
+      <rect class="gpu" x="400" y="180" width="130" height="26" rx="4"/><text x="465" y="198">执行 N+2</text>
+      <rect class="gpu" x="530" y="180" width="130" height="26" rx="4"/><text x="595" y="198">执行 N+3</text>
+    </g>
+    <text class="note" x="80" y="240">调度第 N+1 步时，第 N 步的输出 token 先用占位符代替，结果出来后再填入。</text>
+  </svg>
+  <figcaption>示意图，宽度不按实际耗时。蓝色是 CPU 上的调度，灰色是处理输出，橙色是 GPU 前向。串行时，GPU 在虚线框处等 CPU；异步后，前向一步接一步。</figcaption>
+</figure>
+<h4>25.5.3 显存：KV 块的复用与释放</h4>
 <p><strong>KV 块的生命周期。</strong> 块池中的每个块有一个引用计数，表示有几个正在运行的请求在用它。请求结束时，块的引用计数减为 0，块回到空闲队列，但内容和哈希都保留；新请求命中前缀时，直接从空闲队列中取回这个块并把引用计数加 1。需要新块时，从空闲队列中取最久没用过的块，清掉它原来的哈希再分配出去。这样，“释放”和“缓存”是同一个动作，空闲的显存天然就是 prefix cache，不需要另外设计淘汰机制。</p>
+<figure class="viz">
+  <svg id="vllm-block" viewBox="0 0 720 214" role="img" aria-label="KV 块的生命周期：使用中的块引用计数至少为 1。请求结束后计数减到 0，块进入空闲队列，内容和哈希都保留。新请求命中前缀时，从空闲队列取回这个块，计数加 1。需要新块时，从空闲队列取最久没用过的块，清掉旧哈希后分配给新请求。">
+    <style>
+      #vllm-block text{font-size:14px;fill:var(--text);text-anchor:middle}
+      #vllm-block .note{font-size:13px;fill:var(--muted)}
+      #vllm-block .use{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-block .free{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-block .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-block .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <rect class="use" x="20" y="74" width="170" height="64" rx="6"/>
+    <text class="lab" x="105" y="101">使用中</text><text class="note" x="105" y="122">引用计数 ≥ 1</text>
+    <rect class="free" x="290" y="74" width="180" height="64" rx="6"/>
+    <text class="lab" x="380" y="101">空闲队列</text><text class="note" x="380" y="122">内容和哈希都保留</text>
+    <rect class="neutral" x="566" y="74" width="134" height="64" rx="6"/>
+    <text class="lab" x="633" y="101">分配新块</text><text class="note" x="633" y="122">清掉旧哈希</text>
+    <path class="flow" d="M194 92h90m-4-4 4 4-4 4"/>
+    <text x="240" y="48">请求结束</text><text class="note" x="240" y="66">计数减到 0</text>
+    <path class="flow" d="M286 120h-90m4-4-4 4 4 4"/>
+    <text x="240" y="160">前缀命中</text><text class="note" x="240" y="178">取回，计数 +1</text>
+    <path class="flow" d="M474 106h86m-4-4 4 4-4 4"/>
+    <text x="518" y="48">需要新块</text><text class="note" x="518" y="66">取最久没用过的块</text>
+    <path class="flow" d="M633 142v52q0 6-6 6H111q-6 0-6-6v-50m-4 4 4-4 4 4"/>
+    <text class="note" x="420" y="194">交给新请求，计数为 1</text>
+  </svg>
+  <figcaption>“释放”只是把引用计数降到 0，块的内容仍在；直到被分配给别的请求之前，它都可以被前缀命中取回。</figcaption>
+</figure>
 <p><strong>混合结构的模型。</strong> 一个模型里可能同时有全注意力层、滑动窗口层和线性注意力层（第 2.7 节）。它们对 KV 的需求不同：全注意力层要保留全部历史，滑动窗口层只需最近一个窗口，线性注意力层只有固定大小的状态。vLLM 为这类模型提供了混合的 KV cache 分配器，按层的类型分别管理，窗口外的块可以提前释放。</p>
-<p><strong>采样阶段。</strong> speculative decoding 的验证在 GPU 上进行：目标模型对草稿位置的输出与草稿比对，按第 23.3 节的规则接受或拒绝，标准实现是无损的；草稿来源可以是 n-gram、suffix、EAGLE-3、MTP 或独立的草稿模型（<a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/" target="_blank" rel="noopener">vLLM 文档</a>）。结构化输出由 xgrammar 或 guidance 根据语法状态生成一个按位的 mask，屏蔽当前不合法的 token，再进行采样（<a href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener">Dong et al., 2025</a>）。</p>
+<h4>25.5.4 采样与注意力 kernel</h4>
+<p><strong>采样阶段。</strong> speculative decoding 的验证在 GPU 上进行：目标模型对草稿位置的输出与草稿比对，按第 23.3 节的规则接受或拒绝，标准实现是无损的；草稿来源可以是 n-gram、suffix、EAGLE-3、MTP 或独立的草稿模型（<a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/" target="_blank" rel="noopener">vLLM 文档</a>）。</p>
+<p>结构化输出由 xgrammar 或 guidance 根据语法状态生成一个按位的 mask，屏蔽当前不合法的 token，再进行采样（<a href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener">Dong et al., 2025</a>）。</p>
 <p><strong>注意力后端。</strong> 模型代码不直接调用某个注意力 kernel，而是通过后端接口，按硬件和模型选择 FlashAttention、FlashInfer、FlashMLA、Triton 等实现（第 18 章）。所以同一个模型在不同 GPU 上可以用不同的 kernel，新的 kernel 也能较快接入。</p>
 <h3 id="s-164">25.6 分布式推理<a class="anchor" href="#s-164" aria-label="链接到本节">#</a></h3>
 <p><strong>张量并行与流水线并行。</strong> vLLM 文档给出的选择顺序是：一张卡放得下就用单卡；单节点多卡用张量并行；跨节点时，把张量并行度设为每个节点的 GPU 数，流水线并行度设为节点数（<a href="https://docs.vllm.ai/en/latest/serving/parallelism_scaling.html" target="_blank" rel="noopener">vLLM 文档：Parallelism and Scaling</a>）。GPU 之间没有 NVLink 时（如部分 PCIe 卡），只用流水线并行往往比张量并行更好。单节点默认用多进程运行，多节点默认用 Ray。</p>
