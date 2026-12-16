@@ -8047,8 +8047,68 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>编译与录制 CUDA Graph。</strong> 默认的优化级别会用 torch.compile 编译模型，并为一组常用的 batch 大小录制 CUDA Graph。之后执行时，一整段 kernel 可以一次性发射，省掉逐个启动 kernel 的 CPU 开销，这对 decode 的小 batch 尤其重要。</li>
 </ol>
 <p><strong>一个估算。</strong> 以 Llama 3 8B 为例，BF16 权重约 16GB，每个 token 的 KV cache 为 128KB（第 22.4 节）。在一张 80GB 的卡上，若可用显存为 90%，扣除权重和几 GB 临时显存后，还剩 50GB 左右给 KV cache，约能放 40 万个 token，即 2.5 万个块左右。这决定了引擎能同时容纳多少请求：平均每个请求 4K token 时，约 100 个。启动日志中会打印实际的 KV cache 容量和最大并发数。</p>
+<figure class="viz">
+  <svg id="vllm-mem" viewBox="0 0 720 178" role="img" aria-label="一张 80GB 的卡按 0.9 的比例可用 72GB：Llama 3 8B 的 BF16 权重占 16GB，临时显存几 GB，剩下约 50GB 给 KV cache，另有 10% 不用。50GB 除以每 token 128KB 约为 40 万个 token，按每块 16 个 token 约 2.5 万个块，平均每个请求 4K token 时约能容纳 100 个请求。">
+    <style>
+      #vllm-mem text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
+      #vllm-mem .note{font-size:13px;fill:var(--muted)}
+      #vllm-mem .c1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-mem .c2{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-mem .c3{fill:var(--s3);fill-opacity:.13;stroke:var(--s3)}
+      #vllm-mem .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-mem .dash{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+      #vllm-mem .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g text-anchor="middle">
+      <path class="flow" d="M20 34V28H632V34"/>
+      <text class="note" x="326" y="22">--gpu-memory-utilization 0.9：可用 72GB</text>
+      <rect class="c2" x="20" y="40" width="136" height="40" rx="5"/><text x="88" y="65">权重 16GB</text>
+      <rect class="neutral" x="159" y="40" width="45" height="40" rx="5"/><text class="note" x="181.5" y="65">临时</text>
+      <rect class="c1" x="207" y="40" width="425" height="40" rx="5"/><text class="lab" x="419.5" y="65">KV cache 约 50GB</text>
+      <rect class="dash" x="635" y="40" width="65" height="40" rx="5"/><text class="note" x="667.5" y="65">不用 10%</text>
+    </g>
+    <path class="flow" d="M419.5 84v6q0 6-6 6H126q-6 0-6 6v8m-4-4 4 4 4-4"/>
+    <g text-anchor="middle">
+      <rect class="c1" x="20" y="116" width="200" height="52" rx="6"/>
+      <text class="lab" x="120" y="138">约 40 万个 token</text><text class="note" x="120" y="157">50GB ÷ 每 token 128KB</text>
+      <rect class="c1" x="260" y="116" width="200" height="52" rx="6"/>
+      <text class="lab" x="360" y="138">约 2.5 万个块</text><text class="note" x="360" y="157">每块 16 个 token</text>
+      <rect class="c3" x="500" y="116" width="200" height="52" rx="6"/>
+      <text class="lab" x="600" y="138">约 100 个请求</text><text class="note" x="600" y="157">平均每个请求 4K token</text>
+    </g>
+    <path class="flow" d="M224 142h30m-4-4 4 4-4 4M464 142h30m-4-4 4 4-4 4"/>
+  </svg>
+  <figcaption>按上文的估算画出：Llama 3 8B，BF16，一张 80GB 的卡。临时显存取 6GB 左右，所以 KV cache 约 50GB；实际容量以启动日志为准。</figcaption>
+</figure>
 <p><code>--gpu-memory-utilization</code> 长期的默认值约为 0.9，较新的开发版本对 KV cache 的分配方式做了调整，默认值随之变化，以所用版本的文档为准。</p>
 <p><strong>CUDA Graph 的两种方式。</strong> CUDA Graph 要求每次执行的张量形状和内存地址都不变，而注意力的计算每步都随请求的长度变化。vLLM 因此采用分段录制（piecewise）：把模型在注意力处切开，注意力之外的部分录成图，注意力在图外正常执行。对于 decode 这种形状规整的 batch，也可以把整个前向录成一张图（full），开销更小。当前默认两者结合使用：decode batch 用完整的图，其余用分段的图（<a href="https://docs.vllm.ai/en/latest/configuration/optimization.html" target="_blank" rel="noopener">vLLM 文档：Optimization and Tuning</a>）。</p>
+<figure class="viz">
+  <svg id="vllm-graph" viewBox="0 0 720 150" role="img" aria-label="分段录制时，模型在每层的注意力处切开：注意力之外的部分录成 CUDA Graph，注意力在图外正常执行。完整录制时，整个前向包括注意力录成一张图。">
+    <style>
+      #vllm-graph text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
+      #vllm-graph .note{font-size:13px;fill:var(--muted)}
+      #vllm-graph .c1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-graph .c2{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-graph .c3{fill:var(--s3);fill-opacity:.13;stroke:var(--s3)}
+      #vllm-graph .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-graph .dash{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+      #vllm-graph .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <text class="lab" x="20" y="53">分段</text><text class="note" x="20" y="71">piecewise</text>
+    <g text-anchor="middle">
+      <rect class="c1" x="110" y="34" width="100" height="40" rx="5"/><text x="160" y="59">图：QKV 投影</text>
+      <rect class="c2" x="214" y="34" width="80" height="40" rx="5"/><text x="254" y="59">注意力</text>
+      <rect class="c1" x="298" y="34" width="180" height="40" rx="5"/><text x="388" y="59">图：O 投影、MLP、QKV</text>
+      <rect class="c2" x="482" y="34" width="80" height="40" rx="5"/><text x="522" y="59">注意力</text>
+      <rect class="c1" x="566" y="34" width="134" height="40" rx="5"/><text x="633" y="59">图：……</text>
+      <text class="note" x="388" y="20">每层的注意力留在图外，按本步的请求长度正常执行</text>
+    </g>
+    <text class="lab" x="20" y="117">完整</text><text class="note" x="20" y="135">full</text>
+    <rect class="c1" x="110" y="98" width="590" height="40" rx="5"/>
+    <text x="405" y="123" text-anchor="middle">一张图：整个前向，包括注意力</text>
+  </svg>
+  <figcaption>蓝色是录进 CUDA Graph 的部分，橙色是图外正常执行的注意力。当前默认：decode batch 用完整的图，其余用分段的图。</figcaption>
+</figure>
 <h3 id="s-162">25.3 请求的生命周期<a class="anchor" href="#s-162" aria-label="链接到本节">#</a></h3>
 <p>vLLM 正在为 30 个请求生成回答。这时来了一个新请求，沿用之前的系统提示。</p>
 <p><strong>第 1 步：请求入队。</strong> API Server 套用 chat 模板并分词，把 5000 个 token 和采样参数通过 ZMQ 发给 EngineCore，由后者将请求放入等待队列。</p>
@@ -8226,9 +8286,59 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>第 7 步：释放 KV 块。</strong> 请求结束后，引用计数归零的块回到空闲队列。前缀相同的请求仍可复用尚未被覆盖的完整块（第 25.4 节）。</p>
 <blockquote class="key"><p><strong>同一次前向可以混合 prefill 和 decode。</strong> 第二轮结束时，新请求刚生成第 1 个 token，原来的 30 个请求已经各生成了 2 个 token。</p></blockquote>
 <h3 id="s-163">25.4 抢占与 prefix caching<a class="anchor" href="#s-163" aria-label="链接到本节">#</a></h3>
-<p><strong>调度优先级。</strong> 每一步先为正在运行的请求分配预算，即 decode 优先，剩余的预算才用于新请求的 prefill。这样正在生成的请求不会因为新来的长 prompt 而卡住。<code>--max-num-batched-tokens</code> 因此是平衡延迟的主要旋钮：设得小（如 2048），每步混进来的 prefill 少，正在 decode 的请求的 token 间隔（ITL）更稳定；设得大，新请求的 prompt 处理得更快，首 token 延迟（TTFT）更低。追求吞吐时，文档建议设到 8192 以上，小模型在大显存的卡上尤其如此（<a href="https://docs.vllm.ai/en/latest/configuration/optimization.html" target="_blank" rel="noopener">vLLM 文档：Optimization and Tuning</a>）。</p>
-<p><strong>抢占。</strong> 一个请求需要新的 KV 块而块池已空时，调度器按调度策略挑出一些正在运行的请求，释放它们的 KV 块。V1 默认的恢复方式是重算：被抢占的请求回到等待队列，重新被调度时再做一遍 prefill，而不是把 KV 换出到 CPU 内存再换回来，因为在 V1 架构中重算的开销更低。抢占会在日志和指标中留下记录（例如 <code>vllm:num_preemptions</code> 计数）。偶尔出现问题不大；频繁出现会明显拉高延迟，可以提高 <code>--gpu-memory-utilization</code>、减小 <code>--max-num-seqs</code> 或 <code>--max-num-batched-tokens</code>，或者增加张量并行度，让每张卡有更多显存给 KV cache。</p>
+<p><strong>调度优先级。</strong> 每一步先为正在运行的请求分配预算，即 decode 优先，剩余的预算才用于新请求的 prefill。这样正在生成的请求不会因为新来的长 prompt 而卡住。<code>--max-num-batched-tokens</code> 因此是平衡延迟的主要旋钮：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>设置</th><th>效果</th></tr>
+</thead>
+<tbody>
+<tr><td>设得小（如 2048）</td><td>每步混进来的 prefill 少，正在 decode 的请求的 token 间隔（ITL）更稳定</td></tr>
+<tr><td>设得大</td><td>新请求的 prompt 处理得更快，首 token 延迟（TTFT）更低</td></tr>
+</tbody>
+</table></div>
+<p>追求吞吐时，文档建议设到 8192 以上，小模型在大显存的卡上尤其如此（<a href="https://docs.vllm.ai/en/latest/configuration/optimization.html" target="_blank" rel="noopener">vLLM 文档：Optimization and Tuning</a>）。</p>
+<p><strong>抢占。</strong> 一个请求需要新的 KV 块而块池已空时，调度器按调度策略挑出一些正在运行的请求，释放它们的 KV 块。V1 默认的恢复方式是重算：被抢占的请求回到等待队列，重新被调度时再做一遍 prefill，而不是把 KV 换出到 CPU 内存再换回来，因为在 V1 架构中重算的开销更低。抢占会在日志和指标中留下记录（例如 <code>vllm:num_preemptions</code> 计数）。偶尔出现问题不大；频繁出现会明显拉高延迟，可以：</p>
+<ul>
+<li>提高 <code>--gpu-memory-utilization</code>；</li>
+<li>减小 <code>--max-num-seqs</code> 或 <code>--max-num-batched-tokens</code>；</li>
+<li>增加张量并行度，让每张卡有更多显存给 KV cache。</li>
+</ul>
 <p><strong>prefix caching 的实现。</strong> V1 默认开启 prefix caching，在命中率为 0 的情况下吞吐损失也不到 1%（<a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener">vLLM Team, 2025</a>）。每个完整的块有一个哈希值，由三部分计算而来：前一个块的哈希、本块的 token，以及 LoRA 编号、多模态输入的哈希、cache salt 等附加信息（<a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" target="_blank" rel="noopener">vLLM 文档：Automatic Prefix Caching</a>）。因为每个块的哈希都包含了前一个块的哈希，所以哈希相同就意味着从开头到这个块为止的全部内容都相同。只有填满的块才会被缓存，未满的最后一个块不参与复用。</p>
+<figure class="viz">
+  <svg id="vllm-hash" viewBox="0 0 720 206" role="img" aria-label="一个请求有 41 个 token，块大小 16。块 0 的哈希 h0 由本块的 token 0 到 15 和附加信息算出；块 1 的哈希 h1 由 h0、token 16 到 31 和附加信息算出。所以 h1 相同说明 token 0 到 31 全部相同。块 2 只有 9 个 token，未满，不缓存。">
+    <style>
+      #vllm-hash text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
+      #vllm-hash .note{font-size:13px;fill:var(--muted)}
+      #vllm-hash .c1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-hash .c2{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-hash .c3{fill:var(--s3);fill-opacity:.13;stroke:var(--s3)}
+      #vllm-hash .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-hash .dash{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+      #vllm-hash .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g text-anchor="middle">
+      <text class="lab" x="120" y="22">块 0：token 0–15</text>
+      <text class="lab" x="350" y="22">块 1：token 16–31</text>
+      <text class="lab" x="580" y="22">块 2：token 32–40</text>
+    </g>
+    <rect class="c1" x="26" y="34" width="10" height="20" rx="2"/><rect class="c1" x="38" y="34" width="10" height="20" rx="2"/><rect class="c1" x="50" y="34" width="10" height="20" rx="2"/><rect class="c1" x="62" y="34" width="10" height="20" rx="2"/><rect class="c1" x="74" y="34" width="10" height="20" rx="2"/><rect class="c1" x="86" y="34" width="10" height="20" rx="2"/><rect class="c1" x="98" y="34" width="10" height="20" rx="2"/><rect class="c1" x="110" y="34" width="10" height="20" rx="2"/><rect class="c1" x="122" y="34" width="10" height="20" rx="2"/><rect class="c1" x="134" y="34" width="10" height="20" rx="2"/><rect class="c1" x="146" y="34" width="10" height="20" rx="2"/><rect class="c1" x="158" y="34" width="10" height="20" rx="2"/><rect class="c1" x="170" y="34" width="10" height="20" rx="2"/><rect class="c1" x="182" y="34" width="10" height="20" rx="2"/><rect class="c1" x="194" y="34" width="10" height="20" rx="2"/><rect class="c1" x="206" y="34" width="10" height="20" rx="2"/>
+    <rect class="c1" x="256" y="34" width="10" height="20" rx="2"/><rect class="c1" x="268" y="34" width="10" height="20" rx="2"/><rect class="c1" x="280" y="34" width="10" height="20" rx="2"/><rect class="c1" x="292" y="34" width="10" height="20" rx="2"/><rect class="c1" x="304" y="34" width="10" height="20" rx="2"/><rect class="c1" x="316" y="34" width="10" height="20" rx="2"/><rect class="c1" x="328" y="34" width="10" height="20" rx="2"/><rect class="c1" x="340" y="34" width="10" height="20" rx="2"/><rect class="c1" x="352" y="34" width="10" height="20" rx="2"/><rect class="c1" x="364" y="34" width="10" height="20" rx="2"/><rect class="c1" x="376" y="34" width="10" height="20" rx="2"/><rect class="c1" x="388" y="34" width="10" height="20" rx="2"/><rect class="c1" x="400" y="34" width="10" height="20" rx="2"/><rect class="c1" x="412" y="34" width="10" height="20" rx="2"/><rect class="c1" x="424" y="34" width="10" height="20" rx="2"/><rect class="c1" x="436" y="34" width="10" height="20" rx="2"/>
+    <rect class="c1" x="486" y="34" width="10" height="20" rx="2"/><rect class="c1" x="498" y="34" width="10" height="20" rx="2"/><rect class="c1" x="510" y="34" width="10" height="20" rx="2"/><rect class="c1" x="522" y="34" width="10" height="20" rx="2"/><rect class="c1" x="534" y="34" width="10" height="20" rx="2"/><rect class="c1" x="546" y="34" width="10" height="20" rx="2"/><rect class="c1" x="558" y="34" width="10" height="20" rx="2"/><rect class="c1" x="570" y="34" width="10" height="20" rx="2"/><rect class="c1" x="582" y="34" width="10" height="20" rx="2"/><rect class="dash" x="594" y="34" width="10" height="20" rx="2"/><rect class="dash" x="606" y="34" width="10" height="20" rx="2"/><rect class="dash" x="618" y="34" width="10" height="20" rx="2"/><rect class="dash" x="630" y="34" width="10" height="20" rx="2"/><rect class="dash" x="642" y="34" width="10" height="20" rx="2"/><rect class="dash" x="654" y="34" width="10" height="20" rx="2"/><rect class="dash" x="666" y="34" width="10" height="20" rx="2"/>
+    <path class="flow" d="M120 60v20m-4-4 4 4 4-4M350 60v20m-4-4 4 4 4-4M580 60v20m-4-4 4 4 4-4"/>
+    <g text-anchor="middle">
+      <rect class="c2" x="20" y="86" width="200" height="50" rx="6"/>
+      <text class="lab" x="120" y="107">h0</text><text class="note" x="120" y="126">H(无, token 0–15, 附加信息)</text>
+      <rect class="c2" x="250" y="86" width="200" height="50" rx="6"/>
+      <text class="lab" x="350" y="107">h1</text><text class="note" x="350" y="126">H(h0, token 16–31, 附加信息)</text>
+      <rect class="dash" x="480" y="86" width="200" height="50" rx="6"/>
+      <text x="580" y="107">未满</text><text class="note" x="580" y="126">不缓存，也不参与复用</text>
+    </g>
+    <path class="flow" d="M222 111h24m-4-4 4 4-4 4"/>
+    <text class="lab" x="20" y="170">h1 里含有 h0，所以 h1 相同就说明 token 0–31 全部相同。</text>
+    <text class="note" x="20" y="194">附加信息：LoRA 编号、多模态输入的哈希、cache salt 等。</text>
+  </svg>
+  <figcaption>一个 41 个 token 的请求，块大小 16。每个完整的块的哈希都链着前一个块的哈希，查找时从第一个块开始逐块比对。</figcaption>
+</figure>
 <p>cache salt 用于隔离：多租户服务中，不同用户的请求即使前缀相同，加上不同的 salt 后也不会互相命中，避免通过缓存命中带来的时间差推测出别人的 prompt。</p>
 <h3 id="s-163a">25.5 关键实现<a class="anchor" href="#s-163a" aria-label="链接到本节">#</a></h3>
 <p>第 25.3 节按时间顺序走了一遍请求的旅程。本节换个角度，看 V1 为了让 GPU 不空等、显存不浪费，在实现上做了哪些设计。它们大多针对同一个问题：decode 的一步只有几毫秒到几十毫秒，CPU 侧任何多余的工作都会直接变成 GPU 的空闲。</p>
@@ -8409,16 +8519,72 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>结构化输出由 xgrammar 或 guidance 根据语法状态生成一个按位的 mask，屏蔽当前不合法的 token，再进行采样（<a href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener">Dong et al., 2025</a>）。</p>
 <p><strong>注意力后端。</strong> 模型代码不直接调用某个注意力 kernel，而是通过后端接口，按硬件和模型选择 FlashAttention、FlashInfer、FlashMLA、Triton 等实现（第 18 章）。所以同一个模型在不同 GPU 上可以用不同的 kernel，新的 kernel 也能较快接入。</p>
 <h3 id="s-164">25.6 分布式推理<a class="anchor" href="#s-164" aria-label="链接到本节">#</a></h3>
-<p><strong>张量并行与流水线并行。</strong> vLLM 文档给出的选择顺序是：一张卡放得下就用单卡；单节点多卡用张量并行；跨节点时，把张量并行度设为每个节点的 GPU 数，流水线并行度设为节点数（<a href="https://docs.vllm.ai/en/latest/serving/parallelism_scaling.html" target="_blank" rel="noopener">vLLM 文档：Parallelism and Scaling</a>）。GPU 之间没有 NVLink 时（如部分 PCIe 卡），只用流水线并行往往比张量并行更好。单节点默认用多进程运行，多节点默认用 Ray。</p>
+<p><strong>张量并行与流水线并行。</strong> vLLM 文档给出的选择顺序是（<a href="https://docs.vllm.ai/en/latest/serving/parallelism_scaling.html" target="_blank" rel="noopener">vLLM 文档：Parallelism and Scaling</a>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>情形</th><th>做法</th></tr>
+</thead>
+<tbody>
+<tr><td>一张卡放得下</td><td>用单卡</td></tr>
+<tr><td>单节点多卡</td><td>用张量并行</td></tr>
+<tr><td>跨节点</td><td>把张量并行度设为每个节点的 GPU 数，流水线并行度设为节点数</td></tr>
+</tbody>
+</table></div>
+<p>GPU 之间没有 NVLink 时（如部分 PCIe 卡），只用流水线并行往往比张量并行更好。单节点默认用多进程运行，多节点默认用 Ray。</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2 个节点，每个 8 卡：节点内 TP8，节点间 PP2</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> serve <span class="op">&lt;</span>模型<span class="op">&gt;</span> --tensor-parallel-size 8 <span class="at">--pipeline-parallel-size</span> 2 <span class="dt">\</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--distributed-executor-backend</span> ray</span></code></pre></div>
+<figure class="viz">
+  <svg id="vllm-tppp" viewBox="0 0 720 176" role="img" aria-label="两个节点各 8 张 GPU。节点 1 的 8 张卡用张量并行共同计算前一半层，节点 2 的 8 张卡计算后一半层。张量并行每层都要通信，走节点内的 NVLink；流水线并行只在两段之间传激活，走节点间的网络。">
+    <style>
+      #vllm-tppp text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
+      #vllm-tppp .note{font-size:13px;fill:var(--muted)}
+      #vllm-tppp .c1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-tppp .c2{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-tppp .c3{fill:var(--s3);fill-opacity:.13;stroke:var(--s3)}
+      #vllm-tppp .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-tppp .dash{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+      #vllm-tppp .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <rect class="neutral" x="20" y="20" width="320" height="118" rx="8"/>
+    <rect class="neutral" x="380" y="20" width="320" height="118" rx="8"/>
+    <text class="lab" x="36" y="46">节点 1：前一半层</text><text class="lab" x="396" y="46">节点 2：后一半层</text>
+    <g text-anchor="middle"><rect class="c1" x="36" y="62" width="31" height="31" rx="4"/><text x="51.5" y="83">0</text><rect class="c1" x="73" y="62" width="31" height="31" rx="4"/><text x="88.5" y="83">1</text><rect class="c1" x="110" y="62" width="31" height="31" rx="4"/><text x="125.5" y="83">2</text><rect class="c1" x="147" y="62" width="31" height="31" rx="4"/><text x="162.5" y="83">3</text><rect class="c1" x="184" y="62" width="31" height="31" rx="4"/><text x="199.5" y="83">4</text><rect class="c1" x="221" y="62" width="31" height="31" rx="4"/><text x="236.5" y="83">5</text><rect class="c1" x="258" y="62" width="31" height="31" rx="4"/><text x="273.5" y="83">6</text><rect class="c1" x="295" y="62" width="31" height="31" rx="4"/><text x="310.5" y="83">7</text><rect class="c2" x="396" y="62" width="31" height="31" rx="4"/><text x="411.5" y="83">0</text><rect class="c2" x="433" y="62" width="31" height="31" rx="4"/><text x="448.5" y="83">1</text><rect class="c2" x="470" y="62" width="31" height="31" rx="4"/><text x="485.5" y="83">2</text><rect class="c2" x="507" y="62" width="31" height="31" rx="4"/><text x="522.5" y="83">3</text><rect class="c2" x="544" y="62" width="31" height="31" rx="4"/><text x="559.5" y="83">4</text><rect class="c2" x="581" y="62" width="31" height="31" rx="4"/><text x="596.5" y="83">5</text><rect class="c2" x="618" y="62" width="31" height="31" rx="4"/><text x="633.5" y="83">6</text><rect class="c2" x="655" y="62" width="31" height="31" rx="4"/><text x="670.5" y="83">7</text></g>
+    <text class="note" x="36" y="122">TP8：每层都通信，走 NVLink</text>
+    <text class="note" x="396" y="122">TP8：每层都通信，走 NVLink</text>
+    <path class="flow" d="M342 78h34m-4-4 4 4-4 4"/>
+    <text class="note" x="360" y="164" text-anchor="middle">PP2：只在两段之间传一次激活，走节点间网络</text>
+    <path class="flow" d="M360 148v-62" stroke-dasharray="3 3"/>
+  </svg>
+  <figcaption>上面命令的切分方式（示意）。通信频繁的张量并行留在节点内，通信少的流水线并行跨节点。</figcaption>
+</figure>
 <p><strong>数据并行。</strong> <code>--data-parallel-size</code> 启动多个模型副本，每个副本有自己的 EngineCore 和调度器，<code>--max-num-seqs</code> 等限制也按副本计算。对普通的稠密模型，数据并行和分别启动多个独立实例差别不大；它主要为 MoE 模型设计（<a href="https://docs.vllm.ai/en/latest/serving/data_parallel_deployment.html" target="_blank" rel="noopener">vLLM 文档：Data Parallel Deployment</a>）。</p>
 <p><strong>MoE：注意力数据并行 + 专家并行。</strong> 对 DeepSeek 这类 MoE 模型，推荐的做法是注意力层做数据并行，专家层做专家并行或张量并行，即第 24.3 节的部署方式。加上 <code>--enable-expert-parallel</code> 后，专家层按 EP 切分，专家并行度等于 TP × DP（<a href="https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment.html" target="_blank" rel="noopener">vLLM 文档：Expert Parallel Deployment</a>）：</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 8 卡：注意力 DP8，专家 EP8</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> serve deepseek-ai/DeepSeek-V3 <span class="at">--data-parallel-size</span> 8 <span class="dt">\</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--enable-expert-parallel</span></span></code></pre></div>
 <p>这种部署有一个容易忽略的约束：每个 MoE 层都要在所有副本之间做 All-to-All，所以各副本必须同步地执行前向。某个副本暂时没有请求时，也要跑一次空的前向陪其他副本完成通信；一个单独的协调进程负责判断何时所有副本都空闲、可以一起暂停。</p>
+<figure class="viz">
+  <svg id="vllm-ep" viewBox="0 0 720 258" role="img" aria-label="DeepSeek-V3 在 8 张 GPU 上部署：注意力层数据并行，每张卡是一个副本，处理自己的请求；专家层专家并行，每张卡放 32 个路由专家。每个 MoE 层前后各做一次 All-to-All。GPU 5 暂时没有请求，也要跑空的前向参与通信。">
+    <style>
+      #vllm-ep text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
+      #vllm-ep .note{font-size:13px;fill:var(--muted)}
+      #vllm-ep .c1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #vllm-ep .c2{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #vllm-ep .c3{fill:var(--s3);fill-opacity:.13;stroke:var(--s3)}
+      #vllm-ep .neutral{fill:var(--bg-soft);stroke:var(--line)}
+      #vllm-ep .dash{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+      #vllm-ep .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <g text-anchor="middle"><text class="note" x="60" y="20">GPU 0</text><rect class="c1" x="20" y="30" width="80" height="46" rx="5"/><text x="60" y="50">注意力</text><text class="note" x="60" y="68">副本 0</text><rect class="c2" x="20" y="132" width="80" height="46" rx="5"/><text x="60" y="152">专家</text><text class="note" x="60" y="170">0–31</text><text class="note" x="146" y="20">GPU 1</text><rect class="c1" x="106" y="30" width="80" height="46" rx="5"/><text x="146" y="50">注意力</text><text class="note" x="146" y="68">副本 1</text><rect class="c2" x="106" y="132" width="80" height="46" rx="5"/><text x="146" y="152">专家</text><text class="note" x="146" y="170">32–63</text><text class="note" x="232" y="20">GPU 2</text><rect class="c1" x="192" y="30" width="80" height="46" rx="5"/><text x="232" y="50">注意力</text><text class="note" x="232" y="68">副本 2</text><rect class="c2" x="192" y="132" width="80" height="46" rx="5"/><text x="232" y="152">专家</text><text class="note" x="232" y="170">64–95</text><text class="note" x="318" y="20">GPU 3</text><rect class="c1" x="278" y="30" width="80" height="46" rx="5"/><text x="318" y="50">注意力</text><text class="note" x="318" y="68">副本 3</text><rect class="c2" x="278" y="132" width="80" height="46" rx="5"/><text x="318" y="152">专家</text><text class="note" x="318" y="170">96–127</text><text class="note" x="404" y="20">GPU 4</text><rect class="c1" x="364" y="30" width="80" height="46" rx="5"/><text x="404" y="50">注意力</text><text class="note" x="404" y="68">副本 4</text><rect class="c2" x="364" y="132" width="80" height="46" rx="5"/><text x="404" y="152">专家</text><text class="note" x="404" y="170">128–159</text><text class="note" x="490" y="20">GPU 5</text><rect class="dash" x="450" y="30" width="80" height="46" rx="5"/><text x="490" y="50">无请求</text><text class="note" x="490" y="68">跑空前向</text><rect class="c2" x="450" y="132" width="80" height="46" rx="5"/><text x="490" y="152">专家</text><text class="note" x="490" y="170">160–191</text><text class="note" x="576" y="20">GPU 6</text><rect class="c1" x="536" y="30" width="80" height="46" rx="5"/><text x="576" y="50">注意力</text><text class="note" x="576" y="68">副本 6</text><rect class="c2" x="536" y="132" width="80" height="46" rx="5"/><text x="576" y="152">专家</text><text class="note" x="576" y="170">192–223</text><text class="note" x="662" y="20">GPU 7</text><rect class="c1" x="622" y="30" width="80" height="46" rx="5"/><text x="662" y="50">注意力</text><text class="note" x="662" y="68">副本 7</text><rect class="c2" x="622" y="132" width="80" height="46" rx="5"/><text x="662" y="152">专家</text><text class="note" x="662" y="170">224–255</text></g>
+    <rect class="neutral" x="20" y="88" width="682" height="32" rx="5"/>
+    <text x="361" y="109" text-anchor="middle">All-to-All：按路由把 token 发给持有对应专家的 GPU</text>
+    <rect class="neutral" x="20" y="190" width="682" height="32" rx="5"/>
+    <text x="361" y="211" text-anchor="middle">All-to-All：把专家的输出送回 token 所在的 GPU</text>
+    <text class="note" x="20" y="248">每个 MoE 层都要所有 GPU 一起参与这两次通信，缺一个其他卡就要等。</text>
+  </svg>
+  <figcaption>上面命令的部署方式（示意）。DeepSeek-V3 有 256 个路由专家，每卡 32 个；共享专家未画出。</figcaption>
+</figure>
 <p>专家并行的其他配置：</p>
 <div class="table-wrap"><table>
 <colgroup>
