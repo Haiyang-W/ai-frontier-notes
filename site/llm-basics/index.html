@@ -7855,7 +7855,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </tbody>
 </table></div>
-<p>推理时 TP 并非越大越好：TP 越大，每卡的计算量越小，通信占比越高；多副本 DP 的吞吐往往高于大 TP。应当按延迟要求和模型大小来选择。以 vLLM 为例，<code>--tensor-parallel-size 8</code> 表示 8 卡 TP，<code>--pipeline-parallel-size 2</code> 表示跨两个节点的 PP，MoE 模型加 <code>--enable-expert-parallel</code> 启用专家并行。</p>
+<p>推理时 TP 并非越大越好。TP 越大，每卡计算量越小，通信占比越高。多副本 DP 的吞吐往往高于大 TP，选哪种要看模型大小和延迟要求。用 vLLM 在两个 8 卡节点上部署时，<code>--tensor-parallel-size 8</code> 让每个节点内的 8 张卡做 TP，<code>--pipeline-parallel-size 2</code> 把模型分成两段，每个节点负责一段。MoE 模型还可加 <code>--enable-expert-parallel</code> 启用专家并行。</p>
 <p>推理和训练的切分目标不同。训练要放下模型状态和激活，并让通信藏在计算后面；推理的显存主要给权重和 KV cache，切分是为了在延迟要求内服务尽量多的请求。所以推理很少用流水线并行来省显存（它不降低单个请求的延迟），而更多用“小 TP + 多副本”或“注意力数据并行 + 专家并行”的组合。</p>
 <h3 id="s-157">24.2 PD 分离<a class="anchor" href="#s-157" aria-label="链接到本节">#</a></h3>
 <p>Prefill 受算力限制，decode 受带宽限制，两者混在同一组 GPU 上会相互干扰。PD 分离把它们部署在不同的集群上，分别选择并行方式与机器数量，按 TTFT 和 TPOT 各自优化，效果见图 34（<a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener">Zhong et al., 2024</a>；<a href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener">Patel et al., 2024</a>）。</p>
