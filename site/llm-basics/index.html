@@ -8055,7 +8055,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>第 2 步：分配 token 预算。</strong> 假设每轮最多处理 2048 个 token（<code>--max-num-batched-tokens</code>）。<a href="https://docs.vllm.ai/en/latest/design/arch_overview.html" target="_blank" rel="noopener">vLLM V1 的调度器</a>先给 30 个正在 decode 的请求各分 1 个，再按入队顺序把剩余预算分给新请求。</p>
 <p><strong>第 3 步：查缓存，分配 KV 块。</strong> 系统提示命中 100 个完整的 KV 块，前 1600 个 token 无需重算（第 22.6 节）。剩下的 3400 个 token 分两轮做 prefill，KV cache 管理器按需分配新块（见下图）。</p>
 <figure class="viz">
-  <svg id="vllm-request" viewBox="0 0 720 332" preserveAspectRatio="xMinYMin meet" role="img" aria-label="新请求有 5000 个输入 token。前 1600 个命中缓存，第一次前向计算 2018 个，第二次复用前 3618 个的 KV，只算余下的 1382 个，采样出第一个 token。随后逐个生成，结束时释放 KV 块。">
+  <svg id="vllm-request" viewBox="0 0 720 464" preserveAspectRatio="xMinYMin meet" role="img" aria-label="新请求有 5000 个输入 token。前 1600 个命中缓存，第一轮 prefill 计算 2018 个，第二轮复用前 3618 个的 KV，只算余下的 1382 个，采样出第一个 token。第一次 decode 复用 5000 个输入 token 的 KV，以第 1 个输出 token 为输入，生成第 2 个。第二次 decode 复用 5001 个位置的 KV，输入第 2 个，生成第 3 个。逐个返回，直到请求结束。">
     <style>
       #vllm-request text{font-size:14px;fill:var(--text);font-variant-numeric:tabular-nums}
       #vllm-request .note{font-size:13px;fill:var(--muted)}
@@ -8065,27 +8065,49 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       #vllm-request .neutral{fill:var(--bg-soft);stroke:var(--line)}
       #vllm-request .bar{transform:translate(117px,0)}
       #vllm-request .result{transform:translate(643px,0)}
+      #vllm-request .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+      #vllm-request .history{transform:translateX(279px)}
+      #vllm-request .input{transform:translateX(506px)}
+      #vllm-request .mobile{display:none}
+      @media(min-width:641px){
+        #vllm-request .input text{font-size:13px}
+      }
       @media(max-width:640px){
-        #vllm-request{aspect-ratio:480/422}
+        #vllm-request{aspect-ratio:480/622}
         #vllm-request text{font-size:17.5px}
         #vllm-request .note{font-size:16px}
-        #vllm-request .second .result{transform:translate(416px,-6px)}
-        #vllm-request .spine{height:364px}
+        #vllm-request .second .result{transform:translate(414px,94px)}
+        #vllm-request .spine{height:560px}
         #vllm-request .timeline{transform:scale(1.5)}
         #vllm-request .bar{transform:translate(26px,38px)}
         #vllm-request .result{transform:translate(416px,0)}
         #vllm-request .budget{transform:translate(-58px,34px)}
         #vllm-request .first{transform:translateY(32px)}
         #vllm-request .second{transform:translateY(60px)}
-        #vllm-request .tail{transform:translateY(90px)}
+        #vllm-request .tail{transform:translateY(154px)}
+        #vllm-request .decode-label,#vllm-request .decode-dot{transform:translateY(-39px)}
+        #vllm-request .history{transform:translateX(122px)}
+        #vllm-request .history rect{x:-96px;width:192px}
+        #vllm-request .history text{font-size:16px}
+        #vllm-request .input{transform:translateX(277px)}
+        #vllm-request .input rect{x:-54px;width:108px}
+        #vllm-request .decode .result{transform:translateX(414px)}
+        #vllm-request rect.output{x:-61px;width:122px}
+        #vllm-request .decode .flow{transform:translateX(-237px)}
+        #vllm-request .next{transform:translateX(-229px)}
         #vllm-request .desktop{display:none}
+        #vllm-request .mobile{display:inline}
+        #vllm-request .stream{transform:translateX(-91px)}
       }
     </style>
     <g class="timeline">
       <g fill="var(--card)" stroke="var(--muted)" stroke-width="1.4">
-        <rect class="spine" x="9" y="32" width="2" height="274" fill="var(--line)" stroke="none"/>
+        <rect class="spine" x="9" y="32" width="2" height="406" fill="var(--line)" stroke="none"/>
         <circle cx="10" cy="32" r="4"/><circle class="first" cx="10" cy="126" r="4"/><circle class="second" cx="10" cy="194" r="4"/>
-        <g class="tail"><circle cx="10" cy="262" r="4"/><circle cx="10" cy="306" r="4"/></g>
+        <g class="tail">
+          <circle class="decode-dot" cx="10" cy="272" r="4"/><circle class="decode-dot" cx="10" cy="350" r="4"/>
+          <circle cx="10" cy="438" r="4"/>
+        </g>
       </g>
       <text class="lab" x="24" y="37">请求入队</text>
       <g class="bar" text-anchor="middle">
@@ -8096,7 +8118,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       <text class="result note" text-anchor="middle" y="37">共 5000 个 token</text>
       <text class="budget note" x="342" y="84" text-anchor="middle">新请求的首轮预算　2048 − 30 × 1 = 2018 个 token</text>
       <g class="first">
-        <text class="lab" x="24" y="131">第一次前向</text>
+        <text class="lab" x="24" y="131">Prefill 1</text>
         <g class="bar" text-anchor="middle">
           <rect class="reuse" x="0" y="106" width="142" height="40" rx="5"/>
           <rect class="compute" x="146" y="106" width="178" height="40" rx="5"/>
@@ -8110,7 +8132,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         <path d="M574 194h13m-4-4 4 4-4 4"/>
       </g>
       <g class="second">
-        <text class="lab" x="24" y="199">第二次前向</text>
+        <text class="lab" x="24" y="199">Prefill 2</text>
         <g class="bar" text-anchor="middle">
           <rect class="reuse" x="0" y="174" width="324" height="40" rx="5"/>
           <rect class="compute" x="328" y="174" width="122" height="40" rx="5"/>
@@ -8118,23 +8140,52 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         </g>
         <g class="result" text-anchor="middle">
           <rect class="output" x="-51" y="176" width="102" height="36" rx="6"/>
-          <text class="lab" y="199">首个 token</text>
+          <text class="lab" y="199">第 1 个 token</text>
         </g>
       </g>
+      <path class="flow mobile" d="M414 316v10m-4-4 4 4 4-4"/>
       <g class="tail">
-        <text class="lab" x="24" y="267">后续解码</text>
-        <text x="117" y="267">每轮生成 1 个 token，流式返回给客户端</text>
-        <g class="desktop" text-anchor="middle">
-          <rect class="output" x="457" y="246" width="88" height="32" rx="5"/>
-          <rect class="output" x="558" y="246" width="88" height="32" rx="5"/>
-          <text x="501" y="267">第 2 个</text><text x="602" y="267">第 3 个</text><text x="676" y="267">…</text>
+        <path class="flow next" d="M643 217v8q0 8-8 8H514q-8 0-8 8v6m-4-4 4 4 4-4"/>
+        <g class="decode" transform="translate(0 272)">
+          <text class="lab decode-label" x="24" y="5">Decode 1</text>
+          <g class="history" text-anchor="middle">
+            <rect class="reuse" x="-162" y="-20" width="324" height="40" rx="5"/>
+            <text y="5">复用 5000 个 token 的 KV</text>
+          </g>
+          <g class="input" text-anchor="middle">
+            <rect class="compute" x="-61" y="-20" width="122" height="40" rx="5"/>
+            <text class="lab" y="5">输入第 1 个<tspan class="desktop"> token</tspan></text>
+          </g>
+          <path class="flow" d="M574 0h13m-4-4 4 4-4 4"/>
+          <g class="result" text-anchor="middle">
+            <rect class="output" x="-51" y="-18" width="102" height="36" rx="6"/>
+            <text class="lab" y="5">第 2 个 token</text>
+          </g>
         </g>
-        <text class="lab" x="24" y="311">请求结束</text>
-        <text x="117" y="311">引用计数归零的 KV 块回到空闲队列，仍可复用</text>
+        <path class="flow next" d="M643 295v8q0 8-8 8H514q-8 0-8 8v6m-4-4 4 4 4-4"/>
+        <g class="decode" transform="translate(0 350)">
+          <text class="lab decode-label" x="24" y="5">Decode 2</text>
+          <g class="history" text-anchor="middle">
+            <rect class="reuse" x="-162" y="-20" width="324" height="40" rx="5"/>
+            <text y="5">复用 5001 个 token 的 KV</text>
+          </g>
+          <g class="input" text-anchor="middle">
+            <rect class="compute" x="-61" y="-20" width="122" height="40" rx="5"/>
+            <text class="lab" y="5">输入第 2 个<tspan class="desktop"> token</tspan></text>
+          </g>
+          <path class="flow" d="M574 0h13m-4-4 4 4-4 4"/>
+          <g class="result" text-anchor="middle">
+            <rect class="output" x="-51" y="-18" width="102" height="36" rx="6"/>
+            <text class="lab" y="5">第 3 个 token</text>
+          </g>
+        </g>
+        <text class="stream note" x="117" y="403">每轮只算 1 个新位置的 KV，生成的 token 逐个返回</text>
+        <text class="lab" x="24" y="443">请求结束</text>
+        <text x="117" y="443">引用计数归零的 KV 块回到空闲队列，仍可复用</text>
       </g>
     </g>
   </svg>
-  <figcaption>蓝色表示复用 KV，橙色表示本轮计算。假设新请求每轮都能分到 2018 个 token。如果没有命中前缀缓存，两轮只能算完 4036 个，还剩 964 个要算，首个 token 就得等到第三轮。</figcaption>
+  <figcaption>蓝色表示复用 KV，橙色表示本轮计算，绿色表示输出。沿箭头看，上一轮的输出就是下一轮的输入。第 1 个 token 在 prefill 结束时生成，第一轮 decode 才算出它的 KV。若未命中前缀缓存，按每轮 2018 个 token 算，首个 token 要等到第三轮。</figcaption>
 </figure>
 <p><strong>第 4 步：执行前向。</strong> Worker 把各请求本轮要算的 token 拼成一条序列，无需 padding。注意力 kernel 根据每个请求的 block table 和位置信息，只读取该请求的 KV。</p>
 <p><strong>第 5 步：采样。</strong> 第二轮算完 prompt 后，Worker 按新请求的温度、top-p 等参数采样出首个 token。</p>
