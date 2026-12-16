@@ -8050,10 +8050,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><code>--gpu-memory-utilization</code> 长期的默认值约为 0.9，较新的开发版本对 KV cache 的分配方式做了调整，默认值随之变化，以所用版本的文档为准。</p>
 <p><strong>CUDA Graph 的两种方式。</strong> CUDA Graph 要求每次执行的张量形状和内存地址都不变，而注意力的计算每步都随请求的长度变化。vLLM 因此采用分段录制（piecewise）：把模型在注意力处切开，注意力之外的部分录成图，注意力在图外正常执行。对于 decode 这种形状规整的 batch，也可以把整个前向录成一张图（full），开销更小。当前默认两者结合使用：decode batch 用完整的图，其余用分段的图（<a href="https://docs.vllm.ai/en/latest/configuration/optimization.html" target="_blank" rel="noopener">vLLM 文档：Optimization and Tuning</a>）。</p>
 <h3 id="s-162">25.3 请求的生命周期<a class="anchor" href="#s-162" aria-label="链接到本节">#</a></h3>
-<p>设一个服务正在为 30 个请求做 decode，这时来了一个新请求：system prompt 1600 个 token，与之前的请求相同，用户消息 3400 个 token。下面跟着这个请求走一遍。</p>
-<p><strong>第 1 步：进入 API Server。</strong> 服务端套用 chat 模板，分词得到 5000 个 token，连同采样参数一起通过 ZMQ 发给 EngineCore，放进等待队列。</p>
-<p><strong>第 2 步：调度器分配 token 预算。</strong> V1 的调度器没有单独的 prefill 阶段和 decode 阶段：每个请求都记录已经算了多少 token、一共要算多少 token，调度器每一步只决定给每个请求再算几个 token（<a href="https://docs.vllm.ai/en/latest/design/arch_overview.html" target="_blank" rel="noopener">vLLM 文档：Architecture Overview</a>）。一步能处理的 token 总数上限为 <code>--max-num-batched-tokens</code>，例如 2048。调度器先照顾正在运行的请求：30 个 decode 请求每个需要 1 个 token，共 30 个。剩下的预算再按先来先服务的顺序分给等待队列中的请求。</p>
-<p><strong>第 3 步：查 prefix cache，分配 KV 块。</strong> 前 1600 个 token 正好占满 100 个块。调度器在缓存中查到了这 100 个块的哈希，可以直接复用它们的 KV（第 22.6 节）。用户消息的 3400 个 token 分两轮算（见下图）。第一轮算 2048 − 30 = 2018 个，第二轮算剩下的 1382 个，这就是分块 prefill（第 23.2 节）。KV cache 管理器为这些 token 分配新的块；如果块不够，就要抢占其他请求（第 25.4 节）。</p>
+<p>vLLM 正在为 30 个请求做 decode。这时来了一个新请求，沿用之前的系统提示。</p>
+<p><strong>第 1 步：请求入队。</strong> API Server 套用 chat 模板并分词，把 5000 个 token 和采样参数通过 ZMQ 发给 EngineCore，由后者将请求放入等待队列。</p>
+<p><strong>第 2 步：分配 token 预算。</strong> 假设每轮最多处理 2048 个 token（<code>--max-num-batched-tokens</code>）。<a href="https://docs.vllm.ai/en/latest/design/arch_overview.html" target="_blank" rel="noopener">vLLM V1 的调度器</a>先给 30 个正在 decode 的请求各分 1 个，再按入队顺序把剩余预算分给新请求。</p>
+<p><strong>第 3 步：查缓存，分配 KV 块。</strong> 系统提示命中 100 个完整的 KV 块，前 1600 个 token 无需重算（第 22.6 节）。剩下的 3400 个 token 分两轮做 prefill，KV cache 管理器按需分配新块（见下图）。</p>
 <figure class="viz">
   <svg id="vllm-request" viewBox="0 0 720 332" preserveAspectRatio="xMinYMin meet" role="img" aria-label="新请求有 5000 个输入 token。前 1600 个命中缓存，第一次前向计算 2018 个，第二次复用前 3618 个的 KV，只算余下的 1382 个，采样出第一个 token。随后逐个生成，结束时释放 KV 块。">
     <style>
@@ -8136,11 +8136,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
   </svg>
   <figcaption>蓝色表示复用 KV，橙色表示本轮计算。假设新请求每轮都能分到 2018 个 token。如果没有命中前缀缓存，两轮只能算完 4036 个，还剩 964 个要算，首个 token 就得等到第三轮。</figcaption>
 </figure>
-<p><strong>第 4 步：执行一次前向。</strong> worker 把本步所有请求的 token（30 个 decode token 加 2018 个 prefill token）首尾相接拼成一条长序列，不做 padding；注意力 kernel 根据每个请求的 block table 和位置信息，只让每个 token 看到自己请求中的 KV。V1 会把上一步的输入张量缓存下来，每步只更新有变化的部分，以减少 CPU 侧准备输入的开销。</p>
-<p><strong>第 5 步：采样。</strong> 每个需要输出 token 的位置得到 logits 后，按各自的采样参数（温度、top-p 等）采样。如果开启了结构化输出，先用语法约束屏蔽不合法的 token；如果开启了 speculative decoding，还要验证草稿 token（第 23.3 节）。这个新请求本步还没处理完 prompt，不输出 token；下一步处理完剩下的 1382 个 token 后，输出第一个 token。</p>
-<p><strong>第 6 步：返回结果。</strong> EngineCore 把新 token 追加到各请求中，交回 API Server，反分词、检查停止条件，然后以流式方式返回给客户端（第 22.2 节）。此后这个请求每一步得到 1 个 token 的预算，直到生成结束。</p>
-<p><strong>第 7 步：结束与缓存。</strong> 请求结束后，它的 KV 块被释放回空闲队列，但块中的内容和哈希仍然保留。下一个请求如果有相同的前缀，仍然可以命中这些块；只有空闲块不够用时，才按最近最少使用（LRU）的顺序被覆盖。</p>
-<blockquote class="key"><p>把这个过程和前面的章节对应起来：第 2 步是 continuous batching 和分块 prefill（第 23 章），第 3 步是 PagedAttention 和 prefix caching（第 22 章），第 4 步用到 FlashAttention 等 kernel（第 18 章）和 CUDA Graph，第 5 步可能用到 speculative decoding（第 23 章）。</p></blockquote>
+<p><strong>第 4 步：执行前向。</strong> Worker 把各请求本轮要算的 token 拼成一条序列，无需 padding。注意力 kernel 根据每个请求的 block table 和位置信息，只读取该请求的 KV。</p>
+<p><strong>第 5 步：采样。</strong> 第二轮算完 prompt 后，Worker 按新请求的温度、top-p 等参数采样出首个 token。</p>
+<p><strong>第 6 步：流式返回。</strong> EngineCore 把新 token 追加到序列中，交给 API Server 反分词并发给客户端。此后每轮生成 1 个 token，直到满足停止条件（第 22.2 节）。</p>
+<p><strong>第 7 步：释放 KV 块。</strong> 引用计数归零的块回到空闲队列，内容和哈希仍然保留。只要还没被覆盖，前缀相同的请求就能复用这些完整块（第 25.4 节）。</p>
+<blockquote class="key"><p><strong>同一次前向可以混合 prefill 和 decode。</strong> 调度器每轮重新组批，用剩余预算分块处理长 prompt。原来的 30 个请求不必等新请求完成 prefill 就能继续生成（第 23 章）。</p></blockquote>
 <h3 id="s-163">25.4 抢占与 prefix caching<a class="anchor" href="#s-163" aria-label="链接到本节">#</a></h3>
 <p><strong>调度优先级。</strong> 每一步先为正在运行的请求分配预算，即 decode 优先，剩余的预算才用于新请求的 prefill。这样正在生成的请求不会因为新来的长 prompt 而卡住。<code>--max-num-batched-tokens</code> 因此是平衡延迟的主要旋钮：设得小（如 2048），每步混进来的 prefill 少，正在 decode 的请求的 token 间隔（ITL）更稳定；设得大，新请求的 prompt 处理得更快，首 token 延迟（TTFT）更低。追求吞吐时，文档建议设到 8192 以上，小模型在大显存的卡上尤其如此（<a href="https://docs.vllm.ai/en/latest/configuration/optimization.html" target="_blank" rel="noopener">vLLM 文档：Optimization and Tuning</a>）。</p>
 <p><strong>抢占。</strong> 一个请求需要新的 KV 块而块池已空时，调度器按调度策略挑出一些正在运行的请求，释放它们的 KV 块。V1 默认的恢复方式是重算：被抢占的请求回到等待队列，重新被调度时再做一遍 prefill，而不是把 KV 换出到 CPU 内存再换回来，因为在 V1 架构中重算的开销更低。抢占会在日志和指标中留下记录（例如 <code>vllm:num_preemptions</code> 计数）。偶尔出现问题不大；频繁出现会明显拉高延迟，可以提高 <code>--gpu-memory-utilization</code>、减小 <code>--max-num-seqs</code> 或 <code>--max-num-batched-tokens</code>，或者增加张量并行度，让每张卡有更多显存给 KV cache。</p>
