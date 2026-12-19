@@ -94,6 +94,7 @@ article img{max-width:100%}
 
 blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--line);background:var(--bg-soft);border-radius:0 10px 10px 0;color:var(--text)}
 blockquote p{margin:6px 0}
+blockquote.balance p{text-wrap:balance}
 blockquote.lead{border-left-color:var(--accent);background:var(--lead-bg);font-size:16px}
 blockquote.lead strong:first-child{color:var(--accent)}
 blockquote.key{border-left-color:color-mix(in srgb,var(--detail-line) 45%,transparent);background:color-mix(in srgb,var(--detail-bg) 60%,var(--card));border-radius:0 12px 12px 0}
@@ -8855,7 +8856,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr class="sep"><td>优先选择</td><td>通用服务；新模型、多硬件、量化的快速支持</td><td>Agent、多轮对话；大 MoE 的多节点部署</td></tr>
 </tbody>
 </table></div>
-<blockquote class="key"><p><strong>两者的功能已大体重合，性能差距随版本变化很快，选型应以自己负载的压测结果为准。</strong></p></blockquote>
+<blockquote class="key balance"><p><strong>两者的功能已大体重合，性能差距随版本变化很快，选型应以自己负载的压测结果为准。</strong></p></blockquote>
 <h3 id="s-sgl-1">26.1 整体架构<a class="anchor" href="#s-sgl-1" aria-label="链接到本节">#</a></h3>
 <p>few-shot 示例、多轮对话和并行分支都会让多次调用共享同一段开头，所以 SGLang 从一开始就围绕前缀复用来设计（第 26.2 节）。</p>
 <p>一个 SGLang 服务由三类进程组成，进程之间用 ZMQ 通信。它和 vLLM（第 25.1 节）最大的不同在于调度器的位置：SGLang 没有单独的调度进程，每张卡上的进程都同时运行调度循环和模型，由 rank 0 接收请求，再广播给其他 rank（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/entrypoints/engine.py" target="_blank" rel="noopener">源码：engine.py</a>）。</p>

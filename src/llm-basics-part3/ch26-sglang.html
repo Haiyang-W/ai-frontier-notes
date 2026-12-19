@@ -20,7 +20,7 @@
 <tr class="sep"><td>优先选择</td><td>通用服务；新模型、多硬件、量化的快速支持</td><td>Agent、多轮对话；大 MoE 的多节点部署</td></tr>
 </tbody>
 </table></div>
-<blockquote class="key"><p><strong>两者的功能已大体重合，性能差距随版本变化很快，选型应以自己负载的压测结果为准。</strong></p></blockquote>
+<blockquote class="key balance"><p><strong>两者的功能已大体重合，性能差距随版本变化很快，选型应以自己负载的压测结果为准。</strong></p></blockquote>
 <h3 id="s-sgl-1">26.1 整体架构</h3>
 <p>few-shot 示例、多轮对话和并行分支都会让多次调用共享同一段开头，所以 SGLang 从一开始就围绕前缀复用来设计（第 26.2 节）。</p>
 <p>一个 SGLang 服务由三类进程组成，进程之间用 ZMQ 通信。它和 vLLM（第 25.1 节）最大的不同在于调度器的位置：SGLang 没有单独的调度进程，每张卡上的进程都同时运行调度循环和模型，由 rank 0 接收请求，再广播给其他 rank（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/entrypoints/engine.py" target="_blank" rel="noopener">源码：engine.py</a>）。</p>
