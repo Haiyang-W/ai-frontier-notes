@@ -32,7 +32,7 @@
 </ul>
 <p>报告也说明，7:1 的比例是在小模型上调出来的，正文没有给出比例的消融。其他设计包括：32 个专家激活 2 个；RoPE 只加在一半维度上，以便外推；使用 PostNorm（DeepNorm）而不是 PreNorm。训练上下文为 1M，推理时可外推到 4M。为此，团队专门实现了按变长序列切分的 ring attention，以及线性注意力的序列并行方法 LASP+。</p>
 <p><strong>M1：用线性混合做推理模型。</strong> MiniMax-M1（2025 年 6 月）在 01 的基础上继续预训练 7.5T token，其中 70% 为 STEM、代码和推理数据，然后做 RL（<a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1</a>）。它的主要优势是线性注意力在长生成上的效率：生成 64K token 时，理论 FLOPs 不到 DeepSeek-R1 的一半；生成 10 万 token 时约为 25%。RL 全程用 512 张 H800 训练三周，租用成本约 53 万美元。</p>
-<p><strong>问题一：关键 token 被裁掉。CISPO。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 原本概率较低，更新一次后重要性比值就会变得很大，于是被 PPO/GRPO 的裁剪排除，不再贡献梯度。这些 token 恰恰是长推理中的转折点。CISPO 改为裁剪重要性采样权重本身，并停止该权重的梯度；这样所有 token 都保留梯度，只是权重有上限（图 104）。在 Qwen2.5-32B 上的对照中，CISPO 用一半的步数达到了 DAPO 的效果（GRPO 的改进见第 14.10 节）。</p>
+<p><strong>问题一：关键 token 被裁掉。CISPO。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 原本概率较低，更新一次后重要性比值就会变得很大，于是被 PPO/GRPO 的裁剪排除，不再贡献梯度。这些 token 恰恰是长推理中的转折点。CISPO 改为裁剪重要性采样权重本身，并停止该权重的梯度；这样所有 token 都保留梯度，只是权重有上限（图 104）。在 Qwen2.5-32B 上的对照中，CISPO 用一半的步数达到了 DAPO 的效果（GRPO 的改进见第 14.7 节）。</p>
 <figure class="viz"><!-- FIG:minimax-cispo --><figcaption>图 104　PPO 式裁剪与 CISPO 的区别。前者让越界的 token 失去梯度，后者只限制权重大小，所有 token 都参与更新。</figcaption></figure>
 <p><strong>问题二：训练端和推理端的概率不一致。</strong> M1 发现，训练端和推理端算出的 token 概率相关性只有约 0.9。团队逐层排查，定位到输出头（LM head）：这里的激活值特别大，BF16 的精度不够。把输出头改为 FP32 后，相关性升到 0.99。这个问题在小规模稠密模型上没有出现。</p>
 <p><strong>问题三：优化器的超参数。</strong> RL 中的梯度范围从 1e-18 到 1e-5。AdamW 默认的 $\epsilon=10^{-8}$ 比大部分梯度还大，更新被抹平，训练无法收敛。改为 $\beta_2=0.95$、$\epsilon=10^{-15}$ 后，训练恢复正常。</p>

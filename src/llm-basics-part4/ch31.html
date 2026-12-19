@@ -25,7 +25,7 @@
 <li>在 44M–14B 的模型上拟合 scaling law，用来预测不同规模下的学习率和 batch size。</li>
 </ul>
 <p><strong>后训练。</strong> Qwen2 先做 SFT 和离线 DPO，再做在线 DPO：奖励模型从每批采样中挑出最好和最差的回答，组成偏好对。Qwen2.5 的 SFT 数据超过 100 万条，离线 DPO 用约 15 万对数据。之后它加入在线 GRPO：每题采 8 个回答，奖励来自奖励模型；题目按奖励方差排序，回答之间差别大的题优先训练。</p>
-<p><strong>长上下文。</strong> 预训练最后阶段把长度从 4K 扩到 32K，RoPE 基数从 1 万调到 100 万；推理时再用 YaRN 和双块注意力（DCA）扩到 128K（第 12.3 节）。随后的 Qwen2.5-1M 分阶段把训练长度推到 256K，RoPE 基数逐步加到 1000 万，再用 DCA 外推到 1M（<a href="https://arxiv.org/abs/2501.15383" target="_blank" rel="noopener">Qwen2.5-1M</a>）。逐阶段的结果说明，外推不能代替训练（图 98）：只训到 32K 时，128K 的 RULER 只有 37.6；训到 128K 后升到 83.8。它还用稀疏注意力加速 1M 的 prefill。稀疏模式需要先在校准数据上调整，否则 400K 之后的大海捞针准确率会降到约 60%。</p>
+<p><strong>长上下文。</strong> 预训练最后阶段把长度从 4K 扩到 32K，RoPE 基数从 1 万调到 100 万；推理时再用 YaRN 和双块注意力（DCA）扩到 128K（第 12.2 节）。随后的 Qwen2.5-1M 分阶段把训练长度推到 256K，RoPE 基数逐步加到 1000 万，再用 DCA 外推到 1M（<a href="https://arxiv.org/abs/2501.15383" target="_blank" rel="noopener">Qwen2.5-1M</a>）。逐阶段的结果说明，外推不能代替训练（图 98）：只训到 32K 时，128K 的 RULER 只有 37.6；训到 128K 后升到 83.8。它还用稀疏注意力加速 1M 的 prefill。稀疏模式需要先在校准数据上调整，否则 400K 之后的大海捞针准确率会降到约 60%。</p>
 <figure class="viz"><!-- FIG:qwen-1m --><figcaption>图 98　Qwen2.5-14B-1M 逐阶段扩展训练长度时，RULER 128K 的分数。外推（YaRN、DCA）只能补一部分，长上下文能力主要来自真正在长序列上训练。</figcaption></figure>
 <p><strong>证据。</strong> Qwen2.5-72B 基座在 MMLU（86.1 对 85.2）和 MATH（62.1 对 53.8）上超过了 Llama-3-405B 基座，后者的参数量是它的五倍多。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　数据量需要质量配合才有收益。Qwen2 从 7T 加到 12T 没有提升；Qwen2.5 的 18T 加入了模型过滤、领域重配和合成数据，收益才体现出来。Qwen2.5 报告还记录了一个 RL 问题：奖励模型在基准上的分数，不能可靠地预测用它做 RL 之后的效果。</p></blockquote>

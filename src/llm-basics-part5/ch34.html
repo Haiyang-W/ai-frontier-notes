@@ -102,7 +102,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
     prompt_ids: <span class="bu">list</span>[<span class="bu">int</span>]
     response_ids: <span class="bu">list</span>[<span class="bu">int</span>]    <span class="co"># 模型生成的 token 与工具返回的 token 交替拼接</span>
     response_mask: <span class="bu">list</span>[<span class="bu">int</span>]   <span class="co"># 1：模型生成，参与损失；0：工具返回，不参与</span></code></pre>
-<p><code>response_mask</code> 就是第 14.20 节“只对模型生成的 token 计算损失”在代码里的样子。内置的 <code>single_turn_agent_loop</code> 和 <code>tool_agent_loop</code> 覆盖单轮生成和基本的工具调用。AgentLoop worker 用协程并发地跑很多条轨迹，每条轨迹完成后直接写进 TQ。</p>
+<p><code>response_mask</code> 就是第 14.13 节“只对模型生成的 token 计算损失”在代码里的样子。内置的 <code>single_turn_agent_loop</code> 和 <code>tool_agent_loop</code> 覆盖单轮生成和基本的工具调用。AgentLoop worker 用协程并发地跑很多条轨迹，每条轨迹完成后直接写进 TQ。</p>
 <p>这一层的局限也很明显：Agent 的循环必须用 verl 的接口重写，跑在 verl 的进程里。想直接训练 Claude Code、Codex 这类已有的 Agent 程序，或者让轨迹在远程沙箱里执行，就需要第 36 章的 uni-agent。</p>
 
 <h3 id="s-cr-34-6">35.6 三种训练模式</h3>
@@ -129,7 +129,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 $$\text{watermark\_sessions} = \text{watermark\_batches} \times \text{train\_batch\_size} \times n$$
 <p>其中 $n$ 是每个 prompt 的采样数。一个会话结束就释放一个槽位，数据加载器立刻补发新的 prompt，使推理副本保持接近满负荷。分离异步还有一个上限 <code>max_outstanding_batches</code>：生成比训练快时，已完成却没被训练的样本会越积越多、越来越旧，这个上限让 staleness 稳定在该值附近。文档建议它不超过 <code>max_off_policy_threshold - 1</code>。</p>
 <p><strong>分离异步的一个实现细节。</strong> 分离异步按 mini-batch 训练，一个 global step 内权重会变几次，但 PPO 要求整个 step 用同一个 $\pi_\text{old}$。做法是第一次把 $\pi_\text{old}$ 的权重拷到 CPU，之后每个 mini-batch 算 old log p 前先换回旧权重、算完再换回当前权重。4 个 mini-batch 共 4 次存、6 次恢复。</p>
-<blockquote class="key consensus"><p><strong>共识</strong>　“异步生成 + 部分 rollout + 限制样本落后的版本数”已是大规模 RL 的标准配置：Kimi k1.5 的 partial rollout（第 30.1 节）、AReaL 的完全异步与 staleness 控制、GLM 的 slime 异步模式（第 31.1 节），verl 的 <code>trainer/README.md</code> 也直接把这两类训练器称为“kimi-1.5 风格”（共置、带长度上限的部分 rollout）和“AReaL 风格”（训推完全分离、控制 staleness）。算法上的配套修正见第 14.25 节。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　“异步生成 + 部分 rollout + 限制样本落后的版本数”已是大规模 RL 的标准配置：Kimi k1.5 的 partial rollout（第 30.1 节）、AReaL 的完全异步与 staleness 控制、GLM 的 slime 异步模式（第 31.1 节），verl 的 <code>trainer/README.md</code> 也直接把这两类训练器称为“kimi-1.5 风格”（共置、带长度上限的部分 rollout）和“AReaL 风格”（训推完全分离、控制 staleness）。算法上的配套修正见第 14.16 节。</p></blockquote>
 
 <h3 id="s-cr-34-7">35.7 权重同步</h3>
 <p>每次训练后，推理副本要换上新权重。<code>checkpoint_engine/</code> 把这件事抽象成三个流式接口：<code>send_weights</code>（训练端逐个张量发出）、<code>receive_weights</code>（推理端逐个张量收下）、<code>get_weights</code>（推理端从本地缓存，如共享内存或磁盘，自行加载）。流式的意思是不先在显存里拼出整个模型再传，而是一边从训练引擎逐个导出（<code>get_per_tensor_param</code>）、一边分桶发送。</p>

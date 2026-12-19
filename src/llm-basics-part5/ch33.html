@@ -120,7 +120,7 @@ $$\text{rank} = \text{tp\_rank} + 2 \cdot \text{dp\_rank} + 8 \cdot \text{pp\_ra
 </table></div>
 <p>以 BF16 参数、FP32 梯度为例：参数 2 字节、梯度 4 字节必须每卡一份，FP32 主参数和 Adam 的两个矩共 12 字节被切成 $d$ 份。一个 70B 的稠密模型，在 $d=64$ 时每卡这部分约为 $70\times10^9 \times 6.19 \approx 433$GB（本书估算），仍远超单卡，所以还要配合 TP、PP 把参数本身切开。</p>
 <p><strong>参数 all-gather 也能藏。</strong> 开启 <code>overlap_param_gather</code> 后，参数的 all-gather 同样按桶拆开，挂在下一轮前向的 pre-hook 上：前向算到哪一层，就等哪一层所在的桶。这样 all-gather 与前向重叠，不必在优化器步之后整体等待。</p>
-<p><strong>Muon 的特殊处理。</strong> Adam 对每个元素独立更新，可以任意切；Muon 要对整个矩阵做正交化（第 10.5 节），不能切开。Megatron 的做法是“按层分配”：每个 Muon 管理的矩阵整体交给一个 DP rank 更新，更新完再 gather 给其他 rank；嵌入、输出层、偏置、归一化等仍走上面的分布式 Adam。</p>
+<p><strong>Muon 的特殊处理。</strong> Adam 对每个元素独立更新，可以任意切；Muon 要对整个矩阵做正交化（第 10.4 节），不能切开。Megatron 的做法是“按层分配”：每个 Muon 管理的矩阵整体交给一个 DP rank 更新，更新完再 gather 给其他 rank；嵌入、输出层、偏置、归一化等仍走上面的分布式 Adam。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　Megatron 的大部分性能工程，都是同一件事：<strong>把通信拆成小块，挂在计算的依赖点上提前发出</strong>。梯度按桶在反向 hook 里发，参数按桶在前向 pre-hook 里收，TP 的输入梯度通信在算权重梯度时进行，EP 的 all-to-all 落在相邻 micro-batch 的计算里。读代码时抓住“这次通信在等谁、谁在等它”，就能看懂大部分优化。</p></blockquote>
 
 <h3 id="s-cr-33-7">34.7 MoE 层</h3>
