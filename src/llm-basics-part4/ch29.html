@@ -12,102 +12,95 @@
 <tr><td>K3、K3.1 Pro</td><td>2026.07 / 10</td><td>2.8T-A104B</td><td>KDA 混合、注意力残差、分位数均衡、按头 Muon，1M 上下文</td></tr>
 </tbody>
 </table></div>
-<p>从本章起换到另外四家，每家一章：每一代想解决什么问题，用什么方法，下一代怎样接着做。前面讲过的机制只给出处，篇幅留给各家自己的发现。</p>
-<p>第一家是 Kimi（月之暗面）。它的路线从一个判断展开：<strong>高质量数据的增长慢于算力，所以每个 token 能学到多少（token 效率）会成为扩展的关键系数</strong>。顺着这个判断，Kimi 先换优化器，再处理优化器带来的不稳定，然后用改写数据提高数据利用率。架构上它不满足于 DeepSeek 的现成方案，自己做了线性注意力和残差注意力。省下来的力气投向 Agent。</p>
+<p>从本章起介绍另外四家，每家一章，依次说明每一代要解决什么问题、用了什么方法、下一代怎样接着做。前面讲过的机制只注明出处，篇幅留给各家自己的发现。</p>
+<p>第一家是 Kimi（月之暗面）。它的路线从一个判断展开：<strong>高质量数据的增长慢于算力，所以每个 token 能学到多少（token 效率）会成为扩展的关键系数</strong>。基于这个判断，Kimi 先更换优化器，再处理新优化器带来的不稳定，然后用改写数据提高数据利用率。架构上，Kimi 没有停留在 DeepSeek 的现成方案，而是自研了线性注意力和注意力残差。后训练的重点则放在 Agent 上。</p>
 
 <h3 id="s-ds-29-1">30.1 前史：k1.5 与 Moonlight</h3>
-<p>2025 年初的两篇报告分别为 K2 的后训练和预训练铺了路。</p>
-<p><strong>k1.5：与 R1 同期的另一种答案。</strong> <a href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener">Kimi k1.5</a> 与 DeepSeek-R1 同一周发布。两家各自得出了相同的结论：用 RL 激发长思维链，不用 MCTS、价值模型和过程奖励。k1.5 有几处不同：</p>
+<p>2025 年初的两篇报告分别为 K2 的后训练和预训练打下了基础。</p>
+<p><strong>k1.5：与 R1 同期的另一种答案。</strong> <a href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener">Kimi k1.5</a> 与 DeepSeek-R1 同一周发布。两家独立得出了相同的结论：用 RL 激发长思维链，不需要 MCTS、价值模型和过程奖励。k1.5 有几处与 R1 不同：</p>
 <ul>
-<li><strong>为什么不要价值模型。</strong> 长推理中，模型走错一步后常常能自己发现并改回来。价值模型做逐步的功劳分配，会惩罚这一步错误；只看最终结果，模型才能学会“试错再纠正”。这是报告的论证，它没有给出对照实验。</li>
-<li><strong>上下文拉到 128K。</strong> 为了控制成本，k1.5 用“部分 rollout”：每条轨迹每轮只生成固定长度，没写完的放回缓冲区，下一轮接着写；检测到重复就提前终止。</li>
-<li><strong>长度奖励。</strong> 同一题的多个回答中，越短的奖励越高：$\lambda = 0.5 - \frac{len - min}{max - min}$。答对的拿 $\lambda$，答错的只拿 $\min(0,\lambda)$，避免奖励“短而错”。训练前期不加，等准确率上来再加。</li>
-<li><strong>long2short。</strong> 长思维链太贵，k1.5 试了四种把长模型变短的办法：
-  <ul>
-  <li>把长、短两个模型的权重取平均；</li>
-  <li>每题采 8 个答案，取最短的正确答案做 SFT；</li>
-  <li>以最短的正确答案为正例做 DPO；</li>
-  <li>加长度惩罚的 RL。</li>
-  </ul>
-  最后一种最好：AIME 2024 上 60.8，平均只用约 3272 个 token。</li>
+<li><strong>为什么不要价值模型。</strong> 长推理中，模型走错一步后常常能自己发现并改回来。价值模型按步分配功劳，会惩罚这一步错误；只看最终结果，模型才能学会“试错再纠正”。这是报告的论证，没有对照实验支持。</li>
+<li><strong>上下文扩展到 128K。</strong> 为了控制成本，k1.5 采用“部分 rollout”：每条轨迹每轮只生成固定长度，未完成的轨迹存入缓冲区，下一轮继续生成；检测到重复时提前终止。</li>
+<li><strong>长度奖励。</strong> 同一题的多个回答中，越短的奖励越高：$\lambda = 0.5 - \frac{len - min}{max - min}$。正确回答得到 $\lambda$，错误回答只得到 $\min(0,\lambda)$，以免奖励“短而错”的回答。训练前期不加长度奖励，准确率提高后再加入。</li>
+<li><strong>long2short。</strong> 长思维链的推理成本高。k1.5 比较了四种让长思维链模型输出变短的方法：把长、短两个模型的权重取平均；每题采样 8 个答案，用最短的正确答案做 SFT；以最短的正确答案为正例做 DPO；以及加长度惩罚的 RL。最后一种效果最好，AIME 2024 得分 60.8，平均只用约 3272 个 token。</li>
 </ul>
-<p>结果上，k1.5 长思维链版的 AIME 2024 为 77.5、MATH-500 为 96.2，与 OpenAI o1 相当。但它在 LiveCodeBench（62.5 对 67.2）和多模态的 MMMU（70.0 对 77.3）上仍落后，“追平 o1”只在数学上成立。</p>
-<p><strong>Moonlight：Muon 怎样放大。</strong> Muon 把动量矩阵正交化后作为更新（原理见第 10.5 节）。它在小模型上很有效，但此前没人在大规模上用过。<a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Muon is Scalable for LLM Training</a> 找到了两个问题：</p>
+<p>k1.5 长思维链版 AIME 2024 为 77.5、MATH-500 为 96.2，与 OpenAI o1 相当。但在 LiveCodeBench（62.5 对 67.2）和多模态的 MMMU（70.0 对 77.3）上仍落后，所以“追平 o1”只在数学上成立。</p>
+<p><strong>Moonlight：把 Muon 扩展到大规模训练。</strong> Muon 把动量矩阵正交化后作为更新（原理见第 10.5 节）。它在小模型上效果很好，但此前没有用于大规模训练。<a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Muon is Scalable for LLM Training</a> 找到并解决了两个问题：</p>
 <ul>
-<li><strong>权重越训越大。</strong> 训练足够久后，Muon 的权重和层输出的幅度持续增长。加上权重衰减就好了：训练 token 约为计算最优的 5 倍时，加衰减的版本损失最低。</li>
-<li><strong>不同形状的矩阵，更新幅度不同。</strong> 一个 $A\times B$ 矩阵经正交化后，更新的均方根约为 $1/\sqrt{\max(A,B)}$。这导致大的 MLP 矩阵更新太小，按头切开的注意力矩阵更新太大。把更新乘上 $0.2\sqrt{\max(A,B)}$，就和 AdamW 的典型更新幅度（0.2–0.4）对齐，于是可以直接沿用 AdamW 的学习率和权重衰减。</li>
+<li><strong>权重越训越大。</strong> 训练足够久后，Muon 的权重和层输出的幅度持续增长。加入权重衰减可以解决这个问题：训练 token 约为计算最优的 5 倍时，加衰减的版本损失最低。</li>
+<li><strong>不同形状的矩阵，更新幅度不同。</strong> 一个 $A\times B$ 矩阵经正交化后，更新的均方根约为 $1/\sqrt{\max(A,B)}$。因此大的 MLP 矩阵更新过小，按头切开的注意力矩阵更新过大。把更新乘上 $0.2\sqrt{\max(A,B)}$，就和 AdamW 的典型更新幅度（0.2–0.4）对齐，于是可以直接沿用 AdamW 的学习率和权重衰减。</li>
 </ul>
 <p>拟合的 scaling law 显示，达到同样损失，Muon 约需 AdamW 52% 的算力。用它训练的 Moonlight（16B-A3B，5.7T token）与同设置的 AdamW 版相比，HumanEval 37.2 对 29.3、MATH 19.8 对 16.1，但 BBH 反而略低（43.2 对 45.3）。分布式实现中，Muon 只需一个动量缓冲（AdamW 要两个），通信量是 AdamW 的 1–1.25 倍。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　换优化器不只是换一个公式。Muon 能推广开，关键是“把更新幅度对齐到 AdamW”这一步：已有的超参数经验因此可以整体迁移，换优化器的成本大幅下降。这是一个通用的工程思路：新方法要被采用，先让它在接口上和旧方法兼容。</p></blockquote>
-<blockquote class="key consensus"><p><strong>共识</strong>　k1.5 与 R1 在同一周各自得出相同的结论：推理能力可以只靠结果奖励的大规模 RL 激发，不需要 MCTS、价值模型和过程奖励（DeepSeek 的失败尝试见第 28.4.7 节）。此后 Qwen3、GLM-4.5、MiniMax-M1 都沿用这一范式。直到长程 Agent 任务出现，GLM-5.2 才重新引入价值模型（第 31.3 节）。</p></blockquote>
+<blockquote class="key insight"><p><strong>认知</strong>　Muon 能推广开，关键在于把更新幅度对齐到 AdamW。已有超参数经验因此可整体迁移，更换优化器的成本大幅下降。这一做法也适用于其他新方法：先在接口上与旧方法兼容，采用门槛就低得多。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　k1.5 与 R1 在同一周独立得出相同的结论：推理能力可以只靠结果奖励的大规模 RL 激发，不需要 MCTS、价值模型和过程奖励（DeepSeek 的失败尝试见第 28.4.7 节）。此后 Qwen3、GLM-4.5、MiniMax-M1 都沿用这一范式。到了长程 Agent 任务，GLM-5.2 才重新引入价值模型（第 31.3 节）。</p></blockquote>
 
 <h3 id="s-ds-29-2">30.2 K2：MuonClip 与 Agent 数据</h3>
 <p><a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a>（2025 年 7 月）总参数 1.04T，激活 32B，结构与 DeepSeek-V3 基本相同（MLA + 细粒度 MoE）。它和 V3 的几处差别都来自明确的取舍：</p>
 <ul>
 <li><strong>更稀疏：384 个专家，激活 8 个。</strong> 这个数字来自 K2 拟合的“稀疏度 scaling law”。稀疏度是总专家数与激活专家数之比。激活参数固定时，稀疏度越高损失越低：达到同样的验证损失，稀疏度 48 比 8、16、32 分别省 1.69、1.39、1.15 倍 FLOPs。收益在递减，而稀疏度越高，基础设施越复杂，所以停在 48（384 = 48 × 8）。</li>
-<li><strong>更少的注意力头：64 个（V3 是 128 个）。</strong> 头数翻倍只让验证损失降 0.5%–1.2%，在 128K 上下文下推理 FLOPs 却增加 83%。Agent 任务上下文长，这笔账不划算。</li>
-<li><strong>不用 DualPipe。</strong> DualPipe 要存两份参数和梯度，显存吃不消。K2 改用 16 路流水线并行（带虚拟阶段）加 16 路专家并行。FP8 只用于存储 MoE 输入，不用于计算，报告说初步实验中看到了“潜在风险”。</li>
+<li><strong>更少的注意力头：64 个（V3 是 128 个）。</strong> 头数翻倍只让验证损失降低 0.5%–1.2%，在 128K 上下文下推理 FLOPs 却增加 83%。Agent 任务的上下文通常很长，这项代价不值得付出。</li>
+<li><strong>不用 DualPipe。</strong> DualPipe 要存两份参数和梯度，显存开销过大。K2 改用 16 路流水线并行（带虚拟阶段）加 16 路专家并行。FP8 只用于存储 MoE 输入，不用于计算；报告称初步实验中观察到“潜在风险”。</li>
 </ul>
-<p><strong>问题一：Muon 让注意力 logit 爆炸。</strong> 用 Muon 训练时，注意力 logit（$q\cdot k$）比用 AdamW 时更容易失控。在激活 9B、总参数 53B 的试验中，最大 logit 超过 1000，随后出现 loss spike。现成的办法都不合适：</p>
+<p><strong>问题一：Muon 让注意力 logit 爆炸。</strong> 用 Muon 训练时，注意力 logit（$q\cdot k$）比用 AdamW 时更容易失控。在激活 9B、总参数 53B 的试验中，最大 logit 超过 1000，随后出现 loss spike。已有的两种办法都不适用：</p>
 <ul>
-<li><strong>logit 软截断（soft-cap）</strong>在点积之后截断，$q$、$k$ 本身仍在增长；</li>
-<li><strong>QK-Norm</strong> 要对完整的 key 做归一化，而 MLA 在推理时根本不显式算出完整的 key（第 28.2.2 节）。</li>
+<li><strong>logit 软截断（soft-cap）</strong>在点积之后截断，$q$、$k$ 本身仍会继续增长；</li>
+<li><strong>QK-Norm</strong> 要对完整的 key 做归一化，而 MLA 在推理时不显式计算完整的 key（第 28.2.2 节）。</li>
 </ul>
 <figure class="viz"><!-- FIG:kimi-qkclip --><figcaption>图 76　QK-Clip（示意）。每步优化器更新之后检查每个注意力头的最大 logit；只有超过阈值 τ 的头，才把它的 query、key 投影缩小，让该头的最大 logit 回到 τ。</figcaption></figure>
-<p><strong>做法：QK-Clip。</strong> 每步更新后，逐头检查本 batch 中的最大 logit $S_{\max}^h$。对超过阈值 $\tau=100$ 的头，令 $\gamma_h=\tau/S_{\max}^h$，把这个头的 $W_q$、$W_k$ 各乘 $\sqrt{\gamma_h}$（图 76）。在 MLA 里细节多一点：</p>
+<p><strong>做法：QK-Clip。</strong> 每步更新后，逐头检查本 batch 中的最大 logit $S_{\max}^h$。对超过阈值 $\tau=100$ 的头，令 $\gamma_h=\tau/S_{\max}^h$，把这个头的 $W_q$、$W_k$ 各乘 $\sqrt{\gamma_h}$（图 76）。在 MLA 中，缩放需要分部分处理：</p>
 <ul>
 <li>头内的部分各乘 $\sqrt{\gamma_h}$；</li>
 <li>带 RoPE 的 query 部分乘 $\gamma_h$；</li>
 <li>所有头共享的 RoPE key 不动，以免影响其他头。</li>
 </ul>
-<p>这是最小的干预：不改梯度和优化器状态，也不改当前这次前向，只动出问题的那个头的权重。</p>
-<p><strong>证据。</strong> 训练早期少数头的 logit 一直被压在 100 上。约 30% 的训练步之后，它们自然降到阈值以下，QK-Clip 不再起作用。K2 训练 15.5T token，全程没有一次 loss spike。预训练用 WSD 学习率：前 10T token 保持 2e-4，再用 5.5T 余弦衰减到 2e-5。</p>
-<p><strong>问题二：高质量数据不够。</strong> 对知识类数据，K2 做“改写”：把长文分块，逐段改写成不同的表述，再检查与原文是否一致。在 SimpleQA 上：</p>
+<p>这种干预的范围很小：不改梯度和优化器状态，也不改当前这次前向计算，只调整出问题的头的权重。</p>
+<p><strong>证据。</strong> 训练早期，少数头的 logit 一直被压在 100。约 30% 的训练步之后，这些 logit 自然降到阈值以下，QK-Clip 不再触发。K2 训练 15.5T token，全程没有一次 loss spike。预训练用 WSD 学习率：前 10T token 保持 2e-4，再用 5.5T 余弦衰减到 2e-5。</p>
+<p><strong>问题二：高质量数据不够。</strong> K2 对知识类数据做“改写”：把长文分块，逐段改写成不同的表述，再检查与原文是否一致。SimpleQA 上的对比如下：</p>
 <ul>
 <li>原始数据重复 10 轮：23.76；</li>
 <li>改写 1 次、重复 10 轮：27.39；</li>
 <li>改写 10 次、每份只训练 1 轮：28.94。</li>
 </ul>
-<p>同样的 token 数，多样的表述比重复原文学得更好。数学数据则改写成“学习笔记”的风格，并把其他语言的数学材料翻译成英文。改写和数据合成的一般方法见第 9.6 节。</p>
-<p><strong>问题三：Agent 数据从哪里来。</strong> 真实的 Agent 轨迹很少，K2 搭了一条合成流水线：</p>
+<p>训练 token 数相同时，多样的表述比重复原文效果更好。数学数据则改写成“学习笔记”的风格，并把其他语言的数学材料翻译成英文。改写和数据合成的一般方法见第 9.6 节。</p>
+<p><strong>问题三：Agent 数据从哪里来。</strong> 真实的 Agent 轨迹很少，K2 为此搭建了一条合成流水线：</p>
 <ul>
 <li><strong>工具。</strong> 收集 3000 多个真实的 MCP 工具，再按领域演化出 2 万多个合成工具。</li>
 <li><strong>任务。</strong> 为每组工具生成 Agent 角色和带评分细则（rubric）的任务。</li>
-<li><strong>轨迹。</strong> 用 LLM 模拟用户和工具环境生成多轮轨迹，再由 LLM 评判按细则筛选，只留成功的。代码任务则在真实沙箱里执行，保证反馈是真的。</li>
+<li><strong>轨迹。</strong> 用 LLM 模拟用户和工具环境生成多轮轨迹，再由 LLM 评判按细则筛选，只保留成功的轨迹。代码任务则在真实沙箱中执行，保证反馈真实。</li>
 </ul>
-<p><strong>问题四：开放式任务没有验证器。</strong> 数学、代码和可由程序检查的指令约束用规则奖励。写作等开放式任务，则用 K2 自己当评判：按核心准则、具体准则和人工细则，对多个回答两两比较。自评的风险是评判和策略一起漂移。K2 的办法是用可验证任务上的在线 RL 结果，持续校准这个评判。</p>
+<p><strong>问题四：开放式任务没有验证器。</strong> 数学、代码和可由程序检查的指令约束用规则奖励。写作等开放式任务则由 K2 自己担任评判，按核心准则、具体准则和人工细则对多个回答两两比较。自评的风险是评判与策略一起漂移，K2 因此用可验证任务上的在线 RL 结果持续校准这个评判。</p>
 <p><strong>RL 的其他细节。</strong></p>
 <ul>
 <li><strong>目标函数</strong>沿用 k1.5。RL 阶段同样用 Muon。</li>
 <li><strong>token 预算。</strong> 按任务类型给每个样本设 token 预算，超出的截断并扣分，防止回答越来越长。</li>
-<li><strong>PTX loss。</strong> 混入少量人工挑选的高质量样本作为辅助损失，防止 RL 把原有能力冲掉。</li>
-<li><strong>采样温度先高后低</strong>，先探索再收敛。</li>
-<li><strong>权重同步。</strong> 训练和推理同置时，每次把 1T 参数同步到推理引擎不到 30 秒：每个训练节点广播全部参数，推理端只取自己的分片。报告承认这样传输的数据量是理论最小值的好几倍，换来的是同步逻辑简单。</li>
+<li><strong>PTX loss。</strong> 混入少量人工挑选的高质量样本作为辅助损失，防止 RL 损害原有能力。</li>
+<li><strong>采样温度先高后低</strong>，先充分探索，再逐步收敛。</li>
+<li><strong>权重同步。</strong> 训练和推理同置时，每次把 1T 参数同步到推理引擎不到 30 秒：每个训练节点广播全部参数，推理端只取自己的分片。报告承认这样传输的数据量是理论最小值的好几倍，以此换取简单的同步逻辑。</li>
 </ul>
 <p><strong>证据与局限。</strong> 不开思考时，SWE-bench Verified 单次 65.8，Tau2 约 66，在当时的开源非推理模型中领先。报告列出的局限：难题上 token 用得过多，有时调用不必要的工具，一次性生成完整项目的能力较弱。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　K2 的选择都在平衡训练效率与推理成本：换 Muon、做改写，提高每个 token 的学习效率；用 QK-Clip 补上 Muon 的副作用；减注意力头省推理，加专家数提升容量。QK-Clip 还体现了一种思路：<strong>稳定性问题出在哪里，就只在那里干预</strong>，而不是全局压低学习率，或给所有层加归一化。</p></blockquote>
+<blockquote class="key insight"><p><strong>认知</strong>　K2 的选择都在平衡训练效率与推理成本：换 Muon、做改写，提高每个 token 的学习效率；用 QK-Clip 处理 Muon 的副作用；减少注意力头以降低推理成本，增加专家数以提升容量。QK-Clip 的做法也值得借鉴：<strong>稳定性问题出在哪里，就只在那里干预</strong>，不必全局压低学习率，也不必给所有层加归一化。</p></blockquote>
 <blockquote class="key consensus"><p><strong>共识</strong>　从 K2 起，“更大、更稀疏的 MoE”成为各家的方向：V3 激活 8/256，K2 8/384，Qwen3-Next 10/512，K3 16/896。K2 的稀疏度 scaling law 给了定量依据：稀疏度越高越省 FLOPs，但收益递减，上限由基础设施决定（见本部分结语）。</p></blockquote>
 
 <h3 id="s-ds-29-3">30.3 K2 Thinking：工具调用也是测试时扩展</h3>
-<p><a href="https://www.kimi.com/en/blog/kimi-k2-thinking" target="_blank" rel="noopener">K2 Thinking</a>（2025 年 11 月）在 K2 上训练思考能力，重点是让思考和工具调用交替进行。模型可以连续 200–300 次调用工具而无需人工干预，每次调用之间都可以思考。测试时同时扩展两个维度：思考的 token 数，和工具调用的步数。</p>
+<p><a href="https://www.kimi.com/en/blog/kimi-k2-thinking" target="_blank" rel="noopener">K2 Thinking</a>（2025 年 11 月）在 K2 上训练思考能力，重点是让思考和工具调用交替进行。模型可以连续调用工具 200–300 次而无需人工干预，每次调用之间都可以思考。测试时因此同时扩展两个维度：思考的 token 数和工具调用的步数。</p>
 <ul>
-<li><strong>上下文不够怎么办。</strong> 上百步的搜索很容易超出 256K 上下文。官方的做法是超出后隐藏较早的工具输出，与 DeepSeek-V3.2 测试时“丢弃工具调用历史”的做法（第 28.5.8 节）思路相同。</li>
+<li><strong>上下文管理。</strong> 上百步的搜索很容易超出 256K 上下文。官方的做法是在超出后隐藏较早的工具输出，与 DeepSeek-V3.2 测试时“丢弃工具调用历史”的做法（第 28.5.8 节）思路相同。</li>
 <li><strong>Heavy 模式。</strong> 并行跑 8 条轨迹，再反思汇总出一个答案。</li>
 <li><strong>INT4。</strong> 在后训练中做量化感知训练（QAT），MoE 部分只存 INT4 权重，生成速度约提高一倍。所有公开成绩都是在 INT4 下测得的。</li>
 </ul>
-<p>结果上，带工具的 HLE 44.9，BrowseComp 60.2，SWE-bench Verified 71.3。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　对 Agent 来说，“想得更久”不只是写更长的思维链，也包括调用更多次工具：每次调用都从外部拿回新信息，这是思维链做不到的。量化也换了角色：放进训练而不是训练后再做，量化就不再是牺牲精度的部署补丁，而是训练目标的一部分。K3 把它推进到了 MXFP4（第 30.6 节）。</p></blockquote>
+<p>成绩方面，带工具的 HLE 44.9，BrowseComp 60.2，SWE-bench Verified 71.3。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　对 Agent 来说，“想得更久”也包括调用更多次工具。每次调用都从外部取回新信息，单靠更长的思维链做不到这一点。量化的位置也变了：放进训练后，模型在训练中就适应低精度权重，量化成为训练目标的一部分，而不再是训练后牺牲精度的部署步骤。K3 进一步把它推进到 MXFP4（第 30.6 节）。</p></blockquote>
 
 <h3 id="s-ds-29-4">30.4 Kimi Linear：线性注意力能否胜过全注意力</h3>
-<p><strong>问题。</strong> Agent 轨迹越来越长，KV cache 和解码速度成为瓶颈。线性注意力把历史压进一个固定大小的状态，每步代价与长度无关（第 2.7 节）。但普遍认为它的效果不如全注意力，只能“以质量换速度”。<a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear</a>（2025 年 10 月）想证明：设计得当的线性混合，可以同时更快、更好。</p>
-<p><strong>关键想法：让状态的每个维度以不同速度遗忘。</strong> Gated DeltaNet（GDN）的状态更新是 $S_t=\alpha_t(I-\beta_t k_tk_t^\top)S_{t-1}+\beta_t k_tv_t^\top$。其中遗忘门 $\alpha_t$ 是每个头一个标量，整块状态按同一比例衰减。Kimi Delta Attention（KDA）把它换成按通道的对角矩阵：</p>
+<p><strong>问题。</strong> Agent 轨迹越来越长，KV cache 和解码速度成为瓶颈。线性注意力把历史压缩进一个固定大小的状态，每步代价与长度无关（第 2.7 节）。但一般认为它的效果不如全注意力，只能“以质量换速度”。<a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear</a>（2025 年 10 月）要证明的是：设计得当的线性混合架构可以同时更快、更好。</p>
+<p><strong>关键想法：让状态的每个维度以不同速度遗忘。</strong> Gated DeltaNet（GDN）的状态更新是 $S_t=\alpha_t(I-\beta_t k_tk_t^\top)S_{t-1}+\beta_t k_tv_t^\top$。其中遗忘门 $\alpha_t$ 对每个头只是一个标量，整块状态按同一比例衰减。Kimi Delta Attention（KDA）把它换成按通道的对角矩阵：</p>
 <p>$$S_t=(I-\beta_t k_tk_t^\top)\,\mathrm{Diag}(\alpha_t)\,S_{t-1}+\beta_t k_tv_t^\top$$</p>
 <figure class="viz"><!-- FIG:kimi-kda --><figcaption>图 77　GDN 与 KDA 的遗忘方式（示意）。GDN 每个头只有一个遗忘系数；KDA 每个通道一个，状态中有的维度可以长期保留，有的维度快速更新。</figcaption></figure>
-<p>这样，状态里可以同时存放“长期记住的内容”和“只关心最近的内容”（图 77）。细粒度的遗忘门以前也有（如 GLA），难点在效率：它们通常要在对数空间里做高精度计算，用不上半精度的矩阵乘法。KDA 的转移矩阵是“对角加低秩”的特殊形式，低秩部分和 key 绑定，分块计算时可以省掉一半的矩阵乘法，报告称它的算子效率接近 GDN。</p>
+<p>这样，状态中可以同时存放需要长期记住的内容和只与最近输入相关的内容（图 77）。细粒度的遗忘门以前也有（如 GLA），难点在效率：这类方法通常要在对数空间里做高精度计算，无法使用半精度的矩阵乘法。KDA 的转移矩阵是“对角加低秩”的特殊形式，低秩部分和 key 绑定，分块计算时可以省掉一半的矩阵乘法，报告称它的算子效率接近 GDN。</p>
 <p><strong>做法。</strong></p>
 <ul>
-<li><strong>3:1 混合。</strong> 每 3 层 KDA 配 1 层全注意力（MLA）。比例消融见图 78：全 MLA 最差，线性层太多（15:1）也变差，3:1 最好。</li>
-<li><strong>全注意力层不用位置编码（NoPE）。</strong> KDA 本身按顺序更新状态，位置信息交给它，MLA 层不加 RoPE。好处是推理时 MLA 可以当作纯 MQA 运行，扩展上下文也不用调 RoPE 基数或 YaRN。对照中，MLA 层加 RoPE 的版本在短上下文上持平，在长上下文上落后（128K 平均 51.8 对 54.5）。</li>
+<li><strong>3:1 混合。</strong> 每 3 层 KDA 配 1 层全注意力（MLA）。比例消融见图 78：全 MLA 最差，线性层过多（15:1）同样变差，3:1 最好。</li>
+<li><strong>全注意力层不用位置编码（NoPE）。</strong> KDA 按顺序更新状态，本身就能编码位置信息，因此 MLA 层不加 RoPE。这样推理时 MLA 可以作为纯 MQA 运行，扩展上下文时也不必调整 RoPE 基数或使用 YaRN。对照中，MLA 层加 RoPE 的版本在短上下文上持平，在长上下文上落后（128K 平均 51.8 对 54.5）。</li>
 <li><strong>其他部件。</strong> 输出门用 sigmoid（换成 swish 明显变差），query、key 前加短卷积。</li>
 </ul>
 <figure class="viz"><!-- FIG:kimi-ratio --><figcaption>图 78　Kimi Linear 的混合比例消融（同 FLOPs 的小模型，分布外验证集困惑度）。3:1 最好；全注意力和 15:1 都更差。</figcaption></figure>
@@ -122,41 +115,41 @@
 <tr><td>LongBench v2</td><td>36.1</td><td>—</td><td>35.0</td></tr>
 </tbody>
 </table></div>
-<p>KDA 混合在大多数评测上领先，但不是全部：LongBench v2、Frames 上全 MLA 更好，GDN 混合在代码和 MATH-500 上更好。摘要说“所有任务都超过”，比正文的表格乐观。</p>
-<p>效率上，KV cache 最多减少 75%，1M 上下文时 prefill 快 2.9 倍、解码约快 6 倍。scaling law 拟合显示约 1.16 倍的算力效率，作者说 KDA 的超参数可能还没调到最好。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　线性注意力的弱点（精确检索）可以交给少量全注意力层。反过来，它的强项（按顺序压缩信息、表达位置）可以替全注意力分担工作，以至于全注意力层连位置编码都不需要了。混合架构不是“两种层各干各的”，而是分工。</p></blockquote>
-<blockquote class="key consensus"><p><strong>共识</strong>　Kimi Linear 与 Qwen3-Next（第 32.3 节）、Qwen3.8 的对照实验（第 32.5 节）都得出：在合理比例下，线性注意力混合不只是更省，效果也更好，两家都选了 3:1。但 MiniMax 的经历提醒我们（第 33.2 节）：小规模的对照不足以证明它在大规模多跳推理上没有短板。</p></blockquote>
+<p>KDA 混合在大多数评测上领先，但不是全部：LongBench v2、Frames 上全 MLA 更好，GDN 混合在代码和 MATH-500 上更好。摘要中“所有任务都超过”的说法比正文表格乐观。</p>
+<p>效率上，KV cache 最多减少 75%，1M 上下文时 prefill 快 2.9 倍、解码约快 6 倍。scaling law 拟合显示约 1.16 倍的算力效率，作者认为 KDA 的超参数可能还没有调到最优。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　混合架构中的两种层是分工关系。线性注意力的弱点（精确检索）由少量全注意力层弥补；它的强项（按顺序压缩信息、表达位置）反过来替全注意力分担工作，使全注意力层连位置编码都可以去掉。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　Kimi Linear 与 Qwen3-Next（第 32.3 节）、Qwen3.8 的对照实验（第 32.5 节）都得出：在合理比例下，线性注意力混合不只是更省，效果也更好，两家都选了 3:1。但 MiniMax 的经历表明（第 33.2 节），小规模的对照不足以证明它在大规模多跳推理上没有短板。</p></blockquote>
 
 <h3 id="s-ds-29-5">30.5 K2.5：视觉与并行 Agent</h3>
 <p><a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">K2.5</a>（2026 年 1 月发布，报告 2 月）在 K2 基座上做了三件事。</p>
-<p><strong>原生多模态：视觉数据早加、少加。</strong> K2.5 用 MoonViT-3D 编码图像和视频（视频每 4 帧打包压缩），在 K2 快训完的检查点上，与文本一起继续预训练约 15T token。在总 token 数固定的对照中，早期加入、比例 10% 的视觉数据效果最好，优于中期加入 20%、晚期加入 50%。文本能力也是早加的最好（文本知识得分依次为 45.5、43.9、43.1）。</p>
+<p><strong>原生多模态：视觉数据早加、少加。</strong> K2.5 用 MoonViT-3D 编码图像和视频（视频每 4 帧打包压缩），从 K2 接近训练结束的检查点出发，与文本一起继续预训练约 15T token。在总 token 数固定的对照中，早期加入、比例 10% 的视觉数据效果最好，优于中期加入 20%、晚期加入 50%。文本能力也是早加的最好（文本知识得分依次为 45.5、43.9、43.1）。</p>
 <p><strong>两个方向的迁移。</strong></p>
 <ul>
-<li><strong>文本教会视觉。</strong> 只用文本做 SFT，模型就学会了调用视觉工具；人工设计的视觉轨迹反而损害泛化。</li>
-<li><strong>视觉 RL 提升文本。</strong> 在视觉任务上做完 RL，纯文本的 MMLU-Pro 从 84.7 升到 86.4，GPQA-Diamond 从 84.3 升到 86.4。作者的解释是，视觉任务中的结构化抽取让模型的判断更校准。</li>
+<li><strong>从文本迁移到视觉。</strong> 只用文本做 SFT，模型就学会了调用视觉工具；人工设计的视觉轨迹反而损害泛化。</li>
+<li><strong>从视觉迁移到文本。</strong> 在视觉任务上做完 RL 后，纯文本的 MMLU-Pro 从 84.7 升到 86.4，GPQA-Diamond 从 84.3 升到 86.4。作者的解释是，视觉任务中的结构化抽取让模型的判断更校准。</li>
 </ul>
-<p>RL 的专家按能力而不是按模态划分，比如“抽取”专家同时处理文本和图像，再由生成式奖励模型统一评分。</p>
-<p><strong>并行 Agent（Agent Swarm）。</strong> 长程任务串行执行太慢。K2.5 训练一个编排器，把任务拆给多个并行的子 Agent。子 Agent 冻结、不参与训练（PARL）。难点在奖励：</p>
+<p>RL 的专家按能力而非模态划分，例如“抽取”专家同时处理文本和图像，再由生成式奖励模型统一评分。</p>
+<p><strong>并行 Agent（Agent Swarm）。</strong> 长程任务串行执行太慢。K2.5 训练一个编排器，把任务拆给多个并行的子 Agent，子 Agent 冻结、不参与训练（PARL）。难点在于奖励设计：</p>
 <ul>
 <li>只奖励最终结果，编排器会退化成串行（“串行坍缩”）；</li>
-<li>奖励并行，它又会为了拿分无意义地拆分。</li>
+<li>直接奖励并行，编排器又会为了得分做无意义的拆分。</li>
 </ul>
-<p>所以奖励由三项相加：任务结果，加上鼓励“真的并行”和“子任务真的完成”的两项。后两项的权重逐步退火到 0。延迟用“关键步数”衡量：每一轮只计编排器的步数，加上最慢的那个子 Agent 的步数。</p>
+<p>因此奖励由三项相加：任务结果，以及鼓励“真正并行”和“子任务确实完成”的两项。后两项的权重逐步退火到 0。延迟用“关键步数”衡量：每一轮只计编排器的步数加上最慢的子 Agent 的步数。</p>
 <p><strong>证据。</strong> 单 Agent 与 Agent Swarm 相比，BrowseComp 60.6 对 78.4，WideSearch 72.7 对 79.0。达到同样效果所需的时间缩短到约 1/3 到 1/4.5。</p>
-<p><strong>省 token 的 RL。</strong> K2.5 用一种交替训练（Toggle）：每隔若干轮，在“有长度预算”和“无预算”两种设置间切换。预算取正确回答长度的某个分位数，并且只在准确率足够高时才启用。在 K2 Thinking 上的实验中，输出 token 减少 25%–30%，基本不掉点。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　多模态的能力迁移是双向的：文本能教会视觉工具的用法，视觉 RL 能改善文本推理。这说明对模型内部而言，“能力”比“模态”是更自然的划分，按能力组织数据和专家是合理的。Agent Swarm 则说明：奖励一个中间行为（并行）时，要防止它变成目的本身，退火是一个简单有效的办法。</p></blockquote>
+<p><strong>省 token 的 RL。</strong> K2.5 采用一种交替训练（Toggle）：每隔若干轮，在“有长度预算”和“无预算”两种设置之间切换。预算取正确回答长度的某个分位数，并且只在准确率足够高时才启用。在 K2 Thinking 上的实验中，输出 token 减少 25%–30%，基本不掉点。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　多模态的能力迁移是双向的：文本能教会视觉工具的用法，视觉 RL 能改善文本推理。这说明在模型内部，按能力划分比按模态划分更自然，按能力组织数据和专家是合理的。Agent Swarm 的经验是：奖励一个中间行为（并行）时，要防止它变成目的本身，把这项奖励逐步退火是一个简单有效的办法。</p></blockquote>
 
 <h3 id="s-ds-29-6">30.6 K3 与 K3.1：汇合成 2.8T</h3>
-<p><a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi K3</a>（2026 年 7 月）把前面的探索合到一个模型里：2.78T 总参数、104B 激活，原生支持视觉和 1M 上下文。93 层中 69 层是 KDA，24 层是门控 MLA。每个新部件都在回答一个放大后才出现的问题：</p>
+<p><a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi K3</a>（2026 年 7 月）把前面的探索合并到一个模型中：2.78T 总参数、104B 激活，原生支持视觉和 1M 上下文。93 层中 69 层是 KDA，24 层是门控 MLA。每个新部件都对应一个放大后才出现的问题：</p>
 <ul>
-<li><strong>KDA 的数值稳定。</strong> 分块计算要用到遗忘系数累积量的倒数，衰减太快时，倒数会超出 BF16 的表示范围。K3 给遗忘门加了下界：每步的保留比例不低于 $e^{-5}$。这样一个 16 token 的块内，累积衰减有界，所有块都能用张量核的稠密矩阵乘法。输出门也从低秩改为满秩。</li>
+<li><strong>KDA 的数值稳定。</strong> 分块计算要用到遗忘系数累积量的倒数，衰减太快时，倒数会超出 BF16 的表示范围。K3 给遗忘门加了下界，每步的保留比例不低于 $e^{-5}$。这样在一个 16 token 的块内，累积衰减有界，所有块都能用张量核的稠密矩阵乘法。输出门也从低秩改为满秩。</li>
 <li><strong>门控 MLA。</strong> 沿用 Kimi Linear 的 NoPE，加满秩的输出门（与 Qwen 的门控注意力同类，第 32.3 节）。训练时注意力输出保持 FP32，以修正 flash attention 中一个有偏的舍入误差。</li>
-<li><strong>注意力残差（AttnRes）。</strong> 普通残差把各层输出直接相加，深层很难有选择地读取浅层的信息。AttnRes 让每层用一个可学习的查询向量，对之前各层的输出做 softmax 注意力，按权重读取。为了省显存，93 层分成 8 块，只对 8 个块的输出和做注意力（图 79）。报告引用前作说，约 8 块就能拿到大部分收益；K3 报告本身没有给出这个部件的单独增益。</li>
-<li><strong>更稀疏的 MoE 与分位数均衡。</strong> 896 个路由专家中激活 16 个，另有 2 个共享专家；路由专家在一半宽度（3584）的潜空间里计算。K2 的无辅助损失均衡按符号更新偏置（负载高就减一点）。专家接近 1000 个时，这种更新快了会振荡，慢了跟不上。分位数均衡（Quantile Balancing）改为直接算出“让每个专家恰好拿到目标份额”所需的偏置：以每个 token 第 k+1 名的分数为门槛取分位数，下一步生效。这样就去掉了一个需要调的步长超参数。</li>
+<li><strong>注意力残差（AttnRes）。</strong> 普通残差把各层输出直接相加，深层难以有选择地读取浅层的信息。AttnRes 让每层用一个可学习的查询向量，对之前各层的输出做 softmax 注意力，按权重读取。为了省显存，93 层分成 8 块，只对 8 个块的输出和做注意力（图 79）。报告引用前作说，约 8 块就能拿到大部分收益；K3 报告本身没有给出这个部件的单独增益。</li>
+<li><strong>更稀疏的 MoE 与分位数均衡。</strong> 896 个路由专家中激活 16 个，另有 2 个共享专家；路由专家在一半宽度（3584）的潜空间里计算。K2 的无辅助损失均衡按符号更新偏置（负载高就调低一点）。专家接近 1000 个时，这种更新步长大会振荡，步长小又跟不上负载变化。分位数均衡（Quantile Balancing）改为直接算出“让每个专家恰好拿到目标份额”所需的偏置：以每个 token 第 k+1 名的分数为门槛取分位数，下一步生效。这样就省去了一个需要调节的步长超参数。</li>
 <li><strong>按头的 Muon。</strong> 注意力的 Q、K、V 按头分块，分别正交化。整矩阵正交化时，幅度大的头会主导结果。报告没有给出消融数字。</li>
-<li><strong>视觉编码器从头训。</strong> 用 SigLIP 初始化时，联合训练出现更大的梯度范数和 loss spike。从头用下一 token 预测训练，效果与 SigLIP 初始化持平，而且更稳定。</li>
+<li><strong>视觉编码器从头训。</strong> 用 SigLIP 初始化时，联合训练出现更大的梯度范数和 loss spike。改为从头用下一 token 预测训练后，效果与 SigLIP 初始化持平，训练更稳定。</li>
 </ul>
-<figure class="viz"><!-- FIG:kimi-attnres --><figcaption>图 79　标准残差与块级注意力残差（示意）。AttnRes 让每层按权重读取之前各块的输出，而不是只能拿到所有层输出的总和。</figcaption></figure>
+<figure class="viz"><!-- FIG:kimi-attnres --><figcaption>图 79　标准残差与块级注意力残差（示意）。AttnRes 让每层按权重读取之前各块的输出，而非只能拿到所有层输出之和。</figcaption></figure>
 <p><strong>训练。</strong></p>
 <ul>
 <li><strong>学习率</strong>改用余弦衰减。报告称 WSD 的结果对超参数更敏感（两者各自做了超参数搜索）。</li>
@@ -164,23 +157,23 @@
 <li><strong>量化</strong>从 SFT 起做量化感知训练，权重 MXFP4、激活 MXFP8。</li>
 <li><strong>扩展效率。</strong> 官方称，按在留出数据上拟合的扩展曲线，K3 的扩展效率约为 K2 的 2.5 倍。报告没有给出曲线的具体参数。</li>
 </ul>
-<p><strong>后训练。</strong> RL 分通用、通用 Agent、代码 Agent 三个领域，每个领域三档推理强度，再用多教师在线蒸馏合成一个模型（第 15.5 节）。训练中创建了 5100 多万个沙箱。</p>
+<p><strong>后训练。</strong> RL 分通用、通用 Agent、代码 Agent 三个领域，每个领域三档推理强度，再用多教师在线蒸馏合成一个模型（第 15.5 节）。训练中共创建了 5100 多万个沙箱。</p>
 <p><strong>证据与局限。</strong> BrowseComp 91.2（上下文压缩到 300K 时；不做上下文管理、直接用 1M 上下文为 90.4），Terminal-Bench 2.1 88.3。官方博客列出三点局限：</p>
 <ul>
-<li>对历史思考内容敏感：如果调用框架不回传之前的思考，或中途切换到 K3，生成可能不稳定；</li>
+<li>对历史思考内容敏感：调用框架不回传之前的思考，或在对话中途切换到 K3 时，生成可能不稳定；</li>
 <li>在含糊的任务上过于主动；</li>
 <li>用户体验与 Claude Fable 5、GPT-5.6 Sol 仍有明显差距。</li>
 </ul>
-<p><a href="https://www.kimi.com/en/blog/kimi-k3-1-pro" target="_blank" rel="noopener">K3.1 Pro</a>（2026 年 10 月）架构不变，只是在 K3 上投入多得多的后训练算力，在数百个下游领域联合 RL。两个变化值得注意：</p>
+<p><a href="https://www.kimi.com/en/blog/kimi-k3-1-pro" target="_blank" rel="noopener">K3.1 Pro</a>（2026 年 10 月）架构不变，在 K3 上投入多得多的后训练算力，在数百个下游领域联合做 RL。其中两个变化值得注意：</p>
 <ul>
 <li><strong>幻觉。</strong> 在官方的 Hallu Bench Hard 上，按论断统计的幻觉率从 23.4% 降到 8.3%（带工具）。博客没有说明是怎样做到的。</li>
-<li><strong>主动削弱网络攻防能力。</strong> 从中期训练数据和 RL 环境中删去了网络攻防相关内容。内部攻防评测从不删时的 90.5 降到 81.0（K3 为 33.3）。能力增长太快，以至于需要在训练数据层面主动削弱。</li>
+<li><strong>主动削弱网络攻防能力。</strong> 从中期训练数据和 RL 环境中删去了网络攻防相关内容。内部攻防评测从不删时的 90.5 降到 81.0（K3 为 33.3）。能力增长之快，已经需要在训练数据层面主动削弱。</li>
 </ul>
-<blockquote class="key insight"><p><strong>认知</strong>　K3 的每个新部件都对应一个规模放大后才暴露的问题：KDA 在大模型上数值溢出，近千个专家让按符号的均衡振荡，SigLIP 初始化在联合训练中不稳定。小规模验证过的方案，放大时往往要重新设计一遍。报告里最有价值的，正是这些“放大后才知道”的修改。</p></blockquote>
+<blockquote class="key insight"><p><strong>认知</strong>　小规模验证过的方案，放大时往往要重新设计。K3 的新部件都对应规模放大后才暴露的问题：KDA 在大模型上数值溢出，近千个专家让按符号的均衡振荡，SigLIP 初始化在联合训练中不稳定。报告中最有参考价值的，正是这些放大后才做的修改。</p></blockquote>
 <blockquote class="key consensus"><p><strong>共识</strong>　改造残差流是 2026 年各家共同的方向：DeepSeek 的 mHC（第 29.3 节）、Kimi 的 AttnRes、Qwen 的门控残差（第 32.5 节），都让残差不再是简单相加。在 Qwen3.8 的对照中，门控残差与完整的 AttnRes 训练损失相同。</p></blockquote>
 <blockquote class="key"><p><strong>小结</strong></p>
-<p>Kimi 的路线从“token 效率”这个判断展开。它换用 Muon，用 QK-Clip 补上 Muon 带来的 logit 爆炸，用改写提高数据利用率。K2 定型了 Agent 数据合成和开放式任务的自评奖励。K2 Thinking 把工具调用当作测试时扩展。Kimi Linear 证明 3:1 的线性混合可以胜过全注意力，全注意力层连位置编码都可以去掉。K2.5 证明视觉与文本可以互相增益，并用退火的奖励训练并行 Agent。K3 把这些合到 2.8T 的模型里，同时修掉了放大后才出现的问题；K3.1 再把增量放在后训练上。</p></blockquote>
-<p>Kimi 在架构上一直自己探路。下一章的智谱 GLM 走了另一种路线：架构大多采用已验证的方案，自己的精力集中在 Agent RL 的工程上。</p>
+<p>Kimi 的路线从“token 效率”这个判断展开。它换用 Muon，用 QK-Clip 解决 Muon 带来的 logit 爆炸，用改写提高数据利用率。K2 定型了 Agent 数据合成和开放式任务的自评奖励。K2 Thinking 把工具调用当作测试时扩展。Kimi Linear 证明 3:1 的线性混合可以胜过全注意力，全注意力层连位置编码都可以去掉。K2.5 证明视觉与文本可以互相增益，并用退火的奖励训练并行 Agent。K3 把这些合并到 2.8T 的模型中，同时解决了放大后才出现的问题；K3.1 则把新增算力投入后训练。</p></blockquote>
+<p>Kimi 在架构上一直自己探路。下一章的智谱 GLM 走了另一条路线：架构大多采用已验证的方案，精力集中在 Agent RL 的工程上。</p>
 
 <h4>参考文献</h4>
 <ol type="1">

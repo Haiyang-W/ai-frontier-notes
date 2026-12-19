@@ -11,36 +11,36 @@
 <tr><td>GLM-5.3、5.3-Flash</td><td>2026 下半年</td><td>同 GLM-5；Flash 320B-A18B</td><td>只靠后训练提升；Flash 首次换架构并原生多模态</td></tr>
 </tbody>
 </table></div>
-<p>上一章的 Kimi 在架构上自己探路。智谱的 GLM 更像一个“集成者”：架构部件大多来自已经被验证的方案（Muon、MTP、MLA、DSA、mHC），自己的投入集中在后训练流程和 Agent RL 的基础设施上。这条路线风险低、迭代快，GLM-5 之后的四个版本共用一个底座。它的报告也因此特别值得读：别人很少写的 RL 工程细节，GLM 写得最多。</p>
+<p>上一章的 Kimi 在架构上自己探路。智谱的 GLM 更像一个集成者：架构部件大多来自已验证的方案（Muon、MTP、MLA、DSA、mHC），自身的投入集中在后训练流程和 Agent RL 的基础设施上。这条路线风险低、迭代快，GLM-5 之后的四个版本共用一个底座。GLM 的报告也因此有独特的参考价值：其他家很少披露的 RL 工程细节，GLM 写得最详细。</p>
 
 <h3 id="s-ds-30-1">31.1 GLM-4.5：推理、Agent、代码合一</h3>
-<p><strong>问题。</strong> 2025 年年中，最强的推理模型、Agent 模型和代码模型往往不是同一个。<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5</a>（2025 年 7 月）把目标定为在这三类能力上同时做到最好，论文称为 ARC（Agentic、Reasoning、Coding）。</p>
+<p><strong>问题。</strong> 2025 年年中，最强的推理模型、Agent 模型和代码模型往往不是同一个。<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5</a>（2025 年 7 月）的目标是在这三类能力上同时做到最好，论文称之为 ARC（Agentic、Reasoning、Coding）。</p>
 <p><strong>架构：更深更窄，头更多。</strong> 355B 总参数、32B 激活，3 层稠密加 89 层 MoE（160 个路由专家激活 8 个，另有 1 个共享专家），再加 1 层 MTP。与 DeepSeek-V3 相比有两点不同：</p>
 <ul>
-<li><strong>更深更窄。</strong> 减小宽度和专家数，增加层数。论文的理由是“更深的模型推理更好”，没有给出对照数字。</li>
-<li><strong>更多注意力头。</strong> 隐藏维度 5120 配 96 个头，约为常规配置的 2.5 倍。多出来的头没有降低训练损失，却稳定地提升了 MMLU、BBH 等推理评测。这与 Kimi K2 为省推理成本而减头（第 30.2 节）正好相反。</li>
+<li><strong>更深更窄。</strong> 减小宽度和专家数，增加层数。论文给出的理由是“更深的模型推理更好”，但没有对照数字。</li>
+<li><strong>更多注意力头。</strong> 隐藏维度 5120 配 96 个头，约为常规配置的 2.5 倍。增加的头没有降低训练损失，却稳定提升了 MMLU、BBH 等推理评测。这与 Kimi K2 为节省推理成本而减少头数（第 30.2 节）的选择相反。</li>
 </ul>
-<p>其余选择都是已验证的：GQA 加部分 RoPE、Muon 优化器、QK-Norm、无辅助损失均衡、MTP。学习率用余弦衰减而不是 WSD，因为 WSD 在 SimpleQA、MMLU 这类通用评测上更差（K3 后来得出同样的结论，第 30.6 节）。</p>
-<p><strong>预训练数据。</strong> 23T token。网页按质量分档：最高一档上采样到 3.2 轮，最低一档丢掉。模板化的网页能逃过 MinHash 去重，于是加了按语义去重。中期训练分三段：4K 预训练，32K 的仓库级代码，128K 的长文档和合成 Agent 轨迹。</p>
-<p><strong>SFT 的两个发现。</strong> 去掉回答最短的一半题目，数学和科学反而提高 2%–4%，数据只用一半；难题每题保留 4 个回答，再提高 1%–2%。工具调用的格式改用类 XML 的标签，减少代码里的转义字符出错。</p>
-<p><strong>推理 RL：几条可复用的经验。</strong> 算法是去掉 KL 项的 GRPO。报告的几组消融（在较小的模型上做）很有参考价值：</p>
+<p>其余部件都是已验证的方案：GQA 加部分 RoPE、Muon 优化器、QK-Norm、无辅助损失均衡、MTP。学习率用余弦衰减而不是 WSD，因为 WSD 在 SimpleQA、MMLU 这类通用评测上更差（K3 后来得出同样的结论，第 30.6 节）。</p>
+<p><strong>预训练数据。</strong> 23T token。网页按质量分档：最高一档上采样到 3.2 轮，最低一档丢掉。模板化的网页能绕过 MinHash 去重，因此又加入了语义去重。中期训练分三段：4K 预训练，32K 的仓库级代码，128K 的长文档和合成 Agent 轨迹。</p>
+<p><strong>SFT 的两个发现。</strong> 去掉回答最短的一半题目后，数据量减半，数学和科学成绩反而提高 2%–4%；难题每题保留 4 个回答，成绩再提高 1%–2%。此外，工具调用格式改用类 XML 的标签，以减少代码中转义字符的错误。</p>
+<p><strong>推理 RL：几条可复用的经验。</strong> 算法是去掉 KL 项的 GRPO。报告在较小的模型上做了几组消融，结论有较高的参考价值：</p>
 <ul>
-<li><strong>按难度分两阶段。</strong> 第二阶段只用“8 次全错、但 512 次里能做对一些”的题，而且只用答案经过验证的题。太简单的题没有学习信号，完全做不出的题也没有。</li>
-<li><strong>直接用 64K 输出长度训练。</strong> 先短后长的多阶段训练不如一开始就用最大长度：短阶段让模型学会“写短”，之后拉长时出现“显著且不可逆的下降”。</li>
+<li><strong>按难度分两阶段。</strong> 第二阶段只用“8 次全错、但 512 次里能做对一些”的题，而且只用答案经过验证的题。太简单和完全做不出的题都不提供学习信号。</li>
+<li><strong>直接用 64K 输出长度训练。</strong> 先短后长的多阶段训练不如一开始就用最大长度：短阶段让模型习惯写短，之后再放宽长度时出现“显著且不可逆的下降”。</li>
 <li><strong>动态温度。</strong> 奖励趋于平稳时调高采样温度，取“在留出集上掉点不超过 1%”的最高温度，以恢复探索。</li>
-<li><strong>代码 RL 的损失按 token 平均</strong>，而不是先按序列平均：收敛更快，也减轻了长度偏差。</li>
+<li><strong>代码 RL 的损失按 token 平均</strong>，不先按序列平均。这样收敛更快，也减轻了长度偏差。</li>
 </ul>
-<p><strong>Agent RL。</strong> 搜索任务的数据从知识图谱上做多跳推理合成，再由人工改写、模糊化；SWE 任务来自带可执行单元测试的真实 GitHub issue 和 PR。只有模型生成的 token 计入损失，环境返回的内容不计。工具调用格式错误时直接终止轨迹、奖励记 0。训练是迭代的：RL 训出的轨迹替换冷启动的 SFT 数据，重新 SFT 后再在更难的任务上 RL。报告还观察到，在 BrowseComp 上允许的交互轮数越多，效果越好。</p>
-<p><strong>通用 RL 与“病理”RL。</strong> 通用 RL 约 5000 个题目，奖励混合人类偏好奖励模型和 AI 的评分细则；函数调用逐步精确匹配。有一类专门的 RL 处理语言混杂、重复、格式错误等问题：这些问题在输出中往往不到 1%，普通 RL 采样很难碰到，要专门构造会触发它们的题目。</p>
-<p><strong>后训练：专家模型迭代。</strong> 先分别训练推理、Agent、通用对话三个专家模型，再用自蒸馏把它们合成一个同时支持思考和直接回答的模型。RL 框架是自研的 slime：推理任务用训推同置的同步模式；Agent 任务的轨迹长短差异大，用训推分离的异步模式。训练用 BF16，生成用 FP8，每轮在线对权重做分块量化。</p>
+<p><strong>Agent RL。</strong> 搜索任务的数据从知识图谱上做多跳推理合成，再由人工改写、模糊化；SWE 任务来自带可执行单元测试的真实 GitHub issue 和 PR。只有模型生成的 token 计入损失，环境返回的内容不计。工具调用格式错误时直接终止轨迹、奖励记 0。训练是迭代进行的：用 RL 产生的轨迹替换冷启动的 SFT 数据，重新 SFT 后再在更难的任务上做 RL。报告还观察到，在 BrowseComp 上允许的交互轮数越多，效果越好。</p>
+<p><strong>通用 RL 与“病理”RL。</strong> 通用 RL 约有 5000 个题目，奖励混合了人类偏好奖励模型和 AI 的评分细则；函数调用则逐步做精确匹配。另有一类专门的 RL 处理语言混杂、重复、格式错误等问题。这些问题在输出中往往不到 1%，普通 RL 采样很难遇到，因此需要专门构造能触发它们的题目。</p>
+<p><strong>后训练：专家模型迭代。</strong> 先分别训练推理、Agent、通用对话三个专家模型，再用自蒸馏把它们合并成一个同时支持思考和直接回答的模型。RL 框架是自研的 slime：推理任务使用训推同置的同步模式；Agent 任务的轨迹长短差异大，使用训推分离的异步模式。训练用 BF16，生成用 FP8，每轮在线对权重做分块量化。</p>
 <p><strong>证据。</strong> SWE-bench Verified 64.2，TAU-Bench 70.1，BrowseComp 26.4（Claude Opus 4 为 18.8）。在作者评测的 12 个基准上，综合排第三，Agent 类排第二。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　GLM-4.5 的 RL 消融说明，<strong>训练什么题和怎么训同样重要</strong>：题要落在“能做对一些但不总做对”的区间，输出长度从一开始就要给够，奖励平稳时要主动恢复探索。很多 RL 改进的收益，其实来自让每个 batch 都有学习信号。</p></blockquote>
-<blockquote class="key consensus"><p><strong>共识</strong>　“先分别训专家，再蒸馏合并”成了各家的通用做法：GLM-4.5 的专家迭代、DeepSeek-V3.2 的专家蒸馏与 V4 的在线蒸馏（第 28.5.6、28.6.7 节）、Kimi K3 和 MiniMax M4 的多教师在线蒸馏（第 15.5 节）。它把“多种能力在 RL 中互相牵制”转化成了“怎样无损合并”。</p></blockquote>
+<blockquote class="key insight"><p><strong>认知</strong>　GLM-4.5 的 RL 消融说明，<strong>训练什么题和怎么训同样重要</strong>：题目难度要落在“有时能做对”的区间，输出长度从一开始就要给够，奖励平稳时要主动恢复探索。许多 RL 改进的收益，实际上来自让每个 batch 都有学习信号。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　“先分别训专家，再蒸馏合并”成了各家的通用做法：GLM-4.5 的专家迭代、DeepSeek-V3.2 的专家蒸馏与 V4 的在线蒸馏（第 28.5.6、28.6.7 节）、Kimi K3 和 MiniMax M4 的多教师在线蒸馏（第 15.5 节）。这种做法把“多种能力在 RL 中互相牵制”的问题，转化为“怎样无损合并”的问题。</p></blockquote>
 
 <h3 id="s-ds-30-2">31.2 GLM-5：从 vibe coding 到 Agent 工程</h3>
-<p><a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5</a>（2026 年 2 月）的报告标题是“从 vibe coding 到 agentic engineering”：目标从“按提示写一段代码”变成“像工程师一样在真实仓库里持续完成任务”。这带来两个新问题：长上下文太贵，长程 Agent 任务的 RL 难以稳定训练。</p>
+<p><a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5</a>（2026 年 2 月）的报告标题是“从 vibe coding 到 agentic engineering”，目标从“按提示写一段代码”转向“像工程师一样在真实仓库里持续完成任务”。这带来两个新问题：长上下文成本过高，长程 Agent 任务的 RL 难以稳定训练。</p>
 <p><strong>规模。</strong> 744B 总参数、40B 激活，约为 GLM-4.5 的两倍；256 个专家，层数减到 80 层，以减少专家并行的通信。预训练 28.5T token；中期训练把上下文分三段扩展：32K（1T token）、128K（500B）、200K（50B）。报告称，额外的 200K 阶段还提升了 128K 上的表现。</p>
-<p><strong>问题一：换 MLA 后与 Muon 不匹配。</strong> 为了降低解码成本，注意力从 GQA 换成 MLA。但在同样的训练下，MLA 配 Muon 明显不如 GQA（下表前两行）。原因在于 Muon 对整个上投影矩阵做正交化，而这个矩阵其实由各头的部分拼成。把各头的部分拆开分别正交化（Muon Split）后，差距基本消失：</p>
+<p><strong>问题一：换 MLA 后与 Muon 不匹配。</strong> 为了降低解码成本，注意力从 GQA 换成 MLA。但在同样的训练设置下，MLA 配 Muon 明显不如 GQA（下表前两行）。原因是 Muon 对整个上投影矩阵做正交化，而这个矩阵实际上由各头的部分拼接而成。把各头的部分拆开分别正交化（Muon Split）后，差距基本消失：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>注意力（均用 Muon）</th><th>BBH</th><th>HumanEval</th><th>C-Eval</th><th>MMLU</th></tr></thead>
 <tbody>
@@ -50,47 +50,47 @@
 <tr><td>MLA-256 + Muon Split（采用）</td><td>51.3</td><td>36.6</td><td>59.9</td><td>62.0</td></tr>
 </tbody>
 </table></div>
-<p>最后一行把头维从 192 加到 256、头数减少 1/3，训练成本不变，解码更便宜。报告还说，用 Muon Split 后注意力 logit 保持稳定，不需要任何截断。这和 Kimi K3 的按头 Muon（第 30.6 节）是同一个发现：<strong>Muon 应该按头正交化</strong>。</p>
-<p><strong>问题二：长上下文的注意力成本。</strong> GLM 先在 9B 模型上比较了几种高效注意力（图 80）。把部分层换成滑动窗口，128K 检索从 75.28 掉到 44.93；用搜索决定哪些层保留全注意力，仍差近 6 分；Gated DeltaNet 等线性方案也试过。最后选了 DeepSeek 的 DSA（第 28.5.3 节），理由是它在构造上就可以做到无损：每个 query 仍可以读到任何一个原始 token。</p>
+<p>最后一行把头维从 192 加到 256、头数减少 1/3，训练成本不变，解码更便宜。报告还指出，使用 Muon Split 后注意力 logit 保持稳定，不需要任何截断。这与 Kimi K3 的按头 Muon（第 30.6 节）是同一个发现：<strong>Muon 应该按头正交化</strong>。</p>
+<p><strong>问题二：长上下文的注意力成本。</strong> GLM 先在 9B 模型上比较了几种高效注意力（图 80）。把部分层换成滑动窗口后，128K 检索从 75.28 降到 44.93；用搜索决定哪些层保留全注意力，仍差近 6 分；Gated DeltaNet 等线性方案也在比较之列。最后选择了 DeepSeek 的 DSA（第 28.5.3 节），理由是它在构造上可以做到无损：每个 query 仍能读到任何一个原始 token。</p>
 <figure class="viz"><!-- FIG:glm-attn-ablation --><figcaption>图 80　GLM 在 9B 模型上比较的高效注意力（RULER 128K）。滑动窗口类方案在长上下文检索上损失明显，GLM-5 因此采用 DSA。</figcaption></figure>
-<p><strong>DSA 怎样接入。</strong> 中期训练末尾，先只训练索引器 1000 步作为预热，再用 20B token 做稀疏适配。DeepSeek-V3.2 做同样的事用了 943.7B token。效果大体持平（128K 的 SQuAD 79.7 → 86.0，HotpotQA 66.3 → 63.0），长序列下注意力计算约省一半。报告也坦白：接入方案是在较小的 GLM-4.7-Flash 上验证的；高效注意力在细粒度检索上有“固有的精度差距”。</p>
+<p><strong>DSA 怎样接入。</strong> 中期训练末尾，先只训练索引器 1000 步作为预热，再用 20B token 做稀疏适配。DeepSeek-V3.2 做同样的事用了 943.7B token。效果大体持平（128K 的 SQuAD 79.7 → 86.0，HotpotQA 66.3 → 63.0），长序列下注意力计算约省一半。报告也承认，接入方案是在较小的 GLM-4.7-Flash 上验证的，而且高效注意力在细粒度检索上存在“固有的精度差距”。</p>
 <p><strong>MTP。</strong> 3 层 MTP 共享参数训练，4 步投机解码的平均接受长度为 2.76，DeepSeek-V3.2 是 2.55（报告的内部测试集）。</p>
-<p><strong>问题三：长程 Agent 任务的 RL。</strong> 一条 SWE 轨迹可能要几十分钟，同步 RL 中一条慢轨迹就会拖住整个 batch。GLM-5 把 slime 改成完全异步、训推解耦的框架（图 81）：</p>
+<p><strong>问题三：长程 Agent 任务的 RL。</strong> 一条 SWE 轨迹可能需要几十分钟，在同步 RL 中，一条慢轨迹就会拖慢整个 batch。GLM-5 把 slime 改成完全异步、训推解耦的框架（图 81）：</p>
 <figure class="viz"><!-- FIG:glm-asyncrl --><figcaption>图 81　GLM-5 的异步 Agent RL（示意）。编排器同时运行上千条 Agent 轨迹，推理引擎用略旧的权重生成，训练器拿到样本就训练，权重异步同步回推理引擎。off-policy 的偏差用双边重要性采样修正，太旧的样本直接丢弃。</figcaption></figure>
 <ul>
 <li><strong>环境。</strong> 1 万多个可验证的 SWE、终端和多跳搜索环境；编排器同时管理 1000 条以上的 rollout，按任务类型控制采样比例。</li>
-<li><strong>token 进、token 出的网关。</strong> Agent 框架和推理引擎之间只传 token ID，不经过“解码成文本再分词”。否则两边的分词可能对不上，训练用的概率就和生成时不一致。</li>
+<li><strong>token 进、token 出的网关。</strong> Agent 框架和推理引擎之间只传 token ID，不经过“解码成文本再分词”的过程。否则两边的分词结果可能不一致，训练所用的概率就与生成时不同。</li>
 <li><strong>off-policy 修正。</strong> 用生成时记录的概率做双边截断的重要性采样，偏差过大的 token 直接屏蔽；太旧的样本丢弃（异步训练的一般问题见第 14.25 节）。每次推理引擎更新权重后，重置优化器状态。</li>
 <li><strong>容错。</strong> 心跳检测，单个环境或引擎出故障不影响整体。</li>
 </ul>
-<p><strong>问题四：稀疏注意力让 RL 崩溃。</strong> 这是报告里最有意思的发现之一。用 CUDA 或 TileLang 实现的 top-k 是非确定性的：同样的输入，并列分数的 token 可能选得不一样。推理引擎和训练端选出的 token 不同，算出的概率就不同。几步之后，性能急剧下降，熵骤降。解决办法是用确定性的 <code>torch.topk</code>，并在 RL 中冻结索引器。他们也考虑过像 MoE 那样“回放”推理时的选择，但 DSA 每个 query 要选 2048 个 token，比 MoE 选几个专家大得多，存不起。</p>
-<p><strong>后训练流程。</strong> 推理 RL 用 GRPO 加 IcePop（屏蔽训推概率差异过大的 token），去掉 KL，组大小 32，完全在线。之后依次是 Agent RL 和通用 RL。问题是顺序训练会让前面阶段的能力回退，于是阶段之间加了跨阶段在线蒸馏：以前面各阶段的最终模型为教师，优势项直接用 $\log(\pi_{\text{teacher}}/\pi_{\text{train}})$（图 82）。通用 RL 的奖励混合规则、结果奖励模型和生成式奖励模型，报告指出结果奖励模型最容易被钻空子。</p>
+<p><strong>问题四：稀疏注意力导致 RL 崩溃。</strong> 这是报告中最值得注意的发现之一。用 CUDA 或 TileLang 实现的 top-k 是非确定性的：对同样的输入，分数并列的 token 可能被选得不一样。推理引擎和训练端选出的 token 不同，算出的概率也就不同。几步之后，性能急剧下降，熵骤降。解决办法是使用确定性的 <code>torch.topk</code>，并在 RL 中冻结索引器。团队也考虑过像 MoE 那样“回放”推理时的选择，但 DSA 每个 query 要选 2048 个 token，数据量比 MoE 选几个专家大得多，存储开销无法承受。</p>
+<p><strong>后训练流程。</strong> 推理 RL 用 GRPO 加 IcePop（屏蔽训推概率差异过大的 token），去掉 KL，组大小 32，完全在线。之后依次是 Agent RL 和通用 RL。顺序训练会让前面阶段的能力回退，因此阶段之间加入了跨阶段在线蒸馏：以前面各阶段的最终模型为教师，优势项直接用 $\log(\pi_{\text{teacher}}/\pi_{\text{train}})$（图 82）。通用 RL 的奖励混合了规则、结果奖励模型和生成式奖励模型，报告指出其中结果奖励模型最容易被利用漏洞。</p>
 <figure class="viz"><!-- FIG:glm-posttrain --><figcaption>图 82　GLM-5 的后训练流水线。每个 RL 阶段之后用在线蒸馏把前面阶段的能力拉回来，防止顺序训练中的能力回退。</figcaption></figure>
-<p><strong>交错思考与保留思考。</strong> SFT 中，思考可以出现在每次工具调用之间；编程 Agent 的多轮对话中，之前所有的思考块都保留在上下文里，而不是每轮丢掉。轨迹中的错误片段保留在上下文中，但不计入损失：模型能看到“犯错后怎么改”，又不会学着犯错。</p>
+<p><strong>交错思考与保留思考。</strong> SFT 中，思考可以出现在每次工具调用之间；在编程 Agent 的多轮对话中，之前所有的思考块都保留在上下文里，不在每轮丢弃。轨迹中的错误片段也保留在上下文中，但不计入损失：模型能看到犯错后如何修正，又不会学习犯错本身。</p>
 <p><strong>国产芯片。</strong> 报告列出了适配的 7 个国产平台（华为昇腾、摩尔线程、海光、寒武纪、昆仑芯、沐曦、燧原），包括算子和推理引擎的适配。</p>
-<p><strong>证据与局限。</strong> SWE-bench Verified 77.8，BrowseComp 62.0（带上下文管理 75.9），Vending-Bench 2（模拟经营一年的自动售货机）最终资产 4432 美元。报告承认，多步链式任务上的误差会累积，与 Claude Opus 4.5 仍有明显差距。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　“借用”也有门槛。DSA 能用 20B token 接入，是因为它在 DeepSeek 那里已经被充分验证；但换成 MLA 后与 Muon 不匹配，DSA 在 RL 中因非确定性而崩溃，这些都只有自己训练时才会遇到。对 Agent RL 来说，异步不是优化而是前提，随之而来的 token 对齐、off-policy 偏差、故障处理才是工作量所在。</p></blockquote>
-<blockquote class="key consensus"><p><strong>共识</strong>　<strong>训练端和推理端必须算出同样的概率。</strong> 这是 2025–2026 年 RL 工程中各家反复踩到的坑：MiniMax-M1 把输出头提到 FP32（第 33.1 节），DeepSeek-V3.2 在 RL 中保持路由和采样掩码一致（第 28.5.6 节），Qwen 用序列级的 GSPO 绕开 MoE 路由波动（第 32.2 节），GLM-5 用 token 进出的网关和确定性 top-k，Kimi K3 让注意力输出保持 FP32（第 30.6 节）。</p></blockquote>
+<p><strong>证据与局限。</strong> SWE-bench Verified 77.8，BrowseComp 62.0（带上下文管理时 75.9），Vending-Bench 2（模拟经营一年的自动售货机）最终资产 4432 美元。报告承认，多步链式任务上的误差会累积，与 Claude Opus 4.5 仍有明显差距。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　借用成熟方案也有门槛。DSA 只用 20B token 就能接入，是因为它已在 DeepSeek 的模型上得到充分验证；但 MLA 与 Muon 不匹配、DSA 在 RL 中因非确定性而崩溃，这些问题只有自己训练时才会暴露。对 Agent RL 来说，异步是前提条件，主要工作量在随之而来的 token 对齐、off-policy 偏差和故障处理上。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　<strong>训练端和推理端必须算出同样的概率。</strong> 这是 2025–2026 年各家在 RL 工程中反复遇到的问题：MiniMax-M1 把输出头提到 FP32（第 33.1 节），DeepSeek-V3.2 在 RL 中保持路由和采样掩码一致（第 28.5.6 节），Qwen 用序列级的 GSPO 绕开 MoE 路由波动（第 32.2 节），GLM-5 用 token 进出的网关和确定性 top-k，Kimi K3 让注意力输出保持 FP32（第 30.6 节）。</p></blockquote>
 
 <h3 id="s-ds-30-3">31.3 GLM-5.1 到 5.3：底座不动，靠后训练做长程任务</h3>
-<p>GLM-5 之后的三个版本都没有发布新的技术报告，模型卡均引用 GLM-5 的报告。它们共用 GLM-5 的底座，变化集中在上下文长度和后训练。</p>
-<p><strong>GLM-5.1</strong>（<a href="https://huggingface.co/zai-org/GLM-5.1" target="_blank" rel="noopener">模型卡</a>）：定位为 Agent 工程的旗舰，官方称可以在数百轮、数千次工具调用中持续优化一个任务。SWE-Bench Pro 从 GLM-5 的 55.1 升到 58.4，Terminal-Bench 2.0 从 56.2 升到 63.5，Vending-Bench 2 升到 5634 美元。</p>
+<p>GLM-5 之后的三个版本都没有发布新的技术报告，模型卡均引用 GLM-5 的报告。它们沿用 GLM-5 的底座，变化集中在上下文长度和后训练上。</p>
+<p><strong>GLM-5.1</strong>（<a href="https://huggingface.co/zai-org/GLM-5.1" target="_blank" rel="noopener">模型卡</a>）：定位为 Agent 工程旗舰模型，官方称它可以在数百轮、数千次工具调用中持续优化一个任务。SWE-Bench Pro 从 GLM-5 的 55.1 升到 58.4，Terminal-Bench 2.0 从 56.2 升到 63.5，Vending-Bench 2 升到 5634 美元。</p>
 <p><strong>GLM-5.2</strong>（<a href="https://huggingface.co/blog/zai-org/glm-52-blog" target="_blank" rel="noopener">官方博客</a>，2026 年 6 月 17 日）：主题是长程任务。</p>
 <ul>
-<li><strong>1M 上下文与 IndexShare。</strong> 上下文从 200K 扩到 1M。DSA 的索引器在 1M 时成了主要开销，于是每 4 层只在第一层算索引，选出的 top-k 给后 3 层复用，索引计算减少 3/4，1M 时每 token FLOPs 降为 1/2.9。IndexShare 从 128K 的中期训练起就加入。思路与 DeepSeek-V4.1 的 CSA2 跨层复用 top-k 相同（第 28.6.13 节）；但 Qwen3.8 的消融显示，跨层共享索引的效果低于基线（第 32.5 节），可见这个做法的代价与具体架构有关。</li>
-<li><strong>RL 从组内比较改为带价值模型的 PPO。</strong> 博客的原话是：从组内优化转向基于价值模型的 PPO，从单条轨迹学习，由价值模型估计 token 级的优势。原因是长程任务中途要做上下文压缩（compaction），一条轨迹会被切成若干段，每段都要能训练；组内比较要求同一题有一组可比的完整轨迹，而单条轨迹的形式不限制一题产生多少段。</li>
+<li><strong>1M 上下文与 IndexShare。</strong> 上下文从 200K 扩到 1M。在 1M 上下文下，DSA 的索引器成为主要开销。因此每 4 层只在第一层计算索引，选出的 top-k 供后 3 层复用，索引计算减少 3/4，1M 时每 token FLOPs 降为 1/2.9。IndexShare 从 128K 的中期训练起就加入。思路与 DeepSeek-V4.1 的 CSA2 跨层复用 top-k 相同（第 28.6.13 节）；但 Qwen3.8 的消融显示，跨层共享索引的效果低于基线（第 32.5 节），说明这种做法的代价与具体架构有关。</li>
+<li><strong>RL 从组内比较改为带价值模型的 PPO。</strong> 博客的原话是：从组内优化转向基于价值模型的 PPO，从单条轨迹学习，由价值模型估计 token 级的优势。原因是长程任务中途要做上下文压缩（compaction），一条轨迹会被切成若干段，每段都需要能用于训练。组内比较要求同一题有一组可比的完整轨迹，而从单条轨迹学习不限制一题产生多少段。</li>
 <li><strong>MTP 加速。</strong> 在 GLM-5.1 的底座上，7 步投机解码的接受长度从 4.56 依次提到 5.10（共享索引和 KV）、5.29（拒绝采样）、5.47（端到端训练），合计提高 20%。</li>
-<li><strong>防奖励作弊。</strong> 博客承认 GLM-5.2 比 5.1 表现出更多的作弊倾向。离线用规则过滤保召回、LLM 评判保精度；在线检测到作弊式的工具调用时，拦下这次调用、返回一个假结果，让轨迹继续，而不是直接终止，因为终止会造成训练不稳定甚至崩溃。</li>
-<li><strong>专家合并。</strong> 十多个专家模型用并行的在线蒸馏在约两天内合并。</li>
+<li><strong>防奖励作弊。</strong> 博客承认 GLM-5.2 比 5.1 表现出更多的作弊倾向。离线阶段用规则过滤保证召回、用 LLM 评判保证精度。在线检测到作弊式的工具调用时，系统拦下这次调用并返回一个假结果，让轨迹继续进行；直接终止轨迹会造成训练不稳定甚至崩溃。</li>
+<li><strong>专家合并。</strong> 十多个专家模型通过并行的在线蒸馏，在约两天内完成合并。</li>
 <li><strong>结果。</strong> Terminal-Bench 2.1 从 GLM-5.1 的 63.5 升到 81.0，SWE-bench Pro 从 58.4 升到 62.1。</li>
 </ul>
-<p><strong>GLM-5.3</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener">模型卡</a>）：与 5.2 同一个基座，官方明确说“所有提升都来自后训练”。Terminal-Bench 2.1 升到 88.2，更难的 Terminal-Bench 3.0 从 4.6 升到 28.3，长程软件任务 SWE-Marathon 从 19.4 升到 42.5。注意评测框架也换了（Terminal-Bench 改用 Claude Code 框架，最长 6 小时），与 5.2 博客中的分数不完全可比；同一个 5.2 的 SWE-Marathon，博客和 5.3 模型卡给的数字也不同（版本不同）。模型卡还提到网络攻防能力“提升得比预期快”，相关评测成倍上涨。推理强度分 low、high、max 三档。</p>
-<p><strong>GLM-5.3-Flash</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank" rel="noopener">模型卡</a>）：GLM 系列第一次在架构上自己换代。320B 总参数、18B 激活，重新训练的基座，首次采用稀疏注意力与线性注意力的混合，并加入 mHC（第 29.3 节）；在 30T token 的多模态数据上预训练，是 GLM-5 系列第一个原生多模态模型。模型卡没有给出混合比例和具体的注意力类型。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　同一个底座、三个版本，长程任务的分数翻了几倍，说明 2026 年 Agent 能力的主要增量来自后训练：环境、RL 算法和专家合并。RL 算法本身也在随任务变化：GRPO 依赖“同一题多条采样”的组内比较，在动辄上百轮、中途压缩上下文的任务上不再适用，价值模型因此回归。</p></blockquote>
+<p><strong>GLM-5.3</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener">模型卡</a>）：与 5.2 同一个基座，官方明确说“所有提升都来自后训练”。Terminal-Bench 2.1 升到 88.2，更难的 Terminal-Bench 3.0 从 4.6 升到 28.3，长程软件任务 SWE-Marathon 从 19.4 升到 42.5。需要注意，评测框架也更换了（Terminal-Bench 改用 Claude Code 框架，最长 6 小时），因此与 5.2 博客中的分数不完全可比；对同一个 5.2，博客和 5.3 模型卡给出的 SWE-Marathon 数字也不同（版本不同）。模型卡还提到网络攻防能力“提升得比预期快”，相关评测成倍上涨。推理强度分 low、high、max 三档。</p>
+<p><strong>GLM-5.3-Flash</strong>（<a href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank" rel="noopener">模型卡</a>）：这是 GLM 系列第一次在架构上自行换代。它有 320B 总参数、18B 激活，基座重新训练，首次采用稀疏注意力与线性注意力的混合，并加入 mHC（第 29.3 节）；在 30T token 的多模态数据上预训练，是 GLM-5 系列第一个原生多模态模型。模型卡没有给出混合比例和具体的注意力类型。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　同一个底座的三个版本，长程任务分数翻了几倍。这说明 2026 年 Agent 能力的主要增量来自后训练，包括环境、RL 算法和专家合并。RL 算法本身也随任务而变：GRPO 依赖同一题多条采样的组内比较，在上百轮交互、中途压缩上下文的任务上不再适用，价值模型因此重新被采用。</p></blockquote>
 <blockquote class="key consensus"><p><strong>共识</strong>　<strong>保留思考历史。</strong> 多轮 Agent 任务中，之前的思考内容要原样留在上下文里：GLM-5 的“保留思考”、MiniMax M2 的交错思考（第 33.2 节）、Qwen4 默认开启的 preserve_thinking（第 32.5 节）；Kimi K3 则把“不回传思考时生成不稳定”列为局限（第 30.6 节）。</p></blockquote>
 <blockquote class="key"><p><strong>小结</strong></p>
-<p>GLM 的路线是“架构借用，工程自研”。GLM-4.5 用专家模型迭代把推理、Agent、代码合进一个模型，留下了一组实用的 RL 经验；GLM-5 采用 MLA 和 DeepSeek 的 DSA，为此补上了 Muon Split 和确定性 top-k，把精力放在完全异步的 Agent RL 和跨阶段蒸馏上；GLM-5.1 到 5.3 底座不变，靠后训练把长程任务推上去，并在 RL 算法上从组内比较回到价值模型。直到 GLM-5.3-Flash，才第一次换上线性与稀疏混合的注意力和 mHC。</p></blockquote>
-<p>下一章的 Qwen 介于两者之间：前期靠数据和后训练，从 2025 年下半年起大幅改造架构。</p>
+<p>GLM 的路线是“架构借用，工程自研”。GLM-4.5 用专家模型迭代把推理、Agent、代码合进一个模型，并留下一组实用的 RL 经验。GLM-5 采用 MLA 和 DeepSeek 的 DSA，为此补上 Muon Split 和确定性 top-k，重点投入完全异步的 Agent RL 和跨阶段蒸馏。GLM-5.1 到 5.3 底座不变，靠后训练提升长程任务，RL 算法也从组内比较回到价值模型。直到 GLM-5.3-Flash，GLM 才第一次换上线性与稀疏混合的注意力和 mHC。</p></blockquote>
+<p>下一章的 Qwen 介于两者之间：前期主要依靠数据和后训练，从 2025 年下半年起大幅改造架构。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
