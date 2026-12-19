@@ -109,7 +109,7 @@ $$\mathbf h'_t = \mathbf u_t + \sum_{i=1}^{N_s}\mathrm{FFN}^{(s)}_i(\mathbf u_t)
 <p>V2 证明了 MLA 和 DeepSeekMoE 在 236B 规模上能兼顾效果与成本，但它的 MoE 仍靠三项辅助损失维持均衡，省下的计算也有相当一部分被跨卡通信抵消。下一节的 V3 从这两点入手。</p>
 <h3 id="s-ds-27-3">28.3 DeepSeek-V3：模型、训练与 Infra</h3>
 <p>V2 证明了 MLA 和细粒度 MoE 能大幅降低推理成本，但留下了两个问题（第 28.2 节）。一是负载均衡靠三项辅助损失维持，这些损失的梯度会干扰语言建模。二是训练效率：V2 的激活参数虽少，大量时间却耗在跨卡通信和调度上。V3 的规模约为 V2 的 3 倍，又要在跨节点带宽受限的 H800 上训练，两个问题都会更突出。<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>（DeepSeek-AI, 2024）发布于 2024 年 12 月，本节核对的是 2025 年 2 月的 v2 版本。</p>
-<p>V3 沿用 MLA 和 DeepSeekMoE，相对 V2 的主要改动见下表。预训练用 14.8T token、4K 上下文，之后用 YaRN 分两个阶段扩到 32K 和 128K（见第 12.3 节）。从配置算出 671B 和 37B 的过程见第 3.3 节。</p>
+<p>V3 沿用 MLA 和 DeepSeekMoE，相对 V2 的主要改动见下表。预训练用 14.8T token、4K 上下文，之后用 YaRN 分两个阶段扩到 32K 和 128K（见第 12.3 节）。从配置算出 671B 和 37B 的过程见第 3.1 节。</p>
 <div class="table-wrap"><table>
 <thead><tr><th>项目</th><th>V2</th><th>V3</th></tr></thead>
 <tbody>
