@@ -190,6 +190,14 @@ figure.viz figcaption{margin-top:8px;font-size:14px;color:var(--muted);line-heig
 .dirs>ul>li>ul>li+li::before{content:"代表";display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 6px;margin-right:8px;line-height:1.7}
 .nowrap1 td:first-child{white-space:nowrap}
 td.nw{white-space:nowrap}
+.table-wrap.booktabs{border:none;border-radius:0;background:transparent;margin:20px 0 22px}
+.booktabs table{border-top:2px solid var(--text);border-bottom:2px solid var(--text);font-size:14px}
+.booktabs caption{caption-side:top;text-align:center;font-size:13.5px;color:var(--muted);padding:0 0 8px}
+.booktabs th{background:transparent;border-bottom:1px solid var(--text);padding:8px 14px}
+.booktabs td{border-bottom:none;padding:7px 14px}
+.booktabs tbody tr:hover{background:transparent}
+.booktabs td:first-child{font-weight:650;white-space:nowrap}
+.booktabs tr.sep td{border-top:1px solid var(--line)}
 td.grp{vertical-align:middle;font-weight:600;border-right:1px solid var(--line)}
 .keyeq{margin:18px 0;padding:6px 22px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .keyeq>p{margin:12px 0 0}
@@ -8835,6 +8843,25 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <blockquote class="lead"><p><strong>本章回答</strong>：SGLang 和 vLLM 有哪些不同的设计？RadixAttention 和缓存感知调度怎样复用前缀？零开销调度怎样藏住 CPU 开销？大 MoE 模型怎样部署？RL 训练怎样使用它？</p>
 </blockquote>
 <p>SGLang 起源于一篇论文（<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">Zheng et al., 2024</a>），最初包含两部分：一门用来编写多次调用 LLM 的程序的前端语言，以及执行这些程序的运行时。现在它主要作为推理引擎使用，面向 Agent、大规模服务和 RL rollout。本章以 2026 年 12 月发布的 v1.0 为准（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1" target="_blank" rel="noopener">SGLang 博客：v1.0</a>）；与 vLLM 相同的机制见第 25 章。</p>
+<div class="table-wrap booktabs"><table>
+<caption>vLLM 与 SGLang 的核心区别（截至 2026 年 12 月）</caption>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 42%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr><th></th><th>vLLM（第 25 章）</th><th>SGLang</th></tr>
+</thead>
+<tbody>
+<tr><td>定位</td><td>通用推理引擎，模型与硬件覆盖最广</td><td>面向 Agent、大规模服务与 RL rollout</td></tr>
+<tr><td>前缀复用</td><td>块哈希，以 16 token 的完整块复用</td><td>基数树，可按单个 token 复用</td></tr>
+<tr><td>调度结构</td><td>独立的调度进程 + 每卡一个 Worker</td><td>每卡一个进程，调度与模型同进程</td></tr>
+<tr><td>大 MoE 部署</td><td>支持注意力 DP + EP；PD 分离仍为实验性</td><td>多节点复现了 DeepSeek 的大 EP 与 PD 分离</td></tr>
+<tr class="sep"><td>优先选择</td><td>通用服务；新模型、多硬件、量化的快速支持</td><td>Agent、多轮对话；大 MoE 的多节点部署</td></tr>
+</tbody>
+</table></div>
+<p>两者的功能已大体重合，性能差距随版本变化很快，选型应以自己负载的压测结果为准。</p>
 <h3 id="s-sgl-1">26.1 整体架构<a class="anchor" href="#s-sgl-1" aria-label="链接到本节">#</a></h3>
 <p>few-shot 示例、多轮对话和并行分支都会让多次调用共享同一段开头，所以 SGLang 从一开始就围绕前缀复用来设计（第 26.2 节）。</p>
 <p>一个 SGLang 服务由三类进程组成，进程之间用 ZMQ 通信。它和 vLLM（第 25.1 节）最大的不同在于调度器的位置：SGLang 没有单独的调度进程，每张卡上的进程都同时运行调度循环和模型，由 rank 0 接收请求，再广播给其他 rank（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/entrypoints/engine.py" target="_blank" rel="noopener">源码：engine.py</a>）。</p>
@@ -9289,7 +9316,6 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </table></div>
 <p><strong>看日志。</strong> token usage 是 KV cache 的占用率，高于 0.9 说明显存用得充分。#queue-req 是正在等待的请求数，文档认为 100 到 2000 是正常范围。<code>KV cache pool is full. Retract requests.</code> 偶尔出现（约每分钟一次）没有问题；如果频繁出现，就调高 <code>--schedule-conservativeness</code>（<a href="https://docs.sglang.io/docs/advanced_features/hyperparameter_tuning" target="_blank" rel="noopener">SGLang 文档：Hyperparameter Tuning</a>）。</p>
 <p><strong>从旧版本升级。</strong> v1.0 删除了此前已弃用的参数，例如 <code>--enable-dp-attention</code>，改用 <code>--attn-dp-size</code>。如果用了已删除的参数，启动时会报错，并提示应改用的参数。另外，权重更新等管理接口需要单独设置 <code>--admin-api-key</code>。</p>
-<blockquote class="key"><p><strong>小结</strong></p><p>SGLang 和 vLLM 的功能已经大体重合，差别主要在设计取舍：SGLang 用基数树按 token 管理前缀，靠调度顺序提高命中率，调度器和模型运行在同一个进程里。大 MoE 的部署和 RL 所需的接口，是 SGLang 重点建设的方向。选择哪个引擎，应以自己负载的压测结果为准。</p></blockquote>
 <h4>参考文献</h4>
 <ol type="1">
 <li>Zheng et al. <a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">SGLang: Efficient Execution of Structured Language Model Programs</a>. NeurIPS 2024.</li>
