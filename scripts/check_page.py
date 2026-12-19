@@ -1,4 +1,4 @@
-"""Checks from WRITING_SOP.md §4 for a built page.
+"""Checks from WRITING_SOP.md §10 for a built page.
 
 1. No KaTeX errors.
 2. Tags are balanced (void elements and SVG internals skipped).
