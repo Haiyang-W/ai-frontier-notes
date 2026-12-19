@@ -68,7 +68,7 @@ $$M_{\text{opt}} = 0.1715\cdot C^{0.5243},\qquad D_{\text{opt}} = 5.8316\cdot C^
 <figure class="viz paper"><a href="img/ch28/28-2-architecture.png" target="_blank" rel="noopener"><img src="img/ch28/28-2-architecture.png" alt="DeepSeek-V2 的 Transformer 块：FFN 为 DeepSeekMoE，注意力为 MLA" style="width:640px"></a><figcaption>图 42　DeepSeek-V2 的整体架构。上半部分是 DeepSeekMoE，共享专家（绿）处理所有 token，路由专家（蓝）按 top-$K_r$ 选取；下半部分是 MLA，斜纹的 $\mathbf c^{KV}_t$ 和 $\mathbf k^R_t$ 是推理时缓存的全部内容。（图片来源：DeepSeek-AI, 2024，Figure 2）</figcaption></figure>
 
 <h4 id="s-ds-27-2-1">28.2.1 MLA：缓存一个潜在向量</h4>
-<p>缩小 KV cache 的常见做法是减少 KV 头数，也就是 GQA 和 MQA，但效果会随之下降。报告附录 D.1 在 1.33T token 上训练了三个约 7B 的稠密模型，MMLU 上 MHA 为 45.2，GQA（8 组）为 41.2，MQA 为 37.9。<strong>Multi-head Latent Attention（MLA）</strong>换了一个方向：保留全部头，只把 K、V 联合压缩成一个低维向量来缓存（图 43）。MLA 的一般原理见第 2.2 节。</p>
+<p>缩小 KV cache 的常见做法是减少 KV 头数，也就是 GQA 和 MQA，但效果会随之下降。报告附录 D.1 在 1.33T token 上训练了三个约 7B 的稠密模型，MMLU 上 MHA 为 45.2，GQA（8 组）为 41.2，MQA 为 37.9。<strong>Multi-head Latent Attention（MLA）</strong>换了一个方向：保留全部头，只把 K、V 联合压缩成一个低维向量来缓存（图 43）。MLA 的一般原理见第 2.3 节。</p>
 <figure class="viz paper"><a href="img/ch28/28-2-attention-compare.png" target="_blank" rel="noopener"><img src="img/ch28/28-2-attention-compare.png" alt="MHA、GQA、MQA 与 MLA 缓存内容的对比示意" style="width:720px"></a><figcaption>图 43　四种注意力推理时缓存的内容（斜纹部分）。GQA 和 MQA 让多个查询头共享 K、V；MLA 的每个头仍有自己的 K、V，但都由同一个潜在向量投影得到，只缓存这个向量。（图片来源：DeepSeek-AI, 2024，Figure 3）</figcaption></figure>
 <p>对第 $t$ 个 token 的输入 $\mathbf h_t$，MLA 先压缩、再还原：</p>
 $$\mathbf c^{KV}_t = W^{DKV}\mathbf h_t,\qquad \mathbf k^{C}_t = W^{UK}\mathbf c^{KV}_t,\qquad \mathbf v^{C}_t = W^{UV}\mathbf c^{KV}_t$$

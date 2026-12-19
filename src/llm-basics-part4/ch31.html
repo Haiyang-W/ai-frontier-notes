@@ -56,7 +56,7 @@
 
 <h3 id="s-ds-31-3">32.3 Qwen3-Next：转向线性注意力混合</h3>
 <p><strong>问题。</strong> Agent 和长文档让上下文长到几十万 token。全注意力的计算随长度平方增长，KV cache 随长度线性增长。DeepSeek 的应对是稀疏注意力（第 28.5.2 节），Qwen 选择了线性注意力。</p>
-<p><strong>关键想法。</strong> 线性注意力把历史压缩进一个固定大小的状态，每步的代价与长度无关（第 2.7 节），但纯线性模型的精确检索能力差。折中办法是混合：大部分层用线性注意力，每隔几层放一层全注意力，负责精确检索。</p>
+<p><strong>关键想法。</strong> 线性注意力把历史压缩进一个固定大小的状态，每步的代价与长度无关（第 2.5 节），但纯线性模型的精确检索能力差。折中办法是混合：大部分层用线性注意力，每隔几层放一层全注意力，负责精确检索。</p>
 <figure class="viz"><!-- FIG:qwen-layout --><figcaption>图 99　Qwen 各代的层结构（示意，只画前 8 层）。Qwen3 每层都是全注意力；Qwen3-Next 和 Qwen3.5 每 4 层中 3 层换成 Gated DeltaNet；Qwen3.8 和 Qwen4 把其余全注意力换成 QSA 稀疏注意力，并加 n-gram 查表嵌入和 4 路门控残差。</figcaption></figure>
 <p><strong>做法。</strong> Qwen3-Next-80B-A3B（2025 年 9 月）共 48 层，每 4 层中 3 层用 Gated DeltaNet，1 层用门控全注意力（图 99；<a href="https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct" target="_blank" rel="noopener">Qwen3-Next-80B-A3B</a>）。Gated DeltaNet 是一种带门控衰减和 delta 更新规则的线性注意力。MoE 也更稀疏：512 个专家，每个 token 激活 10 个路由专家和 1 个共享专家，总参数 80B，激活 3B。为稳定训练，它使用零中心、带权重衰减的归一化，防止归一化层权重无限增长；并加入 MTP 用于投机解码。</p>
 <p><strong>门控注意力：去掉注意力汇点。</strong> 那 1/4 的全注意力层加了门控。Qwen 团队此前系统比较了在注意力不同位置加门控的效果，结论是：在注意力输出之后、输出投影之前，给每个头各加一个 sigmoid 门，效果最好（<a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention for LLMs</a>）。</p>

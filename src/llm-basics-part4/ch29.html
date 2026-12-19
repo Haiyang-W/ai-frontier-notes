@@ -92,7 +92,7 @@
 <blockquote class="key insight"><p><strong>认知</strong>　对 Agent 来说，“想得更久”也包括调用更多次工具。每次调用都从外部取回新信息，单靠更长的思维链做不到这一点。量化的位置也变了：放进训练后，模型在训练中就适应低精度权重，量化成为训练目标的一部分，而不再是训练后牺牲精度的部署步骤。K3 进一步把它推进到 MXFP4（第 30.6 节）。</p></blockquote>
 
 <h3 id="s-ds-29-4">30.4 Kimi Linear：线性注意力能否胜过全注意力</h3>
-<p><strong>问题。</strong> Agent 轨迹越来越长，KV cache 和解码速度成为瓶颈。线性注意力把历史压缩进一个固定大小的状态，每步代价与长度无关（第 2.7 节）。但一般认为它的效果不如全注意力，只能“以质量换速度”。<a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear</a>（2025 年 10 月）要证明的是：设计得当的线性混合架构可以同时更快、更好。</p>
+<p><strong>问题。</strong> Agent 轨迹越来越长，KV cache 和解码速度成为瓶颈。线性注意力把历史压缩进一个固定大小的状态，每步代价与长度无关（第 2.5 节）。但一般认为它的效果不如全注意力，只能“以质量换速度”。<a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear</a>（2025 年 10 月）要证明的是：设计得当的线性混合架构可以同时更快、更好。</p>
 <p><strong>关键想法：让状态的每个维度以不同速度遗忘。</strong> Gated DeltaNet（GDN）的状态更新是 $S_t=\alpha_t(I-\beta_t k_tk_t^\top)S_{t-1}+\beta_t k_tv_t^\top$。其中遗忘门 $\alpha_t$ 对每个头只是一个标量，整块状态按同一比例衰减。Kimi Delta Attention（KDA）把它换成按通道的对角矩阵：</p>
 <p>$$S_t=(I-\beta_t k_tk_t^\top)\,\mathrm{Diag}(\alpha_t)\,S_{t-1}+\beta_t k_tv_t^\top$$</p>
 <figure class="viz"><!-- FIG:kimi-kda --><figcaption>图 92　GDN 与 KDA 的遗忘方式（示意）。GDN 每个头只有一个遗忘系数；KDA 每个通道一个，状态中有的维度可以长期保留，有的维度快速更新。</figcaption></figure>
