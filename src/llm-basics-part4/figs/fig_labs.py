@@ -7,31 +7,34 @@ out = lambda n: os.path.join(here, n + ".svg")
 
 # ---- Part 4 intro: timeline of four labs (month of first public report / release) ----
 lanes = [
-    ("Qwen", "s1", [("Qwen2", 2407), ("2.5", 2412), ("Qwen3", 2505), ("3-Next", 2509), ("3.5", 2602), ("3.8", 2608), ("Qwen4", 2612)]),
-    ("Kimi", "s2", [("k1.5", 2501), ("Moonlight", 2502), ("K2", 2507), ("Linear", 2510), ("K2 Thinking", 2511), ("K2.5", 2602), ("K3", 2607), ("K3.1", 2610)]),
-    ("GLM", "s3", [("GLM-4.5", 2507), ("GLM-5", 2602), ("5.1", 2604), ("5.2", 2606), ("5.3", 2608)]),
-    ("MiniMax", "s1", [("Text-01", 2501), ("M1", 2506), ("M2", 2510), ("M2.5", 2602), ("M2.7", 2603), ("M3", 2606), ("M4", 2612)]),
+    ("DeepSeek", "#4d6bfe", [("V3", 2412), ("R1", 2501), ("V3.1", 2508), ("V3.2", 2512), ("V4", 2604), ("V4.1", 2609)]),
+    ("Qwen", "#8b63d1", [("Qwen2", 2407), ("2.5", 2412), ("Qwen3", 2505), ("3-Next", 2509), ("3.5", 2602), ("3.8", 2608), ("Qwen4", 2612)]),
+    ("Kimi", "#ef7d2d", [("k1.5", 2501), ("Moonlight", 2502), ("K2", 2507), ("Linear", 2510), ("K2 Thinking", 2511), ("K2.5", 2602), ("K3", 2607), ("K3.1", 2610)]),
+    ("GLM", "#2fa36b", [("GLM-4.5", 2507), ("GLM-5", 2602), ("5.1", 2604), ("5.2", 2606), ("5.3", 2608), ("5.4", 2611)]),
+    ("MiniMax", "#d6457a", [("Text-01", 2501), ("M1", 2506), ("M2", 2510), ("M2.5", 2602), ("M2.7", 2603), ("M3", 2606), ("M4", 2612)]),
+    ("MiMo", "#e0a000", [("MiMo-7B", 2505), ("V2-Flash", 2512), ("V2-Pro", 2603), ("V2.5", 2604), ("V2.6", 2609)]),
+    ("StepFun", "#2a9fb8", [("Step 3", 2507), ("3.5 Flash", 2602), ("3.7 Flash", 2605), ("5 Preview", 2609), ("Step 5", 2612)]),
 ]
 def mo(ym):
     y, m = divmod(ym, 100)
     return (y - 24) * 12 + m - 6  # months since 2024-06
 X0, X1 = 100, 700
 X = lambda ym: X0 + mo(ym) / 31 * (X1 - X0)
-top, lh = 30, 60
-f = Fig(720, top + lh * len(lanes) + 28, "Qwen、Kimi、GLM、MiniMax 的发布时间线")
+top, lh = 22, 50
+f = Fig(720, top + lh * len(lanes) + 26, "七家中国大模型团队的发布时间线")
 for y in (2025, 2026):
     x = X((y - 2000) * 100 + 1)
-    f.raw(f'<line class="grid" x1="{x:.1f}" x2="{x:.1f}" y1="{top-10}" y2="{top+lh*len(lanes)}"/>')
-    f.text(x, top + lh * len(lanes) + 18, str(y), "tick", "middle")
-f.text(X0, top + lh * len(lanes) + 18, "2024.06", "tick", "middle")
+    f.raw(f'<line class="grid" x1="{x:.1f}" x2="{x:.1f}" y1="{top-6}" y2="{top+lh*len(lanes)}"/>')
+    f.text(x, top + lh * len(lanes) + 16, str(y), "tick", "middle")
+f.text(X0, top + lh * len(lanes) + 16, "2024.06", "tick", "middle")
 for i, (name, c, pts) in enumerate(lanes):
-    y = top + i * lh + 28
+    y = top + i * lh + 24
     f.text(X0 - 14, y + 4, name, "lab", "end")
     f.raw(f'<line class="grid" x1="{X0}" x2="{X1}" y1="{y}" y2="{y}"/>')
     for k, (lab, ym) in enumerate(pts):
         x = X(ym)
-        f.raw(f'<circle cx="{x:.1f}" cy="{y}" r="5" class="{c}f"/>')
-        f.text(x, y + (-11 if k % 2 == 0 else 21), lab, "lab2", "middle")
+        f.raw(f'<circle cx="{x:.1f}" cy="{y}" r="4.5" style="fill:{c}"/>')
+        f.text(x, y + (-10 if k % 2 == 0 else 19), lab, "lab2", "middle")
 f.save(out("labs-map"))
 
 # ---- Qwen chapter: layer layouts ----
