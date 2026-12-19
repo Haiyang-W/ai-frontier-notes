@@ -199,7 +199,7 @@
   </svg>
   <figcaption>示意图，宽度不代表实际耗时。第 N+1 步的输入 token 在 CPU 组批时还没算出来，所以先用占位符代替，GPU 在第 N 步算完后直接从输出缓冲区取到真实的 token（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/managers/overlap_utils.py" target="_blank" rel="noopener">源码：overlap_utils.py</a>）。</figcaption>
 </figure>
-<p>这一功能默认开启，吞吐提高到上一版的 1.1 倍，小模型和张量并行度大时收益最明显。结构化输出是例外：要先用新 token 更新语法状态，才能算出下一步的掩码（第 6.3 节），所以这一步须先同步。2026 年 6 月起，默认的 speculative decoding 引擎（Spec V2）也改为重叠执行，在一张 B200 上运行 Qwen3-8B、并发 32 时吞吐提高约 33%（<a href="https://lmsys.org/blog/2026-06-15-next-generation-speculative-decoding-dflash-v2/" target="_blank" rel="noopener">SGLang 博客：Spec V2</a>）。CUDA Graph 的用法与 vLLM 相同：decode 录整张图，prefill 在注意力处断开分段录制（第 25.2 节）。</p>
+<p>这一功能默认开启，吞吐提高到上一版的 1.1 倍，小模型和张量并行度大时收益最明显。结构化输出是例外：要先用新 token 更新语法状态，才能算出下一步的掩码（第 5.3 节），所以这一步须先同步。2026 年 6 月起，默认的 speculative decoding 引擎（Spec V2）也改为重叠执行，在一张 B200 上运行 Qwen3-8B、并发 32 时吞吐提高约 33%（<a href="https://lmsys.org/blog/2026-06-15-next-generation-speculative-decoding-dflash-v2/" target="_blank" rel="noopener">SGLang 博客：Spec V2</a>）。CUDA Graph 的用法与 vLLM 相同：decode 录整张图，prefill 在注意力处断开分段录制（第 25.2 节）。</p>
 <blockquote class="key"><p><strong>SGLang 的几项核心设计都在避免重复的工作。</strong> RadixAttention 让共享前缀只算一次，LPM 让前缀在被淘汰前就被用上，重叠调度把 CPU 的工作藏进 GPU 的计算时间。所以前缀越多、每一步越短，收益越大。</p></blockquote>
 <h3 id="s-sgl-5">26.5 大规模部署</h3>
 <p><strong>注意力数据并行。</strong> MLA 只有一个 KV 头，无法按头切分，张量并行时每张卡都要存一份完整的 KV。SGLang 让注意力部分改做数据并行：每张卡只存自己那批请求的 KV，进入 MoE 层前再 all-gather。KV 不再重复，batch 就能放大。在 8 张 H100 上，DeepSeek-Coder-V2 的 decode 吞吐提高到 v0.3 的 1.9 倍（<a href="https://lmsys.org/blog/2024-12-04-sglang-v0-4/" target="_blank" rel="noopener">SGLang 博客：v0.4</a>）。</p>

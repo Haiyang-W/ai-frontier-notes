@@ -15,7 +15,7 @@
 <p>Qwen 每一代都同时发布从 0.5B 到旗舰的整套尺寸，覆盖从手机到集群的部署场景。这一点影响了它的很多选择，例如很早就重视小模型的蒸馏。它的演进分三段：先扩大稠密模型的数据（第 32.1 节），再在后训练中统一推理模式（第 32.2 节），最后从 Qwen3-Next 起改造架构本身（第 32.3–32.5 节）。</p>
 
 <h3 id="s-ds-31-1">32.1 Qwen2 与 Qwen2.5：架构不动，数据做大</h3>
-<p><strong>问题。</strong> 2024 年的目标是追上 Llama 3。Qwen2 的架构沿用当时的标准配置：GQA、SwiGLU、RoPE、RMSNorm（第 4.3 节）。这一阶段的主要变量是数据。</p>
+<p><strong>问题。</strong> 2024 年的目标是追上 Llama 3。Qwen2 的架构沿用当时的标准配置：GQA、SwiGLU、RoPE、RMSNorm（第 7.3 节）。这一阶段的主要变量是数据。</p>
 <p><strong>Qwen2：数据量与它的上限。</strong> Qwen2 把预训练数据从 Qwen1.5 的 3T 加到 7T，并提高了代码、数学和约 30 种语言的比例（<a href="https://arxiv.org/abs/2407.10671" target="_blank" rel="noopener">Qwen2</a>）。团队还试过 12T 的数据集，它对大模型没有明显提升，所以正式版仍用 7T。MoE 版（57B-A14B）由 7B 稠密模型升级改造而来：先把 FFN 复制成多份并沿中间维度打乱，再随机重新初始化每个细粒度专家的一半参数，使专家从一开始就彼此不同。</p>
 <p><strong>Qwen2.5：提高质量，让数据量产生收益。</strong> Qwen2.5 把数据加到 18T，关键改动在质量上（<a href="https://arxiv.org/abs/2412.15115" target="_blank" rel="noopener">Qwen2.5</a>）：</p>
 <ul>
