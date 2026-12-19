@@ -32,7 +32,7 @@
 </ul>
 <p>拟合的 scaling law 显示，达到同样损失，Muon 约需 AdamW 52% 的算力。用它训练的 Moonlight（16B-A3B，5.7T token）与同设置的 AdamW 版相比，HumanEval 37.2 对 29.3、MATH 19.8 对 16.1，但 BBH 反而略低（43.2 对 45.3）。分布式实现中，Muon 只需一个动量缓冲（AdamW 要两个），通信量是 AdamW 的 1–1.25 倍。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　Muon 能推广开，关键在于把更新幅度对齐到 AdamW。已有超参数经验因此可整体迁移，更换优化器的成本大幅下降。这一做法也适用于其他新方法：先在接口上与旧方法兼容，采用门槛就低得多。</p></blockquote>
-<blockquote class="key consensus"><p><strong>共识</strong>　k1.5 与 R1 在同一周独立得出相同的结论：推理能力可以只靠结果奖励的大规模 RL 激发，不需要 MCTS、价值模型和过程奖励（DeepSeek 的失败尝试见第 28.4.7 节）。此后 Qwen3、GLM-4.5、MiniMax-M1 都沿用这一范式。到了长程 Agent 任务，GLM-5.2 才重新引入价值模型（第 31.3 节）。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　k1.5 与 R1 在同一周独立得出相同的结论：推理能力可以只靠结果奖励的大规模 RL 激发，不需要 MCTS、价值模型和过程奖励（DeepSeek 的失败尝试见第 28.4.5 节）。此后 Qwen3、GLM-4.5、MiniMax-M1 都沿用这一范式。到了长程 Agent 任务，GLM-5.2 才重新引入价值模型（第 31.3 节）。</p></blockquote>
 
 <h3 id="s-ds-29-2">30.2 K2：MuonClip 与 Agent 数据</h3>
 <p><a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a>（2025 年 7 月）总参数 1.04T，激活 32B，结构与 DeepSeek-V3 基本相同（MLA + 细粒度 MoE）。它和 V3 的几处差别都来自明确的取舍：</p>
@@ -44,10 +44,10 @@
 <p><strong>问题一：Muon 让注意力 logit 爆炸。</strong> 用 Muon 训练时，注意力 logit（$q\cdot k$）比用 AdamW 时更容易失控。在激活 9B、总参数 53B 的试验中，最大 logit 超过 1000，随后出现 loss spike。已有的两种办法都不适用：</p>
 <ul>
 <li><strong>logit 软截断（soft-cap）</strong>在点积之后截断，$q$、$k$ 本身仍会继续增长；</li>
-<li><strong>QK-Norm</strong> 要对完整的 key 做归一化，而 MLA 在推理时不显式计算完整的 key（第 28.2.2 节）。</li>
+<li><strong>QK-Norm</strong> 要对完整的 key 做归一化，而 MLA 在推理时不显式计算完整的 key（第 28.2.1 节）。</li>
 </ul>
-<figure class="viz"><!-- FIG:kimi-qkclip --><figcaption>图 76　QK-Clip（示意）。每步优化器更新之后检查每个注意力头的最大 logit；只有超过阈值 τ 的头，才把它的 query、key 投影缩小，让该头的最大 logit 回到 τ。</figcaption></figure>
-<p><strong>做法：QK-Clip。</strong> 每步更新后，逐头检查本 batch 中的最大 logit $S_{\max}^h$。对超过阈值 $\tau=100$ 的头，令 $\gamma_h=\tau/S_{\max}^h$，把这个头的 $W_q$、$W_k$ 各乘 $\sqrt{\gamma_h}$（图 76）。在 MLA 中，缩放需要分部分处理：</p>
+<figure class="viz"><!-- FIG:kimi-qkclip --><figcaption>图 91　QK-Clip（示意）。每步优化器更新之后检查每个注意力头的最大 logit；只有超过阈值 τ 的头，才把它的 query、key 投影缩小，让该头的最大 logit 回到 τ。</figcaption></figure>
+<p><strong>做法：QK-Clip。</strong> 每步更新后，逐头检查本 batch 中的最大 logit $S_{\max}^h$。对超过阈值 $\tau=100$ 的头，令 $\gamma_h=\tau/S_{\max}^h$，把这个头的 $W_q$、$W_k$ 各乘 $\sqrt{\gamma_h}$（图 91）。在 MLA 中，缩放需要分部分处理：</p>
 <ul>
 <li>头内的部分各乘 $\sqrt{\gamma_h}$；</li>
 <li>带 RoPE 的 query 部分乘 $\gamma_h$；</li>
@@ -84,7 +84,7 @@
 <h3 id="s-ds-29-3">30.3 K2 Thinking：工具调用也是测试时扩展</h3>
 <p><a href="https://www.kimi.com/en/blog/kimi-k2-thinking" target="_blank" rel="noopener">K2 Thinking</a>（2025 年 11 月）在 K2 上训练思考能力，重点是让思考和工具调用交替进行。模型可以连续调用工具 200–300 次而无需人工干预，每次调用之间都可以思考。测试时因此同时扩展两个维度：思考的 token 数和工具调用的步数。</p>
 <ul>
-<li><strong>上下文管理。</strong> 上百步的搜索很容易超出 256K 上下文。官方的做法是在超出后隐藏较早的工具输出，与 DeepSeek-V3.2 测试时“丢弃工具调用历史”的做法（第 28.5.8 节）思路相同。</li>
+<li><strong>上下文管理。</strong> 上百步的搜索很容易超出 256K 上下文。官方的做法是在超出后隐藏较早的工具输出，与 DeepSeek-V3.2 测试时“丢弃工具调用历史”的做法（第 28.5.6 节）思路相同。</li>
 <li><strong>Heavy 模式。</strong> 并行跑 8 条轨迹，再反思汇总出一个答案。</li>
 <li><strong>INT4。</strong> 在后训练中做量化感知训练（QAT），MoE 部分只存 INT4 权重，生成速度约提高一倍。所有公开成绩都是在 INT4 下测得的。</li>
 </ul>
@@ -95,15 +95,15 @@
 <p><strong>问题。</strong> Agent 轨迹越来越长，KV cache 和解码速度成为瓶颈。线性注意力把历史压缩进一个固定大小的状态，每步代价与长度无关（第 2.7 节）。但一般认为它的效果不如全注意力，只能“以质量换速度”。<a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener">Kimi Linear</a>（2025 年 10 月）要证明的是：设计得当的线性混合架构可以同时更快、更好。</p>
 <p><strong>关键想法：让状态的每个维度以不同速度遗忘。</strong> Gated DeltaNet（GDN）的状态更新是 $S_t=\alpha_t(I-\beta_t k_tk_t^\top)S_{t-1}+\beta_t k_tv_t^\top$。其中遗忘门 $\alpha_t$ 对每个头只是一个标量，整块状态按同一比例衰减。Kimi Delta Attention（KDA）把它换成按通道的对角矩阵：</p>
 <p>$$S_t=(I-\beta_t k_tk_t^\top)\,\mathrm{Diag}(\alpha_t)\,S_{t-1}+\beta_t k_tv_t^\top$$</p>
-<figure class="viz"><!-- FIG:kimi-kda --><figcaption>图 77　GDN 与 KDA 的遗忘方式（示意）。GDN 每个头只有一个遗忘系数；KDA 每个通道一个，状态中有的维度可以长期保留，有的维度快速更新。</figcaption></figure>
-<p>这样，状态中可以同时存放需要长期记住的内容和只与最近输入相关的内容（图 77）。细粒度的遗忘门以前也有（如 GLA），难点在效率：这类方法通常要在对数空间里做高精度计算，无法使用半精度的矩阵乘法。KDA 的转移矩阵是“对角加低秩”的特殊形式，低秩部分和 key 绑定，分块计算时可以省掉一半的矩阵乘法，报告称它的算子效率接近 GDN。</p>
+<figure class="viz"><!-- FIG:kimi-kda --><figcaption>图 92　GDN 与 KDA 的遗忘方式（示意）。GDN 每个头只有一个遗忘系数；KDA 每个通道一个，状态中有的维度可以长期保留，有的维度快速更新。</figcaption></figure>
+<p>这样，状态中可以同时存放需要长期记住的内容和只与最近输入相关的内容（图 92）。细粒度的遗忘门以前也有（如 GLA），难点在效率：这类方法通常要在对数空间里做高精度计算，无法使用半精度的矩阵乘法。KDA 的转移矩阵是“对角加低秩”的特殊形式，低秩部分和 key 绑定，分块计算时可以省掉一半的矩阵乘法，报告称它的算子效率接近 GDN。</p>
 <p><strong>做法。</strong></p>
 <ul>
-<li><strong>3:1 混合。</strong> 每 3 层 KDA 配 1 层全注意力（MLA）。比例消融见图 78：全 MLA 最差，线性层过多（15:1）同样变差，3:1 最好。</li>
+<li><strong>3:1 混合。</strong> 每 3 层 KDA 配 1 层全注意力（MLA）。比例消融见图 93：全 MLA 最差，线性层过多（15:1）同样变差，3:1 最好。</li>
 <li><strong>全注意力层不用位置编码（NoPE）。</strong> KDA 按顺序更新状态，本身就能编码位置信息，因此 MLA 层不加 RoPE。这样推理时 MLA 可以作为纯 MQA 运行，扩展上下文时也不必调整 RoPE 基数或使用 YaRN。对照中，MLA 层加 RoPE 的版本在短上下文上持平，在长上下文上落后（128K 平均 51.8 对 54.5）。</li>
 <li><strong>其他部件。</strong> 输出门用 sigmoid（换成 swish 明显变差），query、key 前加短卷积。</li>
 </ul>
-<figure class="viz"><!-- FIG:kimi-ratio --><figcaption>图 78　Kimi Linear 的混合比例消融（同 FLOPs 的小模型，分布外验证集困惑度）。3:1 最好；全注意力和 15:1 都更差。</figcaption></figure>
+<figure class="viz"><!-- FIG:kimi-ratio --><figcaption>图 93　Kimi Linear 的混合比例消融（同 FLOPs 的小模型，分布外验证集困惑度）。3:1 最好；全注意力和 15:1 都更差。</figcaption></figure>
 <p><strong>证据。</strong> 在 48B-A3B、训练 1.4T token 的同条件对比中：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>评测</th><th>全 MLA</th><th>GDN 混合</th><th>KDA 混合</th></tr></thead>
@@ -144,12 +144,12 @@
 <ul>
 <li><strong>KDA 的数值稳定。</strong> 分块计算要用到遗忘系数累积量的倒数，衰减太快时，倒数会超出 BF16 的表示范围。K3 给遗忘门加了下界，每步的保留比例不低于 $e^{-5}$。这样在一个 16 token 的块内，累积衰减有界，所有块都能用张量核的稠密矩阵乘法。输出门也从低秩改为满秩。</li>
 <li><strong>门控 MLA。</strong> 沿用 Kimi Linear 的 NoPE，加满秩的输出门（与 Qwen 的门控注意力同类，第 32.3 节）。训练时注意力输出保持 FP32，以修正 flash attention 中一个有偏的舍入误差。</li>
-<li><strong>注意力残差（AttnRes）。</strong> 普通残差把各层输出直接相加，深层难以有选择地读取浅层的信息。AttnRes 让每层用一个可学习的查询向量，对之前各层的输出做 softmax 注意力，按权重读取。为了省显存，93 层分成 8 块，只对 8 个块的输出和做注意力（图 79）。报告引用前作说，约 8 块就能拿到大部分收益；K3 报告本身没有给出这个部件的单独增益。</li>
+<li><strong>注意力残差（AttnRes）。</strong> 普通残差把各层输出直接相加，深层难以有选择地读取浅层的信息。AttnRes 让每层用一个可学习的查询向量，对之前各层的输出做 softmax 注意力，按权重读取。为了省显存，93 层分成 8 块，只对 8 个块的输出和做注意力（图 94）。报告引用前作说，约 8 块就能拿到大部分收益；K3 报告本身没有给出这个部件的单独增益。</li>
 <li><strong>更稀疏的 MoE 与分位数均衡。</strong> 896 个路由专家中激活 16 个，另有 2 个共享专家；路由专家在一半宽度（3584）的潜空间里计算。K2 的无辅助损失均衡按符号更新偏置（负载高就调低一点）。专家接近 1000 个时，这种更新步长大会振荡，步长小又跟不上负载变化。分位数均衡（Quantile Balancing）改为直接算出“让每个专家恰好拿到目标份额”所需的偏置：以每个 token 第 k+1 名的分数为门槛取分位数，下一步生效。这样就省去了一个需要调节的步长超参数。</li>
 <li><strong>按头的 Muon。</strong> 注意力的 Q、K、V 按头分块，分别正交化。整矩阵正交化时，幅度大的头会主导结果。报告没有给出消融数字。</li>
 <li><strong>视觉编码器从头训。</strong> 用 SigLIP 初始化时，联合训练出现更大的梯度范数和 loss spike。改为从头用下一 token 预测训练后，效果与 SigLIP 初始化持平，训练更稳定。</li>
 </ul>
-<figure class="viz"><!-- FIG:kimi-attnres --><figcaption>图 79　标准残差与块级注意力残差（示意）。AttnRes 让每层按权重读取之前各块的输出，而非只能拿到所有层输出之和。</figcaption></figure>
+<figure class="viz"><!-- FIG:kimi-attnres --><figcaption>图 94　标准残差与块级注意力残差（示意）。AttnRes 让每层按权重读取之前各块的输出，而非只能拿到所有层输出之和。</figcaption></figure>
 <p><strong>训练。</strong></p>
 <ul>
 <li><strong>学习率</strong>改用余弦衰减。报告称 WSD 的结果对超参数更敏感（两者各自做了超参数搜索）。</li>
