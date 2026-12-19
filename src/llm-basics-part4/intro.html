@@ -7,15 +7,15 @@
 <div class="table-wrap"><table>
 <thead><tr><th>章</th><th>内容</th><th>一句话脉络</th></tr></thead>
 <tbody>
-<tr><td class="nw">第 27 章</td><td>DeepSeek 技术报告系列</td><td>六代主干（LLM、V2、V3、R1、V3.1/V3.2、V4/V4.1），每份报告一节，写得最详细</td></tr>
-<tr><td class="nw">第 28 章</td><td>DeepSeek 论文</td><td>其余 27 篇论文按主题合并：主干部件的来历，以及证明、代码、系统、多模态等外延</td></tr>
-<tr><td class="nw">第 29 章</td><td>Kimi 技术报告系列</td><td>押注 Muon 与 token 效率，K2 定型 Agent 训练，Kimi Linear 验证线性注意力，K3 合成 2.8T 的混合架构</td></tr>
-<tr><td class="nw">第 30 章</td><td>GLM 技术报告系列</td><td>架构大量采用已验证的方案（MLA、DSA、mHC），重心放在 Agent RL 基础设施与长程任务的后训练</td></tr>
-<tr><td class="nw">第 31 章</td><td>Qwen 技术报告系列</td><td>先靠数据把稠密模型做大，再统一思考模式，最后彻底改造架构：线性 + 稀疏注意力、查表记忆、宽残差</td></tr>
-<tr><td class="nw">第 32 章</td><td>MiniMax 技术报告系列</td><td>注意力三次转向：线性混合 → 全注意力 → 块稀疏，同时持续放大 RL 的算力占比</td></tr>
+<tr><td class="nw">第 28 章</td><td>DeepSeek 技术报告系列</td><td>六代主干（LLM、V2、V3、R1、V3.1/V3.2、V4/V4.1），每份报告一节，写得最详细</td></tr>
+<tr><td class="nw">第 29 章</td><td>DeepSeek 论文</td><td>其余 27 篇论文按主题合并：主干部件的来历，以及证明、代码、系统、多模态等外延</td></tr>
+<tr><td class="nw">第 30 章</td><td>Kimi 技术报告系列</td><td>押注 Muon 与 token 效率，K2 定型 Agent 训练，Kimi Linear 验证线性注意力，K3 合成 2.8T 的混合架构</td></tr>
+<tr><td class="nw">第 31 章</td><td>GLM 技术报告系列</td><td>架构大量采用已验证的方案（MLA、DSA、mHC），重心放在 Agent RL 基础设施与长程任务的后训练</td></tr>
+<tr><td class="nw">第 32 章</td><td>Qwen 技术报告系列</td><td>先靠数据把稠密模型做大，再统一思考模式，最后彻底改造架构：线性 + 稀疏注意力、查表记忆、宽残差</td></tr>
+<tr><td class="nw">第 33 章</td><td>MiniMax 技术报告系列</td><td>注意力三次转向：线性混合 → 全注意力 → 块稀疏，同时持续放大 RL 的算力占比</td></tr>
 <tr><td class="nw">结语</td><td>横向对比</td><td>五家在架构、优化器、后训练、Agent 基础设施上的共识与分歧</td></tr>
 </tbody>
 </table></div>
-<p>建议先按顺序读第 27 章，它是一条完整的故事：从 scaling law 定超参数，到 MoE 和 MLA 降成本，到 FP8 和 DualPipe 把 671B 训出来，到 RL 激发推理，再到稀疏注意力、百万上下文和 KV cache 压缩。想深入某个部件时，跳到第 28 章对应的小节。其他四家的章节较短，重点看脉络，即上一代留下了什么问题、下一代怎样解决。</p>
+<p>建议先按顺序读第 28 章，它是一条完整的故事：从 scaling law 定超参数，到 MoE 和 MLA 降成本，到 FP8 和 DualPipe 把 671B 训出来，到 RL 激发推理，再到稀疏注意力、百万上下文和 KV cache 压缩。想深入某个部件时，跳到第 29 章对应的小节。其他四家的章节较短，重点看脉络，即上一代留下了什么问题、下一代怎样解决。</p>
 <p>各章用两种方框标出最值得带走的内容：<strong>认知</strong>方框总结一份报告或一个方法让我们对问题的理解变了什么；<strong>共识</strong>方框说明某个做法被哪几家独立得出或相继采用，并指向其他章的对应小节。结语把所有共识和分歧汇总成表。</p>
 <p>阅读时注意两点。第一，这些报告中的评测数字几乎都是厂商自测，评测框架也不统一，跨家比较只看大致量级。第二，2026 年下半年的不少版本只有官方博客和模型卡，没有完整的技术报告，本书据此写到的内容会注明来源，缺失的信息不做推测。</p>

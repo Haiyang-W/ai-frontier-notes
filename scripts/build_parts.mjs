@@ -24,50 +24,50 @@ const PARTS = [
     key: 'PART4', no: '四', dir: 'src/llm-basics-part4', id: 'part-4',
     title: '第四部分 · 技术报告解读', short: '技术报告解读', toc: '第四部分 · 技术报告解读',
     tocShort: {
-      27: 'DeepSeek 技术报告', 28: 'DeepSeek 论文', 29: 'Kimi 技术报告', 30: 'GLM 技术报告',
-      31: 'Qwen 技术报告', 32: 'MiniMax 技术报告',
+      28: 'DeepSeek 技术报告', 29: 'DeepSeek 论文', 30: 'Kimi 技术报告', 31: 'GLM 技术报告',
+      32: 'Qwen 技术报告', 33: 'MiniMax 技术报告',
     },
     // Every chapter gets an expandable sub-list of its sections in the sidebar, with these short labels.
     subToc: {
-      27: {
-        '27.1': 'DeepSeek LLM', '27.2': 'DeepSeek-V2', '27.3': 'DeepSeek-V3', '27.4': 'DeepSeek-R1',
-        '27.5': 'DeepSeek-V3.1 与 V3.2', '27.6': 'DeepSeek-V4 与 V4.1',
-      },
       28: {
-        '28.1': 'MoE 与负载均衡', '28.2': 'NSA 稀疏注意力', '28.3': 'mHC 与 Engram', '28.4': 'Math-Shepherd 与 GRPO',
-        '28.5': 'GRM 与 Math-V2', '28.6': 'Prover 三代', '28.7': 'Coder 与 CodeI/O', '28.8': 'Fire-Flyer 集群',
-        '28.9': 'DualPath 与 DSpark', '28.10': 'DSec 沙箱', '28.11': 'DeepSeek-VL 与 VL2', '28.12': 'Janus 系列',
-        '28.13': 'DeepSeek-OCR 与 OCR 2', '28.14': '总结：背后的认知',
+        '28.1': 'DeepSeek LLM', '28.2': 'DeepSeek-V2', '28.3': 'DeepSeek-V3', '28.4': 'DeepSeek-R1',
+        '28.5': 'DeepSeek-V3.1 与 V3.2', '28.6': 'DeepSeek-V4 与 V4.1',
       },
       29: {
-        '29.1': 'k1.5 与 Moonlight', '29.2': 'K2：MuonClip', '29.3': 'K2 Thinking', '29.4': 'Kimi Linear',
-        '29.5': 'K2.5', '29.6': 'K3 与 K3.1',
+        '29.1': 'MoE 与负载均衡', '29.2': 'NSA 稀疏注意力', '29.3': 'mHC 与 Engram', '29.4': 'Math-Shepherd 与 GRPO',
+        '29.5': 'GRM 与 Math-V2', '29.6': 'Prover 三代', '29.7': 'Coder 与 CodeI/O', '29.8': 'Fire-Flyer 集群',
+        '29.9': 'DualPath 与 DSpark', '29.10': 'DSec 沙箱', '29.11': 'DeepSeek-VL 与 VL2', '29.12': 'Janus 系列',
+        '29.13': 'DeepSeek-OCR 与 OCR 2', '29.14': '总结：背后的认知',
       },
-      30: { '30.1': 'GLM-4.5', '30.2': 'GLM-5', '30.3': 'GLM-5.1 到 5.3' },
-      31: { '31.1': 'Qwen2 与 Qwen2.5', '31.2': 'Qwen3', '31.3': 'Qwen3-Next', '31.4': 'Qwen3.5', '31.5': 'Qwen3.8 与 Qwen4' },
-      32: { '32.1': 'MiniMax-01 与 M1', '32.2': 'M2', '32.3': 'M2.1 到 M2.7', '32.4': 'M3：MSA', '32.5': 'M4' },
+      30: {
+        '30.1': 'k1.5 与 Moonlight', '30.2': 'K2：MuonClip', '30.3': 'K2 Thinking', '30.4': 'Kimi Linear',
+        '30.5': 'K2.5', '30.6': 'K3 与 K3.1',
+      },
+      31: { '31.1': 'GLM-4.5', '31.2': 'GLM-5', '31.3': 'GLM-5.1 到 5.3' },
+      32: { '32.1': 'Qwen2 与 Qwen2.5', '32.2': 'Qwen3', '32.3': 'Qwen3-Next', '32.4': 'Qwen3.5', '32.5': 'Qwen3.8 与 Qwen4' },
+      33: { '33.1': 'MiniMax-01 与 M1', '33.2': 'M2', '33.3': 'M2.1 到 M2.7', '33.4': 'M3：MSA', '33.5': 'M4' },
     },
     outroToc: '结语：横向对比',
     contentAnchor: ['<h2 id="sec-31">', 'before'],
-    tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 26 章 RL 训练系统"><span class="tn">26</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
-    kmapAnchor: ['<li><a href="#sec-26"><b>26</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
+    tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 27 章 RL 训练系统"><span class="tn">27</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
+    kmapAnchor: ['<li><a href="#sec-26"><b>27</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
   },
   {
     key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
     title: '第五部分 · 代码仓解读', short: '代码仓解读', toc: '第五部分 · 代码仓解读',
-    tocShort: { 33: 'Megatron-LM', 34: 'verl', 35: 'uni-agent' },
+    tocShort: { 34: 'Megatron-LM', 35: 'verl', 36: 'uni-agent' },
     subToc: {
-      33: {
-        '33.1': '仓库地图与调用链', '33.2': '用 spec 搭模型', '33.3': '张量并行与序列并行', '33.4': '进程组',
-        '33.5': '流水线调度', '33.6': '数据并行与分布式优化器', '33.7': 'MoE 层', '33.8': '给 RL 用',
-      },
       34: {
-        '34.1': '定位与演进', '34.2': '单控制器', '34.3': '一个训练步', '34.4': '训练引擎抽象',
-        '34.5': 'Rollout 与 Agent Loop', '34.6': '三种训练模式', '34.7': '权重同步',
+        '34.1': '仓库地图与调用链', '34.2': '用 spec 搭模型', '34.3': '张量并行与序列并行', '34.4': '进程组',
+        '34.5': '流水线调度', '34.6': '数据并行与分布式优化器', '34.7': 'MoE 层', '34.8': '给 RL 用',
       },
       35: {
-        '35.1': '问题与整体结构', '35.2': 'Task Runner', '35.3': 'Gateway', '35.4': 'Framework',
-        '35.5': '长程 rollout 的优化', '35.6': '公开的结果',
+        '35.1': '定位与演进', '35.2': '单控制器', '35.3': '一个训练步', '35.4': '训练引擎抽象',
+        '35.5': 'Rollout 与 Agent Loop', '35.6': '三种训练模式', '35.7': '权重同步',
+      },
+      36: {
+        '36.1': '问题与整体结构', '36.2': 'Task Runner', '36.3': 'Gateway', '36.4': 'Framework',
+        '36.5': '长程 rollout 的优化', '36.6': '公开的结果',
       },
     },
     outroToc: '结语：三层的分工',
@@ -131,7 +131,7 @@ function replaceBetween(text, begin, end, content, anchorBefore, where) {
 }
 
 let page = fs.readFileSync(pagePath, 'utf8');
-let total = 26;
+let total = 27;
 const report = [];
 
 for (const P of PARTS) {
