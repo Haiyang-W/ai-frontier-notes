@@ -776,7 +776,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </figure>
 <p><a href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener">Petrov et al. (2023)</a> 指出，同一内容在不同语言下的 token 数可相差数倍，造成不同语言的用户在推理成本和可用上下文长度上的差异。多语种和代码数据是近年来词表持续扩大的主要原因：</p>
 <figure class="viz">
-  <svg id="tok-vocab" viewBox="0 0 720 210" role="img" aria-label="主流模型的词表大小：LLaMA 2 为 32K，LLaMA 3 和 DeepSeek-V3 约 128K，Qwen2.5 和 Qwen3 约 152K，gpt-oss 约 201K，Gemma 3 约 262K。">
+  <svg id="tok-vocab" viewBox="0 0 720 296" role="img" aria-label="近期主流开源模型的词表大小：DeepSeek-V4 约 129K，GLM-5 约 155K，Kimi K3 约 164K，MiniMax M3 约 200K，gpt-oss 和 Llama 4 约 201K，Qwen3.5 和 Qwen4 约 248K，Gemma 4 约 262K；LLaMA 2 的 32K 作为参照。">
     <style>
       #tok-vocab text{font-size:14px;fill:var(--text);text-anchor:middle}
       #tok-vocab .note{font-size:13px;fill:var(--muted)}
@@ -792,25 +792,31 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
       #tok-vocab .bar1{fill:var(--s1);fill-opacity:.85}
       #tok-vocab .bar2{fill:var(--s2);fill-opacity:.85}
     </style>
-    <line class="grid" x1="210.0" x2="210.0" y1="8" y2="184"/><text class="tick" x="210.0" y="200">0K</text>
-    <line class="grid" x1="290.0" x2="290.0" y1="8" y2="184"/><text class="tick" x="290.0" y="200">50K</text>
-    <line class="grid" x1="370.0" x2="370.0" y1="8" y2="184"/><text class="tick" x="370.0" y="200">100K</text>
-    <line class="grid" x1="450.0" x2="450.0" y1="8" y2="184"/><text class="tick" x="450.0" y="200">150K</text>
-    <line class="grid" x1="530.0" x2="530.0" y1="8" y2="184"/><text class="tick" x="530.0" y="200">200K</text>
-    <line class="grid" x1="610.0" x2="610.0" y1="8" y2="184"/><text class="tick" x="610.0" y="200">250K</text>
-    <line class="grid" x1="690.0" x2="690.0" y1="8" y2="184"/><text class="tick" x="690.0" y="200">300K</text>
-    <text x="198" y="31" style="text-anchor:end">LLaMA 2</text>
-    <rect class="bar1" x="210" y="14" width="51.2" height="22" rx="3"/><text x="269.2" y="30" style="text-anchor:start">32K</text>
-    <text x="198" y="65" style="text-anchor:end">LLaMA 3、DeepSeek-V3</text>
-    <rect class="bar1" x="210" y="48" width="204.8" height="22" rx="3"/><text x="422.8" y="64" style="text-anchor:start">128K</text>
-    <text x="198" y="99" style="text-anchor:end">Qwen2.5、Qwen3</text>
-    <rect class="bar1" x="210" y="82" width="243.20000000000002" height="22" rx="3"/><text x="461.20000000000005" y="98" style="text-anchor:start">152K</text>
-    <text x="198" y="133" style="text-anchor:end">gpt-oss</text>
-    <rect class="bar1" x="210" y="116" width="321.6" height="22" rx="3"/><text x="539.6" y="132" style="text-anchor:start">201K</text>
-    <text x="198" y="167" style="text-anchor:end">Gemma 3</text>
-    <rect class="bar1" x="210" y="150" width="419.20000000000005" height="22" rx="3"/><text x="637.2" y="166" style="text-anchor:start">262K</text>
+    <line class="grid" x1="214.0" x2="214.0" y1="8" y2="270"/><text class="tick" x="214.0" y="286">0K</text>
+    <line class="grid" x1="291.5" x2="291.5" y1="8" y2="270"/><text class="tick" x="291.5" y="286">50K</text>
+    <line class="grid" x1="369.0" x2="369.0" y1="8" y2="270"/><text class="tick" x="369.0" y="286">100K</text>
+    <line class="grid" x1="446.5" x2="446.5" y1="8" y2="270"/><text class="tick" x="446.5" y="286">150K</text>
+    <line class="grid" x1="524.0" x2="524.0" y1="8" y2="270"/><text class="tick" x="524.0" y="286">200K</text>
+    <line class="grid" x1="601.5" x2="601.5" y1="8" y2="270"/><text class="tick" x="601.5" y="286">250K</text>
+    <line class="grid" x1="679.0" x2="679.0" y1="8" y2="270"/><text class="tick" x="679.0" y="286">300K</text>
+    <text x="202" y="30" style="text-anchor:end;fill:var(--muted)">LLaMA 2（参照）</text>
+    <rect class="bar1" x="214" y="14" width="49.6" height="21" rx="3" style="fill-opacity:.35"/><text x="271.6" y="29" style="text-anchor:start">32K</text>
+    <text x="202" y="62" style="text-anchor:end">DeepSeek-V4 / V4.1</text>
+    <rect class="bar1" x="214" y="46" width="199.95000000000002" height="21" rx="3"/><text x="421.95000000000005" y="61" style="text-anchor:start">129K</text>
+    <text x="202" y="94" style="text-anchor:end">GLM-5 / 5.2</text>
+    <rect class="bar1" x="214" y="78" width="240.25" height="21" rx="3"/><text x="462.25" y="93" style="text-anchor:start">155K</text>
+    <text x="202" y="126" style="text-anchor:end">Kimi K2.6 / K3</text>
+    <rect class="bar1" x="214" y="110" width="254.20000000000002" height="21" rx="3"/><text x="476.20000000000005" y="125" style="text-anchor:start">164K</text>
+    <text x="202" y="158" style="text-anchor:end">MiniMax M3</text>
+    <rect class="bar1" x="214" y="142" width="310.0" height="21" rx="3"/><text x="532.0" y="157" style="text-anchor:start">200K</text>
+    <text x="202" y="190" style="text-anchor:end">gpt-oss、Llama 4</text>
+    <rect class="bar1" x="214" y="174" width="311.55" height="21" rx="3"/><text x="533.55" y="189" style="text-anchor:start">201K</text>
+    <text x="202" y="222" style="text-anchor:end">Qwen3.5 / Qwen4</text>
+    <rect class="bar1" x="214" y="206" width="384.40000000000003" height="21" rx="3"/><text x="606.4000000000001" y="221" style="text-anchor:start">248K</text>
+    <text x="202" y="254" style="text-anchor:end">Gemma 4</text>
+    <rect class="bar1" x="214" y="238" width="406.1" height="21" rx="3"/><text x="628.1" y="253" style="text-anchor:start">262K</text>
   </svg>
-  <figcaption>主流开源与开放权重模型的词表大小（取近似值）。</figcaption>
+  <figcaption>近期主流开源模型的词表大小（各模型 <code>config.json</code> 中的 <code>vocab_size</code>，按千取整，部分含对齐填充；截至 2026 年 12 月）。浅色的 LLaMA 2 作为参照。</figcaption>
 </figure>
 <p>随着模型规模增大，大词表的相对代价逐渐下降。以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">152</span><span class="mord text"><span class="mord">K</span></span></span></span></span>、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span> 为例，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2.5</span><span class="mord text"><span class="mord">B</span></span></span></span></span>，在 70B 模型中约占 3.5%。<a href="https://arxiv.org/abs/2407.13623" target="_blank" rel="noopener">Tao et al. (2024)</a> 的 scaling 分析也表明，计算最优的词表大小随模型规模增长，多数现有模型的词表偏小。</p>
 <h3 id="s-5">1.5 特殊 token<a class="anchor" href="#s-5" aria-label="链接到本节">#</a></h3>
