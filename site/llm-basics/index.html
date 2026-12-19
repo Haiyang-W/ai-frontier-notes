@@ -451,10 +451,90 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul>
 <h1 id="part-1" class="part-title"><span>第一部分 · 模型基础</span></h1>
 <h2 id="sec-2">第 1 章 Tokenizer：文本怎么变成数字<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：模型看到的不是字，而是 token。token 是怎么切出来的？词表大小怎么选？有哪些坑？</p>
+<blockquote class="lead"><p><strong>本章回答</strong>：模型看到的不是字，而是 token。token 怎样切出来？词表该多大？切法有什么影响？</p>
 </blockquote>
+<p>模型从不直接读文字。输入先由 tokenizer 切成一个个 token，再换成词表里的整数 id，模型收到的只有这串 id。同一句话交给不同的 tokenizer，切法和长度可能差很多：</p>
+<figure class="viz">
+  <svg id="tok-hook" viewBox="0 0 720 196" role="img" aria-label="同一句“分词决定了模型看到什么。”在两种 tokenizer 下的切分。cl100k 切成 15 个 token，其中“词”“决”“什”各被拆成两个字节片段；o200k 切成 8 个 token：分、词、决定、了、模型、看到、什么、句号，并给出每个 token 的 id。">
+    <style>
+      #tok-hook text{font-size:14px;fill:var(--text);text-anchor:middle}
+      #tok-hook .note{font-size:13px;fill:var(--muted)}
+      #tok-hook .tick{font-size:12px;fill:var(--muted)}
+      #tok-hook .mono{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:13.5px}
+      #tok-hook .a{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #tok-hook .b{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #tok-hook .c{fill:var(--s3);fill-opacity:.14;stroke:var(--s3)}
+      #tok-hook .n{fill:var(--bg-soft);stroke:var(--line)}
+      #tok-hook .cut{stroke:var(--s2);stroke-width:1.25;stroke-dasharray:3 3}
+      #tok-hook .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+      #tok-hook .grid{stroke:var(--line);stroke-width:1}
+      #tok-hook .bar1{fill:var(--s1);fill-opacity:.85}
+      #tok-hook .bar2{fill:var(--s2);fill-opacity:.85}
+    </style>
+    <text class="lab" x="20" y="30" style="text-anchor:start">cl100k</text>
+    <text class="note" x="20" y="48" style="text-anchor:start">约 10 万词表</text>
+    <rect class="a" x="130" y="14" width="32" height="36" rx="5"/>
+    <text x="146.0" y="37" style="font-size:15px">分</text>
+    <rect class="b" x="167" y="14" width="32" height="36" rx="5"/>
+    <text class="tick" x="183.0" y="68" style="fill:var(--s2)">2 个</text>
+    <text x="183.0" y="37" style="font-size:15px">词</text>
+    <rect class="b" x="204" y="14" width="32" height="36" rx="5"/>
+    <text class="tick" x="220.0" y="68" style="fill:var(--s2)">2 个</text>
+    <text x="220.0" y="37" style="font-size:15px">决</text>
+    <rect class="a" x="241" y="14" width="32" height="36" rx="5"/>
+    <text x="257.0" y="37" style="font-size:15px">定</text>
+    <rect class="a" x="278" y="14" width="32" height="36" rx="5"/>
+    <text x="294.0" y="37" style="font-size:15px">了</text>
+    <rect class="a" x="315" y="14" width="32" height="36" rx="5"/>
+    <text x="331.0" y="37" style="font-size:15px">模</text>
+    <rect class="a" x="352" y="14" width="32" height="36" rx="5"/>
+    <text x="368.0" y="37" style="font-size:15px">型</text>
+    <rect class="a" x="389" y="14" width="32" height="36" rx="5"/>
+    <text x="405.0" y="37" style="font-size:15px">看</text>
+    <rect class="a" x="426" y="14" width="32" height="36" rx="5"/>
+    <text x="442.0" y="37" style="font-size:15px">到</text>
+    <rect class="b" x="463" y="14" width="32" height="36" rx="5"/>
+    <text class="tick" x="479.0" y="68" style="fill:var(--s2)">2 个</text>
+    <text x="479.0" y="37" style="font-size:15px">什</text>
+    <rect class="a" x="500" y="14" width="32" height="36" rx="5"/>
+    <text x="516.0" y="37" style="font-size:15px">么</text>
+    <rect class="a" x="537" y="14" width="32" height="36" rx="5"/>
+    <text x="553.0" y="37" style="font-size:15px">。</text>
+    <text class="lab" x="582" y="37" style="text-anchor:start">15 个 token</text>
+    <text class="lab" x="20" y="114" style="text-anchor:start">o200k</text>
+    <text class="note" x="20" y="132" style="text-anchor:start">约 20 万词表</text>
+    <rect class="a" x="130" y="98" width="32" height="36" rx="5"/>
+    <text x="146.0" y="121" style="font-size:15px">分</text>
+    <text class="tick" x="146.0" y="152">2957</text>
+    <rect class="a" x="167" y="98" width="32" height="36" rx="5"/>
+    <text x="183.0" y="121" style="font-size:15px">词</text>
+    <text class="tick" x="183.0" y="152">31892</text>
+    <rect class="a" x="204" y="98" width="64" height="36" rx="5"/>
+    <text x="236.0" y="121" style="font-size:15px">决定</text>
+    <text class="tick" x="236.0" y="152">115465</text>
+    <rect class="a" x="273" y="98" width="32" height="36" rx="5"/>
+    <text x="289.0" y="121" style="font-size:15px">了</text>
+    <text class="tick" x="289.0" y="152">4531</text>
+    <rect class="a" x="310" y="98" width="64" height="36" rx="5"/>
+    <text x="342.0" y="121" style="font-size:15px">模型</text>
+    <text class="tick" x="342.0" y="152">184232</text>
+    <rect class="a" x="379" y="98" width="64" height="36" rx="5"/>
+    <text x="411.0" y="121" style="font-size:15px">看到</text>
+    <text class="tick" x="411.0" y="152">97444</text>
+    <rect class="a" x="448" y="98" width="64" height="36" rx="5"/>
+    <text x="480.0" y="121" style="font-size:15px">什么</text>
+    <text class="tick" x="480.0" y="152">10555</text>
+    <rect class="a" x="517" y="98" width="32" height="36" rx="5"/>
+    <text x="533.0" y="121" style="font-size:15px">。</text>
+    <text class="tick" x="533.0" y="152">788</text>
+    <text class="lab" x="562" y="121" style="text-anchor:start">8 个 token</text>
+    <text class="note" x="130" y="186" style="text-anchor:start">橙色：词表里没有这个字，它被拆成 2 个字节 token　　灰色数字：模型实际收到的 token id</text>
+  </svg>
+  <figcaption>本书用 tiktoken 实测。cl100k 是 GPT-4 的 tokenizer，o200k 是 GPT-4o 的。o200k 把“决定”“模型”等常用词各存为一个 token，同一句话的 token 数接近减半。</figcaption>
+</figure>
+<p>切法决定了三件事。第一是成本：按 token 计费，上下文窗口也按 token 计算。第二是模型能看到什么：<code> strawberry</code> 在这两种编码里都是一个 token，模型拿到的只是一个 id，看不到其中的字母。第三是数字怎样被拆开，这会影响算术（第 1.2 节）。</p>
 <h3 id="s-1">1.1 为什么是子词<a class="anchor" href="#s-1" aria-label="链接到本节">#</a></h3>
-<p>语言模型的输入是一个整数序列。tokenizer 负责把文本切成 token，并映射为词表中的 id；它在训练前就已固定，之后模型看到的一切都经过这层切分。切分粒度是一个权衡：</p>
+<p>切分粒度是权衡：切得越细，词表越小，但序列越长；切得越粗，序列越短，但词表膨胀，新词无法表示。</p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 17%" />
@@ -462,86 +542,182 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <col style="width: 41%" />
 </colgroup>
 <thead>
-<tr>
-<th>粒度</th>
-<th>优点</th>
-<th>缺点</th>
-</tr>
+<tr><th>粒度</th><th>优点</th><th>缺点</th></tr>
 </thead>
 <tbody>
-<tr>
-<td class="nw">字符 / 字节</td>
-<td>词表极小，不存在未登录词</td>
-<td>序列很长，计算量大，模型要自己学会拼词</td>
-</tr>
-<tr>
-<td class="nw">整词</td>
-<td>序列短，语义完整</td>
-<td>词表爆炸；新词、拼写错误成为未登录词（OOV）</td>
-</tr>
-<tr>
-<td class="nw">子词</td>
-<td>常见词是一个 token，罕见词拆成几个片段</td>
-<td>切分方式会影响算术、拼写等能力</td>
-</tr>
+<tr><td class="nw">字符 / 字节</td><td>词表极小，不存在未登录词</td><td>序列很长，计算量大，模型要自己学会拼词</td></tr>
+<tr><td class="nw">整词</td><td>序列短，语义完整</td><td>词表爆炸；新词、拼写错误成为未登录词（OOV）</td></tr>
+<tr><td class="nw">子词</td><td>常见词是一个 token，罕见词拆成几个片段</td><td>切分方式会影响算术、拼写等能力</td></tr>
 </tbody>
 </table></div>
-<p>子词方法由 <a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener">Sennrich et al. (2016)</a> 引入神经机器翻译，此后成为语言模型的标准做法。它在序列长度和词表大小之间取得折中：高频词整体保留，低频词由更小的片段组合而成，因此任何词都能被表示。</p>
+<p>子词是两者的折中：高频词整体保留，低频词由更小的片段拼出，所以任何词都能表示。这一方法由 <a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener">Sennrich et al. (2016)</a> 引入神经机器翻译，此后成为语言模型的标准做法。</p>
 <h3 id="s-2">1.2 BPE<a class="anchor" href="#s-2" aria-label="链接到本节">#</a></h3>
-<p><strong>训练。</strong> 字节对编码（Byte Pair Encoding, BPE）从最小单元出发，反复把语料中出现频次最高的相邻符号对合并成新符号：</p>
+<p>字节对编码（Byte Pair Encoding，BPE）是今天最常用的子词算法。训练时从最小单元出发，反复把语料中出现次数最多的相邻符号对合并成一个新符号：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.716em;vertical-align:-0.966em;"></span><span class="mop">ar<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4306em;"><span style="top:-2.309em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight">a</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">b</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">max</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.966em;"><span></span></span></span></span></span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathrm">count</span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span></p>
-<p>每次合并都在词表中新增一个符号，直到词表达到目标大小。训练的产物是一张<strong>有序的合并规则表</strong>。</p>
-<p>下面用一个小语料手算前几步。语料（词 × 次数）为 <code>low ×5</code>、<code>lower ×2</code>、<code>newest ×6</code>、<code>widest ×3</code>，初始时每个词拆成字符：</p>
-<div class="table-wrap"><table>
-<colgroup>
-<col style="width: 7%" />
-<col style="width: 39%" />
-<col style="width: 21%" />
-<col style="width: 31%" />
-</colgroup>
-<thead>
-<tr>
-<th>步骤</th>
-<th>频次最高的相邻对</th>
-<th>合并</th>
-<th>合并后</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="nw">1</td>
-<td><code>e s</code> = 6 + 3 = 9；<code>s t</code> = 9；<code>w e</code> = 8；<code>l o</code> = 7</td>
-<td><code>e</code> + <code>s</code> → <code>es</code></td>
-<td><code>n e w es t</code>、<code>w i d es t</code></td>
-</tr>
-<tr>
-<td class="nw">2</td>
-<td><code>es t</code> = 9；<code>l o</code> = 7；<code>o w</code> = 7</td>
-<td><code>es</code> + <code>t</code> → <code>est</code></td>
-<td><code>n e w est</code>、<code>w i d est</code></td>
-</tr>
-<tr>
-<td class="nw">3</td>
-<td><code>l o</code> = 7；<code>o w</code> = 7</td>
-<td><code>l</code> + <code>o</code> → <code>lo</code></td>
-<td><code>lo w</code>、<code>lo w e r</code></td>
-</tr>
-<tr>
-<td class="nw">4</td>
-<td><code>lo w</code> = 7</td>
-<td><code>lo</code> + <code>w</code> → <code>low</code></td>
-<td><code>low</code>、<code>low e r</code></td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>编码。</strong> 对新文本，先拆成最小单元，再按规则表的顺序依次应用合并。例如 <code>lowest</code> → <code>l o w e s t</code> → <code>low est</code>，即使 <code>lowest</code> 从未在语料中出现过。</p>
-<p><strong>Byte-level BPE。</strong> GPT-2（<a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf" target="_blank" rel="noopener">Radford et al., 2019</a>）把初始单元从字符换成 256 个字节。任何 UTF-8 文本，包括表情符号和乱码，都能被编码，彻底消除了未知 token；同时常见词仍是一个 token，序列不会因此变长。今天几乎所有大模型都采用这一方案。</p>
-<p><strong>预分词。</strong> BPE 训练前通常先用正则表达式把文本切成词、数字、标点等块，合并只在块内发生，避免跨越空格或标点产生奇怪的 token。数字的处理尤其影响算术能力：GPT-4 的 cl100k 把数字切成最多 3 位一组，而 LLaMA（<a href="https://arxiv.org/abs/2302.13971" target="_blank" rel="noopener">Touvron et al., 2023</a>）、DeepSeek-V3 等把数字拆成单个数字。<a href="https://arxiv.org/abs/2402.14903" target="_blank" rel="noopener">Singh &amp; Strouse (2024)</a> 发现，即便同样是 3 位一组，从右向左分组的算术准确率也明显高于从左向右，因为前者与数位对齐。</p>
+<p>每合并一次，词表就多一个符号，直到达到目标大小。训练的产物是一张<strong>有序的合并规则表</strong>。下面用一个小语料手算前 4 步：</p>
+<figure class="viz">
+  <svg id="tok-bpe" viewBox="0 0 720 256" role="img" aria-label="BPE 在小语料上的前 4 步合并。语料为 low 5 次、lower 2 次、newest 6 次、widest 3 次。第 1 步合并 e 和 s（9 次），第 2 步合并 es 和 t（9 次），第 3 步合并 l 和 o（7 次），第 4 步合并 lo 和 w（7 次）。">
+    <style>
+      #tok-bpe text{font-size:14px;fill:var(--text);text-anchor:middle}
+      #tok-bpe .note{font-size:13px;fill:var(--muted)}
+      #tok-bpe .tick{font-size:12px;fill:var(--muted)}
+      #tok-bpe .mono{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:13.5px}
+      #tok-bpe .a{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #tok-bpe .b{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #tok-bpe .c{fill:var(--s3);fill-opacity:.14;stroke:var(--s3)}
+      #tok-bpe .n{fill:var(--bg-soft);stroke:var(--line)}
+      #tok-bpe .cut{stroke:var(--s2);stroke-width:1.25;stroke-dasharray:3 3}
+      #tok-bpe .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+      #tok-bpe .grid{stroke:var(--line);stroke-width:1}
+      #tok-bpe .bar1{fill:var(--s1);fill-opacity:.85}
+      #tok-bpe .bar2{fill:var(--s2);fill-opacity:.85}
+    </style>
+    <text class="note" x="206.5" y="20">low ×5</text>
+    <text class="note" x="314.5" y="20">lower ×2</text>
+    <text class="note" x="448.0" y="20">newest ×6</text>
+    <text class="note" x="593.0" y="20">widest ×3</text>
+    <text class="mono" x="20" y="55" style="text-anchor:start">初始：拆成字符</text>
+    <rect class="n" x="175" y="38" width="19" height="26" rx="4"/><text class="mono" x="184.5" y="56">l</text>
+    <rect class="n" x="196" y="38" width="19" height="26" rx="4"/><text class="mono" x="205.5" y="56">o</text>
+    <rect class="n" x="217" y="38" width="19" height="26" rx="4"/><text class="mono" x="226.5" y="56">w</text>
+    <rect class="n" x="262" y="38" width="19" height="26" rx="4"/><text class="mono" x="271.5" y="56">l</text>
+    <rect class="n" x="283" y="38" width="19" height="26" rx="4"/><text class="mono" x="292.5" y="56">o</text>
+    <rect class="n" x="304" y="38" width="19" height="26" rx="4"/><text class="mono" x="313.5" y="56">w</text>
+    <rect class="n" x="325" y="38" width="19" height="26" rx="4"/><text class="mono" x="334.5" y="56">e</text>
+    <rect class="n" x="346" y="38" width="19" height="26" rx="4"/><text class="mono" x="355.5" y="56">r</text>
+    <rect class="n" x="385" y="38" width="19" height="26" rx="4"/><text class="mono" x="394.5" y="56">n</text>
+    <rect class="n" x="406" y="38" width="19" height="26" rx="4"/><text class="mono" x="415.5" y="56">e</text>
+    <rect class="n" x="427" y="38" width="19" height="26" rx="4"/><text class="mono" x="436.5" y="56">w</text>
+    <rect class="n" x="448" y="38" width="19" height="26" rx="4"/><text class="mono" x="457.5" y="56">e</text>
+    <rect class="n" x="469" y="38" width="19" height="26" rx="4"/><text class="mono" x="478.5" y="56">s</text>
+    <rect class="n" x="490" y="38" width="19" height="26" rx="4"/><text class="mono" x="499.5" y="56">t</text>
+    <rect class="n" x="530" y="38" width="19" height="26" rx="4"/><text class="mono" x="539.5" y="56">w</text>
+    <rect class="n" x="551" y="38" width="19" height="26" rx="4"/><text class="mono" x="560.5" y="56">i</text>
+    <rect class="n" x="572" y="38" width="19" height="26" rx="4"/><text class="mono" x="581.5" y="56">d</text>
+    <rect class="n" x="593" y="38" width="19" height="26" rx="4"/><text class="mono" x="602.5" y="56">e</text>
+    <rect class="n" x="614" y="38" width="19" height="26" rx="4"/><text class="mono" x="623.5" y="56">s</text>
+    <rect class="n" x="635" y="38" width="19" height="26" rx="4"/><text class="mono" x="644.5" y="56">t</text>
+    <text class="mono" x="20" y="99" style="text-anchor:start">① e + s → es</text>
+    <text class="tick" x="20" y="115" style="text-anchor:start">出现 9 次</text>
+    <rect class="n" x="175" y="82" width="19" height="26" rx="4"/><text class="mono" x="184.5" y="100">l</text>
+    <rect class="n" x="196" y="82" width="19" height="26" rx="4"/><text class="mono" x="205.5" y="100">o</text>
+    <rect class="n" x="217" y="82" width="19" height="26" rx="4"/><text class="mono" x="226.5" y="100">w</text>
+    <rect class="n" x="262" y="82" width="19" height="26" rx="4"/><text class="mono" x="271.5" y="100">l</text>
+    <rect class="n" x="283" y="82" width="19" height="26" rx="4"/><text class="mono" x="292.5" y="100">o</text>
+    <rect class="n" x="304" y="82" width="19" height="26" rx="4"/><text class="mono" x="313.5" y="100">w</text>
+    <rect class="n" x="325" y="82" width="19" height="26" rx="4"/><text class="mono" x="334.5" y="100">e</text>
+    <rect class="n" x="346" y="82" width="19" height="26" rx="4"/><text class="mono" x="355.5" y="100">r</text>
+    <rect class="n" x="385" y="82" width="19" height="26" rx="4"/><text class="mono" x="394.5" y="100">n</text>
+    <rect class="n" x="406" y="82" width="19" height="26" rx="4"/><text class="mono" x="415.5" y="100">e</text>
+    <rect class="n" x="427" y="82" width="19" height="26" rx="4"/><text class="mono" x="436.5" y="100">w</text>
+    <rect class="b" x="448" y="82" width="27" height="26" rx="4"/><text class="mono" x="461.5" y="100">es</text>
+    <rect class="n" x="477" y="82" width="19" height="26" rx="4"/><text class="mono" x="486.5" y="100">t</text>
+    <rect class="n" x="530" y="82" width="19" height="26" rx="4"/><text class="mono" x="539.5" y="100">w</text>
+    <rect class="n" x="551" y="82" width="19" height="26" rx="4"/><text class="mono" x="560.5" y="100">i</text>
+    <rect class="n" x="572" y="82" width="19" height="26" rx="4"/><text class="mono" x="581.5" y="100">d</text>
+    <rect class="b" x="593" y="82" width="27" height="26" rx="4"/><text class="mono" x="606.5" y="100">es</text>
+    <rect class="n" x="622" y="82" width="19" height="26" rx="4"/><text class="mono" x="631.5" y="100">t</text>
+    <text class="mono" x="20" y="143" style="text-anchor:start">② es + t → est</text>
+    <text class="tick" x="20" y="159" style="text-anchor:start">出现 9 次</text>
+    <rect class="n" x="175" y="126" width="19" height="26" rx="4"/><text class="mono" x="184.5" y="144">l</text>
+    <rect class="n" x="196" y="126" width="19" height="26" rx="4"/><text class="mono" x="205.5" y="144">o</text>
+    <rect class="n" x="217" y="126" width="19" height="26" rx="4"/><text class="mono" x="226.5" y="144">w</text>
+    <rect class="n" x="262" y="126" width="19" height="26" rx="4"/><text class="mono" x="271.5" y="144">l</text>
+    <rect class="n" x="283" y="126" width="19" height="26" rx="4"/><text class="mono" x="292.5" y="144">o</text>
+    <rect class="n" x="304" y="126" width="19" height="26" rx="4"/><text class="mono" x="313.5" y="144">w</text>
+    <rect class="n" x="325" y="126" width="19" height="26" rx="4"/><text class="mono" x="334.5" y="144">e</text>
+    <rect class="n" x="346" y="126" width="19" height="26" rx="4"/><text class="mono" x="355.5" y="144">r</text>
+    <rect class="n" x="385" y="126" width="19" height="26" rx="4"/><text class="mono" x="394.5" y="144">n</text>
+    <rect class="n" x="406" y="126" width="19" height="26" rx="4"/><text class="mono" x="415.5" y="144">e</text>
+    <rect class="n" x="427" y="126" width="19" height="26" rx="4"/><text class="mono" x="436.5" y="144">w</text>
+    <rect class="b" x="448" y="126" width="35" height="26" rx="4"/><text class="mono" x="465.5" y="144">est</text>
+    <rect class="n" x="530" y="126" width="19" height="26" rx="4"/><text class="mono" x="539.5" y="144">w</text>
+    <rect class="n" x="551" y="126" width="19" height="26" rx="4"/><text class="mono" x="560.5" y="144">i</text>
+    <rect class="n" x="572" y="126" width="19" height="26" rx="4"/><text class="mono" x="581.5" y="144">d</text>
+    <rect class="b" x="593" y="126" width="35" height="26" rx="4"/><text class="mono" x="610.5" y="144">est</text>
+    <text class="mono" x="20" y="187" style="text-anchor:start">③ l + o → lo</text>
+    <text class="tick" x="20" y="203" style="text-anchor:start">出现 7 次</text>
+    <rect class="b" x="175" y="170" width="27" height="26" rx="4"/><text class="mono" x="188.5" y="188">lo</text>
+    <rect class="n" x="204" y="170" width="19" height="26" rx="4"/><text class="mono" x="213.5" y="188">w</text>
+    <rect class="b" x="262" y="170" width="27" height="26" rx="4"/><text class="mono" x="275.5" y="188">lo</text>
+    <rect class="n" x="291" y="170" width="19" height="26" rx="4"/><text class="mono" x="300.5" y="188">w</text>
+    <rect class="n" x="312" y="170" width="19" height="26" rx="4"/><text class="mono" x="321.5" y="188">e</text>
+    <rect class="n" x="333" y="170" width="19" height="26" rx="4"/><text class="mono" x="342.5" y="188">r</text>
+    <rect class="n" x="385" y="170" width="19" height="26" rx="4"/><text class="mono" x="394.5" y="188">n</text>
+    <rect class="n" x="406" y="170" width="19" height="26" rx="4"/><text class="mono" x="415.5" y="188">e</text>
+    <rect class="n" x="427" y="170" width="19" height="26" rx="4"/><text class="mono" x="436.5" y="188">w</text>
+    <rect class="n" x="448" y="170" width="35" height="26" rx="4"/><text class="mono" x="465.5" y="188">est</text>
+    <rect class="n" x="530" y="170" width="19" height="26" rx="4"/><text class="mono" x="539.5" y="188">w</text>
+    <rect class="n" x="551" y="170" width="19" height="26" rx="4"/><text class="mono" x="560.5" y="188">i</text>
+    <rect class="n" x="572" y="170" width="19" height="26" rx="4"/><text class="mono" x="581.5" y="188">d</text>
+    <rect class="n" x="593" y="170" width="35" height="26" rx="4"/><text class="mono" x="610.5" y="188">est</text>
+    <text class="mono" x="20" y="231" style="text-anchor:start">④ lo + w → low</text>
+    <text class="tick" x="20" y="247" style="text-anchor:start">出现 7 次</text>
+    <rect class="b" x="175" y="214" width="35" height="26" rx="4"/><text class="mono" x="192.5" y="232">low</text>
+    <rect class="b" x="262" y="214" width="35" height="26" rx="4"/><text class="mono" x="279.5" y="232">low</text>
+    <rect class="n" x="299" y="214" width="19" height="26" rx="4"/><text class="mono" x="308.5" y="232">e</text>
+    <rect class="n" x="320" y="214" width="19" height="26" rx="4"/><text class="mono" x="329.5" y="232">r</text>
+    <rect class="n" x="385" y="214" width="19" height="26" rx="4"/><text class="mono" x="394.5" y="232">n</text>
+    <rect class="n" x="406" y="214" width="19" height="26" rx="4"/><text class="mono" x="415.5" y="232">e</text>
+    <rect class="n" x="427" y="214" width="19" height="26" rx="4"/><text class="mono" x="436.5" y="232">w</text>
+    <rect class="n" x="448" y="214" width="35" height="26" rx="4"/><text class="mono" x="465.5" y="232">est</text>
+    <rect class="n" x="530" y="214" width="19" height="26" rx="4"/><text class="mono" x="539.5" y="232">w</text>
+    <rect class="n" x="551" y="214" width="19" height="26" rx="4"/><text class="mono" x="560.5" y="232">i</text>
+    <rect class="n" x="572" y="214" width="19" height="26" rx="4"/><text class="mono" x="581.5" y="232">d</text>
+    <rect class="n" x="593" y="214" width="35" height="26" rx="4"/><text class="mono" x="610.5" y="232">est</text>
+  </svg>
+  <figcaption>本书构造的例子。每个词先拆成字符，橙色是这一步新合并出的符号。次数并列时（如第 1 步的 e s 和 s t 都是 9 次），按实现约定选一个。</figcaption>
+</figure>
+<p>编码新文本时，先拆成最小单元，再按规则表的顺序依次合并。例如 <code>lowest</code> → <code>l o w e s t</code> → <code>low est</code>，即使 <code>lowest</code> 从未在语料中出现过。</p>
+<p><strong>Byte-level BPE。</strong> GPT-2（<a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf" target="_blank" rel="noopener">Radford et al., 2019</a>）把初始单元从字符换成 256 个字节，任何 UTF-8 文本都能编码，不再有未知 token。代价是词表没收录的字符会被拆成字节片段，例如开头图中 cl100k 里的“词”；表情 😀 在 cl100k 中占 2 个 token，在 o200k 中占 1 个。今天几乎所有大模型都采用这一方案。</p>
+<p><strong>预分词。</strong> 训练前通常先用正则表达式把文本切成词、数字、标点等块，合并只在块内发生，避免产生跨越空格或标点的 token。数字怎样分块，对算术影响很大：</p>
+<figure class="viz">
+  <svg id="tok-num" viewBox="0 0 720 196" role="img" aria-label="数字 12345678 的三种切法：从左向右每 3 位一组得到 123、456、78（cl100k 和 o200k 的实测结果）；逐位切成 8 个数字（LLaMA 1/2、DeepSeek-V3）；从右向左每 3 位一组得到 12、345、678，与千分位对齐。">
+    <style>
+      #tok-num text{font-size:14px;fill:var(--text);text-anchor:middle}
+      #tok-num .note{font-size:13px;fill:var(--muted)}
+      #tok-num .tick{font-size:12px;fill:var(--muted)}
+      #tok-num .mono{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:13.5px}
+      #tok-num .a{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #tok-num .b{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #tok-num .c{fill:var(--s3);fill-opacity:.14;stroke:var(--s3)}
+      #tok-num .n{fill:var(--bg-soft);stroke:var(--line)}
+      #tok-num .cut{stroke:var(--s2);stroke-width:1.25;stroke-dasharray:3 3}
+      #tok-num .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+      #tok-num .grid{stroke:var(--line);stroke-width:1}
+      #tok-num .bar1{fill:var(--s1);fill-opacity:.85}
+      #tok-num .bar2{fill:var(--s2);fill-opacity:.85}
+    </style>
+    <text class="lab" x="20" y="30" style="text-anchor:start">从左向右，每 3 位</text>
+    <text class="note" x="20" y="48" style="text-anchor:start">cl100k、o200k</text>
+    <rect class="a" x="260" y="16" width="53" height="32" rx="5"/><text class="mono" x="286.5" y="37" style="font-size:15px">123</text>
+    <rect class="a" x="319" y="16" width="53" height="32" rx="5"/><text class="mono" x="345.5" y="37" style="font-size:15px">456</text>
+    <rect class="a" x="378" y="16" width="40" height="32" rx="5"/><text class="mono" x="398.0" y="37" style="font-size:15px">78</text>
+    <text class="lab" x="20" y="84" style="text-anchor:start">逐位</text>
+    <text class="note" x="20" y="102" style="text-anchor:start">LLaMA 1/2、DeepSeek-V3</text>
+    <rect class="n" x="260" y="70" width="27" height="32" rx="5"/><text class="mono" x="273.5" y="91" style="font-size:15px">1</text>
+    <rect class="n" x="293" y="70" width="27" height="32" rx="5"/><text class="mono" x="306.5" y="91" style="font-size:15px">2</text>
+    <rect class="n" x="326" y="70" width="27" height="32" rx="5"/><text class="mono" x="339.5" y="91" style="font-size:15px">3</text>
+    <rect class="n" x="359" y="70" width="27" height="32" rx="5"/><text class="mono" x="372.5" y="91" style="font-size:15px">4</text>
+    <rect class="n" x="392" y="70" width="27" height="32" rx="5"/><text class="mono" x="405.5" y="91" style="font-size:15px">5</text>
+    <rect class="n" x="425" y="70" width="27" height="32" rx="5"/><text class="mono" x="438.5" y="91" style="font-size:15px">6</text>
+    <rect class="n" x="458" y="70" width="27" height="32" rx="5"/><text class="mono" x="471.5" y="91" style="font-size:15px">7</text>
+    <rect class="n" x="491" y="70" width="27" height="32" rx="5"/><text class="mono" x="504.5" y="91" style="font-size:15px">8</text>
+    <text class="lab" x="20" y="138" style="text-anchor:start">从右向左，每 3 位</text>
+    <text class="note" x="20" y="156" style="text-anchor:start">与千分位对齐</text>
+    <rect class="c" x="260" y="124" width="40" height="32" rx="5"/><text class="mono" x="280.0" y="145" style="font-size:15px">12</text>
+    <rect class="c" x="306" y="124" width="53" height="32" rx="5"/><text class="mono" x="332.5" y="145" style="font-size:15px">345</text>
+    <rect class="c" x="365" y="124" width="53" height="32" rx="5"/><text class="mono" x="391.5" y="145" style="font-size:15px">678</text>
+    <text class="note" x="260" y="186" style="text-anchor:start">同一个数 12345678 的三种切法</text>
+  </svg>
+  <figcaption>第一行是 tiktoken 实测结果；LLaMA（<a href="https://arxiv.org/abs/2302.13971" target="_blank" rel="noopener">Touvron et al., 2023</a>）、DeepSeek-V3 等把数字拆成单个数字；第三行是 Singh &amp; Strouse (2024) 研究的分组方式。</figcaption>
+</figure>
+<p><a href="https://arxiv.org/abs/2402.14903" target="_blank" rel="noopener">Singh &amp; Strouse (2024)</a> 发现，同样是 3 位一组，从右向左分组的算术准确率明显高于从左向右，因为前者与数位对齐。</p>
 <h3 id="s-3">1.3 其他子词算法<a class="anchor" href="#s-3" aria-label="链接到本节">#</a></h3>
-<p><strong>WordPiece</strong>（<a href="https://research.google/pubs/japanese-and-korean-voice-search/" target="_blank" rel="noopener">Schuster &amp; Nakajima, 2012</a>；<a href="https://arxiv.org/abs/1609.08144" target="_blank" rel="noopener">Wu et al., 2016</a>）同样逐步合并，但选择使语料似然提升最大的符号对，等价于按下式打分：</p>
+<p><strong>WordPiece</strong>（<a href="https://research.google/pubs/japanese-and-korean-voice-search/" target="_blank" rel="noopener">Schuster &amp; Nakajima, 2012</a>；<a href="https://arxiv.org/abs/1609.08144" target="_blank" rel="noopener">Wu et al., 2016</a>）也是逐步合并，但选的是让语料似然提升最大的符号对，等价于按下式打分：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">score</span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">count</span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathrm">count</span></span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">count</span></span><span class="mopen">(</span><span class="mord mathnormal">ab</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p>它偏好“合在一起出现远比各自独立出现更频繁”的组合，而不仅是绝对频次高的组合。编码时 WordPiece 使用贪心的最长匹配，词内片段带 <code>##</code> 前缀。BERT 使用的就是 WordPiece。</p>
-<p><strong>Unigram LM</strong>（<a href="https://arxiv.org/abs/1804.10959" target="_blank" rel="noopener">Kudo, 2018</a>）方向相反：从一个很大的候选词表出发，假设各 token 独立出现，序列 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span></span></span></span> 的一种切分 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 的概率为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∏</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>。用 EM 估计 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>，每轮删去对语料似然影响最小的一批 token，直到达到目标大小。编码时用 Viterbi 算法找概率最大的切分；由于同一文本存在多种切分，训练时还可以按概率采样不同切分作为数据增强（subword regularization）。</p>
+<p>分子是两个符号相邻出现的次数，分母是各自出现次数的乘积。所以它偏好“合在一起远比各自出现频繁”的组合，而不只看绝对次数。BERT 用的就是 WordPiece，编码时贪心地取最长匹配，词内片段带 <code>##</code> 前缀。</p>
+<p><strong>Unigram LM</strong>（<a href="https://arxiv.org/abs/1804.10959" target="_blank" rel="noopener">Kudo, 2018</a>）方向相反，从一个很大的候选词表出发逐步删减。它假设各 token 独立出现，一种切分 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 的概率为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∏</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>；用 EM 估计 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>，每轮删去对语料似然影响最小的一批 token。编码时用 Viterbi 算法找概率最大的切分。同一文本有多种切分，训练时还可以按概率采样不同切分，作为数据增强（subword regularization）。</p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 12%" />
@@ -551,76 +727,96 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <col style="width: 30%" />
 </colgroup>
 <thead>
-<tr>
-<th>算法</th>
-<th>方向</th>
-<th>选择准则</th>
-<th>编码方式</th>
-<th>代表</th>
-</tr>
+<tr><th>算法</th><th>方向</th><th>选择准则</th><th>编码方式</th><th>代表</th></tr>
 </thead>
 <tbody>
-<tr>
-<td class="nw">BPE</td>
-<td>合并</td>
-<td>频次最高</td>
-<td>按序应用规则</td>
-<td>GPT 系列、LLaMA 3、Qwen、DeepSeek</td>
-</tr>
-<tr>
-<td class="nw">WordPiece</td>
-<td>合并</td>
-<td>似然提升最大</td>
-<td>最长匹配</td>
-<td>BERT</td>
-</tr>
-<tr>
-<td>Unigram LM</td>
-<td>删减</td>
-<td>似然下降最小</td>
-<td>Viterbi</td>
-<td>T5、ALBERT</td>
-</tr>
+<tr><td class="nw">BPE</td><td>合并</td><td>频次最高</td><td>按序应用规则</td><td>GPT 系列、LLaMA 3、Qwen、DeepSeek</td></tr>
+<tr><td class="nw">WordPiece</td><td>合并</td><td>似然提升最大</td><td>最长匹配</td><td>BERT</td></tr>
+<tr><td class="nw">Unigram LM</td><td>删减</td><td>似然下降最小</td><td>Viterbi</td><td>T5、ALBERT</td></tr>
 </tbody>
 </table></div>
-<p><strong>工具。</strong> SentencePiece（<a href="https://arxiv.org/abs/1808.06226" target="_blank" rel="noopener">Kudo &amp; Richardson, 2018</a>）是一个工具库而非算法：它把空格当作普通字符（显示为 <code>▁</code>），不依赖语言相关的预分词，可以训练 BPE 或 Unigram，适合中文、日文等不以空格分词的语言。tiktoken 是 OpenAI 的高效 BPE 实现；Hugging Face 的 <code>tokenizers</code> 是最常用的训练与推理库。</p>
+<p><strong>工具。</strong> SentencePiece（<a href="https://arxiv.org/abs/1808.06226" target="_blank" rel="noopener">Kudo &amp; Richardson, 2018</a>）是工具库而非算法：它把空格当作普通字符（显示为 <code>▁</code>），不依赖语言相关的预分词，可以训练 BPE 或 Unigram，适合中文、日文等不用空格分词的语言。tiktoken 是 OpenAI 的 BPE 实现，Hugging Face 的 <code>tokenizers</code> 是最常用的训练与推理库。</p>
 <h3 id="s-4">1.4 词表大小<a class="anchor" href="#s-4" aria-label="链接到本节">#</a></h3>
-<p>词表大小 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 影响两方面。一方面，词表越大，同样的文本切出的 token 越少，推理更快，固定长度的上下文能装下更多内容。另一方面，embedding 和 LM Head 的参数量为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span></span></span></span>；低频 token 出现次数少，训练不充分；输出层 softmax 的计算量也随 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 线性增长（第 5.3 节）。</p>
-<p>衡量 tokenizer 效率的核心指标是<strong>压缩率</strong>，即平均每个 token 对应多少字符或字节。英文在常见大词表上约为 4 个字符/token；中文取决于词表对中文词的覆盖，通常在 1 到 2 个汉字/token。<a href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener">Petrov et al. (2023)</a> 指出，同一内容在不同语言下的 token 数可以相差数倍，这直接转化为成本和上下文长度上的不公平。早期以英文为主的词表常把中文拆成单字甚至字节，这正是中文 token 偏“贵”的由来。</p>
-<p>近年来词表持续增大：</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>模型</th>
-<th>词表大小</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="nw">LLaMA 2</td>
-<td>32K</td>
-</tr>
-<tr>
-<td>LLaMA 3 / DeepSeek-V3</td>
-<td>约 128K</td>
-</tr>
-<tr>
-<td>Qwen2.5 / Qwen3</td>
-<td>约 152K</td>
-</tr>
-<tr>
-<td class="nw">gpt-oss</td>
-<td>约 201K</td>
-</tr>
-<tr>
-<td class="nw">Gemma 3</td>
-<td>约 262K</td>
-</tr>
-</tbody>
-</table></div>
-<p>主要动因是多语种和代码。随着模型变大，embedding 参数的占比迅速下降：以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">152</span><span class="mord text"><span class="mord">K</span></span></span></span></span>、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span> 为例，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2.5</span><span class="mord text"><span class="mord">B</span></span></span></span></span>，在 70B 模型中只占约 3.5%。<a href="https://arxiv.org/abs/2407.13623" target="_blank" rel="noopener">Tao et al. (2024)</a> 的 scaling 分析也表明，计算最优的词表大小随模型规模增大而增大，多数现有模型的词表其实偏小。</p>
+<p>词表越大，同样的文本切出的 token 越少：推理更快，固定长度的上下文也能装下更多内容。代价有三点：embedding 和 LM Head 共有 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span></span></span></span> 个参数（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 为词表大小，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 为隐藏维度）；低频 token 出现得少，训练不充分；输出层 softmax 的计算量随 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 线性增长（第 5.3 节）。</p>
+<p>衡量 tokenizer 效率的指标是<strong>压缩率</strong>，即平均每个 token 对应多少字符。英文在常见的大词表上约为 4 个字符/token；中文取决于词表收录了多少中文词：</p>
+<figure class="viz">
+  <svg id="tok-lang" viewBox="0 0 720 246" role="img" aria-label="两句意思相同的中英文句子的 token 数（tiktoken 实测）。英文 70 个字符，在 cl100k 和 o200k 上都是 18 个 token；中文 19 个汉字，在 cl100k 上是 23 个 token，在 o200k 上是 13 个。">
+    <style>
+      #tok-lang text{font-size:14px;fill:var(--text);text-anchor:middle}
+      #tok-lang .note{font-size:13px;fill:var(--muted)}
+      #tok-lang .tick{font-size:12px;fill:var(--muted)}
+      #tok-lang .mono{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:13.5px}
+      #tok-lang .a{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #tok-lang .b{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #tok-lang .c{fill:var(--s3);fill-opacity:.14;stroke:var(--s3)}
+      #tok-lang .n{fill:var(--bg-soft);stroke:var(--line)}
+      #tok-lang .cut{stroke:var(--s2);stroke-width:1.25;stroke-dasharray:3 3}
+      #tok-lang .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+      #tok-lang .grid{stroke:var(--line);stroke-width:1}
+      #tok-lang .bar1{fill:var(--s1);fill-opacity:.85}
+      #tok-lang .bar2{fill:var(--s2);fill-opacity:.85}
+    </style>
+    <line class="grid" x1="200" x2="200" y1="40" y2="196"/><text class="tick" x="200" y="214">0</text>
+    <line class="grid" x1="280" x2="280" y1="40" y2="196"/><text class="tick" x="280" y="214">5</text>
+    <line class="grid" x1="360" x2="360" y1="40" y2="196"/><text class="tick" x="360" y="214">10</text>
+    <line class="grid" x1="440" x2="440" y1="40" y2="196"/><text class="tick" x="440" y="214">15</text>
+    <line class="grid" x1="520" x2="520" y1="40" y2="196"/><text class="tick" x="520" y="214">20</text>
+    <line class="grid" x1="600" x2="600" y1="40" y2="196"/><text class="tick" x="600" y="214">25</text>
+    <text class="lab" x="20" y="80" style="text-anchor:start">英文（70 个字符）</text>
+    <rect class="bar1" x="200" y="48" width="288" height="24" rx="3"/><text x="496" y="65" style="text-anchor:start">18</text>
+    <rect class="bar2" x="200" y="78" width="288" height="24" rx="3"/><text x="496" y="95" style="text-anchor:start">18</text>
+    <text class="lab" x="20" y="158" style="text-anchor:start">中文（19 个汉字）</text>
+    <rect class="bar1" x="200" y="126" width="368" height="24" rx="3"/><text x="576" y="143" style="text-anchor:start">23</text>
+    <rect class="bar2" x="200" y="156" width="208" height="24" rx="3"/><text x="416" y="173" style="text-anchor:start">13</text>
+    <line x1="504" x2="504" y1="120" y2="196" style="stroke:var(--muted);stroke-dasharray:4 3"/>
+    <text class="note" x="510" y="192" style="text-anchor:start">汉字数 19</text>
+    <rect class="bar1" x="200" y="10" width="14" height="14" rx="2"/><text class="note" x="220" y="22" style="text-anchor:start">cl100k</text>
+    <rect class="bar2" x="300" y="10" width="14" height="14" rx="2"/><text class="note" x="320" y="22" style="text-anchor:start">o200k</text>
+    <text class="note" x="424" y="236">token 数</text>
+  </svg>
+  <figcaption>本书用 tiktoken 实测，两句意思相同。英文在两种编码上都是 18 个 token；中文在 cl100k 上用了 23 个，比汉字还多，换成 o200k 后降到 13 个。</figcaption>
+</figure>
+<p><a href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener">Petrov et al. (2023)</a> 指出，同一内容在不同语言下的 token 数可以相差数倍，这直接变成成本和上下文长度上的不公平。多语种和代码是近年词表持续变大的主要原因：</p>
+<figure class="viz">
+  <svg id="tok-vocab" viewBox="0 0 720 210" role="img" aria-label="主流模型的词表大小：LLaMA 2 为 32K，LLaMA 3 和 DeepSeek-V3 约 128K，Qwen2.5 和 Qwen3 约 152K，gpt-oss 约 201K，Gemma 3 约 262K。">
+    <style>
+      #tok-vocab text{font-size:14px;fill:var(--text);text-anchor:middle}
+      #tok-vocab .note{font-size:13px;fill:var(--muted)}
+      #tok-vocab .tick{font-size:12px;fill:var(--muted)}
+      #tok-vocab .mono{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:13.5px}
+      #tok-vocab .a{fill:var(--s1);fill-opacity:.12;stroke:var(--s1)}
+      #tok-vocab .b{fill:var(--s2);fill-opacity:.15;stroke:var(--s2)}
+      #tok-vocab .c{fill:var(--s3);fill-opacity:.14;stroke:var(--s3)}
+      #tok-vocab .n{fill:var(--bg-soft);stroke:var(--line)}
+      #tok-vocab .cut{stroke:var(--s2);stroke-width:1.25;stroke-dasharray:3 3}
+      #tok-vocab .flow{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+      #tok-vocab .grid{stroke:var(--line);stroke-width:1}
+      #tok-vocab .bar1{fill:var(--s1);fill-opacity:.85}
+      #tok-vocab .bar2{fill:var(--s2);fill-opacity:.85}
+    </style>
+    <line class="grid" x1="210.0" x2="210.0" y1="8" y2="184"/><text class="tick" x="210.0" y="200">0K</text>
+    <line class="grid" x1="290.0" x2="290.0" y1="8" y2="184"/><text class="tick" x="290.0" y="200">50K</text>
+    <line class="grid" x1="370.0" x2="370.0" y1="8" y2="184"/><text class="tick" x="370.0" y="200">100K</text>
+    <line class="grid" x1="450.0" x2="450.0" y1="8" y2="184"/><text class="tick" x="450.0" y="200">150K</text>
+    <line class="grid" x1="530.0" x2="530.0" y1="8" y2="184"/><text class="tick" x="530.0" y="200">200K</text>
+    <line class="grid" x1="610.0" x2="610.0" y1="8" y2="184"/><text class="tick" x="610.0" y="200">250K</text>
+    <line class="grid" x1="690.0" x2="690.0" y1="8" y2="184"/><text class="tick" x="690.0" y="200">300K</text>
+    <text x="198" y="31" style="text-anchor:end">LLaMA 2</text>
+    <rect class="bar1" x="210" y="14" width="51.2" height="22" rx="3"/><text x="269.2" y="30" style="text-anchor:start">32K</text>
+    <text x="198" y="65" style="text-anchor:end">LLaMA 3、DeepSeek-V3</text>
+    <rect class="bar1" x="210" y="48" width="204.8" height="22" rx="3"/><text x="422.8" y="64" style="text-anchor:start">128K</text>
+    <text x="198" y="99" style="text-anchor:end">Qwen2.5、Qwen3</text>
+    <rect class="bar1" x="210" y="82" width="243.20000000000002" height="22" rx="3"/><text x="461.20000000000005" y="98" style="text-anchor:start">152K</text>
+    <text x="198" y="133" style="text-anchor:end">gpt-oss</text>
+    <rect class="bar1" x="210" y="116" width="321.6" height="22" rx="3"/><text x="539.6" y="132" style="text-anchor:start">201K</text>
+    <text x="198" y="167" style="text-anchor:end">Gemma 3</text>
+    <rect class="bar1" x="210" y="150" width="419.20000000000005" height="22" rx="3"/><text x="637.2" y="166" style="text-anchor:start">262K</text>
+  </svg>
+  <figcaption>主流开源与开放权重模型的词表大小（取近似值）。</figcaption>
+</figure>
+<p>模型越大，词表的代价越不明显。以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">152</span><span class="mord text"><span class="mord">K</span></span></span></span></span>、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span> 为例，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2.5</span><span class="mord text"><span class="mord">B</span></span></span></span></span>，在 70B 模型中只占约 3.5%。<a href="https://arxiv.org/abs/2407.13623" target="_blank" rel="noopener">Tao et al. (2024)</a> 的 scaling 分析也表明，计算最优的词表大小随模型规模增长，多数现有模型的词表其实偏小。</p>
 <h3 id="s-5">1.5 特殊 token<a class="anchor" href="#s-5" aria-label="链接到本节">#</a></h3>
-<p>除了普通文本 token，词表中还保留了一批特殊 token，用于标记结构。它们通常不会由普通文本切分得到，只能由程序显式插入：</p>
+<p>词表里还保留了一批特殊 token，用来标记结构。它们不会从普通文本中切出，只能由程序显式插入：</p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 15%" />
@@ -628,54 +824,26 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <col style="width: 37%" />
 </colgroup>
 <thead>
-<tr>
-<th>类别</th>
-<th>例子</th>
-<th>用途</th>
-</tr>
+<tr><th>类别</th><th>例子</th><th>用途</th></tr>
 </thead>
 <tbody>
-<tr>
-<td class="nw">序列控制</td>
-<td>BOS、EOS、PAD</td>
-<td>开始、结束、补齐</td>
-</tr>
-<tr>
-<td class="nw">对话角色</td>
-<td><code>&lt;|im_start|&gt;</code>、<code>&lt;|start_header_id|&gt;</code></td>
-<td>区分 system、user、assistant、tool</td>
-</tr>
-<tr>
-<td class="nw">思考</td>
-<td><code>&lt;think&gt;</code>、<code>&lt;/think&gt;</code></td>
-<td>推理模型的思考区间</td>
-</tr>
-<tr>
-<td class="nw">工具调用</td>
-<td><code>&lt;tool_call&gt;</code>、<code>&lt;|call|&gt;</code></td>
-<td>标记工具调用</td>
-</tr>
-<tr>
-<td class="nw">代码补全</td>
-<td>FIM 的 prefix、suffix、middle 标记</td>
-<td>中间填充</td>
-</tr>
-<tr>
-<td class="nw">多模态</td>
-<td>图像、音频占位符</td>
-<td>插入非文本内容</td>
-</tr>
+<tr><td class="nw">序列控制</td><td>BOS、EOS、PAD</td><td>开始、结束、补齐</td></tr>
+<tr><td class="nw">对话角色</td><td><code>&lt;|im_start|&gt;</code>、<code>&lt;|start_header_id|&gt;</code></td><td>区分 system、user、assistant、tool</td></tr>
+<tr><td class="nw">思考</td><td><code>&lt;think&gt;</code>、<code>&lt;/think&gt;</code></td><td>推理模型的思考区间</td></tr>
+<tr><td class="nw">工具调用</td><td><code>&lt;tool_call&gt;</code>、<code>&lt;|call|&gt;</code></td><td>标记工具调用</td></tr>
+<tr><td class="nw">代码补全</td><td>FIM 的 prefix、suffix、middle 标记</td><td>中间填充</td></tr>
+<tr><td class="nw">多模态</td><td>图像、音频占位符</td><td>插入非文本内容</td></tr>
 </tbody>
 </table></div>
-<p>一个实际问题是：如果用户输入中恰好包含 <code>&lt;|im_start|&gt;</code> 这样的字符串，tokenizer 必须把它当作普通文本切分，而不能识别为特殊 token，否则用户就能伪造对话角色。</p>
+<p>因此，如果用户输入里恰好含有 <code>&lt;|im_start|&gt;</code> 这样的字符串，tokenizer 必须把它当作普通文本切分，否则用户就能伪造对话角色。</p>
 <h3 id="s-6">1.6 词表扩充<a class="anchor" href="#s-6" aria-label="链接到本节">#</a></h3>
-<p>LLaMA 1/2 的 32K 词表对中文覆盖很差。Chinese-LLaMA（<a href="https://arxiv.org/abs/2304.08177" target="_blank" rel="noopener">Cui et al., 2023</a>）的做法是扩充约 2 万个中文 token 后继续预训练，流程如下：</p>
+<p>LLaMA 1/2 的 32K 词表对中文覆盖很差。Chinese-LLaMA（<a href="https://arxiv.org/abs/2304.08177" target="_blank" rel="noopener">Cui et al., 2023</a>）扩充了约 2 万个中文 token，再继续预训练：</p>
 <ol type="1">
 <li>在中文语料上用 SentencePiece 训练一个新的 tokenizer，与原词表合并并去重；</li>
 <li>扩大 embedding 和 LM Head 的行数（<code>model.resize_token_embeddings</code>）。新 token 的向量常用组成它的旧子词向量的平均值初始化，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">new</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8043em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathbf">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span></span></span></span>，比随机初始化收敛更快；</li>
-<li>继续预训练。新 embedding 从未训练过，这一步必不可少；通常先只训练 embedding 和 LM Head，再放开全部参数。</li>
+<li>继续预训练。新 embedding 从未训练过，这一步必不可少，通常先只训练 embedding 和 LM Head，再放开全部参数。</li>
 </ol>
-<p>如今主流模型的词表已在 128K 以上，一般不再需要扩充。扩词表会改变 token id，已有的 SFT 数据、缓存乃至下游的 token 级工具都会失效，代价不小。</p>
+<p>如今主流词表已在 128K 以上，一般不再需要扩充。扩词表会改变 token id，已有的 SFT 数据、缓存和下游的 token 级工具都会失效，代价不小。</p>
 <blockquote class="key"><p><strong>tokenizer 在训练前就固定了，之后几乎改不动。</strong> 它决定同一段文本要花多少 token，进而决定推理成本和上下文能装下多少内容；数字怎样切分还会影响算术能力。今天的主流做法是 byte-level BPE 加 128K 以上的词表。</p></blockquote>
 
 <h4>参考文献</h4>
