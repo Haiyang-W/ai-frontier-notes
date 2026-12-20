@@ -5,7 +5,8 @@
 // with $…$ / $$…$$ math. The script pre-renders math with KaTeX (HTML output,
 // same as the rest of the page), inlines figures, adds heading anchors, and
 // replaces the PARTN blocks in index.html: content, sidebar TOC and knowledge
-// map. It also updates the part / chapter counts in the page header.
+// map. It also updates the part / chapter counts in the page header, then runs
+// scripts/chapter_meta.py to restamp chapter dates and reading times.
 // Safe to run repeatedly.
 //
 // Usage: node scripts/build_parts.mjs [path/to/katex]   (default: require('katex'))
@@ -13,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const require = createRequire(import.meta.url);
@@ -213,3 +215,6 @@ page = page.replace(/<span><b>\d+<\/b> 个部分<\/span><span><b>\d+<\/b> 章<\/
 
 fs.writeFileSync(pagePath, page);
 console.log(`${report.join('; ')}; total ${total} chapters`);
+
+// 5. Chapter dates and reading times (the rebuilt parts come without them).
+execFileSync('python3', [path.join(root, 'scripts/chapter_meta.py')], { cwd: root, stdio: 'inherit' });

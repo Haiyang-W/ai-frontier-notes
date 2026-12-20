@@ -6,6 +6,7 @@
 4. Every figure is numbered by chapter ("图 2.3"; part intros and conclusions "图 四.1"), numbers
    run 1, 2, 3 … within each chapter or part, and every "图 X.k" reference points to an existing
    figure. A figure of a cited paper ("论文图 3") is not a reference.
+5. Every chapter title is followed by its date and reading-time line (scripts/chapter_meta.py).
 
 Usage: python3 scripts/check_page.py site/llm-basics/index.html
 """
@@ -108,6 +109,10 @@ def main(path):
     print(f"figure refs without figure: {bad}")
     print(f"old-style figure refs: {old_style[:10]}")
     ok &= not fig_errs and not bad and not old_style
+
+    unstamped = [m.group(1) for m in re.finditer(r'<h2 id="([^"]+)">(第 \d+ 章|第.部分结语).*?</h2>(?!\n<p class="ch-meta">)', s)]
+    print(f"chapters without date line: {unstamped}")
+    ok &= not unstamped
 
     print("OK" if ok else "FAILED")
     return 0 if ok else 1

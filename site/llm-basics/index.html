@@ -149,6 +149,7 @@ tr:last-child td{border-bottom:none}
 .news li{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--line);line-height:1.6}
 .news li:first-child{border-top:none}
 .news time{flex:none;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.ch-meta{margin:-8px 0 18px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 figure.viz{margin:26px 0;padding:16px 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;--s1:#257de0;--s2:#f47230;--s3:#00b894}
 [data-theme="dark"] figure.viz{--s1:#338ced;--s2:#e76624;--s3:#00a888}
 figure.viz svg{display:block;width:100%;height:auto;overflow:visible}
@@ -375,6 +376,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul></li>
 <!-- PART5-TOC:END -->
 
+<li class="toc-ch toc-top"><a href="#cite">引用</a></li>
 <li class="toc-ch toc-top"><a href="#sec-31">参考资料</a></li>
     </ul>
   </nav>
@@ -451,6 +453,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul>
 <h1 id="part-1" class="part-title"><span>第一部分 · 模型基础</span></h1>
 <h2 id="sec-2">第 1 章 Tokenizer：文本怎么变成数字<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 9 分钟</p>
 <p>语言模型的输入是整数序列：tokenizer 把文本切成 token，每个 token 在词表中有一个 id，模型的第一层按 id 从 embedding 矩阵中取出一行向量。</p>
 <figure class="viz">
 <svg id="tok-pipe" viewBox="0 0 720 248" role="img" aria-label="文本 Tokenizers are useful 被切成 4 个 token，映射为 4 个 token id，再查表得到 4 个向量。"><style>
@@ -859,6 +862,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ol>
 <hr />
 <h2 id="sec-3">第 2 章 Transformer 结构<a class="anchor" href="#sec-3" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 21 分钟</p>
 <p>今天的大语言模型几乎都是 decoder-only Transformer（<a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al., 2017</a>），差别集中在归一化的位置、K、V 的共享方式和位置编码上。本章的数字取自两个公开配置：稠密模型 Llama 3 70B（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">80</span></span></span></span>）和 MoE 模型 DeepSeek-V3（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7168</span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">61</span></span></span></span>）。</p>
 <h3 id="s-7">2.1 Block 结构<a class="anchor" href="#s-7" aria-label="链接到本节">#</a></h3>
 <p>主流 LLM 的 Block 已经收敛到同一种形态：Pre-Norm 加 RMSNorm，注意力后接 SwiGLU FFN。记第 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span></span> 层的输入为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.888em;"></span><span class="mord"><span class="mord mathbf">h</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span></span></span></span>，每个子层先对输入归一化，输出再加回输入：</p>
@@ -1185,6 +1189,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-4">第 3 章 MoE：混合专家<a class="anchor" href="#sec-4" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 6 分钟</p>
 <p>稠密模型的参数量和每个 token 的计算量同步增长。FFN 占 Llama 3 70B 每层参数的约 82%（第 2.6 节），混合专家（Mixture-of-Experts，MoE）在这里拆开两者：放很多组 FFN，每个 token 只调用其中几组。</p>
 <h3 id="s-16">3.1 路由<a class="anchor" href="#s-16" aria-label="链接到本节">#</a></h3>
 <p>MoE 层由 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 个并列的 FFN（专家）和一个 router 组成。router 为每个 token 的隐藏向量 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span></span></span></span> 打分，只让得分最高的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个专家参与计算（<a href="https://arxiv.org/abs/1701.06538" target="_blank" rel="noopener">Shazeer et al., 2017</a>）：</p>
@@ -1385,7 +1390,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-6">第 4 章 自回归的训练目标与损失<a class="anchor" href="#sec-6" aria-label="链接到本节">#</a></h2>
-<p>LLM 的训练目标只有一个：预测下一个 token，损失是交叉熵。这个数字却不能直接读：它有一个与模型无关的下界，换了 tokenizer 就不能横向比较；在 12.8 万的词表上，仅仅把它算出来，就常常成为训练的显存峰值。</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 7 分钟</p>
+<p>LLM 的训练目标只有一个：预测下一个 token，损失是交叉熵。这个数字却不能直接读：它有一个与模型无关的下界，换了 tokenizer 就不能横向比较；在 12.8 万的词表上，单是算出它，就常成为训练的显存峰值。</p>
 <h3 id="s-23">4.1 自回归目标与 loss mask<a class="anchor" href="#s-23" aria-label="链接到本节">#</a></h3>
 <p>自回归模型用链式法则把序列 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 的概率拆成逐 token 的条件概率：</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0954em;vertical-align:-1.2671em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∏</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2671em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1774em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></p>
@@ -1495,6 +1501,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-7">第 5 章 解码与采样<a class="anchor" href="#sec-7" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 7 分钟</p>
 <p>模型每一步只给出词表上的一个分布，怎样从中取出文本要另外决定。最直接的想法是取概率最大的序列，但这样得到的开放式文本平淡、容易陷入重复。实际使用的是采样，温度和截断参数的设置决定输出的多样性与可靠性。下文的图都使用同一个 5 个候选的示意分布。</p>
 <h3 id="s-26">5.1 为什么用采样而不是搜索<a class="anchor" href="#s-26" aria-label="链接到本节">#</a></h3>
 <p>开放式生成默认采样，因为“取概率最大的序列”这个目标本身有问题。贪心解码每步取 logits <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5944em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 最大的 token，适合短答案；beam search 保留累计对数概率最高的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 条前缀，因为每多一个 token 就多减一项而偏向短序列，需要长度归一化（<a href="https://arxiv.org/abs/1609.08144" target="_blank" rel="noopener">Wu et al., 2016</a>），常用于翻译和摘要。</p>
@@ -1795,6 +1802,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-8">第 6 章 Scaling 与能力<a class="anchor" href="#sec-8" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 7 分钟</p>
 <p>语言模型的进展大多来自放大，而一次训练的算力是固定的：参数多一倍，能训练的 token 就少一半；训练出的模型越大，每次推理的成本也越高。算力怎样分配，取决于性能随规模变化的规律能否可靠外推，以及这个规律是否会被突然出现的能力打破。</p>
 <h3 id="s-30">6.1 Scaling law<a class="anchor" href="#s-30" aria-label="链接到本节">#</a></h3>
 <p><a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Kaplan et al. (2020)</a> 发现，在其他因素不构成瓶颈时，测试 loss 与非 embedding 参数量 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>、训练 token 数 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span></span></span></span>、训练算力 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 都呈幂律关系，且在七个数量级内成立，可以用小模型外推大模型的 loss。</p>
@@ -1977,6 +1985,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>Muennighoff et al. <a href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener">s1: Simple Test-Time Scaling</a>. 2025.</li>
 </ol>
 <h2 id="sec-5">第 7 章 模型谱系：从 BERT 到 DeepSeek<a class="anchor" href="#sec-5" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 10 分钟</p>
 <p>今天几乎所有生成式大模型都是因果 decoder，但它曾与 encoder-only、encoder-decoder 和 prefix LM 长期并存。LLaMA 确立的基础配方成为共同起点之后，各家的分歧转到了百万上下文下的注意力形式，以及残差、深度、记忆和优化器这些此前已经定型的部件上。各家技术报告的详细解读见第 28–33 章。</p>
 <h3 id="s-20">7.1 按 mask 分类与为什么是 decoder-only<a class="anchor" href="#s-20" aria-label="链接到本节">#</a></h3>
 <p>mask 决定每个位置能看到哪些位置，也就决定了能用什么任务预训练。按 mask 的形式，基于 Transformer 的预训练模型分为四类：</p>
@@ -2171,6 +2180,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <hr />
 <h1 id="part-2" class="part-title"><span>第二部分 · 训练基础</span></h1>
 <h2 id="sec-9">第 8 章 训练流程总览（Overview）<a class="anchor" href="#sec-9" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 9 分钟</p>
 <p>从原始文本到发布的模型，要经过数据处理、预训练、mid-training 和后训练几个阶段，而各家报告对这些阶段的划分和叫法并不统一。读懂一份报告，先要弄清每个阶段用什么数据、监督从哪里来、产物交给谁。下文以 DeepSeek-V4（<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）为例：V4-Pro 总参数 1.6T、每个 token 激活 49B，V4-Flash 总参数 284B、激活 13B，两者都支持 100 万 token 的上下文。</p>
 <h3 id="s-34">8.1 阶段与衔接<a class="anchor" href="#s-34" aria-label="链接到本节">#</a></h3>
 <p>每个阶段都可以用四个问题描述：数据是什么，监督信号从哪里来，训练哪个模型，产物交给谁。预训练与后训练的分界在监督来源上：前者的监督就是文本本身，后者来自参考回答、规则校验或奖励模型。</p>
@@ -2431,6 +2441,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-10">第 9 章 预训练数据<a class="anchor" href="#sec-10" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 8 分钟</p>
 <p>预训练的收益大部分来自数据，而一项数据处理是否有效，要靠小模型消融判断：FineWeb 和 DCLM 每改一个过滤或去重步骤，就训练一个同配置的小模型比较下游指标（<a href="https://arxiv.org/abs/2406.17557" target="_blank" rel="noopener">Penedo et al., 2024</a>；<a href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener">Li et al., 2024</a>）。</p>
 <h3 id="s-38">9.1 来源与配比<a class="anchor" href="#s-38" aria-label="链接到本节">#</a></h3>
 <p>预训练语料以网页为主体，其他几类数据规模小，但质量更高或能力更集中：</p>
@@ -2542,6 +2553,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-11">第 10 章 预训练配方：规模、超参数与优化器<a class="anchor" href="#sec-11" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 15 分钟</p>
 <p>数据准备好之后（第 9 章），还要定下模型多大、训练多久、用什么优化器和学习率。这些选择只有一次完整训练来检验，所以本章的每个决定都落在同一个问题上：怎样从小规模实验可靠地外推。</p>
 <h3 id="s-46">10.1 一次预训练要做的决定<a class="anchor" href="#s-46" aria-label="链接到本节">#</a></h3>
 <p>一次预训练开始前要定下规模、超参数、优化器、调度、序列长度和稳定性手段。下表以 DeepSeek-V4 为例（<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）：</p>
@@ -2773,6 +2785,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-12">第 11 章 数值精度与训练稳定性<a class="anchor" href="#sec-12" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 9 分钟</p>
 <p>BF16 只有 7 位尾数，1.001 存进去就变成了 1，而学习率在 10⁻⁴ 量级时，权重每步的变化也只有这个量级。用更少的位数节省算力和显存，就要保证这些微小的更新不被舍入掉。低精度之外，大规模训练还要面对数值尺度的失控：loss 会突然大幅上升，有时让训练彻底发散，模型越大越常见。</p>
 <h3 id="s-53">11.1 浮点格式<a class="anchor" href="#s-53" aria-label="链接到本节">#</a></h3>
 <p><strong>位数越少，算得越快，表示得也越粗。</strong> 浮点数由符号、指数、尾数三段组成：指数位决定能表示的<strong>范围</strong>，尾数位决定相邻两个可表示数的间隔，即<strong>精度</strong>。BF16 只有 7 位尾数，1 附近的间隔是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">7</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0078</span></span></span></span>，1.001 存进去就变成了 1。</p>
@@ -3006,6 +3019,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-13">第 12 章 Mid-training 与长上下文扩展<a class="anchor" href="#sec-13" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 8 分钟</p>
 <p>预训练的大部分 token 来自质量参差的通用语料，序列也以几 K 为主；后训练需要的却是熟悉数学、代码和推理，并能处理长输入的 Base 模型。两者之间由一段数据更集中的继续训练衔接：在学习率衰减时换上高质量数据，并把上下文窗口从几 K 扩到 128K 乃至百万。</p>
 <h3 id="s-59">12.1 Mid-training 与数据<a class="anchor" href="#s-59" aria-label="链接到本节">#</a></h3>
 <p><strong>Mid-training</strong> 的目标仍是下一个 token 预测、所有 token 都计算损失，变化的是数据分布和学习率。各家的叫法和划分不同（第 8.2 节），做法大多可以归入两类：</p>
@@ -3193,6 +3207,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-14">第 13 章 SFT 与参数高效微调<a class="anchor" href="#sec-14" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 14 分钟</p>
 <p>Base 模型能续写、掌握大量知识，但还不会按指令作答（第 8.1 节）。后训练的第一步 SFT 用示范回答补上这一点。全参数微调要更新并保存全部权重，显存和存储开销都很大；只需改变格式和风格，或要同时服务多个定制版本时，可以只训练少量参数。</p>
 <h3 id="s-64">13.1 SFT 与数据来源<a class="anchor" href="#s-64" aria-label="链接到本节">#</a></h3>
 <p>监督微调（supervised fine-tuning, SFT）用“指令 → 理想回答”的数据继续训练 Base 模型，损失仍是交叉熵，只对回答部分计算。给定 prompt <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span></span></span></span> 与回答 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf" style="margin-right:0.016em;">y</span></span></span></span>：</p>
@@ -3474,6 +3489,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-15">第 14 章 强化学习：从基础到 Reasoning RL 与 Agentic RL<a class="anchor" href="#sec-15" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 64 分钟</p>
 <p>SFT 让模型模仿给定的答案，但很多任务没有可供模仿的唯一答案，却能判断结果的好坏：数学题可以核对答案，代码可以运行测试，两个回答可以比较优劣。LLM 上的 RL 先用于偏好对齐（2022 年的 InstructGPT），2024 年起 o1、R1 用可验证奖励训练出推理模型，2025 年起推广到多轮 Agent 任务。</p>
 <h4 class="subpart">一、RL 基础 <span class="sp-range">14.1–14.3</span></h4>
 <h3 id="s-73">14.1 RL 概念在 LLM 中的对应<a class="anchor" href="#s-73" aria-label="链接到本节">#</a></h3>
@@ -4530,6 +4546,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-16">第 15 章 On-Policy 蒸馏与多教师合并<a class="anchor" href="#sec-16" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 15 分钟</p>
 <p>On-policy 蒸馏（OPD）让学生在自己生成的回答上逐 token 向教师学习，同时拿到 SFT 的稠密监督和 RL 的 on-policy 采样。它已成为训练小模型、合并多个领域专家的常用手段。</p>
 <h3 id="s-98">15.1 三种蒸馏方式与 KL 方向<a class="anchor" href="#s-98" aria-label="链接到本节">#</a></h3>
 <p>知识蒸馏让学生 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 学习教师 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。按学生学什么、在谁生成的数据上学，分为三种，下表对比它们的做法和使用条件：</p>
@@ -4780,6 +4797,7 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 <hr />
 <h1 id="part-3" class="part-title"><span>第三部分 · Infra 基础</span></h1>
 <h2 id="sec-18">第 16 章 GPU 与性能模型<a class="anchor" href="#sec-18" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-18">2026-12-18</time> · 约 23 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：大模型的 Infra 受哪几个约束？训练和推理分别需要多少算力？一块 GPU 由哪些部分组成，新一代 GPU 改进了什么？怎样判断一个计算受算力还是带宽限制？</p>
 </blockquote>
 <h3 id="s-108">16.1 三个约束<a class="anchor" href="#s-108" aria-label="链接到本节">#</a></h3>
@@ -5212,6 +5230,7 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 </ol>
 <hr />
 <h2 id="sec-18a">第 17 章 算子与 kernel<a class="anchor" href="#sec-18a" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 21 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：一个 kernel 在 GPU 上怎样执行？矩阵乘为什么能接近峰值，靠的是什么？逐元素操作为什么快不起来，算子融合省掉了什么？kernel 启动开销怎样消除？FP8 矩阵乘和 MoE 的分组矩阵乘有什么特殊之处？写 kernel 有哪些工具，性能不达标时怎样定位？</p>
 </blockquote>
 <p>第 16 章给出了判断瓶颈的方法：算术强度低于拐点受带宽限制，高于拐点受算力限制。本章看 kernel 怎样落实这件事。贯穿全章的只有两个手段：<strong>提高复用</strong>，把数据搬进片上存储后多用几次，从而提高算术强度；<strong>隐藏延迟</strong>，让搬数据和计算同时进行。</p>
@@ -5427,6 +5446,7 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 </ol>
 <hr />
 <h2 id="sec-18b">第 18 章 注意力的计算<a class="anchor" href="#sec-18b" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 14 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：注意力明明主要由矩阵乘组成，为什么不能直接调矩阵乘库？FlashAttention 怎样做到结果精确、显存线性、速度更快？从 FA2 到 FA4，改进针对的是什么？decode 阶段的注意力有什么不同，FlashDecoding、FlashMLA 解决什么问题？稀疏注意力怎样在长上下文下少算、少读？</p>
 </blockquote>
 <h3 id="s-116a">18.1 标准注意力的瓶颈<a class="anchor" href="#s-116a" aria-label="链接到本节">#</a></h3>
@@ -5568,6 +5588,7 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
 </ol>
 <hr />
 <h2 id="sec-20">第 19 章 训练显存<a class="anchor" href="#sec-20" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-13">2026-12-13</time> · 约 9 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：训练一个模型，显存被哪几部分占用，各占多少？激活显存怎么估算？有哪些办法用计算或通信换显存？这些估算是选择并行策略的起点：ZeRO 和各类并行切分的，正是本章算出的参数、梯度、优化器状态和激活。</p>
 </blockquote>
 <h3 id="s-123">19.1 显存的构成<a class="anchor" href="#s-123" aria-label="链接到本节">#</a></h3>
@@ -5795,6 +5816,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-19">第 20 章 通信<a class="anchor" href="#sec-19" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 11 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：多卡之间怎样交换数据？一次通信要多久？为什么有的并行只能放在节点内？怎样让通信不拖慢计算？</p>
 </blockquote>
 <p>第 19 章算出，模型状态和激活放不进一张卡，只能切开放到多张卡上；切开之后，卡之间就要交换数据。通信的代价决定了哪些切分可以跨节点、哪些只能留在节点内，是第 21 章选择并行策略的另一半依据。</p>
@@ -6014,6 +6036,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-21">第 21 章 并行训练<a class="anchor" href="#sec-21" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-15">2026-12-15</time> · 约 28 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：模型太大放不下、训练太慢时，有哪些切分方式？各自切的是什么、通信什么、适合放在哪一层网络？给定模型和集群，怎样一步步确定并行配置？用什么框架，MFU 偏低时怎样排查，故障后怎样恢复？万卡规模上还会遇到哪些问题？</p>
 </blockquote>
 <p>第 19 章给出了显存账：要切分哪些东西、各有多大；第 20 章给出了通信账：每种切分要传多少数据、走哪种网络。本章把两本账放在一起，介绍各种切分方式以及它们的组合。</p>
@@ -6480,6 +6503,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-22">第 22 章 推理基础与 KV cache<a class="anchor" href="#sec-22" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-15">2026-12-15</time> · 约 13 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：生成一段回答时 GPU 在做什么？prefill 和 decode 的瓶颈分别在哪里？延迟下限和推理显存怎样估算，用哪些指标衡量推理服务？KV cache 为什么要缓存，PagedAttention 和 prefix caching 解决了什么问题？</p>
 </blockquote>
 <h3 id="s-140">22.1 prefill 与 decode<a class="anchor" href="#s-140" aria-label="链接到本节">#</a></h3>
@@ -6768,6 +6792,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-23">第 23 章 推理加速<a class="anchor" href="#sec-23" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-15">2026-12-15</time> · 约 15 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：推理引擎怎样把很多请求拼成一批？speculative decoding 为什么能在不改变输出分布的情况下加速，什么时候划算？草稿从哪里来，EAGLE 和 MTP 有什么不同？GPTQ、AWQ、FP8 等量化方法有什么区别，怎么选？</p>
 </blockquote>
 <p>第 22 章说明，decode 受显存带宽限制：每生成一个 token 都要把权重和 KV cache 读一遍。本章的方法沿三条路线缓解这个瓶颈：把更多请求拼成一批，共用同一次权重读取（第 23.1–23.2 节）；一次前向产出或验证多个 token（第 23.3–23.4 节）；用更少的字节表示权重和 KV（第 23.5 节）。另一条路线是少读一些 KV，即稀疏注意力，见第 18.5 节。</p>
@@ -6964,6 +6989,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-24">第 24 章 大规模推理部署<a class="anchor" href="#sec-24" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-15">2026-12-15</time> · 约 8 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：模型放不进一张卡、请求量又很大时，推理服务怎样切分和部署？prefill 和 decode 为什么要分开？大规模 MoE 模型的推理有什么特殊之处？</p>
 </blockquote>
 <h3 id="s-156">24.1 推理的切分<a class="anchor" href="#s-156" aria-label="链接到本节">#</a></h3>
@@ -7142,6 +7168,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-25">第 25 章 vLLM 原理与实现<a class="anchor" href="#sec-25" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-15">2026-12-15</time> · 约 24 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：vLLM 由哪些进程和组件组成？启动时做了什么？一个请求从进入到返回经历了哪些步骤，前面几章的技术各在哪一步起作用？为了不让 GPU 空等，引擎内部做了哪些设计？多卡和 MoE 模型怎样部署？常用参数怎么调，出了问题怎么查？</p>
 </blockquote>
 <p>vLLM 是使用最广的开源推理引擎（<a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">Kwon et al., 2023</a>）。本章以当前的 V1 架构为准，把第 22 到 24 章的技术放回一个真实的系统中。vLLM 迭代很快，默认值和参数名以所用版本的文档为准。</p>
@@ -7971,6 +7998,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <hr />
 <!-- SGLANG:BEGIN -->
 <h2 id="sec-sglang">第 26 章 SGLang 原理与实现<a class="anchor" href="#sec-sglang" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-18">2026-12-18</time> · 约 15 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：SGLang 和 vLLM 有哪些不同的设计？RadixAttention 和缓存感知调度怎样复用前缀？零开销调度怎样藏住 CPU 开销？大 MoE 模型怎样部署？RL 训练怎样使用它？</p>
 </blockquote>
 <p>SGLang 起源于一篇论文（<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">Zheng et al., 2024</a>），最初是一门编写多次调用 LLM 程序的前端语言加上它的运行时，现在主要作为推理引擎使用。本章以 2026 年 12 月发布的 v1.0 为准（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1" target="_blank" rel="noopener">SGLang 博客：v1.0</a>），只讲与 vLLM（第 25 章）不同的部分。</p>
@@ -8443,6 +8471,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <hr />
 <!-- SGLANG:END -->
 <h2 id="sec-26">第 27 章 RL 训练系统<a class="anchor" href="#sec-26" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 8 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：RL 训练和预训练在系统上有什么不同？训练引擎和推理引擎怎样共用 GPU、怎样同步权重？同步和异步训练各有什么代价？训练和推理的数值为什么对不上？</p>
 </blockquote>
 <p>第 14 章介绍了 RL 的算法，本章介绍它的系统实现。RL 训练要同时用到前面讲过的两套系统：用训练框架（第 21 章）更新参数，用推理引擎（第 25 章）生成回答。</p>
@@ -8643,6 +8672,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tbody>
 </table></div>
 <h2 id="sec-ds-27">第 28 章 DeepSeek 技术报告系列解读<a class="anchor" href="#sec-ds-27" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 91 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：DeepSeek 的六代主干模型各自要解决什么问题，用了哪些方法，又给下一代留下了哪些问题？</p>
 </blockquote>
 <div class="table-wrap"><table>
@@ -9086,6 +9116,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-ds-28">第 29 章 DeepSeek 论文解读：主干部件的来历与外延<a class="anchor" href="#sec-ds-28" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 78 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：主干里的 MoE、偏置均衡、稀疏注意力、mHC、Engram、GRPO、DSpark，各自要解决什么问题，论文用什么证据说明它们有效？主干之外，DeepSeek 在奖励模型、形式化证明、代码、集群与推理系统、多模态上各遇到了什么问题，怎样解决？这些论文合起来，体现了哪些可以迁移的认知？</p>
 </blockquote>
 <div class="table-wrap"><table>
@@ -9479,6 +9510,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-ds-29">第 30 章 Kimi 技术报告系列解读：从优化器到 Agent<a class="anchor" href="#sec-ds-29" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 25 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：Kimi 为什么把 token 效率当作核心问题？换用 Muon 带来了什么新的不稳定，QK-Clip 怎样用最小的干预解决它？K2 怎样批量造出 Agent 训练数据，开放式任务没有验证器时奖励从哪里来？Kimi Linear、K2.5 各验证了什么，又怎样在 K3 中汇合成一个 2.8T 的模型？</p>
 </blockquote>
 <div class="table-wrap"><table>
@@ -9710,6 +9742,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-ds-30">第 31 章 GLM 技术报告系列解读：借用验证过的架构，专注 Agent 工程<a class="anchor" href="#sec-ds-30" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 18 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：GLM-4.5 怎样把推理、Agent、代码三种能力合进一个模型，它的 RL 有哪些可复用的经验？GLM-5 为什么直接采用 DeepSeek 的稀疏注意力，“借用”又要付出哪些代价？异步 Agent RL 要解决哪些稳定性问题？GLM-5.1 到 5.3 在底座不变的情况下，靠什么持续提升长程任务？</p>
 </blockquote>
 <div class="table-wrap"><table>
@@ -9814,6 +9847,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-ds-31">第 32 章 Qwen 技术报告系列解读：从数据规模到架构改造<a class="anchor" href="#sec-ds-31" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 21 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：Qwen2 到 Qwen3 主要靠什么变强？Qwen3 为什么把思考和不思考合进一个模型，后来又为什么拆开？MoE 的 RL 为什么容易崩溃，GSPO 怎样解决？从 Qwen3-Next 起，Qwen 为什么转向线性注意力混合，门控注意力解决了什么问题？Qwen3.8 的架构论文给出了哪些反直觉的结论？</p>
 </blockquote>
 <div class="table-wrap"><table>
@@ -9934,6 +9968,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-ds-32">第 33 章 MiniMax 技术报告系列解读：注意力的三次转向<a class="anchor" href="#sec-ds-32" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 19 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：MiniMax 为什么最早押注线性注意力，lightning attention 怎样让线性注意力在 GPU 上实际变快？M1 的 RL 遇到了哪些问题，CISPO 改了什么？M2 为什么退回全注意力？M2 系列靠什么在几个月内持续提升 Agent 能力？M3 的块稀疏注意力 MSA 和 DeepSeek 的 DSA 有什么不同？M4 怎样在算力受限的条件下扩展 RL？</p>
 </blockquote>
 <div class="table-wrap"><table>
@@ -10041,6 +10076,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-ds-outro">第四部分结语：五家的共识与分歧<a class="anchor" href="#sec-ds-outro" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 10 分钟</p>
 <blockquote class="lead"><p><strong>结语回答</strong>：把 DeepSeek 和另外四家放在一起，2024 到 2026 年国内开源大模型在架构、训练和后训练上形成了哪些共识？还有哪些问题各家的答案不同？读完这些报告，哪些认知可以带走？</p>
 </blockquote>
 <p>本部分前两章细读了 DeepSeek，后四章各讲一家。结语改为按问题组织，比较五家对同一个问题给出的答案，并汇总各章中标为“共识”的方框。</p>
@@ -10139,6 +10175,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </table></div>
 <p>阅读建议：三章自下而上，可以按顺序读，也可以单独读。每章开头的表格列出各节对应的源文件，建议对照代码阅读；原理部分只给出前文的小节号，不再重复。开源仓库变化很快，本部分以 2026 年 12 月 14 日前后各仓库的 main 分支为准，类名、文件名和默认值以读者手上的版本为准。文中引用的性能数字都来自各仓库的官方文档，是作者自己在特定配置下测得的。</p>
 <h2 id="sec-cr-33">第 34 章 Megatron-LM：大规模训练的参考实现<a class="anchor" href="#sec-cr-33" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 22 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：Megatron 的代码怎样组织，训练一步要经过哪些函数？一个模型怎样“搭”出来，换注意力或换成 MoE 时改哪里？第 21 章讲的 TP、PP、DP、EP 在代码里各对应什么，通信怎样藏到计算后面？它又怎样被 verl 这类 RL 框架拿去当训练引擎？</p>
 </blockquote>
 <blockquote class="key"><p>Megatron 是 NVIDIA 的大模型训练库，只做一件事：把一个单卡放不下、也算不完的模型，切到成百上千张 GPU 上高效地训练。规模上去以后，瓶颈不再是单卡算力，而是模型怎样切，以及卡间通信会不会让 GPU 空等。</p>
@@ -10303,6 +10340,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-cr-34">第 35 章 verl：把 RL 写成单进程程序<a class="anchor" href="#sec-cr-34" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 18 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：RL 训练要协调生成、打分、算 log 概率、更新等多个阶段，verl 怎样让算法代码写起来像单进程程序？V1 版本为什么让数据绕开控制器？同一套 PPO 循环怎样同时支持同步、共置异步、分离异步三种模式？训练引擎和推理引擎之间的权重怎样同步？</p>
 </blockquote>
 <blockquote class="key"><p>verl 是大模型强化学习（RL）后训练的编排框架。RL 的一步不是一次前向反向，而是一条流水：推理引擎生成回答，奖励函数打分，训练引擎计算概率并更新参数，新参数再同步回推理引擎。每个环节都是独立的分布式程序，难点在于把它们串起来，并让 GPU 尽量不空等。</p>
@@ -10456,6 +10494,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 </ol>
 <hr />
 <h2 id="sec-cr-35">第 36 章 uni-agent：训练现成的 Agent 程序<a class="anchor" href="#sec-cr-35" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 16 分钟</p>
 <blockquote class="lead"><p><strong>本章回答</strong>：在 verl 之上，为什么还需要一层专门的 Agent 框架？怎样不改一行代码，就用 RL 训练 Claude Code 这类现成的 Agent 程序？Agent 通过文本 API 和模型对话，训练却需要逐 token 对齐的轨迹，中间怎样转换？几百轮、十几万 token 的长轨迹给推理和调度带来了哪些新问题？</p>
 </blockquote>
 <blockquote class="key"><p>uni-agent 是建在 verl 之上的 Agent RL 框架，目标是用 RL 训练真实的 Agent 程序：Claude Code、Codex 这类在沙箱里读写代码、执行命令的 harness，而不是为训练专门重写的简化版本。</p>
@@ -10567,6 +10606,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 </ol>
 <hr />
 <h2 id="sec-cr-outro">第五部分结语：三层的分工<a class="anchor" href="#sec-cr-outro" aria-label="链接到本节">#</a></h2>
+<p class="ch-meta">更新于 <time datetime="2026-12-14">2026-12-14</time> · 约 3 分钟</p>
 <p>三个仓库各管一层，彼此之间的接口都很窄：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>层</th><th>仓库</th><th>向上暴露</th><th>向下依赖</th><th>藏起来的东西</th></tr></thead>
@@ -10586,6 +10626,18 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 <p>本部分没有覆盖的同类仓库还有很多：训练侧的 TorchTitan、Megatron-FSDP，RL 侧的 slime、AReaL、OpenRLHF、NeMo RL，推理侧的 SGLang（vLLM 见第 25 章）。它们的分层方式大体相同，读的时候可以先找出这三样东西：用户写什么、框架藏什么、两层之间传什么。</p>
 <hr />
 <!-- PART5:END -->
+
+<h2 id="cite">引用<a class="anchor" href="#cite" aria-label="链接到本节">#</a></h2>
+<p>引用本书时可写作：</p>
+<p>Wang, Haiyang. (Dec 2026). LLM 基础. <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/">https://haiyang-w.github.io/ai-frontier-notes/llm-basics/</a></p>
+<p>或使用 BibTeX：</p>
+<pre><code>@misc{wang2026llmbasics,
+  title  = {LLM 基础},
+  author = {Wang, Haiyang},
+  year   = {2026},
+  month  = {Dec},
+  url    = {https://haiyang-w.github.io/ai-frontier-notes/llm-basics/}
+}</code></pre>
 
 <h2 id="sec-31">参考资料<a class="anchor" href="#sec-31" aria-label="链接到本节">#</a></h2>
 <p><strong>模型结构</strong></p>
