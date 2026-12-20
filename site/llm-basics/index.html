@@ -3439,7 +3439,7 @@ Reasoning effort is set to high.
 <li><strong>调度：</strong>约 3% 的 warmup 后接 cosine 衰减。</li>
 <li><strong>序列长度：</strong>覆盖绝大多数样本，超长样本截断或丢弃；多条短样本用 packing 拼成一条，并配合文档 mask（第 2.2 节）。</li>
 </ul>
-<p>判断是否训好要看验证集 loss（开始上升即过拟合）、下游评测和人工抽查，不能只看训练 loss。</p>
+<p>判断是否训好主要看下游评测和人工抽查，loss 只能作参考。InstructGPT 的 SFT 模型训练 1 个 epoch 后验证集 loss 就开始上升，但继续训练到 16 个 epoch，奖励模型打分和人工偏好仍在提高（<a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Ouyang et al., 2022</a>）。</p>
 <p>在特定任务上 SFT 后，模型的其他能力（数学、通用对话、指令遵循）常常变差，<a href="https://arxiv.org/abs/2308.08747" target="_blank" rel="noopener">Luo et al. (2023)</a> 在 1B 到 7B 的模型上系统观察到了这种灾难性遗忘。原因是 SFT 数据的分布较窄，参数被拉向新的分布。常见的缓解方法如下：</p>
 <ul>
 <li><strong>混入通用数据</strong>：把通用 SFT 数据与领域数据混合，最有效也最常用。</li>
@@ -3603,7 +3603,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-15">第 14 章 强化学习：从基础到 Reasoning RL 与 Agentic RL<a class="anchor" href="#sec-15" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 64 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 65 分钟</p>
 <p>SFT 让模型模仿给定的答案，但很多任务没有可供模仿的唯一答案，却能判断结果的好坏：数学题可以核对答案，代码可以运行测试，两个回答可以比较优劣。LLM 上的 RL 先用于偏好对齐（2022 年的 InstructGPT），2024 年起 o1、R1 用可验证奖励训练出推理模型，2025 年起推广到多轮 Agent 任务。</p>
 <h4 class="subpart">一、RL 基础 <span class="sp-range">14.1–14.3</span></h4>
 <h3 id="s-73">14.1 RL 概念在 LLM 中的对应<a class="anchor" href="#s-73" aria-label="链接到本节">#</a></h3>
@@ -3727,7 +3727,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h4 class="subpart">二、偏好对齐 <span class="sp-range">14.4–14.6</span></h4>
 <p>RL 在 LLM 上的第一个大规模应用是偏好对齐：让回答更有帮助、更诚实、更无害。这类任务没有标准答案，奖励只能来自人的判断，或者学习人的判断得到的奖励模型。</p>
 <h3 id="s-78">14.4 奖励从哪里来<a class="anchor" href="#s-78" aria-label="链接到本节">#</a></h3>
-<p>RL 的效果首先取决于奖励是否可靠。奖励有三类来源，适用的任务和典型的漏洞各不相同；其中规则奖励成本低、难以被刷分，是推理 RL 的首选：</p>
+<p>RL 的效果首先取决于奖励是否可靠。奖励有四类来源，适用的任务和典型的漏洞各不相同；其中规则奖励成本低、难以被刷分，是推理 RL 的首选：</p>
 <div class="table-wrap"><table>
 <colgroup>
 <col style="width: 20%" />
@@ -3755,6 +3755,12 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <td>数学、代码、指令中可检查的约束</td>
 <td>难以被刷分，成本低</td>
 <td>答案格式解析有漏洞；代码测试太弱时，错误的程序也能通过</td>
+</tr>
+<tr>
+<td class="nw">参考答案 + 模型判分</td>
+<td>有参考答案，但答案是自由文本，无法用规则精确匹配</td>
+<td>不要求固定格式，减少规则把正确答案判错的情况</td>
+<td>判分的可靠性取决于评审模型（DeepSeek-V3 用奖励模型判断回答是否与参考答案一致，<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>；Qwen3 让 Qwen2.5-72B-Instruct 对照参考答案打分，<a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener">Qwen Team, 2025</a>）</td>
 </tr>
 <tr>
 <td class="nw">生成式奖励模型（<a href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener">Zheng et al., 2023</a>）</td>
@@ -4368,6 +4374,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tr>
 </tbody>
 </table></div>
+<p>长度课程并不总是有益。GLM-4.5 的 SFT 已经让模型习惯生成 64K 的回答，这时先用较短的上限做 RL，模型会“忘掉”长输出，性能下降且难以恢复；直接在 64K 上做单阶段 RL 效果更好（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。</p>
 <p>部署中也不是每个请求都需要长时间思考，所以同一个模型要支持多种模式。Qwen3 在后训练的第三阶段把思考和非思考两种模式融合进一个模型，用户通过 <code>/think</code> 和 <code>/no_think</code> 标记切换，并可以设置思考预算（<a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener">Qwen Team, 2025</a>）。DeepSeek-V4 提供非思考、高强度思考、最高强度思考三种模式，它们先作为不同的专家，分别用不同的长度惩罚和上下文窗口训练，再通过多教师在线蒸馏合并进同一个模型（第 15.4 节）。</p>
 <h3 id="s-88">14.12 RL 是否带来新能力，以及怎样传给小模型<a class="anchor" href="#s-88" aria-label="链接到本节">#</a></h3>
 <p>SFT 的梯度 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathbf" style="margin-right:0.016em;">y</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 相当于只在专家轨迹上、优势恒为 1 的策略梯度。反过来，RLVR 采用 0/1 奖励、每题只采一个回答、去掉基线和截断时，就退化为在自己答对的样本上做 SFT，即拒绝采样微调（RFT，<a href="https://arxiv.org/abs/2308.01825" target="_blank" rel="noopener">Yuan et al., 2023</a>）。RLVR 多出的是三点：负样本压低错误回答的概率，组内相对优势让更好的回答获得更多权重，数据来自模型自身。<a href="https://arxiv.org/abs/2501.17161" target="_blank" rel="noopener">Chu et al. (2025)</a> 的对比实验得出的结论是 SFT 倾向于记忆，RL 更能泛化。</p>
@@ -4432,6 +4439,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>工具返回、检索到的文档、网页内容都由环境写入，必须从 loss 中去掉（第 13.3 节）。学习预测它们可能让模型学会编造工具结果，JSON、报错堆栈这类内容还会干扰语言能力。更根本的是，策略梯度和重要性比率都要求被优化的 token 由策略自己采样，环境 token 混进来会让梯度方向出错，训练不稳定（<a href="https://arxiv.org/abs/2509.01055" target="_blank" rel="noopener">Jiang et al., 2025</a>）。Search-R1 等早期工作都把检索内容排除在 loss 之外（<a href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener">Jin et al., 2025</a>），这已是默认做法。</p>
 <p>mask 还要作用在归一化的分母上：按 token 平均 loss 时，分母应是模型生成的 token 数，否则工具返回越长，每个生成 token 的权重越小，与第 14.7 节 Dr.GRPO 指出的长度偏差是同一类问题。</p>
 <p>算法之外，数据和环境往往更关键。通义 DeepResearch 的报告总结说，成功更多取决于数据质量和环境的稳定性，而不是具体用了哪种算法（<a href="https://arxiv.org/abs/2510.24701" target="_blank" rel="noopener">Tongyi DeepResearch Team, 2025</a>）。<a href="https://arxiv.org/abs/2510.01132" target="_blank" rel="noopener">Wang et al. (2025)</a> 的系统实验也发现，PPO 和 RLOO 都能在基座模型上取得提升，作者认为收益主要来自多轮问题的建模方式，而不是算法技巧；但在较难的任务和小模型上，RLOO、GRPO 会崩溃，PPO 更稳。能用于 RL 的环境需要满足两个条件：可以重置到已知的初始状态，以及能用程序自动判断任务是否完成。</p>
+<p><strong>环境本身也可以批量合成。</strong> DeepSeek-V3.2 让一个 Agent 针对给定的任务类别（如规划旅行行程）搭建工具和数据，再生成任务、参考解法和判分程序。这类任务难以求解，却容易验证：在大量组合中找到满足全部约束的行程很难，检查一个行程是否满足约束却很简单。合成出的任务再用模型试做，只保留 100 次采样中至少做对一次的，最终得到 1,827 个环境和 4,417 个任务（<a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>）。</p>
 <h3 id="s-93">14.14 信用分配：从轨迹级到步骤级<a class="anchor" href="#s-93" aria-label="链接到本节">#</a></h3>
 <p>GRPO 把整条轨迹的优势均匀分给每个 token：一条走了 50 步的成功轨迹，好的步骤和多余的步骤得到同样的奖励，模型分不清哪一步真正起了作用。<a href="https://arxiv.org/abs/2505.11821" target="_blank" rel="noopener">Wei et al. (2025)</a> 指出，只有轨迹级的稀疏奖励会导致信用分配不准，在他们的实验中，逐轮给出的稠密奖励一致优于只在结束时给出的奖励。得到步骤级信号有两类办法：训练 critic 估计每一步的价值（如 VAPO，<a href="https://arxiv.org/abs/2504.05118" target="_blank" rel="noopener">Yue et al., 2025</a>；也见第 14.16 节的 SAO），或者改变采样和分组的方式，让同一步骤有可以比较的对象。常见方法如下，第一行是 GRPO 的默认做法：</p>
 <div class="table-wrap"><table>
@@ -4657,6 +4665,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Zhang et al. <a href="https://arxiv.org/abs/2611.34703" target="_blank" rel="noopener">Maco-RL: Scaling Agent Capabilities with Mixed-Task Reinforcement Learning</a>. 2026.</li>
 <li>Li et al. <a href="https://arxiv.org/abs/2607.05378" target="_blank" rel="noopener">CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents</a>. 2026.</li>
 <li>Tongyi DeepResearch Team. <a href="https://arxiv.org/abs/2510.24701" target="_blank" rel="noopener">Tongyi DeepResearch Technical Report</a>. 2025.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>. 2024.</li>
+<li>GLM-4.5 Team. <a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models</a>. 2025.</li>
 </ol>
 <hr />
 <h2 id="sec-16">第 15 章 On-Policy 蒸馏与多教师合并<a class="anchor" href="#sec-16" aria-label="链接到本节">#</a></h2>
