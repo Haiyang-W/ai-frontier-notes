@@ -3327,7 +3327,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 <p><strong>解法的覆盖面。</strong> “SFT 记忆，RL 泛化”是常见的说法：在同一批题上训练，RL 得到的模型在没见过的任务上表现更好。<a href="https://arxiv.org/abs/2611.14912" target="_blank" rel="noopener">Hou et al. (2026)</a> 用 Qwen2.5-7B 在数学题上分别做 SFT 和 RL，再在 GPQA、MMLU-Pro 等通用推理任务上比较泛化。常规做法每题只取一条正确解，这时 SFT 确实不如 RL；把 SFT 数据扩大到与 RL 的 rollout 数相当，SFT 的泛化就追上了 RL。</p>
 <p>作者的解释是解法的覆盖面：一道题往往有多种解法，数据越多，模型见过的少见解法越多。这意味着比较 SFT 和 RL 时，如果数据量不对齐，比出的差距有一部分来自数据而非方法。这一结论目前只在数学题和 7B、8B 模型上验证过。</p>
-<p><strong>按评测准备数据。</strong> 照着某个评测的题型造一批新题放进 SFT，不含原题，不算数据污染，分数却能因此提高。<a href="https://arxiv.org/abs/2407.07890" target="_blank" rel="noopener">Dominguez-Olmedo et al. (2025)</a> 把这类做法称为 training on the test task：让参与比较的模型都先用同一批任务相关数据微调再评测，模型之间的差距明显缩小。所以看 SFT 后的跑分时，还要问训练数据是不是照着评测准备的。</p>
+<p><strong>避免照着评测准备数据。</strong> 训练数据即使不含评测原题，只要照着某个评测的题型专门造题，效果也接近数据泄露：分数上去了，模型在这类题之外并没有变强。<a href="https://arxiv.org/abs/2407.07890" target="_blank" rel="noopener">Dominguez-Olmedo et al. (2025)</a> 让参与比较的模型都先用同一批任务相关数据微调再评测，模型之间的差距明显缩小，说明一部分领先只是来自训练时针对评测做了准备。因此准备 SFT 数据时不应以具体评测为模板，衡量能力时也要用训练中没有针对过的评测。</p>
 <h3 id="s-66">13.3 数据格式与 loss mask<a class="anchor" href="#s-66" aria-label="链接到本节">#</a></h3>
 <p>SFT 样本通常存成 messages 格式，即按 system、user、assistant、tool 等角色排列的消息列表，训练前用模型的 chat 模板渲染成 token 序列。不计 loss 的位置标签置为 −100，机制与预训练相同（第 4.1 节）；SFT 特有的问题是，渲染后的序列里哪些片段算模型要生成的。下面是 Qwen4 模板下一条带思考和工具调用的样本，system 中的工具说明有删节：</p>
 <pre class="text"><code>&lt;|im_start|&gt;system
