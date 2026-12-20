@@ -3080,7 +3080,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-13">第 12 章 Mid-training 与长上下文扩展<a class="anchor" href="#sec-13" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 8 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 9 分钟</p>
 <p>预训练的大部分 token 来自质量参差的通用语料，序列也以几 K 为主；后训练需要的却是熟悉数学、代码和推理，并能处理长输入的 Base 模型。两者之间由一段数据更集中的继续训练衔接：在学习率衰减时换上高质量数据，并把上下文窗口从几 K 扩到 128K 乃至百万。</p>
 <h3 id="s-59">12.1 Mid-training 与数据<a class="anchor" href="#s-59" aria-label="链接到本节">#</a></h3>
 <p><strong>Mid-training</strong> 的目标仍是下一个 token 预测、所有 token 都计算损失，变化的是数据分布和学习率。各家的叫法和划分不同（第 8.2 节），做法大多可以归入两类：</p>
@@ -3088,6 +3088,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>退火</strong>：在学习率衰减阶段换上质量更高的数据。这时 loss 快速下降，模型最后看到的数据对最终能力影响很大，WSD 调度的衰减段天然适合这样做（第 10.5 节）。Llama 3 在预训练最后把学习率退火到 0，同时上采样高质量数据（<a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama Team, 2024</a>）。</li>
 <li><strong>能力注入</strong>：专门加入数学、代码、推理、Agent 等能力所需的数据。OLMo 2 把这一阶段单独列出，混合高质量网页、数学（含合成数据）和指令数据，学习率线性衰减到 0，并用不同数据顺序训练多份再平均权重（<a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener">OLMo Team, 2024</a>）。DeepSeek-V4 在这一阶段加入 Agent 数据以增强代码能力（<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）。</li>
 </ul>
+<p>高质量数据放在最后的退火段是各家的共同做法。也有研究认为这个位置未必最优：<a href="https://arxiv.org/abs/2509.25380" target="_blank" rel="noopener">Bergsma et al. (2026)</a> 发现，高质量数据的最佳投放时间可以事先从优化器的参数推算出来，而且不一定在最后。这一结论目前只在 3.9B 以下的模型上验证过，属于前沿研究。</p>
 <p>mid-training 的数据通常有六类，每类对应一个具体目的：</p>
 <div class="table-wrap"><table>
 <colgroup>
@@ -3135,6 +3136,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
+<p><strong>代码按仓库组织。</strong> 只看单个文件，模型学不会跨文件的依赖。DeepSeek-Coder、Qwen2.5-Coder 和 GLM-4.5 都把同一仓库的文件拼进同一条样本（<a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">Guo et al., 2024</a>；<a href="https://arxiv.org/abs/2409.12186" target="_blank" rel="noopener">Hui et al., 2024</a>；<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。GLM-4.5 还把相关的 issue、PR 和 commit 拼进同一个上下文，并把序列从 4K 加长到 32K 以容纳大仓库；为了不截断仓库级代码和推理过程，这一阶段改用 best-fit packing，即按长度把文档装进序列，尽量不截断。</p>
 <p><strong>这些数据放在后训练之前，是因为规模差了几个数量级。</strong> mid-training 通常有数百 B 到数 T token，SFT 数据只有百万条量级。提前大量接触推理和 Agent 数据，模型进入 RL 时的初始成功率更高；而 RL 只能从有对有错的采样中学习，每次都答错的题没有学习信号（第 14.10 节）。这是本书的推论，各家报告没有分离出 mid-training 对后续 RL 的影响。</p>
 <p>mid-training 带来的基准提升也要谨慎解读：它常混入指令格式和题目类数据，Base 模型因此提前熟悉了评测格式。比较两个 Base 模型时，要看它们是否都经过了类似的 mid-training。</p>
 <h3 id="s-61">12.2 长上下文扩展的训练<a class="anchor" href="#s-61" aria-label="链接到本节">#</a></h3>
@@ -3200,6 +3202,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <figcaption>图 12.1　四个模型扩展上下文的路径，横轴为对数刻度。长度都是分阶段逐步加长的；虚线段的中间过程或训练量报告未细列。</figcaption>
 </figure>
 <p><strong>数据配比的关键是在每个领域内部上采样长文档。</strong> <a href="https://arxiv.org/abs/2402.10171" target="_blank" rel="noopener">Fu et al. (2024)</a> 发现，7B 级别的模型用约 5 亿到 50 亿 token 的继续训练，就能把检索能力扩展到 128K；但要保持原有的领域比例，只在各领域内部提高长文档的比例。只多放书籍会扭曲领域分布，拖累其他能力。长上下文阶段仍要混入相当比例的短文本，防止短文本任务退化；packing 时用文档 mask，避免不相关的文档之间互相注意。</p>
+<p><strong>长文档不够时，人为制造长距离依赖。</strong> 把不相关的短文档拼成长序列，模型预测下文时用不到远处的内容，学不会长程依赖。<a href="https://arxiv.org/abs/2501.12766" target="_blank" rel="noopener">Gao et al. (2025)</a> 提出的 NExtLong 把一篇文档切成几段，在段与段之间插入检索来的相似干扰文本，模型必须从远处找回真正相关的内容。GLM-5 合成长上下文数据时借鉴了这类方法，把高度相似的文本交错拼成长序列（<a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5 Team, 2026</a>）。这类合成目前只有少数报告公开采用。</p>
 <p>系统上，长序列让单卡的激活显存急剧增加，需要上下文并行（第 21.6 节）和激活重算（第 19.3 节）。百万 token 级的上下文还要靠稀疏或压缩注意力降低计算量，这类结构可以在已有模型上通过继续训练引入（第 12.4 节）。</p>
 <h3 id="s-62">12.3 长上下文评测<a class="anchor" href="#s-62" aria-label="链接到本节">#</a></h3>
 <p><strong>模型能接受的长度，不等于它真正用得好的长度。</strong> 大海捞针（needle-in-a-haystack，NIAH）把一句话插入长文档的不同位置让模型找出，容易构造、结果直观，但只考查单点检索，许多模型很快接近满分。RULER（<a href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener">Hsieh et al., 2024</a>）加入多针检索、多跳追踪和信息聚合，发现许多宣称支持 32K 以上的模型在较长长度上明显下降，即<strong>有效长度</strong>往往远短于<strong>标称长度</strong>。</p>
@@ -3265,6 +3268,12 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/DeepSeek-V3.2-Exp" target="_blank" rel="noopener">DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention</a>. 2025b.</li>
 <li>Ibrahim et al. <a href="https://arxiv.org/abs/2403.08763" target="_blank" rel="noopener">Simple and Scalable Strategies to Continually Pre-train Large Language Models</a>. TMLR 2024.</li>
 <li>Gupta et al. <a href="https://arxiv.org/abs/2308.04014" target="_blank" rel="noopener">Continual Pre-Training of Large Language Models: How to (re)warm your model?</a> 2023.</li>
+<li>Guo et al. <a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">DeepSeek-Coder: When the Large Language Model Meets Programming</a>. 2024.</li>
+<li>Hui et al. <a href="https://arxiv.org/abs/2409.12186" target="_blank" rel="noopener">Qwen2.5-Coder Technical Report</a>. 2024.</li>
+<li>GLM-4.5 Team <a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models</a>. 2025.</li>
+<li>Gao et al. <a href="https://arxiv.org/abs/2501.12766" target="_blank" rel="noopener">NExtLong: Toward Effective Long-Context Training without Long Documents</a>. ICML 2025.</li>
+<li>GLM-5 Team <a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5: from Vibe Coding to Agentic Engineering</a>. 2026.</li>
+<li>Bergsma et al. <a href="https://arxiv.org/abs/2509.25380" target="_blank" rel="noopener">Predicting Training Re-evaluation Curves Enables Effective Data Curriculums for LLMs</a>. ICLR 2026.</li>
 </ol>
 <hr />
 <h2 id="sec-14">第 13 章 SFT 与参数高效微调<a class="anchor" href="#sec-14" aria-label="链接到本节">#</a></h2>
