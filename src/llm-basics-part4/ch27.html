@@ -63,7 +63,7 @@ $$M_{\text{opt}} = 0.1715\cdot C^{0.5243},\qquad D_{\text{opt}} = 5.8316\cdot C^
 <blockquote class="key insight"><p><strong>认知</strong>　超参数和模型规模也能像损失一样从小算力外推：学习率和 batch 随算力呈幂律变化，小规模拟合直接给出了 7B、67B 的配置，验证集上的表现也落在预测曲线上。scaling 指数却不是常数，它随数据质量移动，数据越好，增加的算力越应该分给模型。因此，scaling law 是对一套特定数据和架构的测量，换了数据就需要重新测量。</p></blockquote>
 <p>DeepSeek LLM 把 scaling law 和数据做扎实了，但 67B 稠密模型的训练和推理成本都很高。同月发布的 DeepSeekMoE 开始探索细粒度 MoE（第 29.1 节），四个月后的 V2 则换用 MoE 和 MLA，同时降低每个 token 的计算量和 KV cache。</p>
 <h3 id="s-ds-27-2">28.2 DeepSeek-V2：MLA 与经济的 MoE</h3>
-<p>第 28.1 节的 DeepSeek 67B 是稠密模型，有两项成本难以继续压低：每个 token 都要经过全部 67B 参数；推理时虽然用了 GQA，每个 token 的 KV cache 仍有约 380KB（BF16，估算），限制了一张卡能同时服务的请求数（第 22.4 节）。</p>
+<p>第 28.1 节的 DeepSeek 67B 是稠密模型，有两项成本难以继续压低：每个 token 都要经过全部 67B 参数；推理时虽然用了 GQA，每个 token 的 KV cache 仍有约 389KB（BF16，估算），限制了一张卡能同时服务的请求数（第 22.4 节）。</p>
 <p><a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2</a>（DeepSeek-AI, 2024）发布于 2024 年 5 月，分别处理这两项成本：注意力换成 MLA，压缩 KV cache；FFN 换成 DeepSeekMoE，减少每个 token 的计算（图 28.5）。模型共 236B 参数，每个 token 激活 21B，60 层，在 8.1T token 上预训练（中文比英文多约 12%），上下文 128K。报告还发布了 15.7B 总参数、2.4B 激活的 V2-Lite（附录 B），便于用少量 GPU 复现这套架构。</p>
 <figure class="viz paper"><a href="img/ch28/28-2-architecture.png" target="_blank" rel="noopener"><img src="img/ch28/28-2-architecture.png" alt="DeepSeek-V2 的 Transformer 块：FFN 为 DeepSeekMoE，注意力为 MLA" style="width:640px"></a><figcaption>图 28.5　DeepSeek-V2 的整体架构。上半部分是 DeepSeekMoE，共享专家（绿）处理所有 token，路由专家（蓝）按 top-$K_r$ 选取；下半部分是 MLA，斜纹的 $\mathbf c^{KV}_t$ 和 $\mathbf k^R_t$ 是推理时缓存的全部内容。（图片来源：DeepSeek-AI, 2024，Figure 2）</figcaption></figure>
 
@@ -89,7 +89,7 @@ $$\mathbf q_{t,i} = [\mathbf q^C_{t,i};\ \mathbf q^R_{t,i}],\qquad \mathbf k_{t,
 <p>MLA 的缓存是 MHA 的 14%（小模型）和 4%（大模型），八组对比中有七组更好，报告据此称 MLA 强于 MHA。我认为证据还不足以支持“更强”：每个规模只有一组实验，大模型也只训练了 420B token，稳妥的说法是效果没有变差。</p>
 
 <h4 id="s-ds-27-2-2">28.2.2 “KV cache 减少 93.3%”的口径</h4>
-<p>报告摘要给出三个对比 67B 的数字：训练成本节省 42.5%，KV cache 减少 93.3%，最大生成吞吐提高到 5.76 倍。三者都是端到端的系统结果。部署时，V2 的权重转成 FP8，KV cache 再量化到平均每个元素 6 bit。按这个口径估算，V2 每个 token 缓存 $60\times576=34560$ 个元素，约 25.3KB；67B 有 95 层、8 个 KV 头，每个 token 缓存 194560 个元素，BF16 下约 380KB，二者之比正好对应 93.3%。如果两边都按 BF16 计算，MLA 本身带来的减少约为 82%（图 28.7）。因此 93.3% 包含了 KV 量化的贡献。</p>
+<p>报告摘要给出三个对比 67B 的数字：训练成本节省 42.5%，KV cache 减少 93.3%，最大生成吞吐提高到 5.76 倍。三者都是端到端的系统结果。部署时，V2 的权重转成 FP8，KV cache 再量化到平均每个元素 6 bit。按这个口径估算，V2 每个 token 缓存 $60\times576=34560$ 个元素，约 25.9KB；67B 有 95 层、8 个 KV 头，每个 token 缓存 194560 个元素，BF16 下约 389KB，二者之比正好对应 93.3%。如果两边都按 BF16 计算，MLA 本身带来的减少约为 82%（图 28.7）。因此 93.3% 包含了 KV 量化的贡献。</p>
 <figure class="viz"><!-- FIG:ch29-kv --><figcaption>图 28.7　每个 token 的 KV cache（按报告的配置估算）。蓝色为 DeepSeek 67B（GQA，BF16），橙色为 V2（MLA），分别按 BF16 和部署时的平均 6 bit 计算。最下面一条约为 67B 的 6.7%，对应“减少 93.3%”；只看 MLA，减少约 82%。</figcaption></figure>
 <p>5.76 倍的吞吐（一台 8 卡 H800，按 67B 线上服务的请求分布测得）同样混合了 MLA、FP8 权重、KV 量化和计算量减少的效果，报告没有拆分。训练成本也有类似的折扣：每训练 1T token，V2 需要 172.8K GPU 小时，67B 需要 300.6K。V2 每个 token 的激活参数只有 67B 的约 1/3.2，GPU 小时却只少了 1.74 倍；按 $6N$ 粗估，V2 每卡的有效算力约 203 TFLOPS，67B 约 371 TFLOPS（估算）。MoE 省下的计算有相当一部分被通信和路由抵消了。</p>
 
