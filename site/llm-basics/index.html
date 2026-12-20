@@ -3318,17 +3318,14 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <p>回答都要经过验证：数学题核对最终答案，代码在沙箱中运行测试，指令遵循类数据用规则检查约束，开放式回答用模型评审加人工抽检。此外还要对 prompt 去重、去污染，并过滤语言混杂、重复啰嗦、格式错误或过长的回答。</p>
 <h3 id="s-65">13.2 SFT 数据选择<a class="anchor" href="#s-65" aria-label="链接到本节">#</a></h3>
-<p>有了 prompt 和回答，还要决定用多少、用哪些。一条样本的价值取决于它能教会模型多少原本不会的东西；下面三小节分别讨论数据量、题目难度和解法的多样性。</p>
-<h4 id="s-65-1">13.2.1 数据量与配比<a class="anchor" href="#s-65-1" aria-label="链接到本节">#</a></h4>
-<p>数据量上有两类看似矛盾的结果。LIMA 只用 1000 条精选样本就得到了不错的对话模型（<a href="https://arxiv.org/abs/2305.11206" target="_blank" rel="noopener">Zhou et al., 2023</a>）；LIMO 和 s1 分别用 817 条和 1000 条长推理样本，让 32B 模型在竞赛数学上取得了很高的成绩（<a href="https://arxiv.org/abs/2502.03387" target="_blank" rel="noopener">Ye et al., 2025</a>；<a href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener">Muennighoff et al., 2025</a>）。而 DeepSeek-V3 的 SFT 数据约 150 万条，R1 约 80 万条，Tulu 3 约 94 万条。</p>
+<p>有了 prompt 和回答，还要决定用多少、用哪些。一条样本的价值取决于它能教会模型多少原本不会的东西；下面依次讨论数据量、题目难度和解法的多样性。</p>
+<p><strong>数据量与配比。</strong> 数据量上有两类看似矛盾的结果。LIMA 只用 1000 条精选样本就得到了不错的对话模型（<a href="https://arxiv.org/abs/2305.11206" target="_blank" rel="noopener">Zhou et al., 2023</a>）；LIMO 和 s1 分别用 817 条和 1000 条长推理样本，让 32B 模型在竞赛数学上取得了很高的成绩（<a href="https://arxiv.org/abs/2502.03387" target="_blank" rel="noopener">Ye et al., 2025</a>；<a href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener">Muennighoff et al., 2025</a>）。而 DeepSeek-V3 的 SFT 数据约 150 万条，R1 约 80 万条，Tulu 3 约 94 万条。</p>
 <p>两者并不矛盾。少量数据有效的前提是基座很强，知识和推理能力已经在预训练中获得，SFT 只需按合适的格式把它们激发出来，LIMO 的作者也把这一前提作为其假说的核心。要覆盖更多的任务类型、难度层次和语言，或者基座较弱时，仍然需要大规模数据。</p>
 <p>数据按能力分领域（数学、代码、通用对话与写作、指令遵循、工具调用、长上下文、安全）配比，某类数据是否必要用去掉该类的消融来判断。同时支持思考和非思考模式的模型，同一类题目要准备两种格式的回答。</p>
-<h4 id="s-65-2">13.2.2 挑难题，并在难题上多采样<a class="anchor" href="#s-65-2" aria-label="链接到本节">#</a></h4>
 
-<p>模型几句话就能答对的题，说明它已经掌握，再训练收获很少。GLM-4.5 用回答长度粗略衡量难度：把 prompt 按回答长度排序，去掉最短的一半。只用剩下一半的数据，数学和科学任务反而提高了 2% 到 4%；在这些难题上每题生成 4 个回答，又提高了 1% 到 2%（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。可见 SFT 数据的价值集中在模型还没掌握的题上。</p>
-<h4 id="s-65-3">13.2.3 解法的覆盖面<a class="anchor" href="#s-65-3" aria-label="链接到本节">#</a></h4>
+<p><strong>挑难题，并在难题上多采样。</strong> 模型几句话就能答对的题，说明它已经掌握，再训练收获很少。GLM-4.5 用回答长度粗略衡量难度：把 prompt 按回答长度排序，去掉最短的一半。只用剩下一半的数据，数学和科学任务反而提高了 2% 到 4%；在这些难题上每题生成 4 个回答，又提高了 1% 到 2%（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。可见 SFT 数据的价值集中在模型还没掌握的题上。</p>
 
-<p>“SFT 记忆，RL 泛化”是常见的说法：在同一批题上训练，RL 得到的模型在没见过的任务上表现更好。<a href="https://arxiv.org/abs/2611.14912" target="_blank" rel="noopener">Hou et al. (2026)</a> 用 Qwen2.5-7B 在数学题上分别做 SFT 和 RL，再在 GPQA、MMLU-Pro 等通用推理任务上比较泛化。常规做法每题只取一条正确解，这时 SFT 确实不如 RL；把 SFT 数据扩大到与 RL 的 rollout 数相当，SFT 的泛化就追上了 RL。</p>
+<p><strong>解法的覆盖面。</strong> “SFT 记忆，RL 泛化”是常见的说法：在同一批题上训练，RL 得到的模型在没见过的任务上表现更好。<a href="https://arxiv.org/abs/2611.14912" target="_blank" rel="noopener">Hou et al. (2026)</a> 用 Qwen2.5-7B 在数学题上分别做 SFT 和 RL，再在 GPQA、MMLU-Pro 等通用推理任务上比较泛化。常规做法每题只取一条正确解，这时 SFT 确实不如 RL；把 SFT 数据扩大到与 RL 的 rollout 数相当，SFT 的泛化就追上了 RL。</p>
 <p>作者的解释是解法的覆盖面：一道题往往有多种解法，数据越多，模型见过的少见解法越多。这意味着比较 SFT 和 RL 时，如果数据量不对齐，比出的差距有一部分来自数据而非方法。这一结论目前只在数学题和 7B、8B 模型上验证过。</p>
 <h3 id="s-66">13.3 数据格式与 loss mask<a class="anchor" href="#s-66" aria-label="链接到本节">#</a></h3>
 <p>SFT 样本通常存成 messages 格式，即按 system、user、assistant、tool 等角色排列的消息列表，训练前用模型的 chat 模板渲染成 token 序列。不计 loss 的位置标签置为 −100，机制与预训练相同（第 4.1 节）；SFT 特有的问题是，渲染后的序列里哪些片段算模型要生成的。下面是 Qwen4 模板下一条带思考和工具调用的样本，system 中的工具说明有删节：</p>
