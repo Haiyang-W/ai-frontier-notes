@@ -2612,7 +2612,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 <hr />
 <h2 id="sec-11">第 10 章 预训练配方：规模、超参数与优化器<a class="anchor" href="#sec-11" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 20 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 21 分钟</p>
 <p>数据准备好之后（第 9 章），还要定下模型多大、训练多久、用什么优化器和学习率。这些选择只有一次完整训练来检验，所以本章的每个决定都落在同一个问题上：怎样从小规模实验可靠地外推。</p>
 <h3 id="s-46">10.1 一次预训练要做的决定<a class="anchor" href="#s-46" aria-label="链接到本节">#</a></h3>
 <p>一次预训练开始前要定下规模、超参数、优化器、调度、序列长度和稳定性手段。下表以 DeepSeek-V4 为例（<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）：</p>
@@ -2860,7 +2860,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <td class="nw">2025.07</td>
 <td>Kimi K2</td>
 <td>1T-A32B，15.5T token</td>
-<td>MuonClip：用 QK-Clip 抑制注意力 logit 爆炸，全程没有 loss spike（第 11.3 节）</td>
+<td>MuonClip：Muon 加 QK-Clip，抑制注意力 logit 爆炸（见下文）</td>
 </tr>
 <tr>
 <td class="nw">2025.07</td>
@@ -2888,7 +2888,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></div>
-<p>表中后几行说明，换优化器不是只换一行代码。Muon 的更新更均匀，有效步长也更大，K2 因此遇到注意力 logit 爆炸，要配 QK-Clip；GLM-5 换用 MLA 后，要按头拆开才能恢复效果。优化器、架构和稳定性手段往往要一起设计。</p>
+<p><strong>换优化器不是免费的：K2 的 MuonClip。</strong> Kimi K2 换用 Muon 后遇到一个 AdamW 下不明显的问题：注意力 logit 更容易失控。在一个中等规模的试验中，最大 logit 超过 1000，随后出现 loss spike（<a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi Team, 2025</a>）。已有的办法都不合用：在点积之后截断 logit，query 和 key 的权重本身仍会继续增长；QK-Norm 要对完整的 key 做归一化，而 K2 用的 MLA 在推理时并不显式算出 key。K2 的做法是 QK-Clip：每步更新后逐头检查最大 logit，超过阈值 100 的头，把它的 query、key 投影按比例缩小，让最大 logit 回到阈值。这种干预很轻，不改梯度和优化器状态，只动出问题的头。训练早期少数头一直被压在阈值上，约 30% 的训练步之后这些 logit 自然回落，QK-Clip 不再触发；K2 训练 15.5T token，全程没有一次 loss spike。</p>
+<p>这个模式后来一再出现：GLM-5 把注意力换成 MLA 后，要按头拆开正交化才能恢复效果；DeepSeek-V4 则因为已对 query 和 KV 做 RMSNorm，不需要 QK-Clip。新优化器带来的问题往往要在架构或稳定性手段上解决，三者要一起设计（稳定性手段见第 11.3 节）。</p>
 <p>其他优化器大多围绕优化器状态的显存做文章。AdamW 的两份状态以 FP32 存储时每个参数占 8 字节（第 19.1 节）：</p>
 <div class="table-wrap"><table>
 <colgroup>
@@ -2971,6 +2972,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>Kingma &amp; Ba. <a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener">Adam: A Method for Stochastic Optimization</a>. ICLR 2015.</li>
 <li>Gupta et al. <a href="https://arxiv.org/abs/1802.09568" target="_blank" rel="noopener">Shampoo: Preconditioned Stochastic Tensor Optimization</a>. ICML 2018.</li>
 <li>Martens &amp; Grosse. <a href="https://arxiv.org/abs/1503.05671" target="_blank" rel="noopener">Optimizing Neural Networks with Kronecker-factored Approximate Curvature</a>. ICML 2015.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2: Open Agentic Intelligence</a>. 2025.</li>
 </ol>
 <hr />
 <h2 id="sec-12">第 11 章 数值精度与训练稳定性<a class="anchor" href="#sec-12" aria-label="链接到本节">#</a></h2>
