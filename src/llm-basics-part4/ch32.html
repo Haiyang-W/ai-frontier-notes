@@ -12,17 +12,17 @@
 <tr><td>M4</td><td>2026.12</td><td>2.74T-A66B</td><td>MSA2，RL 算力占比扩大，国产芯片部署</td></tr>
 </tbody>
 </table></div>
-<p>前三章的三家在注意力路线上没有回头。MiniMax 的路线最曲折：它最早把线性注意力用到数百 B 的规模，后来成为唯一公开说明为什么退回全注意力的一家，之后又转向稀疏注意力（图 102）。每次转向，MiniMax 都写明了理由，因此它的报告很适合用来理解注意力机制的取舍。</p>
-<figure class="viz"><!-- FIG:minimax-attn --><figcaption>图 102　MiniMax 注意力路线的三次转向。线性 → 全，是因为小规模指标掩盖了多跳推理的差距、配套基础设施也不成熟；全 → 稀疏，是因为 1M 上下文下全注意力太贵，而稀疏注意力读的仍是原始 KV。</figcaption></figure>
+<p>前三章的三家在注意力路线上没有回头。MiniMax 的路线最曲折：它最早把线性注意力用到数百 B 的规模，后来成为唯一公开说明为什么退回全注意力的一家，之后又转向稀疏注意力（图 33.1）。每次转向，MiniMax 都写明了理由，因此它的报告很适合用来理解注意力机制的取舍。</p>
+<figure class="viz"><!-- FIG:minimax-attn --><figcaption>图 33.1　MiniMax 注意力路线的三次转向。线性 → 全，是因为小规模指标掩盖了多跳推理的差距、配套基础设施也不成熟；全 → 稀疏，是因为 1M 上下文下全注意力太贵，而稀疏注意力读的仍是原始 KV。</figcaption></figure>
 
 <h3 id="s-ds-32-1">33.1 MiniMax-01 与 M1：押注线性注意力</h3>
 <p><strong>问题。</strong> 2024 年底，主流模型的上下文长度是 128K。MiniMax 想做到百万级，但全注意力的计算随长度平方增长。线性注意力在理论上只随长度线性增长，实际却有两个问题：在 GPU 上并不快，检索能力也较差。</p>
-<p><strong>lightning attention：让线性注意力在 GPU 上变快。</strong> 线性注意力有两种计算顺序。一种先算 $QK^\top$（左乘），复杂度是平方级。另一种先算 $K^\top V$（右乘），得到一个 $d\times d$ 的状态，复杂度是线性的。但在因果模型中，右乘要求每个位置只读取它之前的累积状态，也就是要做前缀累加（cumsum）。这一步是串行的，在 GPU 上很慢。lightning attention 把序列切成块（图 103）：</p>
+<p><strong>lightning attention：让线性注意力在 GPU 上变快。</strong> 线性注意力有两种计算顺序。一种先算 $QK^\top$（左乘），复杂度是平方级。另一种先算 $K^\top V$（右乘），得到一个 $d\times d$ 的状态，复杂度是线性的。但在因果模型中，右乘要求每个位置只读取它之前的累积状态，也就是要做前缀累加（cumsum）。这一步是串行的，在 GPU 上很慢。lightning attention 把序列切成块（图 33.2）：</p>
 <ul>
 <li><strong>块内</strong>用左乘：块很小，带掩码的普通注意力可以用矩阵乘法并行计算；</li>
 <li><strong>块间</strong>用右乘：之前所有块被累积成一个状态 $KV$，当前块直接与它相乘，每块结束后更新一次状态。</li>
 </ul>
-<figure class="viz"><!-- FIG:minimax-lightning --><figcaption>图 103　lightning attention 的分块计算。块内用左乘算带掩码的注意力，块间用右乘读取累积状态；串行的前缀累加只在块与块之间发生一次。</figcaption></figure>
+<figure class="viz"><!-- FIG:minimax-lightning --><figcaption>图 33.2　lightning attention 的分块计算。块内用左乘算带掩码的注意力，块间用右乘读取累积状态；串行的前缀累加只在块与块之间发生一次。</figcaption></figure>
 <p>总复杂度为 $O(nd^2+nBd)$，其中 $B$ 为块大小。报告称，lightning attention 是唯一在各种长度下吞吐都保持恒定、并且超过 FlashAttention2 的线性注意力；推理 kernel 在 H20 上的端到端 MFU 超过 75%。</p>
 <p><strong>为什么用混合结构。</strong> 纯 lightning attention 的检索能力有限。MiniMax-01 共 80 层，每 7 层 lightning attention 配 1 层 softmax 注意力。几组对照实验说明了这个选择的理由：</p>
 <ul>
@@ -32,8 +32,8 @@
 </ul>
 <p>报告也说明，7:1 的比例是在小模型上调出来的，正文没有给出比例的消融。其他设计包括：32 个专家激活 2 个；RoPE 只加在一半维度上，以便外推；使用 PostNorm（DeepNorm）而不是 PreNorm。训练上下文为 1M，推理时可外推到 4M。为此，团队专门实现了按变长序列切分的 ring attention，以及线性注意力的序列并行方法 LASP+。</p>
 <p><strong>M1：用线性混合做推理模型。</strong> MiniMax-M1（2025 年 6 月）在 01 的基础上继续预训练 7.5T token，其中 70% 为 STEM、代码和推理数据，然后做 RL（<a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1</a>）。它的主要优势是线性注意力在长生成上的效率：生成 64K token 时，理论 FLOPs 不到 DeepSeek-R1 的一半；生成 10 万 token 时约为 25%。RL 全程用 512 张 H800 训练三周，租用成本约 53 万美元。</p>
-<p><strong>问题一：关键 token 被裁掉。CISPO。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 原本概率较低，更新一次后重要性比值就会变得很大，于是被 PPO/GRPO 的裁剪排除，不再贡献梯度。这些 token 恰恰是长推理中的转折点。CISPO 改为裁剪重要性采样权重本身，并停止该权重的梯度；这样所有 token 都保留梯度，只是权重有上限（图 104）。在 Qwen2.5-32B 上的对照中，CISPO 用一半的步数达到了 DAPO 的效果（GRPO 的改进见第 14.7 节）。</p>
-<figure class="viz"><!-- FIG:minimax-cispo --><figcaption>图 104　PPO 式裁剪与 CISPO 的区别。前者让越界的 token 失去梯度，后者只限制权重大小，所有 token 都参与更新。</figcaption></figure>
+<p><strong>问题一：关键 token 被裁掉。CISPO。</strong> M1 在 RL 中发现，“However”“Recheck”“Wait”这类反思 token 原本概率较低，更新一次后重要性比值就会变得很大，于是被 PPO/GRPO 的裁剪排除，不再贡献梯度。这些 token 恰恰是长推理中的转折点。CISPO 改为裁剪重要性采样权重本身，并停止该权重的梯度；这样所有 token 都保留梯度，只是权重有上限（图 33.3）。在 Qwen2.5-32B 上的对照中，CISPO 用一半的步数达到了 DAPO 的效果（GRPO 的改进见第 14.7 节）。</p>
+<figure class="viz"><!-- FIG:minimax-cispo --><figcaption>图 33.3　PPO 式裁剪与 CISPO 的区别。前者让越界的 token 失去梯度，后者只限制权重大小，所有 token 都参与更新。</figcaption></figure>
 <p><strong>问题二：训练端和推理端的概率不一致。</strong> M1 发现，训练端和推理端算出的 token 概率相关性只有约 0.9。团队逐层排查，定位到输出头（LM head）：这里的激活值特别大，BF16 的精度不够。把输出头改为 FP32 后，相关性升到 0.99。这个问题在小规模稠密模型上没有出现。</p>
 <p><strong>问题三：优化器的超参数。</strong> RL 中的梯度范围从 1e-18 到 1e-5。AdamW 默认的 $\epsilon=10^{-8}$ 比大部分梯度还大，更新被抹平，训练无法收敛。改为 $\beta_2=0.95$、$\epsilon=10^{-15}$ 后，训练恢复正常。</p>
 <p><strong>问题四：重复生成。</strong> 用字符串匹配检测重复并不可靠。M1 的规则是：如果连续 3000 个 token 的概率都超过 0.99，就提前终止生成。输出长度分阶段从 40K 扩到 80K，每次扩展前都要处理模式坍缩带来的不稳定。</p>

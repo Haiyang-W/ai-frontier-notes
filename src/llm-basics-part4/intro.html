@@ -1,9 +1,9 @@
 <blockquote class="lead"><p><strong>第四部分回答</strong>：前三部分讲的原理、训练与 Infra，在真实的模型里怎样组合、取舍？国内五家开源模型团队（DeepSeek、Kimi、GLM、Qwen、MiniMax）各自沿什么路线演进，又在哪些地方殊途同归？</p>
 </blockquote>
-<p>本部分以 DeepSeek 为主线细读，再用四章梳理其他四家。DeepSeek 的论文最完整：从基座、架构、RL 到集群和推理系统，几乎每一步都有公开的报告，多数还附有开源权重或代码。截至 2026 年 12 月，DeepSeek 与 LLM 相关的报告和论文共 35 篇，可以分成七条线（图 36）。</p>
-<figure class="viz"><!-- FIG:ch27-map --><figcaption>图 36　DeepSeek 论文时间线（按 arXiv 首次提交的月份）。七条线并行推进：方法先在专门的论文里验证，再汇入主干。</figcaption></figure>
-<p>各家的发布节奏见图 37，其中小米 MiMo 和阶跃星辰 StepFun 没有单独成章，只作对照。从 2025 年下半年起，多数团队的迭代周期缩短到两到四个月一代，一家的方法很快会被其他几家吸收。</p>
-<figure class="viz"><!-- FIG:labs-map --><figcaption>图 37　七家中国大模型团队的发布时间线（按技术报告或官方发布的月份，截至 2026 年 12 月；GLM-5.1、5.3、5.4 的官方页面未写明日期，按公开报道的月份）。</figcaption></figure>
+<p>本部分以 DeepSeek 为主线细读，再用四章梳理其他四家。DeepSeek 的论文最完整：从基座、架构、RL 到集群和推理系统，几乎每一步都有公开的报告，多数还附有开源权重或代码。截至 2026 年 12 月，DeepSeek 与 LLM 相关的报告和论文共 35 篇，可以分成七条线（图 四.1）。</p>
+<figure class="viz"><!-- FIG:ch27-map --><figcaption>图 四.1　DeepSeek 论文时间线（按 arXiv 首次提交的月份）。七条线并行推进：方法先在专门的论文里验证，再汇入主干。</figcaption></figure>
+<p>各家的发布节奏见图 四.2，其中小米 MiMo 和阶跃星辰 StepFun 没有单独成章，只作对照。从 2025 年下半年起，多数团队的迭代周期缩短到两到四个月一代，一家的方法很快会被其他几家吸收。</p>
+<figure class="viz"><!-- FIG:labs-map --><figcaption>图 四.2　七家中国大模型团队的发布时间线（按技术报告或官方发布的月份，截至 2026 年 12 月；GLM-5.1、5.3、5.4 的官方页面未写明日期，按公开报道的月份）。</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>章</th><th>内容</th><th>一句话脉络</th></tr></thead>
 <tbody>

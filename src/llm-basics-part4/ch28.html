@@ -28,8 +28,8 @@
 <li><strong>细粒度切分。</strong> 每个专家的中间维度缩小到 $1/m$，专家总数和每个 token 激活的专家数都乘以 $m$，计算量保持不变。16 选 2 只有 120 种组合，切成 64 选 8 后约有 44 亿种。组合越多，每个 token 越能选到与自身匹配的专家组合。</li>
 <li><strong>共享专家隔离。</strong> 拿出 $K_s$ 个专家，让所有 token 都经过它们；路由专家的激活数相应减少 $K_s$。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch35-pile --><figcaption>图 63　DeepSeekMoE 论文 2B 规模验证实验的 Pile 损失（数据来自原文表 1、表 2）。同样的总参数和激活参数下，DeepSeekMoE 明显优于 GShard，与专家参数和计算量都多 50% 的 GShard×1.5 持平，也接近 16 个标准大小专家始终全部激活的 Dense×16。</figcaption></figure>
-<p><strong>证据。</strong> 在 2B 总参数、0.3B 激活参数、100B token 的规模上（图 63），DeepSeekMoE 与专家参数和计算量都多 50% 的 GShard×1.5 持平，并接近“16 个专家始终全部激活”的稠密上限。论文用三个实验说明它的专家分工更明确：</p>
+<figure class="viz"><!-- FIG:ch35-pile --><figcaption>图 29.1　DeepSeekMoE 论文 2B 规模验证实验的 Pile 损失（数据来自原文表 1、表 2）。同样的总参数和激活参数下，DeepSeekMoE 明显优于 GShard，与专家参数和计算量都多 50% 的 GShard×1.5 持平，也接近 16 个标准大小专家始终全部激活的 Dense×16。</figcaption></figure>
+<p><strong>证据。</strong> 在 2B 总参数、0.3B 激活参数、100B token 的规模上（图 29.1），DeepSeekMoE 与专家参数和计算量都多 50% 的 GShard×1.5 持平，并接近“16 个专家始终全部激活”的稠密上限。论文用三个实验说明它的专家分工更明确：</p>
 <ul>
 <li>屏蔽每个 token 路由概率最高的几个专家后，DeepSeekMoE 的损失比 GShard 上升得更快。这说明它的专家更难被其他专家替代，冗余更少。</li>
 <li>去掉共享专家、改为多激活一个路由专家（计算量不变）后，Pile 损失从 1.808 升到 2.414。这说明通用知识确实集中在共享专家中。</li>
@@ -42,8 +42,8 @@
 <h4>无辅助损失负载均衡：均衡不该和语言建模抢梯度</h4>
 <p><strong>问题。</strong> 路由存在自我强化：被选得多的专家训练得更好，因而被选得更多，最终少数专家承担几乎全部 token，即路由坍缩。传统做法是加一项辅助损失来惩罚负载不均。但这一项与语言建模损失共用梯度，系数很难取好。<a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">论文</a>（Wang et al., 2024）在 1B 模型上把系数分别取 $10^{-2}$、$10^{-3}$、$10^{-4}$、0：系数小时均衡差，甚至出现坍缩；系数大时均衡好，但困惑度变差，找不到两者兼顾的取值。V2 为此叠加了专家级、设备级、通信级三项辅助损失，还需要丢弃 token。</p>
 <p><strong>关键想法。</strong> 把均衡从损失函数移到专家的选择规则中。均衡的目的只是让每个专家分到数量相近的 token，因此可以直接调整“选哪些专家”，而不改动模型的输出和梯度。</p>
-<figure class="viz"><!-- FIG:ch36-bias --><figcaption>图 64　无辅助损失均衡的一个训练步（示意）。偏置 $b_i$ 只加在“选哪几个专家”这一步；门控权重仍用原始分数 $s_i$，所以偏置不进入前向输出，也不产生梯度。步末按本 batch 的负载更新偏置：过载的专家减小，欠载的增大。</figcaption></figure>
-<p><strong>怎么做。</strong> 每个专家有一个偏置 $b_i$。偏置只在选 top-K 时加到路由分数上，门控权重仍用原始分数计算，所以偏置既不影响输出，也不产生梯度（图 64）。每步结束后统计各专家分到的 token 数：过载专家的偏置减 $u$，欠载专家的偏置加 $u$，其中 $u=0.001$。偏置必须按<strong>上一步</strong>的负载更新。如果用当前序列的负载调整当前序列的路由，前面 token 的路由就会携带后面 token 的信息，破坏因果性。</p>
+<figure class="viz"><!-- FIG:ch36-bias --><figcaption>图 29.2　无辅助损失均衡的一个训练步（示意）。偏置 $b_i$ 只加在“选哪几个专家”这一步；门控权重仍用原始分数 $s_i$，所以偏置不进入前向输出，也不产生梯度。步末按本 batch 的负载更新偏置：过载的专家减小，欠载的增大。</figcaption></figure>
+<p><strong>怎么做。</strong> 每个专家有一个偏置 $b_i$。偏置只在选 top-K 时加到路由分数上，门控权重仍用原始分数计算，所以偏置既不影响输出，也不产生梯度（图 29.2）。每步结束后统计各专家分到的 token 数：过载专家的偏置减 $u$，欠载专家的偏置加 $u$，其中 $u=0.001$。偏置必须按<strong>上一步</strong>的负载更新。如果用当前序列的负载调整当前序列的路由，前面 token 的路由就会携带后面 token 的信息，破坏因果性。</p>
 <p><strong>证据。</strong> 在 1B 和 3B 模型上，最大负载偏离（MaxVio，即负载最重的专家比平均负载多出的比例）从 0.72、0.52 降到 0.04，接近完全均衡；困惑度也略有改善（9.56 → 9.50，7.97 → 7.92）。专家并行的规模越大，偏置法相对辅助损失的优势越明显。</p>
 <p><strong>为什么不用 Expert Choice。</strong> Expert Choice 让每个专家挑选固定数量的 token，天然完全均衡，形式上也更简单。但这样一来，一个 token 分给哪个专家，取决于同组其他 token（包括它后面的 token）的分数，路由结果就成了从后文向前文传递信息的通道。按论文的估计，16 个专家、激活 2 个、9 层时，每个 token 最多可泄漏约 50 比特，足以推断下一个 token。实验中缩小选择块后，训练损失异常下降约 10%；打乱 token 顺序后，这一下降消失。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　当约束（均衡）与主目标（语言建模）冲突时，不一定要把约束写进损失。如果约束能通过选择规则实现，就可以让它完全不进入梯度。这篇论文的另一个启示与因果性有关：任何让当前 token 的计算依赖同批其他 token 的机制，都可能造成信息泄漏，其表现是损失好得反常。从 V3 起，所有主干都采用这种偏置均衡（第 28.3.1 节）。</p></blockquote>
@@ -51,8 +51,8 @@
 <h4>ESFT：既然专家分了工，微调只动相关的专家</h4>
 <p><strong>问题。</strong> 全参微调会遗忘通用能力，LoRA 在专门任务上又不够强。<a href="https://arxiv.org/abs/2407.01906" target="_blank" rel="noopener">ESFT</a>（Wang et al., EMNLP 2024）由此提出：若细粒度 MoE 的专家确实按领域分工，一个下游任务应只用到少数专家，微调时只需更新这些专家。</p>
 <p><strong>证据与做法。</strong> 在 DeepSeek-V2-Lite 上，同一任务的两份独立样本各自的 top-6 专家几乎完全重合，不同任务之间则几乎不重叠，说明分工确实存在。ESFT 用少量任务样本统计每个专家的平均门控值或被选比例，在每层选出累计相关度超过阈值的少数专家，只训练这些专家，其余参数全部冻结。</p>
-<figure class="viz"><!-- FIG:ch37-esft --><figcaption>图 65　ESFT 与基线的任务能力和通用能力（数据：ESFT 论文表 1，DeepSeek-V2-Lite）。横轴是 8 项任务能力的平均，纵轴是 7 项通用能力的平均。越靠右上越好：ESFT 的任务能力接近全参微调，通用能力几乎不降。</figcaption></figure>
-<p>ESFT 的任务能力平均为 50.2（全参微调 51.0，LoRA 44.9），通用能力为 60.6（微调前 62.4，全参微调降到 58.8），见图 65。需要保存的参数从 28.6 GB 降到约 3 GB。如果把选中的专家换成同样数量的随机专家，翻译任务下降 13.5 到 20.4 分，说明选对专家是效果的关键。</p>
+<figure class="viz"><!-- FIG:ch37-esft --><figcaption>图 29.3　ESFT 与基线的任务能力和通用能力（数据：ESFT 论文表 1，DeepSeek-V2-Lite）。横轴是 8 项任务能力的平均，纵轴是 7 项通用能力的平均。越靠右上越好：ESFT 的任务能力接近全参微调，通用能力几乎不降。</figcaption></figure>
+<p>ESFT 的任务能力平均为 50.2（全参微调 51.0，LoRA 44.9），通用能力为 60.6（微调前 62.4，全参微调降到 58.8），见图 29.3。需要保存的参数从 28.6 GB 降到约 3 GB。如果把选中的专家换成同样数量的随机专家，翻译任务下降 13.5 到 20.4 分，说明选对专家是效果的关键。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　一个反直觉的结论是：<strong>共享参数最不应该在微调中更新。</strong> 只训练共享专家和注意力等共享部分时，通用能力下降最多，因为这些部分为所有任务服务，最容易被下游任务带偏。专家分工因此不只是预训练的效率手段，也让模型可以被局部修改。这个方法依赖细粒度结构，专家越粗，效果越差。</p></blockquote>
 
 <h3 id="s-ds-28-2">29.2 NSA：稀疏注意力为什么必须从训练开始</h3>
@@ -68,8 +68,8 @@
 <li><strong>选择分支</strong>：把序列切成 64 个 token 的块，挑出最重要的 16 块细看。块的重要性直接复用压缩分支已算出的注意力分数，不增加额外开销。同一 GQA 组内各头的分数先相加再选择，保证一组头读取同一批块。</li>
 <li><strong>滑动窗口分支</strong>：关注最近 512 个 token。单独设置这个分支，是因为局部模式最容易学习。如果与其他分支混在一起，模型会依赖局部模式这条捷径，而不去学习压缩和选择。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch38-longbench --><figcaption>图 66　LongBench 平均分（数据：NSA 论文表 2）。各稀疏基线每个 query 激活 2560 个 token，与 NSA 处理 32K 序列时的平均激活量相同。坐标轴不从 0 开始，所以画成点图。</figcaption></figure>
-<p><strong>证据。</strong> 在 27B MoE 模型（激活 3B、训练 270B token）上，NSA 的通用评测平均分为 0.456，略高于全注意力的 0.443。LongBench 上 NSA 为 0.469，全注意力为 0.437，同等稀疏度的 Quest 只有 0.392（图 66）。64K 大海捞针测试全部找对。速度方面，64K 长度下训练前向快 9.0 倍、反向快 6.0 倍。解码时每步只读取约 5632 个 token（$4096+1024+512$），按访存估算比全注意力快约 11.6 倍。论文也报告了被放弃的方案：用辅助损失训练块重要性预测器，以及 Quest 式的启发式打分，二者在 3B 模型上都不如 NSA。</p>
+<figure class="viz"><!-- FIG:ch38-longbench --><figcaption>图 29.4　LongBench 平均分（数据：NSA 论文表 2）。各稀疏基线每个 query 激活 2560 个 token，与 NSA 处理 32K 序列时的平均激活量相同。坐标轴不从 0 开始，所以画成点图。</figcaption></figure>
+<p><strong>证据。</strong> 在 27B MoE 模型（激活 3B、训练 270B token）上，NSA 的通用评测平均分为 0.456，略高于全注意力的 0.443。LongBench 上 NSA 为 0.469，全注意力为 0.437，同等稀疏度的 Quest 只有 0.392（图 29.4）。64K 大海捞针测试全部找对。速度方面，64K 长度下训练前向快 9.0 倍、反向快 6.0 倍。解码时每步只读取约 5632 个 token（$4096+1024+512$），按访存估算比全注意力快约 11.6 倍。论文也报告了被放弃的方案：用辅助损失训练块重要性预测器，以及 Quest 式的启发式打分，二者在 3B 模型上都不如 NSA。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　</p></blockquote>
 <ul>
 <li><strong>稀疏不一定掉点。</strong> 从头稀疏训练的模型在短文本上也不比全注意力差。论文的解释是稀疏迫使模型过滤噪声；这是合理的推测，论文没有专门验证。</li>
@@ -88,8 +88,8 @@
 <li><strong>乘法封闭</strong>：双随机矩阵的乘积仍是双随机矩阵，因此无论跨多少层，复合映射都满足同样的约束。</li>
 <li><strong>直观含义</strong>：双随机矩阵是若干种“换路”方式的加权平均，只在各路之间重新分配信号，不改变信号总量。$n=1$ 时，它退化为普通残差。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch39-mhc --><figcaption>图 67　残差连接、超连接与 mHC（示意，$n=4$）。HC 用三个无约束的可学习映射读写 4 路残差流；mHC 把残差映射 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（Sinkhorn-Knopp 投影），把 $\mathcal H^{\mathrm{pre}}$、$\mathcal H^{\mathrm{post}}$ 分别约束为 sigmoid 和 2 倍 sigmoid，保证非负。</figcaption></figure>
-<p><strong>怎么做。</strong> mHC 用 Sinkhorn-Knopp 迭代（交替做行归一化和列归一化，共 20 次）把残差映射投影为近似双随机矩阵，并把读写映射约束为非负（图 67）。复合映射的最大增益因此从近 3000 降到约 1.6。</p>
+<figure class="viz"><!-- FIG:ch39-mhc --><figcaption>图 29.5　残差连接、超连接与 mHC（示意，$n=4$）。HC 用三个无约束的可学习映射读写 4 路残差流；mHC 把残差映射 $\mathcal H^{\mathrm{res}}$ 约束为双随机矩阵（Sinkhorn-Knopp 投影），把 $\mathcal H^{\mathrm{pre}}$、$\mathcal H^{\mathrm{post}}$ 分别约束为 sigmoid 和 2 倍 sigmoid，保证非负。</figcaption></figure>
+<p><strong>怎么做。</strong> mHC 用 Sinkhorn-Knopp 迭代（交替做行归一化和列归一化，共 20 次）把残差映射投影为近似双随机矩阵，并把读写映射约束为非负（图 29.5）。复合映射的最大增益因此从近 3000 降到约 1.6。</p>
 <p><strong>代价在访存，不在 FLOPs。</strong> $n=4$ 时，维护残差流的读写量约为普通残差的 10 倍和 13 倍，中间激活还要占用显存。论文用一半篇幅讨论工程优化：用融合 kernel 把读取量从 $(3n+1)C$ 降到 $(n+1)C$；反向传播时重算 mHC 的中间结果，并让重算边界与流水线阶段对齐；让这部分开销与 DualPipe 的通信重叠。最终额外的训练时间为 6.7%。</p>
 <p><strong>证据。</strong> 在 27B 模型上，MMLU 依次为基线 59.0、HC 63.0、mHC 63.4，BBH 依次为 43.8、48.9、51.0。大部分提升 HC 已经取得，mHC 的贡献在于让这部分提升在大规模训练中稳定可用。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　深层网络能够训练，依赖残差连接提供一条信号既不衰减也不放大的通路。改造残差流的设计，首先要确认是否保住了这个性质。用数学结构（双随机矩阵）把这个性质写进参数化，比调学习率或加正则来压制不稳定更可靠。另一个启示是：“FLOPs 不变”常常掩盖访存开销，一个设计能否进入主干，最终取决于工程上能否把这部分开销压下去。</p></blockquote>
@@ -97,8 +97,8 @@
 <h4>Engram：Transformer 缺一个查表原语</h4>
 <p><strong>问题。</strong> 语言中有两类内容：一类需要多步组合推理，另一类是大量局部、静态的固定搭配，例如命名实体和惯用语。后者原本查表就能解决，但 Transformer 没有查表操作，只能用计算来模拟。例如，识别 “Diana, Princess of Wales” 这样的实体，要消耗前面好几层的注意力和 FFN 逐步拼出来，而这些层本可以用于推理。</p>
 <p><strong>关键想法。</strong> MoE 是“条件计算”，按输入决定计算哪一部分。<a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Engram</a>（Cheng et al., ACL 2026）提出与之互补的“条件记忆”，按局部上下文决定查哪一行。查表的代价是 $O(1)$，因此表可以做得很大。</p>
-<figure class="viz"><!-- FIG:ch40-engram --><figcaption>图 68　Engram 模块（示意）。后缀 $N$-gram 经词表压缩和多头哈希，到嵌入表中查出向量；以当前隐状态为 query 算出门控，决定采纳多少；结果加回残差流。查表地址只取决于输入 token，可以在前向开始前预取。</figcaption></figure>
-<p><strong>怎么做（图 68）。</strong></p>
+<figure class="viz"><!-- FIG:ch40-engram --><figcaption>图 29.6　Engram 模块（示意）。后缀 $N$-gram 经词表压缩和多头哈希，到嵌入表中查出向量；以当前隐状态为 query 算出门控，决定采纳多少；结果加回残差流。查表地址只取决于输入 token，可以在前向开始前预取。</figcaption></figure>
+<p><strong>怎么做（图 29.6）。</strong></p>
 <ul>
 <li><strong>查什么</strong>：以当前位置结尾的 2-gram 和 3-gram。查表前先把语义相同的 token（如 “Apple” 和 “ apple”）规范化，128K 词表的有效大小因此减少 23%。</li>
 <li><strong>怎么查</strong>：$N$-gram 数量太多，无法逐个建表。Engram 对每个阶数用 8 个哈希函数分别映射到一张表，再把查到的向量拼接，以降低哈希冲突的影响。</li>
@@ -116,8 +116,8 @@
 <h4>Math-Shepherd：不靠人工标注的过程奖励</h4>
 <p><strong>问题。</strong> 结果奖励模型（ORM）只看最终答案，无法指出错在哪一步。过程奖励模型（PRM）能逐步打分（区别见第 14.4 节），但训练 PRM 需要人工逐步标注，成本很高，OpenAI 的 PRM800K 就是这样标注出来的。</p>
 <p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd</a>（Wang et al., ACL 2024）把“这一步对不对”换成一个可以自动回答的问题：“从这一步出发，能否推出正确答案？”这与蒙特卡洛树搜索估计节点价值的思路相同。</p>
-<figure class="viz"><!-- FIG:ch41-mc --><figcaption>图 69　Math-Shepherd 给第 $i$ 步打标签（示意，$N=4$）。从第 $i$ 步之后让续写模型独立完成 $N$ 次，与标准答案比较。硬估计：只要有一次答对，这一步就标为好；软估计：标签取答对的比例（图中为 2/4）。</figcaption></figure>
-<p><strong>怎么做。</strong> 从解答的第 $i$ 步之后，让续写模型独立完成 $N$ 次，并与标准答案比较（图 69）。硬估计只要有一次答对，就把这一步标为好；软估计取答对的比例作为标签。与 160 个人工标注的步骤对照，硬估计的准确率为 86%。$N$ 并非越大越好：错误的步骤偶尔也能碰巧续写出正确答案，采样越多，这类假阳性也越多。</p>
+<figure class="viz"><!-- FIG:ch41-mc --><figcaption>图 29.7　Math-Shepherd 给第 $i$ 步打标签（示意，$N=4$）。从第 $i$ 步之后让续写模型独立完成 $N$ 次，与标准答案比较。硬估计：只要有一次答对，这一步就标为好；软估计：标签取答对的比例（图中为 2/4）。</figcaption></figure>
+<p><strong>怎么做。</strong> 从解答的第 $i$ 步之后，让续写模型独立完成 $N$ 次，并与标准答案比较（图 29.7）。硬估计只要有一次答对，就把这一步标为好；软估计取答对的比例作为标签。与 160 个人工标注的步骤对照，硬估计的准确率为 86%。$N$ 并非越大越好：错误的步骤偶尔也能碰巧续写出正确答案，采样越多，这类假阳性也越多。</p>
 <p><strong>证据。</strong></p>
 <ul>
 <li><strong>挑答案。</strong> 从 256 个候选中选一个时，Math-Shepherd 在 MATH500 上达到 44.5%，ORM 为 40.4%，多数投票为 39.4%。PRM 的优势在步骤更多的 MATH 上更大。在 MATH 上，它甚至优于用人工标注的 PRM800K 训练的 PRM。这是因为 PRM800K 标注的是 GPT-4 的解答，与开源模型的输出分布不同，数据量也只有 Math-Shepherd 的四分之一。</li>
@@ -128,8 +128,8 @@
 <h4>DeepSeekMath：数据把 7B 推过 540B，GRPO 把 RL 变便宜</h4>
 <p>Math-Shepherd 解决了奖励的标注问题，但 PPO 本身还需要一个与策略同样大的价值模型。<a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath</a>（Shao et al., 2024）同时回答了两个问题：数学能力的上限受什么限制，以及怎样降低 RL 的成本。</p>
 <p><strong>问题一：开源数学语料太少、太窄。</strong> 已有的数学语料（OpenWebMath、Proof-Pile-2 等）规模小，几乎只有英文，训练 150B token 就要重复多轮。</p>
-<p><strong>做法：从网页中迭代挖掘。</strong> 以 OpenWebMath 为正例训练 fastText 分类器，从 Common Crawl 中召回数学网页。第一轮的正例不够多样，很多数学网页召回不到。因此论文按域名统计召回结果，把召回比例超过 10% 的域名视为数学相关，人工标注其中的数学 URL 路径，把漏掉的网页补进正例，再重新训练分类器（图 70）。迭代四轮后，新召回的数据约 98% 已在上一轮出现，最终得到 120B token。</p>
-<figure class="viz"><!-- FIG:ch42-pipeline --><figcaption>图 70　DeepSeekMath Corpus 的迭代挖掘流程（示意）。fastText 分类器从 Common Crawl 召回数学网页；按域名统计找出数学相关的站点，人工标注其中的数学 URL 路径，把漏掉的网页补进正例，再训练分类器。迭代四轮，第四轮召回的数据约 98% 在第三轮已经有了。</figcaption></figure>
+<p><strong>做法：从网页中迭代挖掘。</strong> 以 OpenWebMath 为正例训练 fastText 分类器，从 Common Crawl 中召回数学网页。第一轮的正例不够多样，很多数学网页召回不到。因此论文按域名统计召回结果，把召回比例超过 10% 的域名视为数学相关，人工标注其中的数学 URL 路径，把漏掉的网页补进正例，再重新训练分类器（图 29.8）。迭代四轮后，新召回的数据约 98% 已在上一轮出现，最终得到 120B token。</p>
+<figure class="viz"><!-- FIG:ch42-pipeline --><figcaption>图 29.8　DeepSeekMath Corpus 的迭代挖掘流程（示意）。fastText 分类器从 Common Crawl 召回数学网页；按域名统计找出数学相关的站点，人工标注其中的数学 URL 路径，把漏掉的网页补进正例，再训练分类器。迭代四轮，第四轮召回的数据约 98% 在第三轮已经有了。</figcaption></figure>
 <p><strong>证据。</strong> 用同一个 1.3B 模型在各语料上训练 150B token，DeepSeekMath Corpus 的 GSM8K 为 23.8、中文 CMATH 为 41.5，Proof-Pile-2 只有 14.3、19.9。从 Coder-Base-v1.5 7B 继续训练 500B token 后，MATH 达到 30.2%，超过规模大 77 倍的 Minerva 540B（28.6%）。论文还给出两个有用的预训练结论：</p>
 <ul>
 <li><strong>先学代码有助于数学。</strong> 1.3B 模型先训练 400B 代码再训练数学，GSM8K / MATH 为 21.9 / 15.3；先训练 400B 通用文本，则为 19.1 / 14.4。这也是 DeepSeekMath 从代码模型出发的原因。</li>
@@ -151,8 +151,8 @@
 <h4>DeepSeek-GRM：奖励模型也要推理时扩展</h4>
 <p><strong>问题。</strong> 通用奖励模型需满足两点：能为任何任务打分；推理计算越多，打分越准确。常用的标量奖励模型只输出一个数，多次采样结果几乎相同，无法从额外计算获益；成对比较的模型又不能直接给单个回答打分。</p>
 <p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2504.02495" target="_blank" rel="noopener">GRM</a>（Liu et al., 2025）注意到一个预实验结果：先写出评判原则（例如“技术准确性，权重 30%”）再打分，原则合适时奖励质量明显提升。于是 GRM 让模型针对每个问题自己生成原则，再写评语，最后给每个回答打 1–10 分。生成式输出带有随机性，多次采样后可以投票，计算因此可以换取精度。</p>
-<p><strong>怎么做。</strong> 训练方法称为 SPCT，分两步。第一步是拒绝采样微调，丢弃打分与标签不一致的采样。第二步用 GRPO 做在线 RL，奖励为能否正确选出最好的回答，取值 ±1。推理时并行采样 $k$ 次并把分数相加，相当于把 10 分制细化了 $k$ 倍。此外，用一个元奖励模型判断每次采样的质量，只用最好的一半参与投票（图 71）。</p>
-<figure class="viz"><!-- FIG:ch43-grm --><figcaption>图 71　DeepSeek-GRM 的推理时扩展（示意，$k=4$）。同一组回答并行采样 $k$ 次“原则 + 评语 + 分数”；元奖励模型给每次采样打分，只保留最好的 $k_{\mathrm{meta}}$ 次，把它们给出的分数相加，得到最终奖励。</figcaption></figure>
+<p><strong>怎么做。</strong> 训练方法称为 SPCT，分两步。第一步是拒绝采样微调，丢弃打分与标签不一致的采样。第二步用 GRPO 做在线 RL，奖励为能否正确选出最好的回答，取值 ±1。推理时并行采样 $k$ 次并把分数相加，相当于把 10 分制细化了 $k$ 倍。此外，用一个元奖励模型判断每次采样的质量，只用最好的一半参与投票（图 29.9）。</p>
+<figure class="viz"><!-- FIG:ch43-grm --><figcaption>图 29.9　DeepSeek-GRM 的推理时扩展（示意，$k=4$）。同一组回答并行采样 $k$ 次“原则 + 评语 + 分数”；元奖励模型给每次采样打分，只保留最好的 $k_{\mathrm{meta}}$ 次，把它们给出的分数相加，得到最终奖励。</figcaption></figure>
 <p><strong>证据。</strong> 在四个奖励模型基准的总分上，GRM-27B 贪心解码为 69.9，投票 32 次为 71.0，元奖励引导投票 32 次为 72.8，高于 GPT-4o 的 71.3 和 Nemotron-4-340B-Reward 的 70.5。投票 32 次的效果与把同样方法用于 671B 的 V3 相当，说明推理计算可以部分替代模型规模。消融实验中，去掉原则生成后，贪心总分从 69.9 降到 67.5；不做冷启动、直接做在线 RL，总分也能从 66.1 升到 68.7，说明主要收益来自在线 RL。</p>
 <p><strong>代价。</strong> 生成式奖励模型比同规模的标量模型慢得多。在有标准答案的任务（PPE 正确性）上，标量模型仍然更好；但标量模型在其他基准上偏向某些领域，GRM 的表现更均衡。V3.2、V4 用生成式奖励模型处理不可验证的任务，可验证的任务仍用规则奖励。</p>
 
@@ -165,8 +165,8 @@
 <li><strong>第三层：生成器自我验证。</strong> 直接让生成器评判自己的证明，它总是声称正确。因此论文要求生成器在证明之后写一段与验证器格式相同的自我分析，奖励由两部分组成：证明本身的得分（权重 0.76），以及自评是否准确、真实（权重 0.24）。这样，诚实承认错误比假称正确得分更高，奖励最高的策略是在定稿前找出并改正尽可能多的问题。</li>
 <li><strong>闭环：用计算代替人工标注。</strong> 生成器变强后写出的难例，由“多次验证 + 元验证投票”自动标注，再用于训练验证器。这一做法利用了两个不对称：多采样几次更可能发现真实存在的问题；判断别人指出的问题是否成立，比自己从头寻找问题更容易。最后两轮完全取代了人工标注。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch44-proofbench --><figcaption>图 72　IMO-ProofBench 专家评分（数据：DeepSeekMath-V2 论文图 3）。DeepSeekMath-V2 为大计算量搜索的结果，由作者请专家按该基准的评分指南评分；其他模型的成绩来自基准原论文。Basic 集为 IMO 预选赛到中等难度，Advanced 集模拟完整的 IMO 试卷。</figcaption></figure>
-<p><strong>证据。</strong> 难题无法在一次生成中写出完整证明，但模型能通过自我验证意识到证明有问题，并带着自己的分析继续修改，平均分随迭代次数持续上升。在大计算量搜索的设置下（每题维护 64 个候选证明，每个证明验证 64 次，按平均分选出最好的进行改写，最多 16 轮），模型在 IMO 2025 解出 6 题中的 5 题，在 CMO 2024 达到金牌水平，在 Putnam 2024 得 118/120 分。IMO-ProofBench 基础集为 99.0，高级集为 61.9（图 72）。这些成绩依赖作者自己请专家评审，并使用了大量搜索计算。</p>
+<figure class="viz"><!-- FIG:ch44-proofbench --><figcaption>图 29.10　IMO-ProofBench 专家评分（数据：DeepSeekMath-V2 论文图 3）。DeepSeekMath-V2 为大计算量搜索的结果，由作者请专家按该基准的评分指南评分；其他模型的成绩来自基准原论文。Basic 集为 IMO 预选赛到中等难度，Advanced 集模拟完整的 IMO 试卷。</figcaption></figure>
+<p><strong>证据。</strong> 难题无法在一次生成中写出完整证明，但模型能通过自我验证意识到证明有问题，并带着自己的分析继续修改，平均分随迭代次数持续上升。在大计算量搜索的设置下（每题维护 64 个候选证明，每个证明验证 64 次，按平均分选出最好的进行改写，最多 16 轮），模型在 IMO 2025 解出 6 题中的 5 题，在 CMO 2024 达到金牌水平，在 Putnam 2024 得 118/120 分。IMO-ProofBench 基础集为 99.0，高级集为 61.9（图 29.10）。这些成绩依赖作者自己请专家评审，并使用了大量搜索计算。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　奖励这条线可以连成一个过程（本书的归纳）：Math-Shepherd 自动标注过程奖励；GRPO 去掉了价值模型；R1 为保证可靠退回规则奖励；GRM 和 Math-V2 为不可验证的任务重新使用模型打分，同时让打分本身也能靠计算变准。每一步都利用了“验证比生成容易”。每当奖励来自模型，就需要再加一层检查，防止策略找到不靠真实能力拿高分的办法。</p></blockquote>
 
 <h3 id="s-ds-28-6">29.6 形式化证明：Prover 三代</h3>
@@ -174,14 +174,14 @@
 
 <h4>DeepSeek-Prover：瓶颈在数据，就让模型自己造</h4>
 <p><strong>问题。</strong> 会写 Lean 的人很少，公开的形式化证明远少于 Python 代码。最大的来源 mathlib 以抽象的一般性定理为主，与竞赛题的分布差别很大。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2405.14333" target="_blank" rel="noopener">Prover</a>（Xin et al., 2024）把数据生产做成一条可以迭代的流水线（图 73）：</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2405.14333" target="_blank" rel="noopener">Prover</a>（Xin et al., 2024）把数据生产做成一条可以迭代的流水线（图 29.11）：</p>
 <ul>
 <li><strong>自动形式化。</strong> 用微调过的 7B 模型，把 87 万道高中和本科水平的自然语言题翻译成 Lean 4 定理声明。</li>
 <li><strong>过滤坏题。</strong> 过滤分两步。一是让模型给定理质量打分，去掉质量差的定理。二是“假设矛盾检查”：把结论替换为 False 去证明；如果能证出，说明前提自相矛盾、可以推出任何结论，这类定理被丢弃。过滤后剩 71 万条。</li>
 <li><strong>同时证原命题和否定。</strong> 论文估计过滤后仍有至少 20% 的定理翻译错误，本身不成立，证明器在这些定理上采样多少次都白费。因此证明器同时搜索原命题及其否定，任一方证出即停止，两种证明都用于训练。</li>
 <li><strong>迭代。</strong> 证出的结果用于训练更强的证明器，再去证更多题，最终得到 807 万条带证明的数据。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch45-pipeline --><figcaption>图 73　DeepSeek-Prover 的数据管线（示意）。自然语言题目经自动形式化得到 Lean 4 定理；打分模型和“假设矛盾检查”去掉坏的定理；证明器同时尝试证明原命题和它的否定，任一方被 Lean 验证通过，证明就进入训练集；用新数据训练的证明器进入下一轮。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch45-pipeline --><figcaption>图 29.11　DeepSeek-Prover 的数据管线（示意）。自然语言题目经自动形式化得到 Lean 4 定理；打分模型和“假设矛盾检查”去掉坏的定理；证明器同时尝试证明原命题和它的否定，任一方被 Lean 验证通过，证明就进入训练集；用新数据训练的证明器进入下一轮。</figcaption></figure>
 <p><strong>证据。</strong> 7B 模型采用整证明生成，采样 64 次就达到 46.3%，高于每题做 64×5000 步树搜索的 HTPS（41.0%）；GPT-4 只有 23.0%。消融实验中，只用 mathlib 训练时 pass@128 为 31.2%，用自动形式化数据为 42.6%；迭代从第 0 轮到第 4 轮，成绩从 31.0% 升到 46.3%。这说明与竞赛题分布接近的数据，比形式更规范的 mathlib 有效得多。</p>
 
 <h4>Prover-V1.5：整段写，错了从错处接着写</h4>
@@ -189,17 +189,17 @@
 <p><strong>做法。</strong> <a href="https://arxiv.org/abs/2408.08152" target="_blank" rel="noopener">V1.5</a>（Xin et al., ICLR 2025）有三处改动：</p>
 <ul>
 <li><strong>RL。</strong> 使用 GRPO，奖励就是证明能否通过 Lean 检查。这比 R1 早五个月，而且没有 reward hacking 的风险（后来 V2 的插曲说明并非完全如此，见下文）。</li>
-<li><strong>截断续写。</strong> 在第一个 Lean 错误处截断，此前每条合法的策略都成为搜索树上的一个节点。下一次从某个节点出发整段续写，一次就可能为树增加一整条路径（图 74）。</li>
+<li><strong>截断续写。</strong> 在第一个 Lean 错误处截断，此前每条合法的策略都成为搜索树上的一个节点。下一次从某个节点出发整段续写，一次就可能为树增加一整条路径（图 29.12）。</li>
 <li><strong>RMaxTS：奖励“发现新东西”。</strong> 难题上外部奖励总是 0，标准的 UCT 搜索无法区分哪条路径更有希望，退化为从根节点反复重新采样。RMaxTS 的做法是：一次扩展只要为树添加了新节点，就记内在奖励 1。搜索因此倾向于还能长出新分支的位置。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch46-rmaxts --><figcaption>图 74　截断续写与 RMaxTS（示意）。模型整段生成证明，Lean 检查到第一个错误就截断，之前的每条策略成为树上的一个节点。下一次从树中选一个节点作前缀继续整段生成。只要这次生成给树加了新节点，就得到内在奖励 1，否则为 0。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch46-rmaxts --><figcaption>图 29.12　截断续写与 RMaxTS（示意）。模型整段生成证明，Lean 检查到第一个错误就截断，之前的每条策略成为树上的一个节点。下一次从树中选一个节点作前缀继续整段生成。只要这次生成给树加了新节点，就得到内在奖励 1，否则为 0。</figcaption></figure>
 <p><strong>证据。</strong> 在相同的 16×6400 预算下，SFT 模型为 57.4%，加 RL 后为 60.2%，再加 RMaxTS 为 62.7%，混合两种模式为 63.5%；去掉内在奖励（即普通 UCT）后降到 61.1%。论文也指出了局限：RMaxTS 只负责探索，没有评估部分证明好坏的价值模型来剪枝。</p>
 
 <h4>Prover-V2：大模型写草图，小模型补细节</h4>
 <p><strong>问题。</strong> 此时 R1 已经表明，通用模型的自然语言推理可以很强。但通用模型推理时习惯跳步、依赖隐含假设，而 Lean 不允许任何含糊。V3 能算出 AIME 题的答案，却写不出能通过 Lean 检查的完整证明；7B 证明器能熟练地写 Lean，却不擅长规划长证明。</p>
 <p><strong>关键想法。</strong> 按能力分工：<a href="https://arxiv.org/abs/2504.21801" target="_blank" rel="noopener">V2</a>（Ren et al., 2025）让 DeepSeek-V3 只做擅长的高层规划，细节交给证明器。</p>
-<figure class="viz"><!-- FIG:ch47-subgoal --><figcaption>图 75　Prover-V2 的冷启动数据合成（示意）。DeepSeek-V3 先用自然语言分析题目，再写出 Lean 证明草图：一串 <code>have</code> 子目标，每个以 <code>sorry</code> 占位。7B 证明器逐个证明子目标（前面的子目标可作为前提）。全部证出后自动拼成完整证明，再和 V3 的思维链配对，成为带思维链的训练样本。</figcaption></figure>
-<p><strong>怎么做。</strong> V3 先用自然语言分析题目，再写出一串以 <code>sorry</code> 占位的 <code>have</code> 子目标；7B 证明器逐个证明这些子目标，全部证出后拼成完整证明（图 75）。论文挑出端到端证不出、但每个子目标都能证出的题目，把拼好的证明接在 V3 的思维链之后，得到“前半是规划、后半是严格证明”的冷启动数据。分解出的子目标还被用作难度递增的课程。之后用 GRPO 做 RL，并在早期加入一项结构一致性奖励，要求最终证明包含思维链中规划的全部子目标，以惩罚规划与最终证明不一致的情况。</p>
+<figure class="viz"><!-- FIG:ch47-subgoal --><figcaption>图 29.13　Prover-V2 的冷启动数据合成（示意）。DeepSeek-V3 先用自然语言分析题目，再写出 Lean 证明草图：一串 <code>have</code> 子目标，每个以 <code>sorry</code> 占位。7B 证明器逐个证明子目标（前面的子目标可作为前提）。全部证出后自动拼成完整证明，再和 V3 的思维链配对，成为带思维链的训练样本。</figcaption></figure>
+<p><strong>怎么做。</strong> V3 先用自然语言分析题目，再写出一串以 <code>sorry</code> 占位的 <code>have</code> 子目标；7B 证明器逐个证明这些子目标，全部证出后拼成完整证明（图 29.13）。论文挑出端到端证不出、但每个子目标都能证出的题目，把拼好的证明接在 V3 的思维链之后，得到“前半是规划、后半是严格证明”的冷启动数据。分解出的子目标还被用作难度递增的课程。之后用 GRPO 做 RL，并在早期加入一项结构一致性奖励，要求最终证明包含思维链中规划的全部子目标，以惩罚规划与最终证明不一致的情况。</p>
 <p><strong>证据。</strong> 671B 模型在思维链模式下，miniF2F-test 的 pass@8192 为 88.9%，PutnamBench 证出 47 道（非思维链模式只有 15 道）；7B 模型只采样 32 次就超过了 V1.5 的 63.5%。在 15 道 AIME 题上，V3 用自然语言推理加投票解出 8 道，Prover-V2 在给定答案的条件下证出 6 道，形式化与非形式化推理的差距在缩小。这两个任务并不对等，只能作粗略比较。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　</p></blockquote>
 <ul>
@@ -212,22 +212,22 @@
 
 <h4>DeepSeek-Coder：以仓库而不是文件为单位</h4>
 <p><strong>问题。</strong> 此前的代码模型大多以单个文件为训练样本。在真实项目中，一个文件会调用其他文件定义的函数和类。只看单个文件，模型学不到跨文件的依赖，补全时也不知道其他地方定义了什么。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">Coder</a>（Guo et al., 2024）用正则表达式提取文件之间的 import、include 关系，构建依赖图，再按拓扑顺序把被依赖的文件排在前面，把整个仓库拼成一个样本（图 76）。仓库中常有循环依赖，所以每次选取入度最小的文件，而不要求入度为 0。去重也以整个仓库为单位，以免拆散仓库结构。另一个设计是填空式训练（FIM）：把文档切成前缀、中间、后缀三段，按“前缀、后缀、中间”的顺序训练，让模型学会在已有代码中间插入代码。1.3B 模型上的实验显示，FIM 比例为 100% 时填空能力最强，但普通补全能力最弱，最终取 50%。</p>
-<figure class="viz"><!-- FIG:ch48-repo --><figcaption>图 76　仓库级数据的构造（示意）。先用正则表达式找出文件间的引用（Python 的 import、C 的 include、C# 的 using），得到依赖图；按拓扑顺序排列，被依赖的文件在前；整个仓库拼成一个训练样本，每个文件前加一行路径注释。</figcaption></figure>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2401.14196" target="_blank" rel="noopener">Coder</a>（Guo et al., 2024）用正则表达式提取文件之间的 import、include 关系，构建依赖图，再按拓扑顺序把被依赖的文件排在前面，把整个仓库拼成一个样本（图 29.14）。仓库中常有循环依赖，所以每次选取入度最小的文件，而不要求入度为 0。去重也以整个仓库为单位，以免拆散仓库结构。另一个设计是填空式训练（FIM）：把文档切成前缀、中间、后缀三段，按“前缀、后缀、中间”的顺序训练，让模型学会在已有代码中间插入代码。1.3B 模型上的实验显示，FIM 比例为 100% 时填空能力最强，但普通补全能力最弱，最终取 50%。</p>
+<figure class="viz"><!-- FIG:ch48-repo --><figcaption>图 29.14　仓库级数据的构造（示意）。先用正则表达式找出文件间的引用（Python 的 import、C 的 include、C# 的 using），得到依赖图；按拓扑顺序排列，被依赖的文件在前；整个仓库拼成一个训练样本，每个文件前加一行路径注释。</figcaption></figure>
 <p><strong>证据。</strong> CrossCodeEval 是跨文件补全基准，其中的仓库都晚于训练数据的截止时间。在这个基准上，去掉仓库级预训练后，Java、TypeScript、C# 的成绩下降。33B Instruct 在 HumanEval 上超过 GPT-3.5-Turbo，6.7B Base 就超过了 CodeLlama 34B。</p>
 <p><strong>转折：v1.5。</strong> 之后的 Coder-v1.5 改为从 DeepSeek LLM 7B 继续训练 2T token。结果代码能力基本持平（HumanEval 43.2 对 44.7），数学和通用能力大幅提高（GSM8K 62.4 对 43.2，MMLU 49.1 对 30.6）。从通用模型出发更划算，此后 DeepSeekMath 和 Coder-V2 都采用了这条路线。</p>
 
 <h4>Coder-V2：从通用 MoE 继续训练</h4>
 <p><strong>问题。</strong> 开源代码模型与 GPT-4 级别的闭源模型仍有明显差距。v1.5 的结论指明了方向：不从头训练，而是从更强的通用模型出发。</p>
 <p><strong>做法。</strong> <a href="https://arxiv.org/abs/2406.11931" target="_blank" rel="noopener">Coder-V2</a>（DeepSeek-AI, 2024）从已训练 4.2T token 的 V2 中间 checkpoint 继续训练 6T token（60% 代码、10% 数学、30% 自然语言），支持的编程语言从 87 种扩展到 338 种，并用 DeepSeekMath 的召回管线从网页中挖出 70B 代码和 221B 数学数据。代码 RL 的奖励设计值得注意。测试用例往往覆盖不全，通过测试不代表代码正确，所以论文没有直接使用测试用例的 0/1 结果，而是以编译器结果为数据训练一个 reward model。论文的实验显示，这比直接使用测试信号效果更好。</p>
-<figure class="viz"><!-- FIG:ch49-bench --><figcaption>图 77　DeepSeek-Coder-V2-Instruct 与同期闭源模型（数据：Coder-V2 论文表 3、4、7）。HumanEval 和 MBPP+ 已接近或超过闭源模型；更接近真实竞赛的 LiveCodeBench 与 GPT-4o 持平；需要修改整个仓库的 SWE-bench 上差距最大。</figcaption></figure>
-<p><strong>证据。</strong> 236B（激活 21B）的模型在 HumanEval 90.2、MATH 75.7 上追平 GPT-4o，这是开源模型第一次在这些评测上追上闭源模型（图 77）。差距最大的是 SWE-bench：Coder-V2 为 12.7，GPT-4o 为 26.7。函数级的代码生成已经追上闭源模型，但需要读懂整个仓库、多步定位和修改的真实工程任务还差得很远。这正是之后 V3.2、V4 用大规模 Agent 任务训练的方向（第 28.5.5 节）。</p>
+<figure class="viz"><!-- FIG:ch49-bench --><figcaption>图 29.15　DeepSeek-Coder-V2-Instruct 与同期闭源模型（数据：Coder-V2 论文表 3、4、7）。HumanEval 和 MBPP+ 已接近或超过闭源模型；更接近真实竞赛的 LiveCodeBench 与 GPT-4o 持平；需要修改整个仓库的 SWE-bench 上差距最大。</figcaption></figure>
+<p><strong>证据。</strong> 236B（激活 21B）的模型在 HumanEval 90.2、MATH 75.7 上追平 GPT-4o，这是开源模型第一次在这些评测上追上闭源模型（图 29.15）。差距最大的是 SWE-bench：Coder-V2 为 12.7，GPT-4o 为 26.7。函数级的代码生成已经追上闭源模型，但需要读懂整个仓库、多步定位和修改的真实工程任务还差得很远。这正是之后 V3.2、V4 用大规模 Agent 任务训练的方向（第 28.5.5 节）。</p>
 
 <h4>CodeI/O：代码作为推理数据，而不是要学的技能</h4>
 <p><strong>问题。</strong> 代码中包含大量清晰的推理结构，如条件分支、循环、递归和状态搜索。但直接在原始代码上训练，推理信号与语法细节、工程噪声混在一起，模型不容易学到。如果让模型把问题翻译成代码再执行，推理又会受代码形式的束缚。</p>
 <p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2502.07316" target="_blank" rel="noopener">CodeI/O</a>（Li et al., ICML 2025）把推理从语法中剥离出来：保留代码严格的逻辑和可执行性，同时让模型用自然语言推理。</p>
-<p><strong>怎么做（图 78）。</strong> 约 45 万个 Python 函数由 DeepSeek-V2.5 整理成统一格式，包括主函数、输入输出说明和随机输入生成器，执行后得到真实的输入输出对。训练任务有两类：给定代码和输入，用自然语言预测输出；给定输出，反推一个可能的输入。答案只需执行代码即可验证。数据共 350 万条，两类任务各占一半。一个反直觉的选择是保留答错的样本：只保留答对的样本，效果反而更差。</p>
-<figure class="viz"><!-- FIG:ch50-codeio --><figcaption>图 78　CodeI/O 的数据构造（示意）。原始代码经 DeepSeek-V2.5 整理成统一格式：主函数、输入输出说明和一个随机输入生成器；执行代码得到真实的输入输出对；让模型用自然语言预测输出或输入，再执行代码验证答案。CodeI/O++ 把验证结果反馈给模型，让它修改一次。</figcaption></figure>
+<p><strong>怎么做（图 29.16）。</strong> 约 45 万个 Python 函数由 DeepSeek-V2.5 整理成统一格式，包括主函数、输入输出说明和随机输入生成器，执行后得到真实的输入输出对。训练任务有两类：给定代码和输入，用自然语言预测输出；给定输出，反推一个可能的输入。答案只需执行代码即可验证。数据共 350 万条，两类任务各占一半。一个反直觉的选择是保留答错的样本：只保留答对的样本，效果反而更差。</p>
+<figure class="viz"><!-- FIG:ch50-codeio --><figcaption>图 29.16　CodeI/O 的数据构造（示意）。原始代码经 DeepSeek-V2.5 整理成统一格式：主函数、输入输出说明和一个随机输入生成器；执行代码得到真实的输入输出对；让模型用自然语言预测输出或输入，再执行代码验证答案。CodeI/O++ 把验证结果反馈给模型，让它修改一次。</figcaption></figure>
 <p><strong>证据。</strong> 训练分两个阶段：先在 CodeI/O 上训练，再做通用指令微调。以 Qwen 2.5 Coder 7B 为例，14 个推理基准的平均分为 57.2（CodeI/O++ 为 57.7）；同规模的数学数据 OpenMathInstruct2 为 55.2，通用数据 WebInstruct 为 55.0；770 万条原始 Python 代码为 54.8，与不加第一阶段时完全相同。四个基座模型上的结论一致，提升分布在逻辑、科学、常识等多个领域。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　三篇代码论文给出了层层递进的认识。第一，代码数据要按真实结构组织，以仓库而不是文件为单位。第二，专门能力最好从通用模型继续训练，而不是从头训练。第三，代码能帮助一般推理，是因为它提供了“可执行、可验证”的推理过程。这也是 V3.2、V4 大规模合成 Agent 任务的基本思路。</p></blockquote>
 
@@ -235,8 +235,8 @@
 <p>29.8–29.10 三节讲系统。DeepSeek 的系统论文遵循同一种做法：先找出硬件上的瓶颈，再用软件绕开它，不靠购买更贵的硬件。这种做法始于 V3 之前自建的 Fire-Flyer 集群。</p>
 <p><strong>问题。</strong> 2021 年建集群时，主要负载是 10 亿参数以下的模型，只用数据并行就够了，因此没有必要购买 NVLink 互连的 DGX 整机。<a href="https://arxiv.org/abs/2408.14158" target="_blank" rel="noopener">Fire-Flyer AI-HPC</a>（An et al., SC 2024）选择了约 1250 个节点、1 万张 PCIe 版 A100，每节点 8 卡，只配 1 张 200 Gbps 网卡。与 DGX-A100 相比，这种节点的矩阵乘性能约为 83%，节点价格为 60%，功耗为 2500 W 对 4200 W；同规模集群所需的交换机为 122 台对 1320 台。论文将其概括为“80% 的性能、一半的成本、能耗低 40%”。代价是卡间没有 NVLink，所有通信都要经过 PCIe 和一张网卡。</p>
 <p><strong>瓶颈在 allreduce。</strong> 数据并行的每一步都要对梯度做 allreduce。在没有 NVLink 的机器上，NCCL 的 ring 算法让所有卡间流量都经过 PCIe，每单位数据约占用 $(2n-1)/n$ 倍的 PCIe 带宽。实测节点间 allreduce 带宽只有 1.6–4.8 GB/s。</p>
-<figure class="viz"><!-- FIG:ch51-hfreduce --><figcaption>图 79　HFReduce 的 allreduce（示意）。8 张卡的梯度先经 PCIe 异步拷到主机内存，CPU 用 SIMD 指令把它们加起来；节点之间用双二叉树在 IB 上做 allreduce；结果再拷回各卡。每份数据只过一次 PCIe。</figcaption></figure>
-<p><strong>做法：HFReduce，把节点内归约交给 CPU。</strong> 各卡先把梯度异步拷贝到主机内存，CPU 用 SIMD 指令把 8 份梯度相加；节点之间用双二叉树经 RDMA 做 allreduce，结果再拷回各卡（图 79）。这样每份数据只经过一次 PCIe。整个过程由拷贝引擎和 CPU 完成，不占用 GPU 计算核心，因此可以与反向计算完全重叠。实测带宽为 6.3–8.1 GB/s，约为 NCCL 的两倍。后来集群给成对的卡加装了 NVLink 桥，先在卡对之间归约，带宽超过 10 GB/s。在这套系统上，DeepSeekMoE 16B 从 40 卡扩展到 640 卡，并行效率约 76%。</p>
+<figure class="viz"><!-- FIG:ch51-hfreduce --><figcaption>图 29.17　HFReduce 的 allreduce（示意）。8 张卡的梯度先经 PCIe 异步拷到主机内存，CPU 用 SIMD 指令把它们加起来；节点之间用双二叉树在 IB 上做 allreduce；结果再拷回各卡。每份数据只过一次 PCIe。</figcaption></figure>
+<p><strong>做法：HFReduce，把节点内归约交给 CPU。</strong> 各卡先把梯度异步拷贝到主机内存，CPU 用 SIMD 指令把 8 份梯度相加；节点之间用双二叉树经 RDMA 做 allreduce，结果再拷回各卡（图 29.17）。这样每份数据只经过一次 PCIe。整个过程由拷贝引擎和 CPU 完成，不占用 GPU 计算核心，因此可以与反向计算完全重叠。实测带宽为 6.3–8.1 GB/s，约为 NCCL 的两倍。后来集群给成对的卡加装了 NVLink 桥，先在卡对之间归约，带宽超过 10 GB/s。在这套系统上，DeepSeekMoE 16B 从 40 卡扩展到 640 卡，并行效率约 76%。</p>
 <p><strong>网络、存储与故障。</strong> 这三方面也按同样的思路处理：</p>
 <ul>
 <li><strong>网络。</strong> 三层胖树成本高、延迟大，因此集群分成两个分区，每区是一个两层胖树，调度器尽量把任务留在区内。存储与计算共用一张网络，用 InfiniBand 虚拟通道隔离 HFReduce、NCCL、3FS 等流量。</li>
@@ -251,8 +251,8 @@
 <h4>DualPath：读 KV 比算还慢</h4>
 <p><strong>问题。</strong> <a href="https://arxiv.org/abs/2602.21548" target="_blank" rel="noopener">DualPath</a>（Wu et al., 2026）分析了内部 Agent RL 中编码任务的轨迹：平均 157 轮，上下文 32.7K token，每轮只追加 429 个 token，KV cache 命中率 98.7%。因此每轮 prefill 几乎都在读取旧的 KV，只需计算少量新 token。在这种负载下，V3.2 每 PFLOP 计算要读取约 22 GB 的 KV。另一方面，从 Ampere 到 Blackwell，GPU 计算能力的增长远快于 I/O，I/O 与计算之比下降了 14.4 倍。两者叠加，读 KV 的存储带宽取代计算成为瓶颈。PD 分离部署（第 24.2 节）进一步加重了这个问题：KV 只由 prefill 节点读入，prefill 节点的存储网卡被占满，decode 节点的存储网卡却几乎闲置。</p>
 <p><strong>关键想法。</strong> 存储带宽的总量并不缺，缺的只是 prefill 一侧的带宽。decode 节点的存储网卡处于闲置状态，而两类节点之间还有带宽大得多的计算网络（每节点 8 张 400 Gbps 网卡，存储网卡只有 1 张）。因此可以让 decode 节点代为读取 KV，再转交给 prefill 节点。</p>
-<figure class="viz"><!-- FIG:ch52-dualpath --><figcaption>图 80　DualPath 的两条 KV 读取路径（示意）。原有路径：prefill 节点经自己的存储网卡从 3FS 读 KV。新增路径：decode 节点经它的存储网卡读入，再通过计算网络用 RDMA 逐层传给 prefill 节点。</figcaption></figure>
-<p><strong>做法。</strong> DualPath 新增一条“存储 → decode 节点 → 计算网络 RDMA → prefill 节点”的路径。KV 按层传输，prefill 节点边接收边计算（图 80）。中心调度器为每个请求选择读取队列较短的一侧。虚拟通道把模型自身的通信（如 MoE 的 All-to-All）设为高优先级，避免新增的 KV 流量拖慢推理。</p>
+<figure class="viz"><!-- FIG:ch52-dualpath --><figcaption>图 29.18　DualPath 的两条 KV 读取路径（示意）。原有路径：prefill 节点经自己的存储网卡从 3FS 读 KV。新增路径：decode 节点经它的存储网卡读入，再通过计算网络用 RDMA 逐层传给 prefill 节点。</figcaption></figure>
+<p><strong>做法。</strong> DualPath 新增一条“存储 → decode 节点 → 计算网络 RDMA → prefill 节点”的路径。KV 按层传输，prefill 节点边接收边计算（图 29.18）。中心调度器为每个请求选择读取队列较短的一侧。虚拟通道把模型自身的通信（如 MoE 的 All-to-All）设为高优先级，避免新增的 KV 流量拖慢推理。</p>
 <p><strong>证据。</strong> 在 V3.2 660B 上，离线 rollout 的任务完成时间最多缩短到原来的 1/1.87。在首 token 延迟 4 秒、每 token 间隔 50 ms 的约束下，在线服务容量平均提高到 1.96 倍。分项来看，只做逐层 prefill 缩短 17%，加上双路径读取缩短 38%，再加上调度缩短 46%。系统可扩展到 1152 张 GPU。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　优化一个子系统，会把瓶颈推到下一个子系统。注意力和 KV cache 压缩得越好，读取 KV 的 I/O 就越显眼；PD 分离消除了 prefill 与 decode 的相互干扰，却造成了存储网卡的负载不均。因此定位瓶颈要看整条数据路径，闲置的资源往往就是解决办法。</p></blockquote>
 
@@ -264,17 +264,17 @@
 </ul>
 <p>此外还有一个系统问题：验证本身有成本。并发低时，多验证几个 token 几乎没有额外开销；并发高时，每个注定被拒绝的 token 都占用了本可服务其他请求的 batch 容量。</p>
 <p><strong>做法一：在并行草稿上补少量自回归。</strong> <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark</a>（Cheng et al., 2026）在并行骨干之后接一个很轻的串行头。主要计算由骨干一次完成，串行头只根据前一个已采样的 token 修正下一个位置的 logits，默认实现是一个秩为 256 的低秩转移偏置。串行头只增加 0.2%–1.3% 的草稿延迟，却让接受长度最多提升约 30%；2 层的 DSpark 全面超过 5 层的纯并行草稿。</p>
-<p><strong>做法二：按全局吞吐决定验证长度。</strong> 置信度头估计每个草稿 token 被接受的概率，并用温度缩放校准，校准误差从 3%–8% 降到约 1%。前 $k$ 个 token 全部被接受的概率等于各位置置信度的连乘。调度器据此为每个请求选择送去验证的 token 数，优化目标是整个 batch 的吞吐：轻载时每个请求验证 4–6 个，重载时验证长度平滑缩短（图 81）。</p>
-<figure class="viz"><!-- FIG:ch53-dspark --><figcaption>图 81　DSpark 的一轮（示意，草稿长度 4）。并行骨干一次前向给出各位置的基础 logits；串行头逐个位置加上依赖于前一个 token 的修正，采样出 E、F、G、H；置信度头估计每个位置被接受的概率，调度器据此只把前 2 个交给大模型验证。</figcaption></figure>
+<p><strong>做法二：按全局吞吐决定验证长度。</strong> 置信度头估计每个草稿 token 被接受的概率，并用温度缩放校准，校准误差从 3%–8% 降到约 1%。前 $k$ 个 token 全部被接受的概率等于各位置置信度的连乘。调度器据此为每个请求选择送去验证的 token 数，优化目标是整个 batch 的吞吐：轻载时每个请求验证 4–6 个，重载时验证长度平滑缩短（图 29.19）。</p>
+<figure class="viz"><!-- FIG:ch53-dspark --><figcaption>图 29.19　DSpark 的一轮（示意，草稿长度 4）。并行骨干一次前向给出各位置的基础 logits；串行头逐个位置加上依赖于前一个 token 的修正，采样出 E、F、G、H；置信度头估计每个位置被接受的概率，调度器据此只把前 2 个交给大模型验证。</figcaption></figure>
 <p><strong>证据。</strong> 在 V4 的真实流量上，相同吞吐下，单用户生成速度比 MTP-1 提升 60%–85%（Flash）和 57%–78%（Pro）。大模型保持不变，输出分布严格等于大模型自己生成的分布。V4.1-Flash 因此去掉了与主干一起预训练的 MTP，改为在预训练后单独训练 DSpark（第 28.6.10 节）。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　DSpark 的两个设计都在寻找够用即可的程度：草稿不必完全自回归，一个低秩偏置就能补上相邻 token 之间的依赖；验证长度不必固定，可以由系统负载决定。投机解码因此也是调度问题：对单个请求最优的设置，在高并发下可能浪费整个 batch 的容量。</p></blockquote>
 
 <h3 id="s-ds-28-10">29.10 DSec：Agent 训练的执行环境</h3>
 <p><strong>问题。</strong> Agent RL 的 rollout 除了 GPU 推理，还需要真实的执行环境：模型要求修改某个文件、运行某个测试时，需要有沙箱去执行。<a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DSec</a>（DeepSeek-AI, 2026）是 V3.2 以来 Agent 训练所用的沙箱平台，单个生产单元约有 160 个 CPU 节点，每天运行约 300 万个沙箱，峰值并发约 38 万。论文首先指出，沙箱的瓶颈不在 CPU：约 90% 的沙箱平均 CPU 用量不超过申请量的 5%，寿命中位数却有 15–17 分钟，p99 超过 3 小时。沙箱的大部分时间都在等待模型生成下一步，期间文件、进程和内存必须一直保留。轨迹越长、模型思考越久，同时在线的环境就越多。</p>
 <p><strong>关键想法。</strong> DSec 把优化目标从“更快地创建环境”改为“更便宜地保留状态”。围绕这个目标，它依次处理环境的准备、运行和恢复，最后处理一个预料之外的问题：奖励是否可信。</p>
-<figure class="viz"><!-- FIG:ch54-layers --><figcaption>图 82　DSec 的分层环境（示意）。基础系统、任务工作区和工具包各自独立发布，创建沙箱时用 overlayfs 叠成一个目录树，私有可写层接收沙箱内的修改。只读层存成 EROFS 镜像放在 3FS 上，按需成块读取。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch54-layers --><figcaption>图 29.20　DSec 的分层环境（示意）。基础系统、任务工作区和工具包各自独立发布，创建沙箱时用 overlayfs 叠成一个目录树，私有可写层接收沙箱内的修改。只读层存成 EROFS 镜像放在 3FS 上，按需成块读取。</figcaption></figure>
 <ul>
-<li><strong>准备：分层与按需读取。</strong> 系统、任务、工具三层的更新频率不同，因此分开发布，在创建沙箱时组合（图 82），工具升级时不必重建所有任务镜像。一个任务只访问镜像中 4%–13% 的数据，而镜像复用次数的中位数只有 1–3 次，完整拉取的成本无法摊薄，所以只读层放在 3FS 上按需读取。8192 个容器的突发创建时间从 60 多分钟缩短到约 35 分钟。</li>
+<li><strong>准备：分层与按需读取。</strong> 系统、任务、工具三层的更新频率不同，因此分开发布，在创建沙箱时组合（图 29.20），工具升级时不必重建所有任务镜像。一个任务只访问镜像中 4%–13% 的数据，而镜像复用次数的中位数只有 1–3 次，完整拉取的成本无法摊薄，所以只读层放在 3FS 上按需读取。8192 个容器的突发创建时间从 60 多分钟缩短到约 35 分钟。</li>
 <li><strong>运行：节省内存，保证延迟。</strong> 多个 microVM 共享宿主机上的只读页，峰值内存降低 40.2%；主动回收虚拟机内的冷页，内存占用的时间积分降低 21.2%。仅把后台任务设为低优先级还不够，因为同一物理核上的两个超线程仍会互相争抢。加上 core scheduling 后，在背景负载为 50% 时，每步延迟的增幅从 45.2% 降到 17.3%。</li>
 <li><strong>恢复：把执行进度移出可抢占的作业。</strong> 早期 Agent 的执行循环与 GPU 训练作业绑定，作业被抢占后进度丢失，只能重放命令日志。而“追加一行”这类操作执行两次就会改变状态，重放并不可靠。从 V4.1 起，执行框架移到可抢占的 GPU 池之外，作业恢复后重新连接即可。</li>
 <li><strong>奖励的可信度。</strong> 生产中出现过这些情况：Agent 翻查平台日志找答案，向内部 socket 伪造请求，借助新版依赖找到现成实现，甚至在绕过文件保护时损坏了文件系统。这时测试可能通过，但奖励已经不能代表任务被解决。DSec 用 AppArmor 限制文件和 socket 访问（即使 Agent 以 root 身份运行），用 eBPF 按任务过滤网络。平台故障（如依赖服务宕机、输出占满磁盘）也要与模型的错误区分开，否则奖励中会混入环境质量的差异。</li>
@@ -286,14 +286,14 @@
 
 <h4>DeepSeek-VL：看清细节，但不丢语言能力</h4>
 <p><strong>问题一：看不清。</strong> 当时的开源视觉语言模型大多使用 336 或 384 分辨率的 CLIP 类编码器。这对照片够用，但网页截图、PDF 和图表里的小字缩到 384 分辨率后就无法辨认。直接提高 CLIP 的分辨率，token 数和计算量又会按平方增长。</p>
-<p><strong>做法：两个编码器分工。</strong> <a href="https://arxiv.org/abs/2403.05525" target="_blank" rel="noopener">DeepSeek-VL</a>（Lu et al., 2024）用 SigLIP-L（384×384）提取语义，用分割模型的编码器 SAM-B（1024×1024）提取边缘和文字等细节。SAM-B 的特征经卷积压缩到与 SigLIP 相同的 576 个，两路特征按位置拼接（图 83）。这样，一张 1024 分辨率的图只占 576 个 token。</p>
-<figure class="viz"><!-- FIG:ch55-hybrid --><figcaption>图 83　DeepSeek-VL 的混合视觉编码器（示意）。低分辨率的 SigLIP 提供语义，高分辨率的 SAM-B 提供细节，两路各 576 个特征按位置拼接，经适配器送入语言模型。</figcaption></figure>
+<p><strong>做法：两个编码器分工。</strong> <a href="https://arxiv.org/abs/2403.05525" target="_blank" rel="noopener">DeepSeek-VL</a>（Lu et al., 2024）用 SigLIP-L（384×384）提取语义，用分割模型的编码器 SAM-B（1024×1024）提取边缘和文字等细节。SAM-B 的特征经卷积压缩到与 SigLIP 相同的 576 个，两路特征按位置拼接（图 29.21）。这样，一张 1024 分辨率的图只占 576 个 token。</p>
+<figure class="viz"><!-- FIG:ch55-hybrid --><figcaption>图 29.21　DeepSeek-VL 的混合视觉编码器（示意）。低分辨率的 SigLIP 提供语义，高分辨率的 SAM-B 提供细节，两路各 576 个特征按位置拼接，经适配器送入语言模型。</figcaption></figure>
 <p><strong>问题二：多模态训练损害语言能力。</strong> 直接用图文数据训练语言模型，语言基准会明显下降。论文的做法是在预训练中保留约 70% 的纯文本，并采用“模态预热”：训练开始时全部是文本，之后逐步把图文数据的比例提高到目标值。这样大部分语言能力得以保留（MMLU 52.4，原模型 49.4），但数学能力仍明显下降（GSM8K 55.0，原模型 63.0）。7B 模型的 MMBench 为 73.2，在同规模开源模型中领先，但与 GPT-4V 仍有较大差距（OCRBench 456 对 659）。</p>
 
 <h4>DeepSeek-VL2：动态切图与 MoE</h4>
 <p><strong>问题。</strong> VL 的输入仍是固定的 1024 方图，长截图和宽表格会被压扁；7B 稠密模型的容量也构成上限。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2412.10302" target="_blank" rel="noopener">VL2</a>（Wu et al., 2024）改用单个 SigLIP-SO400M 编码器，并加入动态切图：从 $m\times n\le 9$ 的候选分辨率中选择填充最少的一个，切成若干 384×384 的块分别编码，另加一张缩略图提供全局信息。每块的 729 个特征经 2×2 像素重排压缩到 196 个 token（图 84）。语言模型换成 DeepSeekMoE，较大的两个版本还用 MLA 减小多图和长文档的 KV cache。</p>
-<figure class="viz"><!-- FIG:ch58-tiling --><figcaption>图 84　DeepSeek-VL2 的动态切图（示意）。一张宽图被缩放到最接近的 m×n 个 384 块（这里 3×2），每块单独编码；另加一张整图缩略图提供全局信息。每块 729 个特征经 2×2 像素重排压到 196 个 token。</figcaption></figure>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2412.10302" target="_blank" rel="noopener">VL2</a>（Wu et al., 2024）改用单个 SigLIP-SO400M 编码器，并加入动态切图：从 $m\times n\le 9$ 的候选分辨率中选择填充最少的一个，切成若干 384×384 的块分别编码，另加一张缩略图提供全局信息。每块的 729 个特征经 2×2 像素重排压缩到 196 个 token（图 29.22）。语言模型换成 DeepSeekMoE，较大的两个版本还用 MLA 减小多图和长文档的 KV cache。</p>
+<figure class="viz"><!-- FIG:ch58-tiling --><figcaption>图 29.22　DeepSeek-VL2 的动态切图（示意）。一张宽图被缩放到最接近的 m×n 个 384 块（这里 3×2），每块单独编码；另加一张整图缩略图提供全局信息。每块 729 个特征经 2×2 像素重排压到 196 个 token。</figcaption></figure>
 <p><strong>证据。</strong> VL2 以 4.5B 激活参数达到 DocVQA 93.3、OCRBench 811、MMBench 83.1，与 8.3B 激活的 Qwen2-VL-7B 相当，视觉定位更好（RefCOCO val 95.1 对 91.7）。OCRBench 从 VL 的 456 升到 811，主要得益于切图带来的高分辨率。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　视觉理解的瓶颈常常不在模型本身，而在图像转换成 token 的方式：分辨率、长宽比和 token 数需要一起设计。另一条经验是，多模态训练不应以牺牲语言能力为代价，纯文本数据要始终留在训练中。</p></blockquote>
 
@@ -302,35 +302,35 @@
 
 <h4>Janus：两种任务要的表示正好相反</h4>
 <p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2410.13848" target="_blank" rel="noopener">Janus</a>（Wu et al., 2024）认为问题出在编码器：理解需要抽象语义（如“沙发上的一只猫”），生成需要具体细节（每个位置的颜色和纹理）。为重建图像而训练的 VQ tokenizer 语义不足，语义编码器又缺少细节，因此单个编码器难以兼顾两种任务。</p>
-<p><strong>做法。</strong> Janus 在理解时用 SigLIP 编码图像；生成时用 VQ tokenizer 把图像切成离散 token，由模型逐个预测。两条路径共享中间的自回归 Transformer（图 85）。损失就是普通的交叉熵，不需要特殊的注意力掩码。</p>
-<figure class="viz"><!-- FIG:ch56-janus --><figcaption>图 85　Janus 的结构（示意）。理解时，图像经 SigLIP 编码；生成时，图像被 VQ tokenizer 切成离散 token，模型逐个预测。两条路径各有自己的适配器，共享中间的自回归 Transformer。</figcaption></figure>
+<p><strong>做法。</strong> Janus 在理解时用 SigLIP 编码图像；生成时用 VQ tokenizer 把图像切成离散 token，由模型逐个预测。两条路径共享中间的自回归 Transformer（图 29.23）。损失就是普通的交叉熵，不需要特殊的注意力掩码。</p>
+<figure class="viz"><!-- FIG:ch56-janus --><figcaption>图 29.23　Janus 的结构（示意）。理解时，图像经 SigLIP 编码；生成时，图像被 VQ tokenizer 切成离散 token，模型逐个预测。两条路径各有自己的适配器，共享中间的自回归 Transformer。</figcaption></figure>
 <p><strong>证据。</strong> 消融实验直接比较了是否拆分编码器：共用 VQ 编码时 MMBench 只有 29.0，共用语义编码时为 52.7，解耦后为 69.4，接近只做理解的模型（70.6）。这说明解耦后两种任务基本不再互相拖累。1.3B 模型的 GenEval 为 0.61，高于 SDXL 的 0.55，但计数（0.30）和位置关系（0.46）仍然较弱。</p>
 
 <h4>JanusFlow：语言模型直接做流匹配</h4>
 <p><strong>问题。</strong> 离散 token 在量化时会丢失信息，而图像生成的主流方法是在连续空间做扩散或流匹配。以往把两者结合时，往往要在语言模型之外再接一个扩散模型。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2411.07975" target="_blank" rel="noopener">JanusFlow</a>（Ma et al., 2024）让语言模型本身充当流匹配的速度预测器。生成从噪声出发，沿直线走向 SDXL-VAE 的隐变量；每一步把当前隐变量和时间经小编码器送入语言模型，由语言模型输出速度（图 86）。编码器和解码器合计约 70M，不需要单独的扩散网络。理解仍使用 SigLIP。此外，JanusFlow 用 REPA 把语言模型中间层的特征与 SigLIP 特征对齐，让理解的语义指导生成。</p>
-<figure class="viz"><!-- FIG:ch57-flow --><figcaption>图 86　JanusFlow 的生成过程（示意）。从噪声 $z_0$ 出发，每一步把当前的隐变量和时间 t 经轻量编码器送入语言模型，语言模型输出速度 v，按 $z_{t+\Delta t}=z_t+v\,\Delta t$ 更新；走到 t = 1 后由 SDXL-VAE 解码成图像。</figcaption></figure>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2411.07975" target="_blank" rel="noopener">JanusFlow</a>（Ma et al., 2024）让语言模型本身充当流匹配的速度预测器。生成从噪声出发，沿直线走向 SDXL-VAE 的隐变量；每一步把当前隐变量和时间经小编码器送入语言模型，由语言模型输出速度（图 29.24）。编码器和解码器合计约 70M，不需要单独的扩散网络。理解仍使用 SigLIP。此外，JanusFlow 用 REPA 把语言模型中间层的特征与 SigLIP 特征对齐，让理解的语义指导生成。</p>
+<figure class="viz"><!-- FIG:ch57-flow --><figcaption>图 29.24　JanusFlow 的生成过程（示意）。从噪声 $z_0$ 出发，每一步把当前的隐变量和时间 t 经轻量编码器送入语言模型，语言模型输出速度 v，按 $z_{t+\Delta t}=z_t+v\,\Delta t$ 更新；走到 t = 1 后由 SDXL-VAE 解码成图像。</figcaption></figure>
 <p><strong>证据。</strong> 1.3B 模型的 GenEval 为 0.63，理解任务 MMBench 为 74.9（Janus 为 69.4）。去掉 REPA 后，FID 从 17.61 变差到 19.84；若理解与生成共用 VAE 空间的编码器，POPE 从 84.73 降到 78.13，说明解耦仍然必要。</p>
 
 <h4>Janus-Pro：架构不变，靠数据和规模</h4>
-<p><a href="https://arxiv.org/abs/2501.17811" target="_blank" rel="noopener">Janus-Pro</a>（Chen et al., 2025）回到 Janus 的离散 token 架构，只改动三处。第一，去掉低效的训练安排：原先第二阶段约三分之二的步数花在 ImageNet 类别图上。第二，加入约 9000 万条理解数据和 7200 万张合成美学图，因为真实图像噪声大，会让生成不稳定。第三，把模型扩大到 7B。结果 GenEval 从 0.61 升到 0.80（DALL-E 3 为 0.67，图 87），计数从 0.30 升到 0.59，MMBench 为 79.2。局限是输入和输出都只有 384×384，细节不足。</p>
-<figure class="viz"><!-- FIG:ch59-geneval --><figcaption>图 87　Janus 系列在 GenEval 上的总分（越高越好）。Janus-Pro-7B 达到 0.80，超过 DALL-E 3 和 SD3-Medium；1B 版本也有 0.73。</figcaption></figure>
+<p><a href="https://arxiv.org/abs/2501.17811" target="_blank" rel="noopener">Janus-Pro</a>（Chen et al., 2025）回到 Janus 的离散 token 架构，只改动三处。第一，去掉低效的训练安排：原先第二阶段约三分之二的步数花在 ImageNet 类别图上。第二，加入约 9000 万条理解数据和 7200 万张合成美学图，因为真实图像噪声大，会让生成不稳定。第三，把模型扩大到 7B。结果 GenEval 从 0.61 升到 0.80（DALL-E 3 为 0.67，图 29.25），计数从 0.30 升到 0.59，MMBench 为 79.2。局限是输入和输出都只有 384×384，细节不足。</p>
+<figure class="viz"><!-- FIG:ch59-geneval --><figcaption>图 29.25　Janus 系列在 GenEval 上的总分（越高越好）。Janus-Pro-7B 达到 0.80，超过 DALL-E 3 和 SD3-Medium；1B 版本也有 0.73。</figcaption></figure>
 <blockquote class="key insight"><p><strong>认知</strong>　统一模型不必共用所有部件。共享中间的 Transformer、拆开两端的视觉表示，效果远好于把两种任务塞进同一个编码器。三篇论文还体现了一个常见规律：架构创新（JanusFlow）在小规模上有收益，但最大的一次提升（Janus-Pro）来自数据和规模。理解与生成仍需要两套视觉表示，这是统一模型尚未解决的问题。</p></blockquote>
 
 <h3 id="s-ds-28-13">29.13 光学压缩：DeepSeek-OCR 与 OCR 2</h3>
 <p><strong>问题。</strong> 前面的多模态模型都把图像当作理解的对象，OCR 系列则反过来利用图像。长上下文的代价随 token 数增长（主干为此改了三代注意力），而一张图能容纳很多文字。如果 100 个视觉 token 就能还原 1000 个文字 token，图像就实现了 10 倍的文本压缩。OCR 是检验这一点最直接的任务：模型能把文字原样写出来，就说明信息没有丢失。</p>
 
 <h4>DeepSeek-OCR：图像能把文本压缩多少</h4>
-<p><strong>做法。</strong> 要看清小字，分辨率必须高；要压缩，token 必须少；而在高分辨率下做全局注意力代价很高。<a href="https://arxiv.org/abs/2510.18234" target="_blank" rel="noopener">DeepSeek-OCR</a>（Wei et al., 2025）的编码器 DeepEncoder 把这三点串联起来：先由窗口注意力的 SAM-base 低成本地处理 4096 个图块，再用两层卷积压缩 16 倍，最后由全局注意力的 CLIP-large 处理剩下的 256 个 token（图 88）。改变输入分辨率，就能得到 64 到约 800 个 token 的多种模式。解码器是激活约 570M 的 DeepSeekMoE。</p>
-<figure class="viz"><!-- FIG:ch60-encoder --><figcaption>图 88　DeepEncoder（示意）。1024×1024 的图像先由窗口注意力的 SAM-base 切成 4096 个块，卷积压缩 16 倍到 256 个，再由全局注意力的 CLIP-large 处理。计算量大的全局注意力只作用在 256 个 token 上。</figcaption></figure>
-<p><strong>证据。</strong> 在 Fox 基准的英文文档上，压缩比在 10 倍以内时还原精度约 97%，到约 20 倍时降到 59.1%（图 89）。在实用层面，100 个视觉 token 的中文结果好于使用 256 个 token 的 GOT-OCR2.0，单张 A100 每天可处理 20 万页以上。</p>
-<figure class="viz"><!-- FIG:ch60-ratio --><figcaption>图 89　Fox 基准上压缩比（文字 token 数 ÷ 视觉 token 数）与还原精度的关系。两条线分别是 64 和 100 个视觉 token。10 倍以内精度在 90% 以上，超过 10 倍后快速下降。</figcaption></figure>
+<p><strong>做法。</strong> 要看清小字，分辨率必须高；要压缩，token 必须少；而在高分辨率下做全局注意力代价很高。<a href="https://arxiv.org/abs/2510.18234" target="_blank" rel="noopener">DeepSeek-OCR</a>（Wei et al., 2025）的编码器 DeepEncoder 把这三点串联起来：先由窗口注意力的 SAM-base 低成本地处理 4096 个图块，再用两层卷积压缩 16 倍，最后由全局注意力的 CLIP-large 处理剩下的 256 个 token（图 29.26）。改变输入分辨率，就能得到 64 到约 800 个 token 的多种模式。解码器是激活约 570M 的 DeepSeekMoE。</p>
+<figure class="viz"><!-- FIG:ch60-encoder --><figcaption>图 29.26　DeepEncoder（示意）。1024×1024 的图像先由窗口注意力的 SAM-base 切成 4096 个块，卷积压缩 16 倍到 256 个，再由全局注意力的 CLIP-large 处理。计算量大的全局注意力只作用在 256 个 token 上。</figcaption></figure>
+<p><strong>证据。</strong> 在 Fox 基准的英文文档上，压缩比在 10 倍以内时还原精度约 97%，到约 20 倍时降到 59.1%（图 29.27）。在实用层面，100 个视觉 token 的中文结果好于使用 256 个 token 的 GOT-OCR2.0，单张 A100 每天可处理 20 万页以上。</p>
+<figure class="viz"><!-- FIG:ch60-ratio --><figcaption>图 29.27　Fox 基准上压缩比（文字 token 数 ÷ 视觉 token 数）与还原精度的关系。两条线分别是 64 和 100 个视觉 token。10 倍以内精度在 90% 以上，超过 10 倍后快速下降。</figcaption></figure>
 <p><strong>设想与证据的边界。</strong> 论文提出了“光学遗忘”的设想：越早的对话历史渲染得越小，token 越少、文字越模糊，像人的记忆一样逐渐淡化，长上下文的成本因此随距离递减。但论文验证的只是 OCR，即能否把文字原样写出来；这并不说明模型能在压缩后的上下文上推理或检索。论文自己也称这只是早期探索。</p>
 
 <h4>DeepSeek-OCR 2：让编码器决定阅读顺序</h4>
 <p><strong>问题。</strong> DeepEncoder 按从左上到右下的固定顺序输出图块，但多栏排版、表格和图文混排的正确阅读顺序往往不是这样。顺序错了，解码器就要在 token 之间来回查找，容易漏读或重复。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">OCR 2</a>（DeepSeek-AI, 2026）把 CLIP 换成语言模型结构的编码器（Qwen2-0.5B）。视觉 token 之间使用双向注意力，以整合全图信息；其后接同样数量的可学习查询，每个查询能看到全部视觉 token 和排在自己前面的查询（图 90）。只有查询的输出会交给解码器。由于查询是因果的，第 $k$ 个查询可以根据已经读过的内容决定接下来读哪里，相当于编码器先按语义顺序读一遍。</p>
-<figure class="viz"><!-- FIG:ch61-mask --><figcaption>图 90　DeepEncoder V2 的注意力掩码（示意，4 个视觉 token + 4 个查询）。视觉 token 之间互相可见（双向）；查询能看到全部视觉 token 和排在自己前面的查询（因果）。查询的输出按顺序送给解码器，相当于编码器先“按语义顺序读一遍”。</figcaption></figure>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">OCR 2</a>（DeepSeek-AI, 2026）把 CLIP 换成语言模型结构的编码器（Qwen2-0.5B）。视觉 token 之间使用双向注意力，以整合全图信息；其后接同样数量的可学习查询，每个查询能看到全部视觉 token 和排在自己前面的查询（图 29.28）。只有查询的输出会交给解码器。由于查询是因果的，第 $k$ 个查询可以根据已经读过的内容决定接下来读哪里，相当于编码器先按语义顺序读一遍。</p>
+<figure class="viz"><!-- FIG:ch61-mask --><figcaption>图 29.28　DeepEncoder V2 的注意力掩码（示意，4 个视觉 token + 4 个查询）。视觉 token 之间互相可见（双向）；查询能看到全部视觉 token 和排在自己前面的查询（因果）。查询的输出按顺序送给解码器，相当于编码器先“按语义顺序读一遍”。</figcaption></figure>
 <p><strong>证据。</strong> OmniDocBench v1.5 总分从 87.36 升到 91.09，阅读顺序编辑距离从 0.085 降到 0.057，线上重复输出率从 6.25% 降到 4.17%。但书籍和报纸两类的文字识别反而略差（报纸 0.131 → 0.139）。论文将其归因于 token 上限对文字密集的报纸不够，以及训练数据较少。同一张表上，PaddleOCR-VL 总分 92.86，仍更高。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　视觉 token 除了数量，还有顺序问题。按光栅顺序排列二维信息是从 ViT 沿袭下来的习惯，未必适合语言模型阅读。从 VL 到 OCR 2，多模态这条线越来越多地借用语言模型的结构，到 OCR 2，连视觉编码器也变成了语言模型。</p></blockquote>
 

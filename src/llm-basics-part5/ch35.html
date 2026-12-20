@@ -17,13 +17,13 @@
 
 <h3 id="s-cr-35-1">36.1 要解决的问题与整体结构</h3>
 <p>第 35.5 节说过，verl 的 Agent Loop 要求用 verl 的接口把 Agent 循环重写一遍。这对 ReAct 这样几十行的循环没问题，但实际想训练的 Agent 往往是现成的程序：Claude Code、Codex、mini-SWE-agent 这类 harness，有自己的循环、工具、上下文压缩和子 Agent 逻辑，而且通常运行在一个隔离的沙箱里。重写它们既费力，又会让训练时的行为和部署时不一致。</p>
-<p><a href="https://github.com/verl-project/uni-agent" target="_blank" rel="noopener">uni-agent</a> 是 verl-project 在 2026 年 5 月发布的 Agent 训练框架，以子模块的方式引用 verl。它的思路是：Agent 程序怎么写都行，只要它通过标准的模型 API（OpenAI 或 Anthropic 格式）调用模型，uni-agent 就在 API 这一层截住所有请求，转给 verl 的推理副本，并把对话还原成训练需要的 token 轨迹。整体分三层（图 117）：</p>
+<p><a href="https://github.com/verl-project/uni-agent" target="_blank" rel="noopener">uni-agent</a> 是 verl-project 在 2026 年 5 月发布的 Agent 训练框架，以子模块的方式引用 verl。它的思路是：Agent 程序怎么写都行，只要它通过标准的模型 API（OpenAI 或 Anthropic 格式）调用模型，uni-agent 就在 API 这一层截住所有请求，转给 verl 的推理副本，并把对话还原成训练需要的 token 轨迹。整体分三层（图 36.1）：</p>
 <ul>
 <li><strong>Task Runner</strong>：在沙箱里跑一个 episode，产出带奖励的 <code>TaskResult</code>。评测和训练用同一套代码。</li>
 <li><strong>Gateway</strong>：给每个 episode 一个专属的模型地址，对外说 OpenAI / Anthropic 协议，对内是 token 进、token 出，同时逐 token 记录轨迹。</li>
 <li><strong>Framework</strong>：同时调度成千上万个 episode，隔离故障，把轨迹和奖励打包写进 verl 的 TransferQueue。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch35-arch --><figcaption>图 117　uni-agent 的执行路径。Framework 为每个 episode 在 Gateway 上开一个会话，把会话地址作为“模型地址”交给 Agent；Agent 在沙箱里照常调用 API，Gateway 把请求转成 token 发给 verl 的推理副本；episode 结束后，Framework 取回轨迹，配上奖励，写入训练队列。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch35-arch --><figcaption>图 36.1　uni-agent 的执行路径。Framework 为每个 episode 在 Gateway 上开一个会话，把会话地址作为“模型地址”交给 Agent；Agent 在沙箱里照常调用 API，Gateway 把请求转成 token 发给 verl 的推理副本；episode 结束后，Framework 取回轨迹，配上奖励，写入训练队列。</figcaption></figure>
 <p>本章以 2026 年 12 月的 main 分支为准。uni-agent 的文档（<code>docs/source/concepts/</code>）写得很细，标明了每个接口的契约，适合配合代码阅读。</p>
 
 <h3 id="s-cr-35-2">36.2 Task Runner：任务、Agent、工具、沙箱</h3>
@@ -52,13 +52,13 @@
 <p>这是 uni-agent 最核心的一层。先看问题出在哪里。</p>
 <p><strong>问题一：文本 API 是无状态的。</strong> 黑盒 Agent 每一轮都把完整的对话历史以文本形式发过来。最直接的做法是每轮把历史套上对话模板、重新分词。但分词不是可逆的：模型上一轮生成的 token 解码成文本，再编码回来，BPE 的切分可能变了。这样训练时看到的 token 序列与 rollout 时实际生成的不同，记录下来的 log 概率对不上，推理端的前缀缓存也会失效。</p>
 <p><strong>问题二：一次调用当一个样本会把轨迹切碎。</strong> 如果把每次 API 调用都当作独立样本，一条 200 轮的轨迹就变成 200 个样本，每个都重复携带前面的全部历史，而且失去了“同一条轨迹共享一个结果奖励”的结构。</p>
-<p><strong>做法：每个会话保留一份原样的 token 缓冲。</strong> Gateway 在每个 session 里维护一条 token 序列。新请求到来时，用滚动的消息哈希判断它的历史是否与已有的某条链一致；一致的话，只把新增的消息（通常是工具返回）编码后接到缓冲末尾，标记 mask=0，然后把整个 token 序列直接交给推理引擎；生成的 token 原样接上，标记 mask=1，同时记下 log 概率、模型版本和 MoE 路由。真实的 harness 行为比“一直追加”复杂，Gateway 用三种操作应对（图 118）：</p>
+<p><strong>做法：每个会话保留一份原样的 token 缓冲。</strong> Gateway 在每个 session 里维护一条 token 序列。新请求到来时，用滚动的消息哈希判断它的历史是否与已有的某条链一致；一致的话，只把新增的消息（通常是工具返回）编码后接到缓冲末尾，标记 mask=0，然后把整个 token 序列直接交给推理引擎；生成的 token 原样接上，标记 mask=1，同时记下 log 概率、模型版本和 MoE 路由。真实的 harness 行为比“一直追加”复杂，Gateway 用三种操作应对（图 36.2）：</p>
 <ul>
 <li><strong>追加</strong>：历史与当前链一致，原地延长。</li>
 <li><strong>分叉</strong>：harness 压缩了上下文、开了子 Agent，或换了工具列表，历史对不上任何链。这时旧链收尾，新链以改写后的上下文为 prompt（mask=0）开始。一个 session 可能因此产出多条轨迹，但每个生成的 token 只属于一条，只训练一次。</li>
 <li><strong>回滚</strong>：客户端只改写了最后一条 assistant 消息，就把缓冲、mask 和逐 token 元数据退回到这一轮开始前的快照，重新编码，避免为此新开一条链。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch35-gateway --><figcaption>图 118　Gateway 维护的 token 缓冲（示意）。蓝色是模型生成、参与损失的 token；灰色是 prompt、工具返回或改写后的上下文，只作条件。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch35-gateway --><figcaption>图 36.2　Gateway 维护的 token 缓冲（示意）。蓝色是模型生成、参与损失的 token；灰色是 prompt、工具返回或改写后的上下文，只作条件。</figcaption></figure>
 <p>还有几处细节体现了对真实 harness 的适配：</p>
 <ul>
 <li><strong>重试去重。</strong> 网络超时后 harness 常常重发完全相同的请求。原请求还在生成时，相同的请求会等待并共享原请求的结果，只生成一次、只记一次。代价是有意的并发重复采样也会被合并，因此提供了开关。</li>
@@ -84,8 +84,8 @@
 $$\text{remaining}_i = \text{avail}_i - L \cdot (1 - \text{hit}_i)$$
 <p>其中 $\text{avail}_i$ 是副本 $i$ 剩余的 KV 容量（按路由器自己记录的在飞请求占用计算），$L$ 是 prompt 长度，$\text{hit}_i$ 是这个请求在副本 $i$ 上的前缀命中率，$L(1-\text{hit}_i)$ 就是需要重算的 token 数。先排除剩余容量低于阈值的副本，再在其余副本中选 $\text{remaining}$ 最大的。回来的 session 在原副本上命中率高、需要重算的少，自然倾向留在原地；原副本过载时，它会被迁到有余量的副本，从二级缓存取回前缀。</p>
 <p>文档报告，在 16 个推理副本上，这套路由让各副本的收尾负载更均匀，rollout 最长尾从 280.3 分钟降到 259.3 分钟，推理吞吐提高 1.35 倍。</p>
-<p><strong>问题二：长尾拖住整批。</strong> 这是第 35.6 节三种训练模式要解决的问题，uni-agent 直接使用 verl 的这几种模式。文档中的“混合异步”就是 verl 的 separate_async 打开借卡开关：一组专职推理的卡持续生成，训练卡在缓冲的样本低于水位线时把自己借给推理。暂停时只暂停模型侧的生成，沙箱保持运行，恢复后从 Gateway 记录的 token 前缀继续。配合流式派发（有空位就补发新 prompt），文档给出的加速比见图 119：长程 Agent 负载上，三种异步模式比同步快 2.1 到 3.2 倍；单轮数学推理只快 1.56 到 1.76 倍。轨迹越长、长度越不均匀，异步越划算。</p>
-<figure class="viz"><!-- FIG:ch35-speedup --><figcaption>图 119　三种异步模式相对同步训练的端到端吞吐加速比。数据来自 uni-agent 文档：Qwen3-Coder-MoE，64 卡；“流式派发”为加上流式数据派发后的数字。</figcaption></figure>
+<p><strong>问题二：长尾拖住整批。</strong> 这是第 35.6 节三种训练模式要解决的问题，uni-agent 直接使用 verl 的这几种模式。文档中的“混合异步”就是 verl 的 separate_async 打开借卡开关：一组专职推理的卡持续生成，训练卡在缓冲的样本低于水位线时把自己借给推理。暂停时只暂停模型侧的生成，沙箱保持运行，恢复后从 Gateway 记录的 token 前缀继续。配合流式派发（有空位就补发新 prompt），文档给出的加速比见图 36.3：长程 Agent 负载上，三种异步模式比同步快 2.1 到 3.2 倍；单轮数学推理只快 1.56 到 1.76 倍。轨迹越长、长度越不均匀，异步越划算。</p>
+<figure class="viz"><!-- FIG:ch35-speedup --><figcaption>图 36.3　三种异步模式相对同步训练的端到端吞吐加速比。数据来自 uni-agent 文档：Qwen3-Coder-MoE，64 卡；“流式派发”为加上流式数据派发后的数字。</figcaption></figure>
 <p><strong>问题三：训推不一致。</strong> 异步加低精度 rollout 时，重要性比里混着两种偏差：策略落后（样本来自旧权重）和系统差异（算子实现、MoE 路由翻转、FP8/FP4 推理与 BF16 训练的精度差）。uni-agent 从源头减少后者：Gateway 逐 token 记录 MoE 路由，训练时回放（R3，第 34.8 节）；通过 VeOmni 做量化感知训练，训练前向使用与推理相同的 FP8/FP4 分块量化，再把量化好的权重直接同步给推理端，避免二次量化。</p>
 
 <h3 id="s-cr-35-6">36.6 公开的结果</h3>

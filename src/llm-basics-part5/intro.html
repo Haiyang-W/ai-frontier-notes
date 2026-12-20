@@ -1,7 +1,7 @@
 <blockquote class="lead"><p><strong>第五部分回答</strong>：前面讲的并行训练、RL 系统和 Agent 训练，在开源代码里是怎样实现的？一个仓库的核心抽象是什么，要读懂它应该从哪个文件、哪个函数入手？</p>
 </blockquote>
-<p>前四部分讲原理和技术报告。本部分换一种读法：直接读常用的开源代码仓。读代码的收获和读论文不同：论文告诉你做了什么，代码告诉你边界划在哪里，哪些东西被藏在接口后面，哪些细节决定了性能。本部分先解读三个仓库，它们恰好构成大模型 RL 训练的三层（图 107）：</p>
-<figure class="viz"><!-- FIG:ch33-stack --><figcaption>图 107　三个仓库的分层。uni-agent 把任意 Agent 程序的运行结果变成带奖励的 token 轨迹；verl 决定 RL 的每一步该算什么、在哪组卡上算；Megatron 等训练引擎负责把一次前向反向切到多卡上，vLLM 等推理引擎负责生成。</figcaption></figure>
+<p>前四部分讲原理和技术报告。本部分换一种读法：直接读常用的开源代码仓。读代码的收获和读论文不同：论文告诉你做了什么，代码告诉你边界划在哪里，哪些东西被藏在接口后面，哪些细节决定了性能。本部分先解读三个仓库，它们恰好构成大模型 RL 训练的三层（图 五.1）：</p>
+<figure class="viz"><!-- FIG:ch33-stack --><figcaption>图 五.1　三个仓库的分层。uni-agent 把任意 Agent 程序的运行结果变成带奖励的 token 轨迹；verl 决定 RL 的每一步该算什么、在哪组卡上算；Megatron 等训练引擎负责把一次前向反向切到多卡上，vLLM 等推理引擎负责生成。</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>章</th><th>仓库</th><th>核心抽象</th><th>一句话</th></tr></thead>
 <tbody>

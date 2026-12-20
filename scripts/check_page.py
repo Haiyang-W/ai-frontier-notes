@@ -3,7 +3,9 @@
 1. No KaTeX errors.
 2. Tags are balanced (void elements and SVG internals skipped).
 3. Every href="#…" has a matching id; ids are unique.
-4. Figure numbers are sequential and every "图 N" reference points to an existing figure.
+4. Every figure is numbered by chapter ("图 2.3"; part intros and conclusions "图 四.1"), numbers
+   run 1, 2, 3 … within each chapter or part, and every "图 X.k" reference points to an existing
+   figure. A figure of a cited paper ("论文图 3") is not a reference.
 
 Usage: python3 scripts/check_page.py site/llm-basics/index.html
 """
@@ -70,14 +72,42 @@ def main(path):
     ok &= not dup and not missing
 
     text = re.sub(r"<svg\b.*?</svg>", "", s, flags=re.S)
-    caps = [int(x) for x in re.findall(r"<figcaption>图 (\d+)", text)]
-    seq = caps == list(range(1, len(caps) + 1))
-    print(f"figures: {len(caps)}, sequential: {seq}")
-    body = re.sub(r"<figcaption>.*?</figcaption>", "", text, flags=re.S)
-    refs = sorted({int(x) for x in re.findall(r"图 ?(\d+)", re.sub(r"<[^>]+>", "", body))})
-    bad = [r for r in refs if r not in caps]
+    text = re.sub(r"<(script|style)\b.*?</\1>", "", text, flags=re.S)
+    cn = {"1": "一", "2": "二", "3": "三", "4": "四", "5": "五"}
+    unit, labels, fig_errs = None, [], []
+    count = {}
+    for m in re.finditer(r'<h1 id="part-(\d)"|<h2 id="[^"]+">(.*?)</h2>|<figcaption>(.*?)</figcaption>', text, re.S):
+        if m.group(1):
+            unit = cn[m.group(1)]
+        elif m.group(2) is not None:
+            ch = re.match(r"第 (\d+) 章", re.sub(r"<[^>]+>", "", m.group(2)))
+            if ch:
+                unit = ch.group(1)
+            elif unit and not unit.isdigit():
+                pass
+            else:  # a part conclusion: back to the part's own numbering
+                part = re.findall(r'<h1 id="part-(\d)"', text[: m.start()])
+                unit = cn[part[-1]] if part else None
+        else:
+            cap = re.match(r"图 (\S+?)\.(\d+)\u3000", m.group(3))
+            count[unit] = count.get(unit, 0) + 1
+            if not cap:
+                fig_errs.append(f"unnumbered figure in {unit}: {m.group(3)[:30]!r}")
+                continue
+            if cap.group(1) != unit or int(cap.group(2)) != count[unit]:
+                fig_errs.append(f"图 {cap.group(1)}.{cap.group(2)} should be 图 {unit}.{count[unit]}")
+            labels.append(f"{cap.group(1)}.{cap.group(2)}")
+    print(f"figures: {len(labels)}, numbering errors: {len(fig_errs)}")
+    for e in fig_errs[:10]:
+        print("  ", e)
+    body = re.sub(r"<figcaption>图 \S+?\u3000", "<figcaption>", text)
+    plain = re.sub(r"<[^>]+>", "", body)
+    refs = set(re.findall(r"图 ?([一二三四五\d]+\.\d+)", plain))
+    bad = sorted(r for r in refs if r not in set(labels))
+    old_style = [m.group(0) for m in re.finditer(r"(?<!论文)图 ?\d+(?![\d.])", plain)]
     print(f"figure refs without figure: {bad}")
-    ok &= seq and not bad
+    print(f"old-style figure refs: {old_style[:10]}")
+    ok &= not fig_errs and not bad and not old_style
 
     print("OK" if ok else "FAILED")
     return 0 if ok else 1
