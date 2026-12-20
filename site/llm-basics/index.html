@@ -3268,7 +3268,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-14">第 13 章 SFT 与参数高效微调<a class="anchor" href="#sec-14" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 17 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 16 分钟</p>
 <p>Base 模型能续写、掌握大量知识，但还不会按指令作答（第 8.1 节）。后训练的第一步 SFT 用示范回答补上这一点。全参数微调要更新并保存全部权重，显存和存储开销都很大；只需改变格式和风格，或要同时服务多个定制版本时，可以只训练少量参数。</p>
 <h3 id="s-64">13.1 SFT 与数据来源<a class="anchor" href="#s-64" aria-label="链接到本节">#</a></h3>
 <p>监督微调（supervised fine-tuning, SFT）用“指令 → 理想回答”的数据继续训练 Base 模型，损失仍是交叉熵，只对回答部分计算。给定 prompt <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span></span></span></span> 与回答 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf" style="margin-right:0.016em;">y</span></span></span></span>：</p>
@@ -3318,15 +3318,18 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <p>回答都要经过验证：数学题核对最终答案，代码在沙箱中运行测试，指令遵循类数据用规则检查约束，开放式回答用模型评审加人工抽检。此外还要对 prompt 去重、去污染，并过滤语言混杂、重复啰嗦、格式错误或过长的回答。</p>
 <h3 id="s-65">13.2 SFT 数据选择<a class="anchor" href="#s-65" aria-label="链接到本节">#</a></h3>
-<p>有了 prompt 和回答，还要决定用多少、用哪些。一条样本的价值取决于它能教给模型多少模型原本不会的东西，所以数据并非越多越好，也并非越精越好。</p>
+<p>有了 prompt 和回答，还要决定用多少、用哪些。一条样本的价值取决于它能教会模型多少原本不会的东西；下面三小节分别讨论数据量、题目难度和解法的多样性。</p>
 <h4 id="s-65-1">13.2.1 数据量与配比<a class="anchor" href="#s-65-1" aria-label="链接到本节">#</a></h4>
 <p>数据量上有两类看似矛盾的结果。LIMA 只用 1000 条精选样本就得到了不错的对话模型（<a href="https://arxiv.org/abs/2305.11206" target="_blank" rel="noopener">Zhou et al., 2023</a>）；LIMO 和 s1 分别用 817 条和 1000 条长推理样本，让 32B 模型在竞赛数学上取得了很高的成绩（<a href="https://arxiv.org/abs/2502.03387" target="_blank" rel="noopener">Ye et al., 2025</a>；<a href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener">Muennighoff et al., 2025</a>）。而 DeepSeek-V3 的 SFT 数据约 150 万条，R1 约 80 万条，Tulu 3 约 94 万条。</p>
 <p>两者并不矛盾。少量数据有效的前提是基座很强，知识和推理能力已经在预训练中获得，SFT 只需按合适的格式把它们激发出来，LIMO 的作者也把这一前提作为其假说的核心。要覆盖更多的任务类型、难度层次和语言，或者基座较弱时，仍然需要大规模数据。</p>
 <p>数据按能力分领域（数学、代码、通用对话与写作、指令遵循、工具调用、长上下文、安全）配比，某类数据是否必要用去掉该类的消融来判断。同时支持思考和非思考模式的模型，同一类题目要准备两种格式的回答。</p>
 <h4 id="s-65-2">13.2.2 挑难题，并在难题上多采样<a class="anchor" href="#s-65-2" aria-label="链接到本节">#</a></h4>
-<p>模型几句话就能答对的题，说明它已经掌握，再训练收获很少。GLM-4.5 把 prompt 按回答长度排序，去掉最短的一半，只用剩下一半数据训练，数学和科学任务反而提高了 2% 到 4%；在这些难题上每题生成 4 个回答而不是 1 个，又提高了 1% 到 2%（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。这里回答长度充当难度的代理：同一个模型，题越难，推理写得越长。RL 中丢掉全对的题目（第 14.7 节）也是同一个道理：训练信号来自模型还没掌握的部分。</p>
+
+<p>模型几句话就能答对的题，说明它已经掌握，再训练收获很少。GLM-4.5 用回答长度粗略衡量难度：把 prompt 按回答长度排序，去掉最短的一半。只用剩下一半的数据，数学和科学任务反而提高了 2% 到 4%；在这些难题上每题生成 4 个回答，又提高了 1% 到 2%（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。可见 SFT 数据的价值集中在模型还没掌握的题上。</p>
 <h4 id="s-65-3">13.2.3 解法的覆盖面<a class="anchor" href="#s-65-3" aria-label="链接到本节">#</a></h4>
-<p>常见的说法是“SFT 记忆，RL 泛化”：在同一批题上训练，RL 得到的模型在没见过的任务上表现更好。<a href="https://arxiv.org/abs/2611.14912" target="_blank" rel="noopener">Hou et al. (2026)</a> 认为，这个差距很大一部分来自 SFT 数据本身。他们用 Qwen2.5-7B 在数学题上分别做 SFT 和 RL，再在 GPQA、MMLU-Pro 等通用推理任务上测泛化。按常规做法，每题只取教师模型的一条正确解，SFT 的泛化明显不如 RL；把 SFT 数据扩大到与 RL 训练所用的 rollout 数相当，泛化大幅提升，与 RL 持平；再混合两个模型来源的回答，SFT 还略好于 RL。作者把原因归到解法的覆盖面：用 Qwen3-32B 给回答标注所用的数学方法，共得到 138 种，数据越多，覆盖到的少见方法越多。这一结论目前只在数学训练和 7B、8B 两种基座上得到验证。</p>
+
+<p>“SFT 记忆，RL 泛化”是常见的说法：在同一批题上训练，RL 得到的模型在没见过的任务上表现更好。<a href="https://arxiv.org/abs/2611.14912" target="_blank" rel="noopener">Hou et al. (2026)</a> 用 Qwen2.5-7B 在数学题上分别做 SFT 和 RL，再在 GPQA、MMLU-Pro 等通用推理任务上比较泛化。常规做法每题只取一条正确解，这时 SFT 确实不如 RL；把 SFT 数据扩大到与 RL 的 rollout 数相当，SFT 的泛化就追上了 RL。</p>
+<p>作者的解释是解法的覆盖面：一道题往往有多种解法，数据越多，模型见过的少见解法越多。这意味着比较 SFT 和 RL 时，如果数据量不对齐，比出的差距有一部分来自数据而非方法。这一结论目前只在数学题和 7B、8B 模型上验证过。</p>
 <h3 id="s-66">13.3 数据格式与 loss mask<a class="anchor" href="#s-66" aria-label="链接到本节">#</a></h3>
 <p>SFT 样本通常存成 messages 格式，即按 system、user、assistant、tool 等角色排列的消息列表，训练前用模型的 chat 模板渲染成 token 序列。不计 loss 的位置标签置为 −100，机制与预训练相同（第 4.1 节）；SFT 特有的问题是，渲染后的序列里哪些片段算模型要生成的。下面是 Qwen4 模板下一条带思考和工具调用的样本，system 中的工具说明有删节：</p>
 <pre class="text"><code>&lt;|im_start|&gt;system
@@ -3401,9 +3404,9 @@ Reasoning effort is set to high.
 </tbody>
 </table></div>
 <p>检索结果同理，也不计 loss。两次回答结尾的 <code>&lt;|im_end|&gt;</code> 必须计入，否则模型学不会停止生成。</p>
-<p>工具调用的写法也影响学习难度。参数写成 JSON 时，代码中的引号和换行都要转义，模型得学着生成大量转义符；GLM-4.5 因此改用 XML 风格的标签分别包住参数名和参数值，让代码原样出现（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。上面 Qwen4 样本中的 <code>&lt;parameter=…&gt;</code> 也属于这类写法。</p>
+<p>工具调用的格式也影响学习难度。参数写成 JSON 时，其中的代码要大量转义；GLM-4.5 改用 XML 风格的标签包住参数，让代码原样出现（<a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5 Team, 2025</a>）。上面 Qwen4 样本中的 <code>&lt;parameter=…&gt;</code> 也是这种写法。</p>
 <p>这份划分不必手工维护。Qwen4 的模板用 <code>{% generation %}</code> 标出每次回答中需要训练的范围，调用 Hugging Face 的 <code>apply_chat_template(..., return_assistant_tokens_mask=True)</code> 就能直接得到 mask。多轮样本中所有 assistant 轮都计 loss，一次前向学到全部轮次；拆成多条“前缀 + 最后一轮”的样本会让计算量成倍增加。</p>
-<p><strong>错误片段留在上下文，但不计 loss。</strong> Agent 轨迹常常走错几步再纠正回来。整条丢掉，会损失其中有用的步骤，模型也见不到“发现错误、改正”的过程；原样训练，又会让模型学着犯同样的错。GLM-5 保留轨迹中的错误片段，但把它们从 loss 中去掉，让模型学会纠错而不强化错误动作（<a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5 Team, 2026</a>）。这与工具返回不计 loss 是同一个机制：模型能看到这段内容，但不学着生成它（图 13.1）。</p>
+<p><strong>错误步骤留在上下文，但不计 loss。</strong> Agent 轨迹常常走错几步再改回来，例如调用工具时参数填错，看到报错后重新调用。只用成功的轨迹，模型学不到怎样纠错；把错误步骤也计入 loss，模型又会学着犯错。GLM-5 的做法是保留错误步骤，但不计 loss（<a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5 Team, 2026</a>）。这和工具返回不计 loss 是同一个道理：模型能看到这段内容，但不学着写出它（图 13.1）。</p>
 <figure class="viz">
 <svg id="traj-fig" viewBox="0 0 720 178" role="img" aria-label="一条带纠错的 Agent 轨迹示意：用户提问、调用工具、工具返回、错误调用、报错信息、纠正调用、工具返回、最终回答依次排列，全部留在上下文中；只有调用工具、纠正调用和最终回答计 loss，错误调用和外部输入都不计 loss。"><style>
 #traj-fig text{font-size:14px;fill:var(--text);text-anchor:middle;dominant-baseline:central}
@@ -3417,9 +3420,8 @@ Reasoning effort is set to high.
 #traj-fig .err{fill:#d9534f;fill-opacity:.12;stroke:#c9302c;stroke-width:1.4;stroke-dasharray:5 3}
 #traj-fig .br{fill:none;stroke:var(--muted);stroke-width:1.2}
 </style><path class="br" d="M19.0 36 V28 H701.0 V36"/><text class="hd" x="360.0" y="16">上下文：模型全部可见</text><rect class="ext" x="19.0" y="44" width="80" height="50" rx="6"/><text x="59.0" y="62">用户提问</text><text class="sub" x="59.0" y="81">外部输入</text><text class="no" x="59.0" y="112">不计</text><rect class="gen" x="105.0" y="44" width="80" height="50" rx="6"/><text x="145.0" y="62">调用工具</text><text class="sub" x="145.0" y="81">模型生成</text><text class="yes" x="145.0" y="112">计 loss</text><rect class="ext" x="191.0" y="44" width="80" height="50" rx="6"/><text x="231.0" y="62">工具返回</text><text class="sub" x="231.0" y="81">外部输入</text><text class="no" x="231.0" y="112">不计</text><rect class="err" x="277.0" y="44" width="80" height="50" rx="6"/><text x="317.0" y="62">错误调用</text><text class="sub" x="317.0" y="81">参数填错</text><text class="no" x="317.0" y="112">不计</text><rect class="ext" x="363.0" y="44" width="80" height="50" rx="6"/><text x="403.0" y="62">报错信息</text><text class="sub" x="403.0" y="81">外部输入</text><text class="no" x="403.0" y="112">不计</text><rect class="gen" x="449.0" y="44" width="80" height="50" rx="6"/><text x="489.0" y="62">纠正调用</text><text class="sub" x="489.0" y="81">模型生成</text><text class="yes" x="489.0" y="112">计 loss</text><rect class="ext" x="535.0" y="44" width="80" height="50" rx="6"/><text x="575.0" y="62">工具返回</text><text class="sub" x="575.0" y="81">外部输入</text><text class="no" x="575.0" y="112">不计</text><rect class="gen" x="621.0" y="44" width="80" height="50" rx="6"/><text x="661.0" y="62">最终回答</text><text class="sub" x="661.0" y="81">模型生成</text><text class="yes" x="661.0" y="112">计 loss</text><rect class="gen" x="19.0" y="142" width="14" height="12" rx="2"/><text class="lg" x="39.0" y="148">模型应当写出的片段（计 loss）</text><rect class="err" x="244.0" y="142" width="14" height="12" rx="2"/><text class="lg" x="264.0" y="148">错误片段（留在上下文，不计 loss）</text><rect class="ext" x="479.0" y="142" width="14" height="12" rx="2"/><text class="lg" x="499.0" y="148">用户、工具等外部输入（不计 loss）</text></svg>
-<figcaption>图 13.1　一条带纠错的 Agent 轨迹（示意）。错误的调用和工具返回一样留在上下文中，模型能看到它们；只有模型应当学会写出的片段计 loss。</figcaption>
+<figcaption>图 13.1　一条带纠错的 Agent 轨迹（示意）。错误调用和工具返回一样留在上下文中，但都不计 loss。</figcaption>
 </figure>
-<p><strong>SRFT</strong>（step rejection fine-tuning）把这个做法细化到每一步：由一个评审模型判断轨迹中每一步是有效、多余还是有害，有害的步骤留在上下文中，loss 权重设为 0。这样，没有解决问题的轨迹也能用来训练。在 SWE-bench Verified 上，用 SRFT 蒸馏的 Qwen2.5-Coder-32B 比只保留已解决轨迹的拒绝采样多解决 1.3 个百分点的问题（<a href="https://arxiv.org/abs/2605.10674" target="_blank" rel="noopener">Slinko et al., 2026</a>）。评审模型识别有害步骤的准确率并不高，这一收益是在判断有噪声的情况下取得的。</p>
 <p>训练数据还必须按推理时的规则渲染，否则模型训练时看到的上下文与实际使用时不同，历史轮次的思考内容是典型的例子。Qwen3 的模板只保留最后一条用户消息之后的思考，更早的 <code>&lt;think&gt;</code> 内容渲染时被删掉；Qwen3.6 的模型卡把这种模式称为 interleaved thinking，并新增默认关闭的 <code>preserve_thinking</code> 选项。从 Qwen3.8 起该选项默认开启，Qwen4 也是如此，所有历史思考原样保留；关闭时，最后一条用户消息之前的思考只留一对空的 <code>&lt;think&gt;&lt;/think&gt;</code>。</p>
 <h3 id="s-68">13.4 超参数与灾难性遗忘<a class="anchor" href="#s-68" aria-label="链接到本节">#</a></h3>
 <p>SFT 的超参数有较稳定的经验值：</p>
@@ -3587,7 +3589,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>GLM-4.5 Team <a href="https://arxiv.org/abs/2508.06471" target="_blank" rel="noopener">GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models</a>. 2025.</li>
 <li>GLM-5 Team <a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5: from Vibe Coding to Agentic Engineering</a>. 2026.</li>
 <li>Hou et al. <a href="https://arxiv.org/abs/2611.14912" target="_blank" rel="noopener">Rethinking “RL Generalizes, SFT Memorizes”: The Role of SFT Data</a>. NeurIPS 2026.</li>
-<li>Slinko et al. <a href="https://arxiv.org/abs/2605.10674" target="_blank" rel="noopener">Step Rejection Fine-Tuning: A Practical Distillation Recipe</a>. 2026.</li>
 </ol>
 <hr />
 <h2 id="sec-15">第 14 章 强化学习：从基础到 Reasoning RL 与 Agentic RL<a class="anchor" href="#sec-15" aria-label="链接到本节">#</a></h2>
