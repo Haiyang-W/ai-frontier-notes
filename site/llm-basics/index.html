@@ -10494,13 +10494,14 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <text class="s" x="428" y="250">渲染结果返回：推理时用于检查和修改代码，训练时用于计算奖励</text>
 </svg><figcaption>图 34.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
 <p>优势首先是<strong class="hl-o">通用性</strong>：视觉生成并入基座模型，随基座一起变强。其次是<strong class="hl-b">精确、可编辑、可验证</strong>：文字、尺寸和时间点是代码里的字面量，改一个参数就能改图，渲染结果可以自动检查。</p>
-<p>劣势是<strong class="hl-r">表达范围</strong>：代码只能画出能用图元和调用描述的内容，纹理、光照和不规则的自然形状很难表达，照片级的图像和视频目前仍要靠像素模型。它因此适用于结构明确、细节不能出错的内容：图标、图表、界面、机械零件、讲解动画。</p>
-<p>这个差距可以缩小，目前还不能消除。已有的办法有三种：</p>
+<p>劣势是<strong class="hl-r">表达范围</strong>：代码只能画出能用图元和调用描述的内容。人像和自然风光是最明显的短板，皮肤、毛发、植被和光照的细节很难用有限的代码写出来。它因此更适合结构明确、细节不能出错的内容：图标、图表、界面、机械零件、讲解动画。</p>
+<p>弥补的思路是不让模型自己画这一部分，而是交给已有的生成能力，代码只负责编排。目前有三种做法：</p>
 <ul>
-<li><strong class="hl-g">渲染后再修改。</strong> 模型查看自己代码的渲染结果，对照目标修订，可以重复多轮。</li>
-<li><strong class="hl-g">素材从外部取。</strong> 难以用代码画出的贴图、图标和照片，可以从素材库检索或调用图像生成模型得到，代码只负责组织和驱动。</li>
-<li><strong class="hl-g">训练时引入渲染结果。</strong> 让模型在训练中看到自己代码的渲染效果并据此得到奖励，见第 34.5 节。</li>
+<li><strong class="hl-g">调用生成模型。</strong> 把图像或视频生成模型当作工具：贴图、背景和写实的片段由它产出，代码负责版式、文字、时间线和合成。OpenAI 称 GPT-5.4 经过训练，可以原生调用图像搜索和图像生成工具（<a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</li>
+<li><strong class="hl-g">使用现成素材。</strong> 已有的照片、视频和 3D 资产可以检索后直接使用，例如 Holodeck 从 Objaverse 资产库中取物体来布置场景（第 34.3 节）。</li>
+<li><strong class="hl-g">程序化生成。</strong> 自然景物可以由规则生成：Infinigen（<a href="https://arxiv.org/abs/2306.09310" target="_blank" rel="noopener">Raistrick et al., 2023</a>）完全用随机化的数学规则生成植物、动物、地形和云雨等自然现象，渲染结果是照片级的。模型可以调用这类生成器并设置参数，不必逐个顶点描述一棵树。人像还没有同样成熟的程序化方案，目前主要靠前两种。</li>
 </ul>
+<p>代码写得对不对是另一个问题，靠渲染反馈和训练解决，见后面各节。</p>
 
 <h3 id="s-vc-2">34.2 图像：SVG、图表与前端页面<a class="anchor" href="#s-vc-2" aria-label="链接到本节">#</a></h3>
 <p><strong>SVG：从监督学习到渲染奖励。</strong> StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）把图像矢量化当作代码生成：图像编码器接一个代码 LLM，直接输出 SVG 源码，在 210 万个 SVG 组成的 SVG-Stack 上做监督训练。它同时指出像素指标不适合评价矢量图：传统的图像处理方法在 MSE 和 SSIM 上更好，生成的路径却缺少语义、常带瑕疵，因此改用 DINO 特征的相似度来评测。</p>
@@ -10622,6 +10623,8 @@ w.box(100, 100, 14).union(
 <li>Kimi Team. <a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi K2.5: Visual Agentic Intelligence</a>. arXiv:2602.02276, 2026.</li>
 <li>Z.ai. <a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo: Toward a Native Foundation Model for Multimodal Agents</a>. arXiv:2604.26752, 2026.</li>
 <li>SenseNova Team. <a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">Has GPT-6-Astra Achieved Embodied Intelligence?</a> arXiv:2610.22471, 2026.</li>
+<li>Raistrick et al. <a href="https://arxiv.org/abs/2306.09310" target="_blank" rel="noopener">Infinite Photorealistic Worlds using Procedural Generation</a>. CVPR 2023.</li>
+<li>OpenAI. <a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">Designing delightful frontends with GPT-5.4</a>. 开发者博客，2026.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Claude Fable 5.2</a>. 官方页面，2026.</li>
 <li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a>. 官方博客，2026.</li>
 <li>LMArena. <a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">WebDev Arena</a>. 官方博客，2025.</li>
