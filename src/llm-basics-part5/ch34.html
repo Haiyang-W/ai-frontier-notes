@@ -4,7 +4,8 @@
 <h3 id="s-vc-1">34.1 为什么写代码：把视觉生成并入通用模型</h3>
 <p>让模型写代码而不是输出像素，最重要的原因是通用性。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
 <p>公开的结果显示，能力在两个方向上都会迁移。OpenAI 把 GPT-6.3 Astra 视频能力的提高归于视觉推理和编程能力的进步。反过来，GLM-5V-Turbo 加入视觉之后，纯文本的编程评测不低于它的纯语言基座（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）；Kimi K2.5 在视觉任务上做完 RL，纯文本的 MMLU-Pro 从 84.7 升到 86.4（第 30.5 节）。</p>
-<p>具身智能走的是同一条路。RT-2（<a href="https://arxiv.org/abs/2307.15818" target="_blank" rel="noopener">Brohan et al., 2023</a>）把机器人的动作写成文本 token，与语言数据一起训练同一个视觉语言模型。两处的判断相同：一种新的输出只要能表示成 token，就并入通用模型，而不另建专用模型。</p>
+<p>具身智能里出现了同样的转向。VLA 模型要用机器人数据专门训练，而 2026 年的多份第三方评测发现，没有针对机器人训练的 GPT-6 Astra 可以直接输出数值动作来控制机器人。商汤的报告认为，它在操作和导航上的水平已经对“为单个任务和本体构建专用模型”的范式构成挑战（<a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">SenseNova Team, 2026</a>）；另一项评测测得它在 RoboTwin 2.0 上的成功率是 76.0%（<a href="https://arxiv.org/abs/2610.28259" target="_blank" rel="noopener">Zhou et al., 2026</a>）。</p>
+<p>这些评测也给出了边界：语义推理与物理执行之间仍有明显差距，高精度任务上效果最好的是让它与训练好的低层策略 π0.5 配合（<a href="https://arxiv.org/abs/2609.38537" target="_blank" rel="noopener">Galbot Team, 2026</a>）。两个领域的方向一致：一种新的输出只要能由通用模型直接生成，就并入通用模型，专用模型退到它暂时做不好的环节。</p>
 <p>代码这种表示本身也适合视觉内容：一个圆由圆心和半径决定，不由几百个像素决定。这带来三个像素路线没有的性质。其一是精确，文字、尺寸和时间点都是代码里的字面量。其二是可编辑，改一个参数就能改图，不必整张重新生成。其三是可验证，代码能否执行、渲染结果与目标差多少，都可以自动检查（图 34.1）。输出的长度也与分辨率和时长无关。</p>
 <figure class="viz"><!-- FIG:ch34-routes --><figcaption>图 34.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
 <p>在承载知识的内容上，两条路线的差距很大。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）用 TeachQuiz 衡量教学视频的效果：先让一个 VLM 遗忘目标概念，再让它看视频，测答题正确率回升多少。像素视频模型 Veo3 的得分是 2.5，Claude Opus 4.1 直接写 Manim 代码是 40.0，加上规划和检查环节后是 86.0，人工制作的 3Blue1Brown 视频是 97.1（论文表 1）。论文把像素模型的低分归因于细节和连贯性。</p>
@@ -89,7 +90,9 @@ w.box(100, 100, 14).union(
 <li>IWR-Bench Team. <a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench: Can LVLMs reconstruct interactive webpage from a user interaction video?</a> arXiv:2509.24709, 2025.</li>
 <li>Kimi Team. <a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi K2.5: Visual Agentic Intelligence</a>. arXiv:2602.02276, 2026.</li>
 <li>Z.ai. <a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo: Toward a Native Foundation Model for Multimodal Agents</a>. arXiv:2604.26752, 2026.</li>
-<li>Brohan et al. <a href="https://arxiv.org/abs/2307.15818" target="_blank" rel="noopener">RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control</a>. arXiv:2307.15818, 2023.</li>
+<li>SenseNova Team. <a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">Has GPT-6-Astra Achieved Embodied Intelligence?</a> arXiv:2610.22471, 2026.</li>
+<li>Zhou et al. <a href="https://arxiv.org/abs/2610.28259" target="_blank" rel="noopener">Large Multimodal Models for Direct Robot Control: GPT-6 as a Beginning</a>. arXiv:2610.28259, 2026.</li>
+<li>Galbot Team. <a href="https://arxiv.org/abs/2609.38537" target="_blank" rel="noopener">Systematically Exploring the Capabilities of GPT-6 Astra as Embodied Policies</a>. arXiv:2609.38537, 2026.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Claude Fable 5.2</a>. 官方页面，2026.</li>
 <li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a>. 官方博客，2026.</li>
 <li>LMArena. <a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">WebDev Arena</a>. 官方博客，2025.</li>
