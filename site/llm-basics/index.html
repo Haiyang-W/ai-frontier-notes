@@ -346,7 +346,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <!-- PART5-TOC:BEGIN -->
 <li class="toc-part"><a href="#part-5" title="第五部分 · 前沿技术">第五部分 · 前沿技术</a><ul>
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-vc" title="第 34 章 Visual Coding：用代码生成图像、3D 与视频"><span class="tn">34</span><span class="tt">Visual Coding</span></a><ul class="toc-sub">
-<li class="toc-sec"><a href="#s-vc-1" title="34.1 为什么写代码而不是生成像素"><span class="tn">34.1</span><span class="tt">代码还是像素</span></a></li>
+<li class="toc-sec"><a href="#s-vc-1" title="34.1 为什么写代码：把视觉生成并入通用模型"><span class="tn">34.1</span><span class="tt">为什么写代码</span></a></li>
 <li class="toc-sec"><a href="#s-vc-2" title="34.2 图像：SVG、图表与前端页面"><span class="tn">34.2</span><span class="tt">图像</span></a></li>
 <li class="toc-sec"><a href="#s-vc-3" title="34.3 3D：CAD 程序与 Blender 脚本"><span class="tn">34.3</span><span class="tt">3D</span></a></li>
 <li class="toc-sec"><a href="#s-vc-4" title="34.4 视频：Manim 与动效"><span class="tn">34.4</span><span class="tt">视频</span></a></li>
@@ -10446,11 +10446,14 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h1 id="part-5" class="part-title"><span>第五部分 · 前沿技术</span></h1>
 <p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>
 <h2 id="sec-vc">第 34 章 Visual Coding：用代码生成图像、3D 与视频<a class="anchor" href="#sec-vc" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 17 分钟</p>
-<p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文的方法以公开了训练细节的论文和报告为主。</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 19 分钟</p>
+<p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文的方法以公开了训练细节的论文和报告为主。</p>
 
-<h3 id="s-vc-1">34.1 为什么写代码而不是生成像素<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
-<p>代码是视觉内容的符号表示：一个圆由圆心和半径决定，不由几百个像素决定。这带来三个像素路线没有的性质。其一是精确，文字、尺寸和时间点都是代码里的字面量。其二是可编辑，改一个参数就能改图，不必整张重新生成。其三是可验证，代码能否执行、渲染结果与目标差多少，都可以自动检查（图 34.1）。此外，这条路线直接复用模型已有的编程能力，输出的长度也与分辨率和时长无关。</p>
+<h3 id="s-vc-1">34.1 为什么写代码：把视觉生成并入通用模型<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
+<p>让模型写代码而不是输出像素，最重要的原因是通用性。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
+<p>公开的结果显示，能力在两个方向上都会迁移。OpenAI 把 GPT-6.3 Astra 视频能力的提高归于视觉推理和编程能力的进步。反过来，GLM-5V-Turbo 加入视觉之后，纯文本的编程评测不低于它的纯语言基座（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）；Kimi K2.5 在视觉任务上做完 RL，纯文本的 MMLU-Pro 从 84.7 升到 86.4（第 30.5 节）。</p>
+<p>具身智能走的是同一条路。RT-2（<a href="https://arxiv.org/abs/2307.15818" target="_blank" rel="noopener">Brohan et al., 2023</a>）把机器人的动作写成文本 token，与语言数据一起训练同一个视觉语言模型。两处的判断相同：一种新的输出只要能表示成 token，就并入通用模型，而不另建专用模型。</p>
+<p>代码这种表示本身也适合视觉内容：一个圆由圆心和半径决定，不由几百个像素决定。这带来三个像素路线没有的性质。其一是精确，文字、尺寸和时间点都是代码里的字面量。其二是可编辑，改一个参数就能改图，不必整张重新生成。其三是可验证，代码能否执行、渲染结果与目标差多少，都可以自动检查（图 34.1）。输出的长度也与分辨率和时长无关。</p>
 <figure class="viz"><svg id="vc-routes" viewBox="0 0 720 262" role="img" aria-label="Visual coding 的共同流程：VLM 写代码，执行器渲染出图像、3D 模型或视频，渲染结果再返回给模型">
 <style>
 #vc-routes text{font-family:var(--sans);fill:var(--text)}
@@ -10584,6 +10587,7 @@ w.box(100, 100, 14).union(
 <ul>
 <li><strong>外观领先于功能和运动。</strong> IWR-Bench 上视觉还原度是交互正确率的两倍以上；会动、能交互的内容，目前还缺少像 IoU 那样便宜而可靠的奖励。</li>
 <li><strong>执行反馈不提高质量。</strong> 3DCodeBench 显示 agent 回路把可执行率推到了上限，形状质量没有跟着提高；SVG、网页和 CAD 上质量的提升，目前都来自训练时的渲染奖励。</li>
+<li><strong>专用还是通用。</strong> 第 34.2–34.4 节的渲染奖励 RL 都是在一种语言上训练专用模型。GLM-5V-Turbo 把 UI 转代码的 RL 并入 30 多类任务的联合训练，是把它放进通用模型的一个公开例子；其余几种奖励能否同样并入，还没有公开的对照。</li>
 <li><strong>评判模型的可靠性。</strong> 奖励和评测都越来越依赖 VLM 评判，而 UI2Code<sup>N</sup> 的比较器不经微调时与人工的一致率只有 62%。评判模型看不出来的差别，被训练的模型也学不到。</li>
 </ul>
 
@@ -10609,6 +10613,7 @@ w.box(100, 100, 14).union(
 <li>IWR-Bench Team. <a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench: Can LVLMs reconstruct interactive webpage from a user interaction video?</a> arXiv:2509.24709, 2025.</li>
 <li>Kimi Team. <a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi K2.5: Visual Agentic Intelligence</a>. arXiv:2602.02276, 2026.</li>
 <li>Z.ai. <a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo: Toward a Native Foundation Model for Multimodal Agents</a>. arXiv:2604.26752, 2026.</li>
+<li>Brohan et al. <a href="https://arxiv.org/abs/2307.15818" target="_blank" rel="noopener">RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control</a>. arXiv:2307.15818, 2023.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Claude Fable 5.2</a>. 官方页面，2026.</li>
 <li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a>. 官方博客，2026.</li>
 <li>LMArena. <a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">WebDev Arena</a>. 官方博客，2025.</li>
