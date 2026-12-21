@@ -10491,15 +10491,14 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <path class="fb" d="M663 202V232H192V146" marker-end="url(#vc-routes-ah)"/>
 <text class="s" x="428" y="250">渲染结果返回：推理时用于检查和修改代码，训练时用于计算奖励</text>
 </svg><figcaption>图 34.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
-<p>这条路线目前的优势是精确、可编辑、可验证。文字、尺寸和时间点是代码里的字面量，改一个参数就能改图，代码能否执行、渲染结果与目标差多少都可以自动检查。优势在承载知识的内容上最明显：Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）让一个 VLM 先遗忘目标概念，再看教学视频，用答题正确率的回升衡量视频质量。像素模型 Veo3 得 2.5 分，Claude Opus 4.1 写 Manim 代码并加上规划和检查环节后得 86.0 分，人工制作的 3Blue1Brown 视频是 97.1 分（论文表 1）。</p>
-<p>劣势是表达范围：代码只能画出能用图元和调用描述的内容。VCode（<a href="https://arxiv.org/abs/2511.02778" target="_blank" rel="noopener">Lin et al., 2025</a>）让模型把一张图像写成 SVG，再让另一个模型只看渲染出的 SVG 回答关于原图的问题。在 464 道题上，GPT-5 生成的 SVG 只能支撑 46.8% 的正确率，直接看原图是 61.7%。纹理、光照和不规则形状很难用少量图元表达，所以 visual coding 目前适用于结构明确的内容：图标、图表、界面、机械零件、讲解动画。</p>
+<p>这条路线目前的优势是精确、可编辑、可验证。文字、尺寸和时间点是代码里的字面量，不会拼错、不会错位；改一个参数就能改图，不必整张重新生成；代码能否执行、渲染结果与目标差多少，都可以自动检查。OpenAI 介绍 GPT-6.3 Astra 时强调的正是这几点：更贴近分镜，并能按要求精确修改某个场景。讲解视频、图表、界面、机械零件这类结构明确、细节不能出错的内容，因此更适合用代码生成。</p>
+<p>劣势是表达范围：代码只能画出能用图元和调用描述的内容。纹理、光照、毛发和不规则的自然形状很难用有限的代码表达，把一张照片写成 SVG 必然丢掉大量信息。照片级的自然图像和视频，目前仍然只有像素模型能够直接生成。</p>
 <p>这个差距可以缩小，目前还不能消除。已有的办法有三种：</p>
 <ul>
-<li><strong>渲染后再修改。</strong> VCode 让模型对照渲染结果修订代码，并借助视觉工具，把 Claude-4-Opus 的正确率从 41.7% 提高到 54.0%，仍低于看原图的 61.7%。</li>
-<li><strong>素材从外部取。</strong> 难以用代码画出的部分不必由代码生成，Code2Video 的 Planner 会从素材库检索参考图和图标。</li>
+<li><strong>渲染后再修改。</strong> 模型查看自己代码的渲染结果，对照目标修订，可以重复多轮。</li>
+<li><strong>素材从外部取。</strong> 难以用代码画出的贴图、图标和照片，可以从素材库检索或调用图像生成模型得到，代码只负责组织和驱动。</li>
 <li><strong>训练时引入渲染结果。</strong> 让模型在训练中看到自己代码的渲染效果并据此得到奖励，见第 34.5 节。</li>
 </ul>
-<p>照片级的自然图像和视频，目前仍然只有像素模型能生成。</p>
 
 <h3 id="s-vc-2">34.2 图像：SVG、图表与前端页面<a class="anchor" href="#s-vc-2" aria-label="链接到本节">#</a></h3>
 <p><strong>SVG：从监督学习到渲染奖励。</strong> StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）把图像矢量化当作代码生成：图像编码器接一个代码 LLM，直接输出 SVG 源码，在 210 万个 SVG 组成的 SVG-Stack 上做监督训练。它同时指出像素指标不适合评价矢量图：传统的图像处理方法在 MSE 和 SSIM 上更好，生成的路径却缺少语义、常带瑕疵，因此改用 DINO 特征的相似度来评测。</p>
@@ -10529,6 +10528,7 @@ w.box(100, 100, 14).union(
 <p><strong>讲解视频：把布局变成离散问题。</strong> 用代码生成视频，主要的失败不在语法，而在画面：元素互相遮挡、文字出界。TheoremExplainAgent（<a href="https://arxiv.org/abs/2502.19400" target="_blank" rel="noopener">Ku et al., 2025</a>）用“规划加写代码”的两个 agent 生成 Manim 讲解视频，在 240 个定理上做了评测，元素布局是其中一项评分维度。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）分成三个角色（图 34.4）：Planner 把主题拆成分镜，Coder 并行写出各段的 Manim 代码并修复报错，Critic 观看渲染出的视频、调整布局。</p>
 <figure class="viz paper"><a href="img/ch34/34-4-code2video.png" target="_blank" rel="noopener"><img src="img/ch34/34-4-code2video.png" alt="像素路线与代码路线生成教学视频的对比，以及 Code2Video 的三个 agent 和三类评测指标" style="width:700px"></a><figcaption>图 34.4　上：同一个主题，像素模型生成的画面文字无法辨认，代码渲染的画面是精确的。下：Code2Video 的三个角色和三类评测指标。（图片来源：Chen et al., 2025，Figure 1）</figcaption></figure>
 <p>其中对布局最有效的一步是限制输出空间。Code2Video 把画布划成 6×6 的网格，每个格点对应固定的 Manim 坐标，模型只需要说“放在第几格”；系统同时维护一张占用表，记录每个元素占了哪些格点、对应哪几行代码。Critic 发现遮挡后可以直接定位到要改的代码行。这和 Holodeck 不让 LLM 输出坐标是同一个思路：连续数值交给确定性的程序，模型只做离散的选择。代价是时间，每个主题的生成从直接写代码的 2.8 分钟增加到 13.8 分钟（论文表 1）。</p>
+<p>效果用 TeachQuiz 衡量：让一个 VLM 先遗忘目标概念，再看视频，测答题正确率回升多少。像素模型 Veo3 得 2.5 分，Code2Video 配合 Claude Opus 4.1 得 86.0 分，人工制作的 3Blue1Brown 视频是 97.1 分。</p>
 <p><strong>动效：用程序验证代替 VLM 检查。</strong> 让 VLM 看视频来判断“圆是否在方块移动之后才开始旋转”既贵又不可靠。MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">Ma &amp; Agrawala, 2025</a>）换了一种检查方式：LLM 除了写动画代码，还把提示词翻译成一段一阶逻辑的验证程序，描述每个对象应有的运动及其先后关系。验证程序直接在动画的逐帧数据上执行，输出哪几条不满足，再交还给 LLM 修改。在 5600 条提示上，不迭代时 58.8% 的动画完全正确，最多迭代 50 次后是 93.6%。这种检查只适用于能写成逻辑谓词的性质，画面是否美观不在其内。</p>
 <p><strong>反方向：从视频还原代码。</strong> 输入一段操作录屏，输出能复现其交互的网页。Kimi K2.5 的报告称在 image/video-to-code 的内部评测中领先，没有给出数字。第三方的 IWR-Bench（<a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench Team, 2025</a>）用 100 个真实网站的 113 段录屏评测了 28 个模型，最好的 GPT-5 总分是 36.35，其中视觉还原度 64.25，交互功能正确率只有 24.39。</p>
 
@@ -10602,7 +10602,6 @@ w.box(100, 100, 14).union(
 <ol type="1">
 <li>Rodriguez et al. <a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">StarVector: Generating Scalable Vector Graphics Code from Images and Text</a>. arXiv:2312.11556, 2023.</li>
 <li>Rodriguez et al. <a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rendering-Aware Reinforcement Learning for Vector Graphics Generation</a>. arXiv:2505.20793, 2025.</li>
-<li>Lin et al. <a href="https://arxiv.org/abs/2511.02778" target="_blank" rel="noopener">VCode: a Multimodal Coding Benchmark with SVG as Symbolic Visual Representation</a>. arXiv:2511.02778, 2025.</li>
 <li>Belouadi et al. <a href="https://arxiv.org/abs/2405.15306" target="_blank" rel="noopener">DeTikZify: Synthesizing Graphics Programs for Scientific Figures and Sketches with TikZ</a>. arXiv:2405.15306, 2024.</li>
 <li>Yang et al. <a href="https://arxiv.org/abs/2406.09961" target="_blank" rel="noopener">ChartMimic: Evaluating LMM’s Cross-Modal Reasoning Capability via Chart-to-Code Generation</a>. arXiv:2406.09961, 2024.</li>
 <li>Si et al. <a href="https://arxiv.org/abs/2403.03163" target="_blank" rel="noopener">Design2Code: Benchmarking Multimodal Code Generation for Automated Front-End Engineering</a>. arXiv:2403.03163, 2024.</li>
