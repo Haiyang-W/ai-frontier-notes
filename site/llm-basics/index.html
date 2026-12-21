@@ -86,6 +86,8 @@ article h4.subpart .sp-range{font-size:14px;font-weight:500;color:var(--muted)}
 h2:hover .anchor,h3:hover .anchor{opacity:1;text-decoration:none}
 article p{margin:12px 0}
 article strong{color:color-mix(in srgb,var(--text) 92%,var(--accent));font-weight:650}
+article strong.hl-o{color:#c2410c}article strong.hl-b{color:#2f74c6}article strong.hl-r{color:#c2336a}article strong.hl-g{color:#1f8a5b}
+[data-theme="dark"] article strong.hl-o{color:#fb923c}[data-theme="dark"] article strong.hl-b{color:#6aa8ee}[data-theme="dark"] article strong.hl-r{color:#f07aa5}[data-theme="dark"] article strong.hl-g{color:#4cc491}
 article ul,article ol{padding-left:1.5em;margin:10px 0}
 article li{margin:5px 0}
 article li>p{margin:4px 0}
@@ -10450,7 +10452,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文的方法以公开了训练细节的论文和报告为主。</p>
 
 <h3 id="s-vc-1">34.1 为什么写代码：把视觉生成并入通用模型<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
-<p>让模型写代码而不是输出像素，最重要的原因是通用性。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
+<p>让模型写代码而不是输出像素，最重要的原因是<strong class="hl-o">通用性</strong>。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
 <p>公开的结果显示，能力在两个方向上都会迁移。OpenAI 把 GPT-6.3 Astra 视频能力的提高归于视觉推理和编程能力的进步。反过来，GLM-5V-Turbo 加入视觉之后，纯文本的编程评测不低于它的纯语言基座（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）；Kimi K2.5 在视觉任务上做完 RL，纯文本的 MMLU-Pro 从 84.7 升到 86.4（第 30.5 节）。</p>
 <p>具身智能里出现了同样的转向：2026 年的第三方评测发现，没有针对机器人训练的 GPT-6 Astra 可以直接输出数值动作来控制机器人，商汤的报告认为这已对“为单个任务和本体构建专用模型”的范式构成挑战，尽管精确的低层控制仍有差距（<a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">SenseNova Team, 2026</a>）。</p>
 <p>模型自己并不画图，它驱动的是已有的渲染程序：浏览器负责 SVG 和网页，CAD 内核负责实体建模，Blender 负责 3D 场景的材质和光照，Manim 负责逐帧动画（图 34.1）。排版、几何和光照由这些程序保证，模型要做的是写出正确的调用。</p>
@@ -10491,13 +10493,13 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <path class="fb" d="M663 202V232H192V146" marker-end="url(#vc-routes-ah)"/>
 <text class="s" x="428" y="250">渲染结果返回：推理时用于检查和修改代码，训练时用于计算奖励</text>
 </svg><figcaption>图 34.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
-<p>这条路线目前的优势是精确、可编辑、可验证。文字、尺寸和时间点是代码里的字面量，不会拼错、不会错位；改一个参数就能改图，不必整张重新生成；代码能否执行、渲染结果与目标差多少，都可以自动检查。OpenAI 介绍 GPT-6.3 Astra 时强调的正是这几点：更贴近分镜，并能按要求精确修改某个场景。讲解视频、图表、界面、机械零件这类结构明确、细节不能出错的内容，因此更适合用代码生成。</p>
-<p>劣势是表达范围：代码只能画出能用图元和调用描述的内容。纹理、光照、毛发和不规则的自然形状很难用有限的代码表达，把一张照片写成 SVG 必然丢掉大量信息。照片级的自然图像和视频，目前仍然只有像素模型能够直接生成。</p>
+<p>优势首先是<strong class="hl-o">通用性</strong>：视觉生成并入基座模型，随基座一起变强。其次是<strong class="hl-b">精确、可编辑、可验证</strong>：文字、尺寸和时间点是代码里的字面量，改一个参数就能改图，渲染结果可以自动检查。</p>
+<p>劣势是<strong class="hl-r">表达范围</strong>：代码只能画出能用图元和调用描述的内容，纹理、光照和不规则的自然形状很难表达，照片级的图像和视频目前仍要靠像素模型。它因此适用于结构明确、细节不能出错的内容：图标、图表、界面、机械零件、讲解动画。</p>
 <p>这个差距可以缩小，目前还不能消除。已有的办法有三种：</p>
 <ul>
-<li><strong>渲染后再修改。</strong> 模型查看自己代码的渲染结果，对照目标修订，可以重复多轮。</li>
-<li><strong>素材从外部取。</strong> 难以用代码画出的贴图、图标和照片，可以从素材库检索或调用图像生成模型得到，代码只负责组织和驱动。</li>
-<li><strong>训练时引入渲染结果。</strong> 让模型在训练中看到自己代码的渲染效果并据此得到奖励，见第 34.5 节。</li>
+<li><strong class="hl-g">渲染后再修改。</strong> 模型查看自己代码的渲染结果，对照目标修订，可以重复多轮。</li>
+<li><strong class="hl-g">素材从外部取。</strong> 难以用代码画出的贴图、图标和照片，可以从素材库检索或调用图像生成模型得到，代码只负责组织和驱动。</li>
+<li><strong class="hl-g">训练时引入渲染结果。</strong> 让模型在训练中看到自己代码的渲染效果并据此得到奖励，见第 34.5 节。</li>
 </ul>
 
 <h3 id="s-vc-2">34.2 图像：SVG、图表与前端页面<a class="anchor" href="#s-vc-2" aria-label="链接到本节">#</a></h3>
