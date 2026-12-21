@@ -10447,7 +10447,9 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>
 <h2 id="sec-vc">第 34 章 Visual Coding：用代码生成图像、3D 与视频<a class="anchor" href="#sec-vc" aria-label="链接到本节">#</a></h2>
 <p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 18 分钟</p>
-<p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm、一段动画在第 3 秒准时出现。另一条路线让语言模型不输出像素，而是写一段代码，交给浏览器、CAD 内核或动画引擎去执行，得到图像、3D 模型或视频。2025–2026 年各家的发布把这类能力称为 visual coding，口径并不统一：Qwen3-VL 的报告指从 UI 截图生成 HTML/CSS、从图像生成可编辑的 SVG（<a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noopener">Qwen3-VL 技术报告</a>），Kimi K2.5 的报告指 image/video-to-code（<a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">K2.5 技术报告</a>），Gemini 3.1 Pro 的发布文强调从文本直接生成带动画的 SVG（<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro" target="_blank" rel="noopener">Google, 2026</a>）。下文按输出分为图像、3D 和视频三类，都指模型写代码、渲染后得到视觉内容。</p>
+<p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm、一段动画在第 3 秒准时出现。另一条路线让语言模型不输出像素，而是写一段代码，交给浏览器、CAD 内核或动画引擎去执行，得到图像、3D 模型或视频。</p>
+<p>到 2026 年底，这已经是前沿模型发布时重点展示的能力。Anthropic 对 Claude Fable 5.2 的介绍是：能搭建可交互的 3D 世界、设计硬件零件，并用代码制作仿真、动画和带声音的教学视频；发布页引用的测试者评价还提到从零搭建 3D 场景和较难的游戏开发任务（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）。OpenAI 称 GPT-6.3 Astra 制作和编辑视频与动画的能力大幅提高，并把原因归于视觉推理和编程能力的进步：它能更贴近分镜、做出更自然的运动、按要求精确修改某个场景；同一篇发布文还列出了 3D 建模、工程图和仿真（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都只描述了能力，没有公布训练方法。</p>
+<p>这类能力常被称为 visual coding，口径并不统一：Qwen3-VL 的报告指从 UI 截图生成 HTML/CSS、从图像生成可编辑的 SVG（<a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noopener">Qwen3-VL 技术报告</a>），Kimi K2.5 的报告指 image/video-to-code（<a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">K2.5 技术报告</a>），Gemini 3.1 Pro 的发布文强调从文本直接生成带动画的 SVG（<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro" target="_blank" rel="noopener">Google, 2026</a>）。下文按输出分为图像、3D 和视频三类，都指模型写代码、渲染后得到视觉内容；方法部分以公开了训练细节的论文和报告为主。</p>
 
 <h3 id="s-vc-1">34.1 为什么写代码而不是生成像素<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
 <p>代码是视觉内容的符号表示：一个圆由圆心和半径决定，不由几百个像素决定。这带来三个像素路线没有的性质。其一是精确，文字、尺寸和时间点都是代码里的字面量。其二是可编辑，改一个参数就能改图，不必整张重新生成。其三是可验证，代码能否执行、渲染结果与目标差多少，都可以自动检查（图 34.1）。此外，这条路线直接复用模型已有的编程能力，输出的长度也与分辨率和时长无关。</p>
@@ -10611,6 +10613,8 @@ w.box(100, 100, 14).union(
 <li>Z.ai. <a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo: Toward a Native Foundation Model for Multimodal Agents</a>. arXiv:2604.26752, 2026.</li>
 <li>Qwen Team. <a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noopener">Qwen3-VL Technical Report</a>. arXiv:2511.21631, 2025.</li>
 <li>Google. <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro" target="_blank" rel="noopener">Gemini 3.1 Pro</a>. 官方博客，2026.</li>
+<li>Anthropic. <a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Claude Fable 5.2</a>. 官方页面，2026.</li>
+<li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a>. 官方博客，2026.</li>
 <li>LMArena. <a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">WebDev Arena</a>. 官方博客，2025.</li>
 <li>MiniMax. <a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">Post-Training Experience and Insights for Agent Models</a>. 官方博客，2026.</li>
 </ol>
