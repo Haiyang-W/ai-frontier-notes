@@ -10495,7 +10495,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </svg><figcaption>图 34.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
 <p>优势首先是<strong class="hl-o">通用性</strong>：视觉生成并入基座模型，随基座一起变强。其次是<strong class="hl-b">精确、可编辑、可验证</strong>：文字、尺寸和时间点是代码里的字面量，改一个参数就能改图，渲染结果可以自动检查。</p>
 <p>劣势是<strong class="hl-r">表达范围</strong>：代码只能画出能用图元和调用描述的内容。人像和自然风光是最明显的短板，皮肤、毛发、植被和光照的细节很难用有限的代码写出来。它因此更适合结构明确、细节不能出错的内容：图标、图表、界面、机械零件、讲解动画。</p>
-<p>弥补的思路是不让模型自己画这一部分，而是交给已有的生成能力，代码只负责编排。目前有三种做法：</p>
+<p>弥补的思路是这部分内容不由模型逐行写出，而是从外部取得，代码只负责调用和编排。来源有三种：</p>
 <ul>
 <li><strong class="hl-g">调用生成模型。</strong> 把图像或视频生成模型当作工具：贴图、背景和写实的片段由它产出，代码负责版式、文字、时间线和合成。OpenAI 称 GPT-5.4 经过训练，可以原生调用图像搜索和图像生成工具（<a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</li>
 <li><strong class="hl-g">使用现成素材。</strong> 已有的照片、视频和 3D 资产可以检索后直接使用，例如 Holodeck 从 Objaverse 资产库中取物体来布置场景（第 34.3 节）。</li>
