@@ -10453,7 +10453,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>让模型写代码而不是输出像素，最重要的原因是通用性。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
 <p>公开的结果显示，能力在两个方向上都会迁移。OpenAI 把 GPT-6.3 Astra 视频能力的提高归于视觉推理和编程能力的进步。反过来，GLM-5V-Turbo 加入视觉之后，纯文本的编程评测不低于它的纯语言基座（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）；Kimi K2.5 在视觉任务上做完 RL，纯文本的 MMLU-Pro 从 84.7 升到 86.4（第 30.5 节）。</p>
 <p>具身智能里出现了同样的转向：2026 年的第三方评测发现，没有针对机器人训练的 GPT-6 Astra 可以直接输出数值动作来控制机器人，商汤的报告认为这已对“为单个任务和本体构建专用模型”的范式构成挑战，尽管精确的低层控制仍有差距（<a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">SenseNova Team, 2026</a>）。</p>
-<p>代码这种表示本身也适合视觉内容：一个圆由圆心和半径决定，不由几百个像素决定。这带来三个像素路线没有的性质。其一是精确，文字、尺寸和时间点都是代码里的字面量。其二是可编辑，改一个参数就能改图，不必整张重新生成。其三是可验证，代码能否执行、渲染结果与目标差多少，都可以自动检查（图 34.1）。输出的长度也与分辨率和时长无关。</p>
+<p>模型自己并不画图，它驱动的是已有的渲染程序：浏览器负责 SVG 和网页，CAD 内核负责实体建模，Blender 负责 3D 场景的材质和光照，Manim 负责逐帧动画（图 34.1）。排版、几何和光照由这些程序保证，模型要做的是写出正确的调用。</p>
 <figure class="viz"><svg id="vc-routes" viewBox="0 0 720 262" role="img" aria-label="Visual coding 的共同流程：VLM 写代码，执行器渲染出图像、3D 模型或视频，渲染结果再返回给模型">
 <style>
 #vc-routes text{font-family:var(--sans);fill:var(--text)}
@@ -10491,8 +10491,15 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <path class="fb" d="M663 202V232H192V146" marker-end="url(#vc-routes-ah)"/>
 <text class="s" x="428" y="250">渲染结果返回：推理时用于检查和修改代码，训练时用于计算奖励</text>
 </svg><figcaption>图 34.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
-<p>在承载知识的内容上，两条路线的差距很大。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）用 TeachQuiz 衡量教学视频的效果：先让一个 VLM 遗忘目标概念，再让它看视频，测答题正确率回升多少。像素视频模型 Veo3 的得分是 2.5，Claude Opus 4.1 直接写 Manim 代码是 40.0，加上规划和检查环节后是 86.0，人工制作的 3Blue1Brown 视频是 97.1（论文表 1）。论文把像素模型的低分归因于细节和连贯性。</p>
-<p>代价是符号表示会丢信息。VCode（<a href="https://arxiv.org/abs/2511.02778" target="_blank" rel="noopener">Lin et al., 2025</a>）让模型把一张图像写成 SVG，再让另一个模型只看渲染出的 SVG 回答关于原图的问题。在 464 道题上，GPT-5 生成的 SVG 只能支撑 46.8% 的正确率，直接看原图是 61.7%。纹理、光照和不规则形状很难用少量图元表达，所以 visual coding 目前适用于结构明确的内容：图标、图表、界面、机械零件、讲解动画。</p>
+<p>这条路线目前的优势是精确、可编辑、可验证。文字、尺寸和时间点是代码里的字面量，改一个参数就能改图，代码能否执行、渲染结果与目标差多少都可以自动检查。优势在承载知识的内容上最明显：Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）让一个 VLM 先遗忘目标概念，再看教学视频，用答题正确率的回升衡量视频质量。像素模型 Veo3 得 2.5 分，Claude Opus 4.1 写 Manim 代码并加上规划和检查环节后得 86.0 分，人工制作的 3Blue1Brown 视频是 97.1 分（论文表 1）。</p>
+<p>劣势是表达范围：代码只能画出能用图元和调用描述的内容。VCode（<a href="https://arxiv.org/abs/2511.02778" target="_blank" rel="noopener">Lin et al., 2025</a>）让模型把一张图像写成 SVG，再让另一个模型只看渲染出的 SVG 回答关于原图的问题。在 464 道题上，GPT-5 生成的 SVG 只能支撑 46.8% 的正确率，直接看原图是 61.7%。纹理、光照和不规则形状很难用少量图元表达，所以 visual coding 目前适用于结构明确的内容：图标、图表、界面、机械零件、讲解动画。</p>
+<p>这个差距可以缩小，目前还不能消除。已有的办法有三种：</p>
+<ul>
+<li><strong>渲染后再修改。</strong> VCode 让模型对照渲染结果修订代码，并借助视觉工具，把 Claude-4-Opus 的正确率从 41.7% 提高到 54.0%，仍低于看原图的 61.7%。</li>
+<li><strong>素材从外部取。</strong> 难以用代码画出的部分不必由代码生成，Code2Video 的 Planner 会从素材库检索参考图和图标。</li>
+<li><strong>训练时引入渲染结果。</strong> 让模型在训练中看到自己代码的渲染效果并据此得到奖励，见第 34.5 节。</li>
+</ul>
+<p>照片级的自然图像和视频，目前仍然只有像素模型能生成。</p>
 
 <h3 id="s-vc-2">34.2 图像：SVG、图表与前端页面<a class="anchor" href="#s-vc-2" aria-label="链接到本节">#</a></h3>
 <p><strong>SVG：从监督学习到渲染奖励。</strong> StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）把图像矢量化当作代码生成：图像编码器接一个代码 LLM，直接输出 SVG 源码，在 210 万个 SVG 组成的 SVG-Stack 上做监督训练。它同时指出像素指标不适合评价矢量图：传统的图像处理方法在 MSE 和 SSIM 上更好，生成的路径却缺少语义、常带瑕疵，因此改用 DINO 特征的相似度来评测。</p>
