@@ -1,14 +1,1 @@
-<blockquote class="lead"><p><strong>第五部分回答</strong>：前面讲的并行训练、RL 系统和 Agent 训练，在开源代码里是怎样实现的？一个仓库的核心抽象是什么，要读懂它应该从哪个文件、哪个函数入手？</p>
-</blockquote>
-<p>前四部分讲原理和技术报告。本部分换一种读法：直接读常用的开源代码仓。读代码的收获和读论文不同：论文告诉你做了什么，代码告诉你边界划在哪里，哪些东西被藏在接口后面，哪些细节决定了性能。本部分先解读三个仓库，它们恰好构成大模型 RL 训练的三层（图 五.1）：</p>
-<figure class="viz"><!-- FIG:ch33-stack --><figcaption>图 五.1　三个仓库的分层。uni-agent 把任意 Agent 程序的运行结果变成带奖励的 token 轨迹；verl 决定 RL 的每一步该算什么、在哪组卡上算；Megatron 等训练引擎负责把一次前向反向切到多卡上，vLLM 等推理引擎负责生成。</figcaption></figure>
-<div class="table-wrap"><table>
-<thead><tr><th>章</th><th>仓库</th><th>核心抽象</th><th>一句话</th></tr></thead>
-<tbody>
-<tr><td class="nw">第 34 章</td><td>Megatron-LM</td><td>ModuleSpec、<code>forward_backward_func</code>、梯度桶</td><td>用户只写前向，五种并行和通信重叠都藏在调度函数与 DDP 里</td></tr>
-<tr><td class="nw">第 35 章</td><td>verl</td><td>单控制器、Engine、TransferQueue</td><td>RL 算法写成单进程程序；数据绕开控制器；同步与异步只差几个钩子</td></tr>
-<tr><td class="nw">第 36 章</td><td>uni-agent</td><td>Task Runner、Gateway、Framework</td><td>在 API 边界截住现成 Agent 的模型调用，还原成逐 token 对齐的训练轨迹</td></tr>
-<tr><td class="nw">结语</td><td colspan="3">三层的分工，以及三个仓库共同的设计取向</td></tr>
-</tbody>
-</table></div>
-<p>阅读建议：三章自下而上，可以按顺序读，也可以单独读。每章开头的表格列出各节对应的源文件，建议对照代码阅读；原理部分只给出前文的小节号，不再重复。开源仓库变化很快，本部分以 2026 年 12 月 14 日前后各仓库的 main 分支为准，类名、文件名和默认值以读者手上的版本为准。文中引用的性能数字都来自各仓库的官方文档，是作者自己在特定配置下测得的。</p>
+<p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>

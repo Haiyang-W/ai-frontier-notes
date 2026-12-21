@@ -1,0 +1,41 @@
+<svg id="vc-recipe" viewBox="0 0 720 236" role="img" aria-label="三个阶段的训练流程：成对数据、监督微调、用渲染结果计算奖励的强化学习">
+<style>
+#vc-recipe text{font-family:var(--sans);fill:var(--text)}
+#vc-recipe .ti{font-size:13px;font-weight:600;text-anchor:middle}
+#vc-recipe .t{font-size:12.5px;font-weight:600;text-anchor:middle}
+#vc-recipe .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#vc-recipe .k{font-size:11px;text-anchor:middle}
+#vc-recipe .p1{fill:#d9a400;fill-opacity:.06;stroke:#d9a400;stroke-opacity:.35}
+#vc-recipe .p2{fill:#3b82d6;fill-opacity:.06;stroke:#3b82d6;stroke-opacity:.35}
+#vc-recipe .p3{fill:#ef7d2d;fill-opacity:.06;stroke:#ef7d2d;stroke-opacity:.35}
+#vc-recipe .d{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#vc-recipe .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#vc-recipe .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#vc-recipe .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#vc-recipe .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#vc-recipe .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#vc-recipe .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="vc-recipe-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="p1" x="10" y="10" width="196" height="216" rx="10"/><text class="ti" x="108" y="32">① 成对数据</text>
+<rect class="d" x="26" y="52" width="72" height="44" rx="8"/><text class="t" x="62" y="79">代码</text>
+<rect class="d" x="118" y="52" width="72" height="44" rx="8"/><text class="t" x="154" y="79">渲染图</text>
+<path class="a" d="M98 74H116" marker-end="url(#vc-recipe-ah)"/>
+<text class="s" x="108" y="124">代码来自爬取或程序合成</text><text class="s" x="108" y="142">执行一次就得到配对的图</text><text class="s" x="108" y="172">百万到千万对</text>
+<rect class="p2" x="222" y="10" width="170" height="216" rx="10"/><text class="ti" x="307" y="32">② 监督微调</text>
+<rect class="m" x="262" y="52" width="90" height="44" rx="8"/><text class="t" x="307" y="79">VLM</text>
+<text class="s" x="307" y="124">输入图像或文本</text><text class="s" x="307" y="142">逐 token 拟合参考代码</text><text class="s" x="307" y="172">训练中不执行代码</text>
+<path class="a" d="M206 74H260" marker-end="url(#vc-recipe-ah)"/>
+<rect class="p3" x="408" y="10" width="302" height="216" rx="10"/><text class="ti" x="559" y="32">③ 渲染奖励 RL</text>
+<rect class="c" x="424" y="52" width="82" height="44" rx="8"/><text class="t" x="465" y="71">采样</text><text class="s" x="465" y="88">N 份代码</text>
+<rect class="d" x="524" y="52" width="70" height="44" rx="8"/><text class="t" x="559" y="79">渲染</text>
+<rect class="g" x="612" y="52" width="82" height="44" rx="8"/><text class="t" x="653" y="79">奖励</text>
+<path class="a" d="M352 74H422" marker-end="url(#vc-recipe-ah)"/>
+<path class="a" d="M506 74H522" marker-end="url(#vc-recipe-ah)"/><path class="a" d="M594 74H610" marker-end="url(#vc-recipe-ah)"/>
+<path class="fb" d="M653 96V112H465V98" marker-end="url(#vc-recipe-ah)"/>
+<text class="s" x="559" y="130">按组内相对奖励更新策略</text>
+<rect class="g" x="422" y="148" width="88" height="34" rx="8"/><text class="k" x="466" y="169">与目标图比较</text>
+<rect class="g" x="514" y="148" width="92" height="34" rx="8"/><text class="k" x="560" y="169">与目标几何比较</text>
+<rect class="g" x="610" y="148" width="88" height="34" rx="8"/><text class="k" x="654" y="169">VLM 两两比较</text>
+<text class="s" x="559" y="206">执行失败的代码得到负奖励</text>
+</svg>

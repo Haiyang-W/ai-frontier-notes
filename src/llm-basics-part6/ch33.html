@@ -1,4 +1,4 @@
-<h2 id="sec-cr-33">第 34 章 Megatron-LM：大规模训练的参考实现</h2>
+<h2 id="sec-cr-33">第 35 章 Megatron-LM：大规模训练的参考实现</h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：Megatron 的代码怎样组织，训练一步要经过哪些函数？一个模型怎样“搭”出来，换注意力或换成 MoE 时改哪里？第 21 章讲的 TP、PP、DP、EP 在代码里各对应什么，通信怎样藏到计算后面？它又怎样被 verl 这类 RL 框架拿去当训练引擎？</p>
 </blockquote>
 <blockquote class="key"><p>Megatron 是 NVIDIA 的大模型训练库，只做一件事：把一个单卡放不下、也算不完的模型，切到成百上千张 GPU 上高效地训练。规模上去以后，瓶颈不再是单卡算力，而是模型怎样切，以及卡间通信会不会让 GPU 空等。</p>
@@ -6,19 +6,19 @@
 <div class="table-wrap"><table>
 <thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
 <tbody>
-<tr><td class="nw">34.1</td><td>仓库地图与一步训练的调用链</td><td><code>megatron/training/training.py</code></td></tr>
-<tr><td class="nw">34.2</td><td>用 spec 搭模型</td><td><code>transformer/spec_utils.py</code>、<code>models/gpt/gpt_layer_specs.py</code></td></tr>
-<tr><td class="nw">34.3</td><td>张量并行与序列并行</td><td><code>tensor_parallel/layers.py</code>、<code>mappings.py</code></td></tr>
-<tr><td class="nw">34.4</td><td>进程组：rank 怎样分进各个并行组</td><td><code>parallel_state.py</code></td></tr>
-<tr><td class="nw">34.5</td><td>流水线调度</td><td><code>pipeline_parallel/schedules.py</code></td></tr>
-<tr><td class="nw">34.6</td><td>数据并行与分布式优化器</td><td><code>distributed/</code>、<code>optimizer/distrib_optimizer.py</code></td></tr>
-<tr><td class="nw">34.7</td><td>MoE 层</td><td><code>transformer/moe/</code></td></tr>
-<tr><td class="nw">34.8</td><td>给 RL 用：权重重分片与路由回放</td><td><code>core/resharding/</code>、<code>moe/router_replay.py</code></td></tr>
+<tr><td class="nw">35.1</td><td>仓库地图与一步训练的调用链</td><td><code>megatron/training/training.py</code></td></tr>
+<tr><td class="nw">35.2</td><td>用 spec 搭模型</td><td><code>transformer/spec_utils.py</code>、<code>models/gpt/gpt_layer_specs.py</code></td></tr>
+<tr><td class="nw">35.3</td><td>张量并行与序列并行</td><td><code>tensor_parallel/layers.py</code>、<code>mappings.py</code></td></tr>
+<tr><td class="nw">35.4</td><td>进程组：rank 怎样分进各个并行组</td><td><code>parallel_state.py</code></td></tr>
+<tr><td class="nw">35.5</td><td>流水线调度</td><td><code>pipeline_parallel/schedules.py</code></td></tr>
+<tr><td class="nw">35.6</td><td>数据并行与分布式优化器</td><td><code>distributed/</code>、<code>optimizer/distrib_optimizer.py</code></td></tr>
+<tr><td class="nw">35.7</td><td>MoE 层</td><td><code>transformer/moe/</code></td></tr>
+<tr><td class="nw">35.8</td><td>给 RL 用：权重重分片与路由回放</td><td><code>core/resharding/</code>、<code>moe/router_replay.py</code></td></tr>
 </tbody>
 </table></div>
 <p>第 21 章从原理上讲了各种并行。本章换个角度：打开 <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener">Megatron-LM</a> 的代码，看这些原理落在哪个文件、哪个函数里，以及为了把通信藏起来做了哪些工程处理。原理部分不再重复，只给出第 21 章的小节号。本章以 2026 年 12 月 14 日的 main 分支为准。</p>
 
-<h3 id="s-cr-33-1">34.1 仓库地图与一步训练的调用链</h3>
+<h3 id="s-cr-33-1">35.1 仓库地图与一步训练的调用链</h3>
 <p><strong>两层结构。</strong> 仓库里其实是两样东西。<strong>Megatron Core</strong>（<code>megatron/core/</code>）是一个库：Transformer 的积木、五种并行、流水线调度、分布式优化器、FP8/FP4 支持，可以被别的框架单独引用。<strong>Megatron-LM</strong>（<code>megatron/training/</code> 加根目录的 <code>pretrain_*.py</code>）是用这个库写成的参考训练程序，带参数解析、数据加载、存档和日志。NeMo、NeMo RL、verl 的 Megatron 后端用的都是前者。原本独立的 Megatron Bridge（Hugging Face 与 Megatron 权重的双向转换）在 2026 年 11 月宣布并入本仓库，12 月起新功能直接提交到 <code>megatron/bridge/</code>。</p>
 <div class="table-wrap"><table>
 <thead><tr><th>目录</th><th>内容</th><th>读的时候关注</th></tr></thead>
@@ -33,17 +33,17 @@
 <tr><td class="nw"><code>training/</code></td><td>训练主循环、存档、参数</td><td><code>pretrain()</code>、<code>train_step()</code></td></tr>
 </tbody>
 </table></div>
-<p><strong>一步训练经过哪些函数。</strong> 以 <code>pretrain_gpt.py</code> 为例（图 34.1）。用户只写两个函数：<code>model_provider</code> 建模型，<code>forward_step</code> 对一个 micro-batch 跑前向并返回损失函数。其余都在 <code>training.py</code> 里：</p>
+<p><strong>一步训练经过哪些函数。</strong> 以 <code>pretrain_gpt.py</code> 为例（图 35.1）。用户只写两个函数：<code>model_provider</code> 建模型，<code>forward_step</code> 对一个 micro-batch 跑前向并返回损失函数。其余都在 <code>training.py</code> 里：</p>
 <ul>
 <li><strong><code>setup_model_and_optimizer()</code></strong> 依次做三件事：按 spec 建出本 rank 负责的那部分模型（流水线开启时只建自己那几层），用 DDP 包一层以接管梯度通信，再建分布式优化器。</li>
-<li><strong><code>train_step()</code></strong> 先把梯度缓冲区清零，再调用 <code>forward_backward_func</code>。这个函数由流水线配置决定（第 34.5 节），它跑完所有 micro-batch 的前向和反向，并在末尾调用 <code>finalize_model_grads</code> 等待梯度通信结束。最后 <code>optimizer.step()</code> 更新参数，返回是否成功（FP16 溢出时跳过）、梯度范数和梯度中零的个数。</li>
+<li><strong><code>train_step()</code></strong> 先把梯度缓冲区清零，再调用 <code>forward_backward_func</code>。这个函数由流水线配置决定（第 35.5 节），它跑完所有 micro-batch 的前向和反向，并在末尾调用 <code>finalize_model_grads</code> 等待梯度通信结束。最后 <code>optimizer.step()</code> 更新参数，返回是否成功（FP16 溢出时跳过）、梯度范数和梯度中零的个数。</li>
 </ul>
-<figure class="viz"><!-- FIG:ch33-callchain --><figcaption>图 34.1　Megatron-LM 训练一步的调用链。灰色是用户写的部分，蓝色是初始化时建好的三样东西，橙色是每一步都执行的调度与梯度收尾，绿色是参数更新。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch33-callchain --><figcaption>图 35.1　Megatron-LM 训练一步的调用链。灰色是用户写的部分，蓝色是初始化时建好的三样东西，橙色是每一步都执行的调度与梯度收尾，绿色是参数更新。</figcaption></figure>
 <p>这条链的好处是边界清楚：模型只管前向，调度函数只管 micro-batch 的执行顺序和流水线通信，DDP 只管梯度，优化器只管更新。后面几节分别打开这几个盒子。</p>
 
-<h3 id="s-cr-33-2">34.2 用 spec 搭模型</h3>
+<h3 id="s-cr-33-2">35.2 用 spec 搭模型</h3>
 <p><strong>问题。</strong> 同一个 Transformer 层有很多变体：注意力可以是 GQA、MLA 或 DSA，MLP 可以是稠密的或 MoE，线性层可以用 Transformer Engine（TE，支持 FP8）的融合实现或纯 PyTorch 实现。如果每种组合写一个类，类的数量会成倍增长。</p>
-<p><strong>做法：把“结构”和“实现”分开。</strong> <code>TransformerLayer</code> 只定义结构：输入归一化 → 自注意力 → 残差 → 归一化 → MLP → 残差。每个位置放什么类，由一个 <code>ModuleSpec</code> 决定（图 34.2）。<code>ModuleSpec</code> 只有四个字段：</p>
+<p><strong>做法：把“结构”和“实现”分开。</strong> <code>TransformerLayer</code> 只定义结构：输入归一化 → 自注意力 → 残差 → 归一化 → MLP → 残差。每个位置放什么类，由一个 <code>ModuleSpec</code> 决定（图 35.2）。<code>ModuleSpec</code> 只有四个字段：</p>
 <pre class="sourceCode python"><code class="sourceCode python"><span class="at">@dataclass</span>
 <span class="kw">class</span> ModuleSpec:
     module: Union[Tuple, <span class="bu">type</span>]   <span class="co"># 类本身，或 (模块路径, 类名)</span>
@@ -61,10 +61,10 @@
     mlp<span class="op">=</span>mlp,   <span class="co"># 稠密 MLP 或 MoELayer 的 spec</span>
     ...)</code></pre>
 <p>注意 TE 版本把 LayerNorm 融进了 <code>linear_qkv</code>，所以 <code>input_layernorm</code> 槽留空（默认 <code>IdentityOp</code>）；纯 PyTorch 版本则在这个槽放一个单独的 LayerNorm。换成 MLA 时，<code>self_attention</code> 槽换成 <code>MLASelfAttention</code>，子槽变成 Q、KV 的下投影和上投影。</p>
-<figure class="viz"><!-- FIG:ch33-spec --><figcaption>图 34.2　ModuleSpec 树。左边是层的固定结构，每个槽位填的类由 spec 决定；右边是两个槽位继续展开的子槽。列并行和行并行的分工见第 34.3 节。</figcaption></figure>
+<figure class="viz"><!-- FIG:ch33-spec --><figcaption>图 35.2　ModuleSpec 树。左边是层的固定结构，每个槽位填的类由 spec 决定；右边是两个槽位继续展开的子槽。列并行和行并行的分工见第 35.3 节。</figcaption></figure>
 <p><strong>效果。</strong> 新注意力进来时，只需写一个新模块和一个新 spec，不动 <code>TransformerLayer</code>。<code>transformer/experimental_attention_variant/</code> 目录下已有 DSA、DeepSeek-V4 的 CSA 和混合注意力等实现（第 28.5、28.6 节讲的那些），就是这样接入的。同一个模型用 TE 实现训练、用别的实现推理，也只是换一棵 spec 树。</p>
 
-<h3 id="s-cr-33-3">34.3 张量并行与序列并行</h3>
+<h3 id="s-cr-33-3">35.3 张量并行与序列并行</h3>
 <p>原理见第 21.4 节：线性层的权重按列或按行切到 $t$ 张卡上。代码里两个类各管一种切法：</p>
 <ul>
 <li><strong><code>ColumnParallelLinear</code></strong>：$Y = XA$，$A$ 按列切成 $[A_1, \dots, A_t]$，每张卡算 $Y_i = XA_i$。输出默认不汇总，直接交给下一层。</li>
@@ -72,24 +72,24 @@
 </ul>
 <p>一个 MLP 是“列并行 → 激活 → 行并行”，注意力是“列并行的 QKV 投影 → 按头独立算注意力 → 行并行的输出投影”。这样每个块的前向只在出口通信一次。</p>
 <p><strong>通信写在哪里。</strong> 通信不写在线性层的主逻辑里，而是封装成 <code>mappings.py</code> 里成对的 <code>torch.autograd.Function</code>：前向做一种通信，反向自动做它的“对偶”。例如 <code>_CopyToModelParallelRegion</code> 前向什么都不做，反向做 all-reduce；<code>_ReduceFromModelParallelRegion</code> 正好相反。这就是 Megatron 论文里的 f 和 g 算子（<a href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener">Shoeybi et al., 2019</a>）。</p>
-<p><strong>序列并行。</strong> 不开序列并行时，LayerNorm 和 dropout 的输入在 TP 组每张卡上都完整存一份。序列并行（<a href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener">Korthikanti et al., 2023</a>）把这部分激活按序列维切开，并把块入口和出口的通信换成 all-gather 与 reduce-scatter（图 34.3）。通信量不变（一次 all-reduce 本来就等于一次 reduce-scatter 加一次 all-gather），激活显存却省下 $t$ 倍。对应的原语是 <code>_GatherFromSequenceParallelRegion</code> 和 <code>_ReduceScatterToSequenceParallelRegion</code>。</p>
-<figure class="viz"><!-- FIG:ch33-tp --><figcaption>图 34.3　开启序列并行时一层 MLP 的数据形状与通信。橙色是通信，蓝色是切开的 GEMM。块的入口和出口都是按序列切开的 $[s/t, b, h]$，只有两个 GEMM 之间是完整序列。</figcaption></figure>
+<p><strong>序列并行。</strong> 不开序列并行时，LayerNorm 和 dropout 的输入在 TP 组每张卡上都完整存一份。序列并行（<a href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener">Korthikanti et al., 2023</a>）把这部分激活按序列维切开，并把块入口和出口的通信换成 all-gather 与 reduce-scatter（图 35.3）。通信量不变（一次 all-reduce 本来就等于一次 reduce-scatter 加一次 all-gather），激活显存却省下 $t$ 倍。对应的原语是 <code>_GatherFromSequenceParallelRegion</code> 和 <code>_ReduceScatterToSequenceParallelRegion</code>。</p>
+<figure class="viz"><!-- FIG:ch33-tp --><figcaption>图 35.3　开启序列并行时一层 MLP 的数据形状与通信。橙色是通信，蓝色是切开的 GEMM。块的入口和出口都是按序列切开的 $[s/t, b, h]$，只有两个 GEMM 之间是完整序列。</figcaption></figure>
 <p>还有两点工程细节值得一看：</p>
 <ul>
 <li><strong>通信与计算重叠。</strong> 列并行层的反向要对输入梯度做 all-reduce（开序列并行时是 reduce-scatter），同时要算权重梯度。两者互不依赖，代码里先异步发起通信，再算权重梯度，最后等通信结束。</li>
 <li><strong>EP 与 TP 同开时必须开序列并行。</strong> 这是官方文档的硬性要求，配置不满足时直接报错。</li>
 </ul>
 
-<h3 id="s-cr-33-4">34.4 进程组：rank 怎样分进各个并行组</h3>
+<h3 id="s-cr-33-4">35.4 进程组：rank 怎样分进各个并行组</h3>
 <p><strong>问题。</strong> 1024 张卡同时开 TP、PP、DP、CP、EP，每张卡要知道自己在哪个 TP 组、哪个 DP 组……而且通信最密的组要落在同一个节点内，走 NVLink。</p>
 <p><strong>做法。</strong> <code>parallel_state.initialize_model_parallel()</code> 用一个顺序字符串描述 rank 的排布，默认是 <code>"tp-cp-ep-dp-pp"</code>。越靠前的维度变化越快。以 16 张卡、TP=2、DP=4、PP=2 为例（不开 CP、EP）：</p>
 $$\text{rank} = \text{tp\_rank} + 2 \cdot \text{dp\_rank} + 8 \cdot \text{pp\_rank}$$
-<p>于是 TP 组是相邻的两张卡（0 和 1），一定在同一节点；PP 组跨度为 8（0 和 8），跨节点，但只传激活，通信量小（图 34.4）。默认顺序就是按通信密度从高到低排的。</p>
-<figure class="viz"><!-- FIG:ch33-ranks --><figcaption>图 34.4　16 张卡上的 rank 映射。同色深浅表示 TP 组内的两个 rank；每个节点是一个 PP stage，节点内四个 DP 副本。</figcaption></figure>
+<p>于是 TP 组是相邻的两张卡（0 和 1），一定在同一节点；PP 组跨度为 8（0 和 8），跨节点，但只传激活，通信量小（图 35.4）。默认顺序就是按通信密度从高到低排的。</p>
+<figure class="viz"><!-- FIG:ch33-ranks --><figcaption>图 35.4　16 张卡上的 rank 映射。同色深浅表示 TP 组内的两个 rank；每个节点是一个 PP stage，节点内四个 DP 副本。</figcaption></figure>
 <p><strong>MoE 有自己的一套组。</strong> 注意力层和 MoE 层最适合的并行方式不同：注意力需要较大的 TP 来分摊激活，长序列还要 CP；专家的矩阵小，TP 切了反而低效，更适合 EP。Megatron 的做法叫 MoE Parallel Folding（<a href="https://arxiv.org/abs/2504.14960" target="_blank" rel="noopener">Liu et al., 2025</a>）：注意力层用 TP × CP × DP × PP，MoE 层用 ETP × EP × EDP × PP，两套组在同一批卡上各自划分，只要求 PP 一致。代码里就是用两个顺序字符串各生成一套组（decoder 组和 expert 组）。</p>
 <p>这解除了早期框架“EP 必须是 DP 的子组”的限制。官方文档举的例子：TP=4、CP=2、DP=8、PP=4 时，旧做法 EP 最多为 8；折叠后 MoE 层可以用 ETP=1、EP=64，专家并行度提高 8 倍。</p>
 
-<h3 id="s-cr-33-5">34.5 流水线调度</h3>
+<h3 id="s-cr-33-5">35.5 流水线调度</h3>
 <p><strong>入口。</strong> <code>get_forward_backward_func()</code> 根据配置返回三种调度函数之一：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>函数</th><th>何时使用</th><th>原理</th></tr></thead>
@@ -101,13 +101,13 @@ $$\text{rank} = \text{tp\_rank} + 2 \cdot \text{dp\_rank} + 8 \cdot \text{pp\_ra
 </table></div>
 <p>三个函数的签名相同，都接收用户的 <code>forward_step_func</code>、数据迭代器和模型，返回各 micro-batch 的损失。调度函数自己处理 stage 间的 P2P 收发：非首个 stage 从上游收激活，非末尾 stage 把输出发给下游。用户的 <code>forward_step</code> 完全不知道流水线的存在。在 1F1B 中，第 $r$ 个 stage 预热时先做 $p - r - 1$ 个前向（$p$ 是 PP 大小），这正是代码里 <code>num_warmup_microbatches</code> 的算法。</p>
 <p><strong>一个容易忽略的细节。</strong> 一个 stage 把输出发给下游后，这个张量的数据已经没用了，但 autograd 图还引用着它。开启 <code>deallocate_pipeline_outputs</code> 时，<code>deallocate_output_tensor</code> 把它的数据换成只有一个元素的占位，反向时再用 <code>custom_backward</code> 直接调用 C++ autograd 引擎，绕过 PyTorch 对形状一致的检查。流水线越深，同时在飞的 micro-batch 越多，这一招省下的显存越多。</p>
-<p><strong>MoE 的 all-to-all 怎样藏起来。</strong> 一个 MoE 层的关键路径是“注意力 → dispatch all-to-all → 专家计算 → combine all-to-all”。专家跨节点时，两次 all-to-all 可以占到一层时间的很大比例。同一个 micro-batch 内部这四步必须串行，但相邻两个 micro-batch 互不依赖。Combined 1F1B（<code>--overlap-moe-expert-parallel-comm</code>）把 micro-batch $i+1$ 的前向和 micro-batch $i$ 的反向配成一对，按子模块交替执行：一方在算，另一方在通信（图 34.5）。</p>
-<figure class="viz"><!-- FIG:ch33-a2a --><figcaption>图 34.5　Combined 1F1B 的重叠方式（示意）。上：不重叠时，两次 all-to-all 期间计算单元空闲。下：前向（F）与反向（B）按子模块交替，一方的通信落在另一方的计算期间。</figcaption></figure>
+<p><strong>MoE 的 all-to-all 怎样藏起来。</strong> 一个 MoE 层的关键路径是“注意力 → dispatch all-to-all → 专家计算 → combine all-to-all”。专家跨节点时，两次 all-to-all 可以占到一层时间的很大比例。同一个 micro-batch 内部这四步必须串行，但相邻两个 micro-batch 互不依赖。Combined 1F1B（<code>--overlap-moe-expert-parallel-comm</code>）把 micro-batch $i+1$ 的前向和 micro-batch $i$ 的反向配成一对，按子模块交替执行：一方在算，另一方在通信（图 35.5）。</p>
+<figure class="viz"><!-- FIG:ch33-a2a --><figcaption>图 35.5　Combined 1F1B 的重叠方式（示意）。上：不重叠时，两次 all-to-all 期间计算单元空闲。下：前向（F）与反向（B）按子模块交替，一方的通信落在另一方的计算期间。</figcaption></figure>
 <p>选“前向配反向”而不是“前向配前向”，官方文档给了两点理由：反向大约是前向的两倍长，能盖住更长的通信；前向配前向要同时保留两个 micro-batch 的激活，峰值显存翻倍。DeepSeek-V3 的 DualPipe（第 28.3 节）用的是同一个思路。配合 <code>--delay-wgrad-compute</code>，还可以把权重梯度的 GEMM 推迟，作为额外的计算用来盖通信。</p>
 
-<h3 id="s-cr-33-6">34.6 数据并行与分布式优化器</h3>
-<p><strong>梯度桶。</strong> 最朴素的数据并行在反向全部结束后才同步梯度，通信完全暴露。Megatron 的 DDP（<code>distributed_data_parallel.py</code>）把所有参数的梯度放在一块连续的缓冲区里，再切成若干个桶。每个参数注册一个反向 hook，梯度算出来就记一笔；一个桶里的梯度全部到齐，立刻异步发起这个桶的通信，反向继续算更靠前的层（图 34.6）。反向从最后一层往前算，所以靠后的层所在的桶最先发出去。</p>
-<figure class="viz"><!-- FIG:ch33-buckets --><figcaption>图 34.6　梯度桶的重叠（示意）。8 层分成 3 个桶，前两个桶的通信与后续层的反向重叠，最后一个桶的通信无法隐藏。</figcaption></figure>
+<h3 id="s-cr-33-6">35.6 数据并行与分布式优化器</h3>
+<p><strong>梯度桶。</strong> 最朴素的数据并行在反向全部结束后才同步梯度，通信完全暴露。Megatron 的 DDP（<code>distributed_data_parallel.py</code>）把所有参数的梯度放在一块连续的缓冲区里，再切成若干个桶。每个参数注册一个反向 hook，梯度算出来就记一笔；一个桶里的梯度全部到齐，立刻异步发起这个桶的通信，反向继续算更靠前的层（图 35.6）。反向从最后一层往前算，所以靠后的层所在的桶最先发出去。</p>
+<figure class="viz"><!-- FIG:ch33-buckets --><figcaption>图 35.6　梯度桶的重叠（示意）。8 层分成 3 个桶，前两个桶的通信与后续层的反向重叠，最后一个桶的通信无法隐藏。</figcaption></figure>
 <p>桶大小是折中：桶小，第一次通信发得早，但每次通信太小，带宽用不满。默认值是 max(4000 万, 100 万 × DP 大小) 个元素。</p>
 <p><strong>分布式优化器。</strong> 这是 ZeRO-1 的思路（<a href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener">Rajbhandari et al., 2020</a>；第 21.3 节）：每个 DP rank 只保存、只更新 1/d 的优化器状态。流程是：反向结束后对梯度缓冲区做 reduce-scatter，每个 rank 只拿到自己那一段完整求和的梯度；在这一段上用 FP32 主参数做 Adam；把更新后的参数转成 BF16 写回参数缓冲区；最后 all-gather，所有 rank 得到完整参数。reduce-scatter 加 all-gather 的通信量与一次 all-reduce 相同，显存却省下很多。官方文档给出的每参数字节数（$d$ 为 DP 大小）：</p>
 <div class="table-wrap"><table>
@@ -123,7 +123,7 @@ $$\text{rank} = \text{tp\_rank} + 2 \cdot \text{dp\_rank} + 8 \cdot \text{pp\_ra
 <p><strong>Muon 的特殊处理。</strong> Adam 对每个元素独立更新，可以任意切；Muon 要对整个矩阵做正交化（第 10.4 节），不能切开。Megatron 的做法是“按层分配”：每个 Muon 管理的矩阵整体交给一个 DP rank 更新，更新完再 gather 给其他 rank；嵌入、输出层、偏置、归一化等仍走上面的分布式 Adam。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　Megatron 的大部分性能工程，都是同一件事：<strong>把通信拆成小块，挂在计算的依赖点上提前发出</strong>。梯度按桶在反向 hook 里发，参数按桶在前向 pre-hook 里收，TP 的输入梯度通信在算权重梯度时进行，EP 的 all-to-all 落在相邻 micro-batch 的计算里。读代码时抓住“这次通信在等谁、谁在等它”，就能看懂大部分优化。</p></blockquote>
 
-<h3 id="s-cr-33-7">34.7 MoE 层</h3>
+<h3 id="s-cr-33-7">35.7 MoE 层</h3>
 <p><code>MoELayer</code> 的前向分四步，每步是一个可替换的组件：</p>
 <ul>
 <li><strong>路由（<code>router.py</code>）。</strong> 算每个 token 对各专家的分数，选 top-k，同时计算负载均衡的辅助损失或更新无辅助损失的偏置（第 3 章）。</li>
@@ -144,11 +144,11 @@ $$\text{rank} = \text{tp\_rank} + 2 \cdot \text{dp\_rank} + 8 \cdot \text{pp\_ra
 <p>官方给 MoE 并行配置的建议也很直接：模型并行（TP、EP、PP）尽量小，用分布式优化器腾出显存加大 DP；EP × TP 放在一个 NVLink 域内；跨节点优先用 PP；专家层优先用 EP 而不是 TP，例如 Mixtral 8x7B 上 EP8 × TP1 快于 EP4 × TP2。</p>
 <p>按 README 公布的结果（NeMo 26.08.01 容器，2026 年 8 月），DeepSeek-V3 在 256 张 GB300 上用 MXFP8 训练，每卡 6288 token/s，模型算力约 1636 TFLOPs/s。这是在强制均衡路由、不丢 token 的基准条件下测的，实际训练的负载不均会使数字下降。</p>
 
-<h3 id="s-cr-33-8">34.8 给 RL 用：权重重分片与路由回放</h3>
+<h3 id="s-cr-33-8">35.8 给 RL 用：权重重分片与路由回放</h3>
 <p>Megatron 最初为预训练设计，后来补上的两个模块对 RL 尤其有用。</p>
 <p><strong>权重重分片（<code>core/resharding/</code>）。</strong> RL 中训练和推理的并行方式通常不同（第 27.3 节），例如训练用 TP8 · PP4，推理用 TP4 的多个副本。<code>swap_model_weights(src_model, target_model)</code> 在两种布局之间搬权重：每个 rank 先 all-gather 各参数的分片元数据，再按同一个确定性算法生成传输计划，只执行与自己相关的收发；传输后端可选 NCCL、Gloo、NVSHMEM、NIXL，还可以在传输中把 BF16 转成 MXFP8。</p>
-<p><strong>路由回放（<code>moe/router_replay.py</code>）。</strong> 打开 <code>moe_enable_routing_replay</code> 后，每个路由器可以记录（record）本次选中的专家，或跳过实时计算、按给定的路由表选专家（forward_replay、backward_replay）。设计文档写的动机是确定性、性能分析和调试，但它在 RL 里正好用来处理训推不一致：MoE 的 top-k 选择是离散的，推理引擎和训练引擎的数值有微小差异就可能选出不同的专家，同一个 token 在两边走了不同的子网络，重要性比因此失真（第 27.5 节）。把 rollout 时每个 token 选中的专家记下来、训练时按记录回放，两边就走同一条路径。verl 的 Actor 在算 log 概率和更新时打开这个开关；第 36 章的 uni-agent 会在多轮 Agent 轨迹上逐 token 保存路由信息，交给训练端回放。</p>
-<p><strong>verl 怎样用 Megatron。</strong> verl 的 Megatron 后端（第 35.4 节）只用 Megatron Core 的部分：用 Megatron Bridge 的 <code>AutoBridge</code> 从 Hugging Face 权重建出 Megatron 模型，用 <code>get_forward_backward_func</code> 跑前向反向，用分布式优化器更新。Megatron-LM 的 <code>training.py</code> 主循环被 verl 自己的 PPO 循环替代。这正是两层结构的意义：库可以离开它的参考训练程序单独使用。</p>
+<p><strong>路由回放（<code>moe/router_replay.py</code>）。</strong> 打开 <code>moe_enable_routing_replay</code> 后，每个路由器可以记录（record）本次选中的专家，或跳过实时计算、按给定的路由表选专家（forward_replay、backward_replay）。设计文档写的动机是确定性、性能分析和调试，但它在 RL 里正好用来处理训推不一致：MoE 的 top-k 选择是离散的，推理引擎和训练引擎的数值有微小差异就可能选出不同的专家，同一个 token 在两边走了不同的子网络，重要性比因此失真（第 27.5 节）。把 rollout 时每个 token 选中的专家记下来、训练时按记录回放，两边就走同一条路径。verl 的 Actor 在算 log 概率和更新时打开这个开关；第 37 章的 uni-agent 会在多轮 Agent 轨迹上逐 token 保存路由信息，交给训练端回放。</p>
+<p><strong>verl 怎样用 Megatron。</strong> verl 的 Megatron 后端（第 36.4 节）只用 Megatron Core 的部分：用 Megatron Bridge 的 <code>AutoBridge</code> 从 Hugging Face 权重建出 Megatron 模型，用 <code>get_forward_backward_func</code> 跑前向反向，用分布式优化器更新。Megatron-LM 的 <code>training.py</code> 主循环被 verl 自己的 PPO 循环替代。这正是两层结构的意义：库可以离开它的参考训练程序单独使用。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　Megatron 能被各家 RL 框架当作训练引擎，靠的是两条清楚的边界：<strong>用户只提供 <code>forward_step</code></strong>，并行和调度全部藏在调度函数里；<strong>模型结构由 spec 声明</strong>，换注意力或接新硬件不改层的代码。RL 带来的新需求（换布局同步权重、训推一致的路由）也是作为独立模块加进来的，没有改动这两条边界。</p></blockquote>
 <p>下一章的 verl 站在 Megatron 之上：它不关心一次前向怎样切到几百张卡上，而关心 RL 的一步里先算什么、后算什么、在哪组卡上算。</p>
 

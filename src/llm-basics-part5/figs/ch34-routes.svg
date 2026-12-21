@@ -1,0 +1,37 @@
+<svg id="vc-routes" viewBox="0 0 720 262" role="img" aria-label="Visual coding 的共同流程：VLM 写代码，执行器渲染出图像、3D 模型或视频，渲染结果再返回给模型">
+<style>
+#vc-routes text{font-family:var(--sans);fill:var(--text)}
+#vc-routes .t{font-size:13px;font-weight:600;text-anchor:middle}
+#vc-routes .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#vc-routes .h{font-size:12px;fill:var(--muted);text-anchor:middle}
+#vc-routes .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#vc-routes .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#vc-routes .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#vc-routes .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#vc-routes .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#vc-routes .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#vc-routes .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#vc-routes .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="vc-routes-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="355" y="18">代码</text><text class="h" x="537" y="18">执行与渲染</text><text class="h" x="663" y="18">结果</text>
+<rect class="in" x="14" y="86" width="108" height="58" rx="8"/><text class="t" x="68" y="111">输入</text><text class="s" x="68" y="130">文本、图像、视频</text>
+<rect class="m" x="152" y="86" width="80" height="58" rx="8"/><text class="t" x="192" y="111">VLM</text><text class="s" x="192" y="130">生成代码</text>
+<path class="a" d="M122 115H150" marker-end="url(#vc-routes-ah)"/>
+<path class="a" d="M232 105C246 105 244 53 254 53" marker-end="url(#vc-routes-ah)"/>
+<path class="a" d="M232 115H254" marker-end="url(#vc-routes-ah)"/>
+<path class="a" d="M232 125C246 125 244 177 254 177" marker-end="url(#vc-routes-ah)"/>
+<rect class="c" x="256" y="28" width="198" height="50" rx="8"/><text class="t" x="355" y="49">SVG、TikZ、HTML/CSS</text><text class="s" x="355" y="67">图像</text>
+<rect class="c" x="256" y="90" width="198" height="50" rx="8"/><text class="t" x="355" y="111">CadQuery、Blender Python</text><text class="s" x="355" y="129">3D</text>
+<rect class="c" x="256" y="152" width="198" height="50" rx="8"/><text class="t" x="355" y="173">Manim、GSAP</text><text class="s" x="355" y="191">视频与动效</text>
+<rect class="r" x="470" y="28" width="134" height="50" rx="8"/><text class="t" x="537" y="58">浏览器、CairoSVG</text>
+<rect class="r" x="470" y="90" width="134" height="50" rx="8"/><text class="t" x="537" y="120">CAD 内核、Blender</text>
+<rect class="r" x="470" y="152" width="134" height="50" rx="8"/><text class="t" x="537" y="182">Manim、浏览器</text>
+<rect class="o" x="624" y="28" width="78" height="50" rx="8"/><text class="t" x="663" y="58">图像</text>
+<rect class="o" x="624" y="90" width="78" height="50" rx="8"/><text class="t" x="663" y="120">3D 模型</text>
+<rect class="o" x="624" y="152" width="78" height="50" rx="8"/><text class="t" x="663" y="182">视频</text>
+<path class="a" d="M454 53H468" marker-end="url(#vc-routes-ah)"/><path class="a" d="M454 115H468" marker-end="url(#vc-routes-ah)"/><path class="a" d="M454 177H468" marker-end="url(#vc-routes-ah)"/>
+<path class="a" d="M604 53H622" marker-end="url(#vc-routes-ah)"/><path class="a" d="M604 115H622" marker-end="url(#vc-routes-ah)"/><path class="a" d="M604 177H622" marker-end="url(#vc-routes-ah)"/>
+<path class="fb" d="M663 202V232H192V146" marker-end="url(#vc-routes-ah)"/>
+<text class="s" x="428" y="250">渲染结果返回：推理时用于检查和修改代码，训练时用于计算奖励</text>
+</svg>

@@ -1,5 +1,6 @@
 // Build the generated parts of site/llm-basics/index.html: Part 4 (tech reports of DeepSeek,
-// Kimi, GLM, Qwen and MiniMax) and Part 5 (walkthroughs of Megatron-LM, verl and uni-agent).
+// Kimi, GLM, Qwen and MiniMax), Part 5 (frontier topics) and Part 6 (walkthroughs of
+// Megatron-LM, verl and uni-agent).
 //
 // Sources: src/llm-basics-partN/{intro.html, chNN.html, outro.html, figs/*.svg}, plain HTML
 // with $…$ / $$…$$ math. The script pre-renders math with KaTeX (HTML output,
@@ -56,26 +57,40 @@ const PARTS = [
   },
   {
     key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
-    title: '第五部分 · 代码仓解读', short: '代码仓解读', toc: '第五部分 · 代码仓解读',
-    tocShort: { 34: 'Megatron-LM', 35: 'verl', 36: 'uni-agent' },
+    title: '第五部分 · 前沿技术', short: '前沿技术', toc: '第五部分 · 前沿技术',
+    tocShort: { 34: 'Visual Coding' },
     subToc: {
       34: {
-        '34.1': '仓库地图与调用链', '34.2': '用 spec 搭模型', '34.3': '张量并行与序列并行', '34.4': '进程组',
-        '34.5': '流水线调度', '34.6': '数据并行与分布式优化器', '34.7': 'MoE 层', '34.8': '给 RL 用',
-      },
-      35: {
-        '35.1': '定位与演进', '35.2': '单控制器', '35.3': '一个训练步', '35.4': '训练引擎抽象',
-        '35.5': 'Rollout 与 Agent Loop', '35.6': '三种训练模式', '35.7': '权重同步',
-      },
-      36: {
-        '36.1': '问题与整体结构', '36.2': 'Task Runner', '36.3': 'Gateway', '36.4': 'Framework',
-        '36.5': '长程 rollout 的优化', '36.6': '公开的结果',
+        '34.1': '代码还是像素', '34.2': '图像', '34.3': '3D', '34.4': '视频',
+        '34.5': '渲染结果做训练信号', '34.6': '评测与开放问题',
       },
     },
-    outroToc: '结语：三层的分工',
     contentAnchor: ['<!-- PART4:END -->\n', 'after'],
     tocAnchor: ['<!-- PART4-TOC:END -->\n', 'after'],
     kmapAnchor: ['<!-- PART4-KMAP:END -->\n', 'after'],
+  },
+  {
+    key: 'PART6', no: '六', dir: 'src/llm-basics-part6', id: 'part-6',
+    title: '第六部分 · 代码仓解读', short: '代码仓解读', toc: '第六部分 · 代码仓解读',
+    tocShort: { 35: 'Megatron-LM', 36: 'verl', 37: 'uni-agent' },
+    subToc: {
+      35: {
+        '35.1': '仓库地图与调用链', '35.2': '用 spec 搭模型', '35.3': '张量并行与序列并行', '35.4': '进程组',
+        '35.5': '流水线调度', '35.6': '数据并行与分布式优化器', '35.7': 'MoE 层', '35.8': '给 RL 用',
+      },
+      36: {
+        '36.1': '定位与演进', '36.2': '单控制器', '36.3': '一个训练步', '36.4': '训练引擎抽象',
+        '36.5': 'Rollout 与 Agent Loop', '36.6': '三种训练模式', '36.7': '权重同步',
+      },
+      37: {
+        '37.1': '问题与整体结构', '37.2': 'Task Runner', '37.3': 'Gateway', '37.4': 'Framework',
+        '37.5': '长程 rollout 的优化', '37.6': '公开的结果',
+      },
+    },
+    outroToc: '结语：三层的分工',
+    contentAnchor: ['<!-- PART5:END -->\n', 'after'],
+    tocAnchor: ['<!-- PART5-TOC:END -->\n', 'after'],
+    kmapAnchor: ['<!-- PART5-KMAP:END -->\n', 'after'],
   },
 ];
 

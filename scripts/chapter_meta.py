@@ -95,7 +95,7 @@ def fingerprint(html):
     html = META_RE.sub("", html)
     html = re.sub(r"<svg\b.*?</svg>", "<svg/>", html, flags=re.S)
     text = re.sub(r"<[^>]+>", "", html)
-    text = re.sub(r"图 ?[一二三四五\d]+(\.\d+)?", "图", text)
+    text = re.sub(r"图 ?[一二三四五六\d]+(\.\d+)?", "图", text)
     text = re.sub(r"\s+", "", text)
     counts = f"{html.count('<figure')}/{html.count('<table')}/{html.count('<h3')}"
     return hashlib.sha1((counts + text).encode()).hexdigest()[:16]

@@ -1,152 +1,92 @@
-<h2 id="sec-cr-34">第 35 章 verl：把 RL 写成单进程程序</h2>
-<blockquote class="lead"><p><strong>本章回答</strong>：RL 训练要协调生成、打分、算 log 概率、更新等多个阶段，verl 怎样让算法代码写起来像单进程程序？V1 版本为什么让数据绕开控制器？同一套 PPO 循环怎样同时支持同步、共置异步、分离异步三种模式？训练引擎和推理引擎之间的权重怎样同步？</p>
-</blockquote>
-<blockquote class="key"><p>verl 是大模型强化学习（RL）后训练的编排框架。RL 的一步不是一次前向反向，而是一条流水：推理引擎生成回答，奖励函数打分，训练引擎计算概率并更新参数，新参数再同步回推理引擎。每个环节都是独立的分布式程序，难点在于把它们串起来，并让 GPU 尽量不空等。</p>
-<p>它的核心设计是控制与计算分离：一个单进程的控制器按算法顺序发出指令，写起来像单机脚本；生成和训练由各组 GPU 上的 worker 执行，复用 vLLM、SGLang、FSDP、Megatron 等现成引擎。verl 本身不实现模型计算，它管的是资源放置、执行顺序，以及数据和权重在各环节之间怎样流动。</p></blockquote>
+<h2 id="sec-vc">第 34 章 Visual Coding：用代码生成图像、3D 与视频</h2>
+<p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm、一段动画在第 3 秒准时出现。另一条路线让语言模型不输出像素，而是写一段代码，交给浏览器、CAD 内核或动画引擎去执行，得到图像、3D 模型或视频。2025–2026 年各家的发布把这类能力称为 visual coding，口径并不统一：Qwen3-VL 的报告指从 UI 截图生成 HTML/CSS、从图像生成可编辑的 SVG（<a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noopener">Qwen3-VL 技术报告</a>），Kimi K2.5 的报告指 image/video-to-code（<a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">K2.5 技术报告</a>），Gemini 3.1 Pro 的发布文强调从文本直接生成带动画的 SVG（<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro" target="_blank" rel="noopener">Google, 2026</a>）。下文按输出分为图像、3D 和视频三类，都指模型写代码、渲染后得到视觉内容。</p>
+
+<h3 id="s-vc-1">34.1 为什么写代码而不是生成像素</h3>
+<p>代码是视觉内容的符号表示：一个圆由圆心和半径决定，不由几百个像素决定。这带来三个像素路线没有的性质。其一是精确，文字、尺寸和时间点都是代码里的字面量。其二是可编辑，改一个参数就能改图，不必整张重新生成。其三是可验证，代码能否执行、渲染结果与目标差多少，都可以自动检查（图 34.1）。此外，这条路线直接复用模型已有的编程能力，输出的长度也与分辨率和时长无关。</p>
+<figure class="viz"><!-- FIG:ch34-routes --><figcaption>图 34.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
+<p>在承载知识的内容上，两条路线的差距很大。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）用 TeachQuiz 衡量教学视频的效果：先让一个 VLM 遗忘目标概念，再让它看视频，测答题正确率回升多少。像素视频模型 Veo3 的得分是 2.5，Claude Opus 4.1 直接写 Manim 代码是 40.0，加上规划和检查环节后是 86.0，人工制作的 3Blue1Brown 视频是 97.1（论文表 1）。论文把像素模型的低分归因于细节和连贯性。</p>
+<p>代价是符号表示会丢信息。VCode（<a href="https://arxiv.org/abs/2511.02778" target="_blank" rel="noopener">Lin et al., 2025</a>）让模型把一张图像写成 SVG，再让另一个模型只看渲染出的 SVG 回答关于原图的问题。在 464 道题上，GPT-5 生成的 SVG 只能支撑 46.8% 的正确率，直接看原图是 61.7%。纹理、光照和不规则形状很难用少量图元表达，所以 visual coding 目前适用于结构明确的内容：图标、图表、界面、机械零件、讲解动画。</p>
+
+<h3 id="s-vc-2">34.2 图像：SVG、图表与前端页面</h3>
+<p><strong>SVG：从监督学习到渲染奖励。</strong> StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）把图像矢量化当作代码生成：图像编码器接一个代码 LLM，直接输出 SVG 源码，在 210 万个 SVG 组成的 SVG-Stack 上做监督训练。它同时指出像素指标不适合评价矢量图：传统的图像处理方法在 MSE 和 SSIM 上更好，生成的路径却缺少语义、常带瑕疵，因此改用 DINO 特征的相似度来评测。</p>
+<p>监督训练有一个固有缺陷：模型只学习逐 token 拟合参考代码，训练中从不执行自己写的代码，也就不知道一个坐标写错后图会变成什么样。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）在 SFT 之后加一个 RL 阶段来补上这一环（图 34.2）：对每张输入图采样多份 SVG，逐份渲染后与输入图比较，按得分用 GRPO（第 14.7 节）更新。奖励由三部分组成：像素级的重建误差（L2，以及只看边缘的 L2），感知相似度（DreamSim），和一项抑制代码过长的长度项。</p>
+<figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 34.2　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
+<p>在 Qwen2.5-VL-7B 上，RLRF 把 SVG-Stack-Hard 的 MSE 从 8.60 降到 1.03，SSIM 从 79.40 升到 95.10（论文表 1）。两个消融值得注意：每张图采样的份数从 8 加到 64，效果持续提升；去掉对 SFT 模型的 KL 约束后学得更好，作者的解释是奖励本身已经对输出有足够的约束。</p>
+<p><strong>图表与科学插图。</strong> 这个方向的做法与 SVG 相同，只是目标语言换成 TikZ 或 matplotlib。DeTikZify（<a href="https://arxiv.org/abs/2405.15306" target="_blank" rel="noopener">Belouadi et al., 2024</a>）不改训练，而在推理时用蒙特卡洛树搜索反复生成和编译，以编译结果和渲染图与输入的相似度引导搜索；ChartMimic（<a href="https://arxiv.org/abs/2406.09961" target="_blank" rel="noopener">Yang et al., 2024</a>）是图表转绘图代码的常用评测。</p>
+<p><strong>前端页面：像素相似度不再够用。</strong> 截图转 HTML 的评测始于 Design2Code（<a href="https://arxiv.org/abs/2403.03163" target="_blank" rel="noopener">Si et al., 2024</a>）的 484 个真实网页，训练数据则可以大量合成：WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）让 LLM 写出 200 万份 HTML 再渲染成截图。智谱的 UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）在 9B 的 GLM-4.1V 上走完了三个阶段：约 2000 万条图像与代码样本的继续预训练，8 万条 SFT，再加 RL。Design2Code 上的得分依次是 9.0（基座）、53.3、79.3、88.6（论文表 6，由 VLM 评分），最终与 GPT-5 的 89.7 接近。</p>
+<p>它的 RL 没有沿用 RLRF 的奖励。把渲染截图与目标截图的 CLIP 相似度当奖励，结果比 SFT 基线还低：CLIP 衡量的是全局的语义相似，对块结构和位置上的差别不敏感。让 VLM 给每张截图打绝对分有小幅提升，但不及相对比较。最终的做法是：把同一输入的多份渲染结果两两交给一个 VLM，判断哪一份更接近目标，每份代码的奖励是它的胜场数，渲染失败记 −1。这个比较器专门微调过，与人工判断的一致率是 94%，未微调时是 62%。GLM-5V-Turbo 的报告写明在 UI 转代码任务上采用了这一方法（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）。</p>
+<p>UI2Code<sup>N</sup> 还把“修改”训练成与“生成”并列的任务：模型把当前代码的渲染图与目标截图对比，输出改进后的代码。推理时这一步可以重复，真实网页测试集上的得分从 1 轮的 66.0 升到 5 轮的 74.0（论文表 3）。</p>
+
+<h3 id="s-vc-3">34.3 3D：CAD 程序与 Blender 脚本</h3>
+<p><strong>CAD：换成模型已经会的语言。</strong> 机械零件本来就是按“画草图、拉伸、布尔运算”的步骤序列建出来的，适合用程序表示。DeepCAD（<a href="https://arxiv.org/abs/2105.09492" target="_blank" rel="noopener">Wu et al., 2021</a>）为此定义了一套专用的命令序列，并公开了约 17.8 万个带建模步骤的模型，但专用格式用不上预训练模型的知识。CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）把目标语言换成 CadQuery，一个 Python 的 CAD 库，同一个零件写出来是这样：</p>
+<pre><code>import cadquery as cq
+w = cq.Workplane('XY')
+w.box(100, 100, 14).union(
+    w.sketch().circle(40).circle(30, mode='s')
+     .finalize().extrude(-10))</code></pre>
+<p>语言换成 Python 之后有两个直接的好处。模型侧，一个 1.5B 的通用 LLM（Qwen2）加一个点云投影层就够用。数据侧，程序可以按规则随机生成，CAD-Recode 用 100 万个程序化生成的 CadQuery 程序训练，不依赖人工建模记录。它的弱点在分布之外：在真实扫描数据集 CC3D 上，IoU 只有约 60%，约 10% 的输出无法执行；每个输入生成 10 份、挑 IoU 最高的一份，可以把 IoU 提到 74%，推理成本也随之变成 10 倍。</p>
+<p><strong>cadrille：用几何奖励代替测试时采样。</strong> cadrille（<a href="https://arxiv.org/abs/2505.22914" target="_blank" rel="noopener">Kolodiazhnyi et al., 2025</a>）把这 10 倍的成本挪到训练里。它在 SFT 之后做 RL，奖励是生成的模型与目标网格的 IoU 乘以 10，代码无效时记 −10。这个奖励只需要目标的几何，不需要参考代码，于是没有兼容代码标注的真实数据也能用来训练。作者同时发现，把人工建模的 DeepCAD 数据混进 SFT 反而降低精度，因为两个数据集的建模习惯不一致；RL 不模仿任何一份代码，不受这个问题影响。</p>
+<p>结果上，在线的 GRPO 变体把点云输入下的 IoU 在 DeepCAD、Fusion360、CC3D 上分别从 87.1、79.8、61.8 提高到 90.2、85.0、67.9，无效率都不超过 0.2%，推理时只生成一份（论文表 3）。离线的 DPO（第 14.6 节）只把无效率减半，IoU 基本不变：它只能在 SFT 模型已有的样本里挑选，受最好样本的质量限制。</p>
+<p><strong>Blender：没有训练数据时，靠推理时的回路。</strong> 开放类别的物体和场景没有 DeepCAD 这样的数据集，主流做法是让通用模型写 Blender Python 脚本，再根据执行结果修改。SceneCraft（<a href="https://arxiv.org/abs/2403.01248" target="_blank" rel="noopener">Hu et al., 2024</a>）先生成描述物体关系的场景图，再写脚本，然后让 VLM 看渲染图提出修改。Holodeck（<a href="https://arxiv.org/abs/2312.09067" target="_blank" rel="noopener">Yang et al., 2023</a>）指出让 LLM 直接输出坐标会产生物体重叠这类不合物理的布局，因此只让它写“在……旁边”“靠墙”一类的空间约束，坐标交给求解器。</p>
+<p>这种回路能修好什么，3DCodeBench（<a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">Gao et al., 2026</a>）给出了量化的回答。它在 212 类物体上评测 12 个前沿 VLM 写 Blender 脚本的能力。把报错信息返回给模型、允许重试两次，可执行率从 0.702 升到 0.974；换成各家完整的 coding agent，可执行率同样接近上限，但在两种设置都成功的样本上，形状相似度几乎没有变化（图 34.3）。执行反馈修的是 API 用错这类问题，脚本一旦能跑通，形状对不对就不再有信号。</p>
+<figure class="viz paper"><a href="img/ch34/34-3-3dcodebench.png" target="_blank" rel="noopener"><img src="img/ch34/34-3-3dcodebench.png" alt="六个物体类别上，参考脚本与四个前沿模型生成的 Blender 脚本的渲染结果对比" style="width:680px"></a><figcaption>图 34.3　第一行是参考脚本的结果，其余各行是模型在 coding agent 中生成的脚本。脚本都能执行，轮廓大致正确，结构细节和部件比例仍有明显差距。（图片来源：Gao et al., 2026，Figure 6）</figcaption></figure>
+
+<h3 id="s-vc-4">34.4 视频：Manim 与动效</h3>
+<p><strong>讲解视频：把布局变成离散问题。</strong> 用代码生成视频，主要的失败不在语法，而在画面：元素互相遮挡、文字出界。TheoremExplainAgent（<a href="https://arxiv.org/abs/2502.19400" target="_blank" rel="noopener">Ku et al., 2025</a>）用“规划加写代码”的两个 agent 生成 Manim 讲解视频，在 240 个定理上做了评测，元素布局是其中一项评分维度。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）分成三个角色（图 34.4）：Planner 把主题拆成分镜，Coder 并行写出各段的 Manim 代码并修复报错，Critic 观看渲染出的视频、调整布局。</p>
+<figure class="viz paper"><a href="img/ch34/34-4-code2video.png" target="_blank" rel="noopener"><img src="img/ch34/34-4-code2video.png" alt="像素路线与代码路线生成教学视频的对比，以及 Code2Video 的三个 agent 和三类评测指标" style="width:700px"></a><figcaption>图 34.4　上：同一个主题，像素模型生成的画面文字无法辨认，代码渲染的画面是精确的。下：Code2Video 的三个角色和三类评测指标。（图片来源：Chen et al., 2025，Figure 1）</figcaption></figure>
+<p>其中对布局最有效的一步是限制输出空间。Code2Video 把画布划成 6×6 的网格，每个格点对应固定的 Manim 坐标，模型只需要说“放在第几格”；系统同时维护一张占用表，记录每个元素占了哪些格点、对应哪几行代码。Critic 发现遮挡后可以直接定位到要改的代码行。这和 Holodeck 不让 LLM 输出坐标是同一个思路：连续数值交给确定性的程序，模型只做离散的选择。代价是时间，每个主题的生成从直接写代码的 2.8 分钟增加到 13.8 分钟（论文表 1）。</p>
+<p><strong>动效：用程序验证代替 VLM 检查。</strong> 让 VLM 看视频来判断“圆是否在方块移动之后才开始旋转”既贵又不可靠。MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">Ma &amp; Agrawala, 2025</a>）换了一种检查方式：LLM 除了写动画代码，还把提示词翻译成一段一阶逻辑的验证程序，描述每个对象应有的运动及其先后关系。验证程序直接在动画的逐帧数据上执行，输出哪几条不满足，再交还给 LLM 修改。在 5600 条提示上，不迭代时 58.8% 的动画完全正确，最多迭代 50 次后是 93.6%。这种检查只适用于能写成逻辑谓词的性质，画面是否美观不在其内。</p>
+<p><strong>反方向：从视频还原代码。</strong> 输入一段操作录屏，输出能复现其交互的网页。Kimi K2.5 的报告称在 image/video-to-code 的内部评测中领先，没有给出数字。第三方的 IWR-Bench（<a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench Team, 2025</a>）用 100 个真实网站的 113 段录屏评测了 28 个模型，最好的 GPT-5 总分是 36.35，其中视觉还原度 64.25，交互功能正确率只有 24.39。</p>
+
+<h3 id="s-vc-5">34.5 共性：用渲染结果做训练信号</h3>
+<p>三个方向的模型结构没有差别，都是通用 VLM，训练流程也收敛到同样的三步（图 34.5）。第一步的数据来得很便宜：任何一段能执行的代码，渲染一次就得到一对（代码，图像），所以 WebSight 可以合成 200 万对，CAD-Recode 可以程序化生成 100 万对，UI2Code<sup>N</sup> 可以爬取约 1000 万个网页。Kimi K2.5 的训练数据中也加入了 HTML、React、SVG 等代码与其渲染截图的配对数据（见第 30.5 节）。</p>
+<figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 34.5　三个方向共用的训练流程。前两步与普通的代码模型相同，第三步才用到渲染器；奖励的三种来源分别对应 RLRF、cadrille 和 UI2Code<sup>N</sup>。</figcaption></figure>
+<p>第三步的差别集中在奖励怎么算，下表列出三项工作的选择。</p>
 <div class="table-wrap"><table>
-<thead><tr><th>节</th><th>内容</th><th>对应代码</th></tr></thead>
+<thead><tr><th>工作</th><th>代码</th><th>奖励</th><th>需要的参照</th><th>论文报告的问题</th></tr></thead>
 <tbody>
-<tr><td class="nw">35.1</td><td>定位与演进</td><td><code>verl/</code> 目录结构</td></tr>
-<tr><td class="nw">35.2</td><td>单控制器：控制流与计算流分开</td><td><code>single_controller/</code></td></tr>
-<tr><td class="nw">35.3</td><td>一个训练步</td><td><code>trainer/ppo/v1/trainer_base.py</code>、<code>core_algos.py</code></td></tr>
-<tr><td class="nw">35.4</td><td>训练引擎抽象</td><td><code>workers/engine/</code></td></tr>
-<tr><td class="nw">35.5</td><td>Rollout：推理服务与 Agent Loop</td><td><code>workers/rollout/</code>、<code>experimental/agent_loop/</code></td></tr>
-<tr><td class="nw">35.6</td><td>三种训练模式</td><td><code>trainer_sync.py</code> 等三个文件</td></tr>
-<tr><td class="nw">35.7</td><td>权重同步</td><td><code>checkpoint_engine/</code></td></tr>
+<tr><td class="nw">RLRF</td><td class="nw">SVG</td><td>渲染图与输入图的像素距离和感知相似度，加代码长度项</td><td>目标图像</td><td>模型缩小 viewBox、把提示文字直接画进图里来骗取高分</td></tr>
+<tr><td class="nw">UI2Code<sup>N</sup></td><td class="nw">HTML/CSS</td><td>微调过的 VLM 对同组渲染截图两两比较，按胜场数计分</td><td>目标截图</td><td>CLIP 相似度作奖励时低于 SFT 基线</td></tr>
+<tr><td class="nw">cadrille</td><td class="nw">CadQuery</td><td>与目标网格的 IoU 乘以 10，无效代码记 −10</td><td>目标网格</td><td>离线 DPO 只降低无效率，在线 RL 才提高 IoU</td></tr>
 </tbody>
 </table></div>
-<p>第 27 章讲了 RL 训练系统要解决的问题：共置还是分离，同步还是异步，权重怎样同步，训推怎样一致。本章看 <a href="https://github.com/verl-project/verl" target="_blank" rel="noopener">verl</a> 怎样用代码回答这些问题。以 2026 年 12 月 14 日的 main 分支（版本号 0.11.0.dev）为准。</p>
+<p>奖励越接近人对结果的判断，就越难被钻空子，也越贵。RLRF 记录了两种典型的作弊。一种是模型输出极小的 viewBox，渲染图和输入图都被缩到很低的分辨率，像素误差自然很小；修复方法是固定按输入图的尺寸渲染。另一种出现在文本生成 SVG 时：模型用 <code>&lt;text&gt;</code> 元素把提示词原样写进图里，CLIP 给出很高的图文相似度；修复方法是渲染前去掉文字元素，并在奖励里加入一个 VLM 评判。几何 IoU 没有这类漏洞，但只有 CAD 这种目标形状完全确定的任务才用得上。</p>
+<blockquote class="key"><p><strong>渲染奖励最大的价值，是训练不再需要参考代码。</strong> SFT 需要（输入，代码）配对，而且要求代码的写法前后一致；RL 只需要目标的图像或几何，加一个渲染器。cadrille 因此能用没有代码标注的真实零件训练，UI2Code<sup>N</sup> 在 RL 阶段加入真实网页截图后，各项评测都有提升。真实世界里有大量只有外观、没有源码的视觉内容，这部分数据只有通过渲染奖励才能利用。</p></blockquote>
+<p>前沿模型披露的做法不多，且并不一致。Kimi K2.5 的报告称，只用文本数据做 SFT 就能激活视觉工具的使用，加入图文 SFT 数据的效果在初步实验中反而差很多，作者推测原因是缺少高质量的视觉数据。GLM-5V-Turbo 则强调在预训练和 SFT 中都加入多模态编程数据，再在 30 多类任务上联合做 RL，并指出 RL 没有覆盖到的能力在后训练之后可能下降。</p>
 
-<h3 id="s-cr-34-1">35.1 定位与演进</h3>
-<p>verl 由字节跳动 Seed 团队发起，是论文 HybridFlow（<a href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener">Sheng et al., 2025</a>）的开源实现，2026 年 1 月迁到独立的 verl-project 组织下维护。DAPO、Seed-Thinking-v1.5 等工作都用它训练。它本身不实现前向反向，也不实现推理：训练交给 FSDP、Megatron 等引擎，生成交给 vLLM、SGLang 等推理引擎。verl 负责的是两者之间的编排。</p>
-<p>2026 年 11 月起，主线 PPO 训练只保留 V1 架构，旧的 V0 训练器被删除；完全异步、one-step-off 等实验性训练器移到了单独的 verl-recipe 仓库。本章只讲 V1。主要目录：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>目录</th><th>内容</th></tr></thead>
-<tbody>
-<tr><td class="nw"><code>trainer/main_ppo.py</code></td><td>入口：初始化 Ray 和 TransferQueue，按配置选训练器</td></tr>
-<tr><td class="nw"><code>trainer/ppo/v1/</code></td><td>PPO 主循环（<code>trainer_base.py</code>）、三种训练模式、流式数据加载器</td></tr>
-<tr><td class="nw"><code>trainer/ppo/core_algos.py</code></td><td>优势估计和策略损失，用注册表管理</td></tr>
-<tr><td class="nw"><code>single_controller/</code></td><td>Worker、WorkerGroup、<code>@register</code> 分发机制</td></tr>
-<tr><td class="nw"><code>workers/engine/</code></td><td>训练引擎：FSDP、Megatron、VeOmni、TorchTitan 等</td></tr>
-<tr><td class="nw"><code>workers/rollout/</code></td><td>推理服务：vLLM、SGLang、TensorRT-LLM 副本与负载均衡</td></tr>
-<tr><td class="nw"><code>experimental/agent_loop/</code></td><td>多轮 Agent rollout 的接口</td></tr>
-<tr><td class="nw"><code>checkpoint_engine/</code></td><td>训练到推理的权重同步</td></tr>
-</tbody>
-</table></div>
-
-<h3 id="s-cr-34-2">35.2 单控制器：控制流与计算流分开</h3>
-<p><strong>问题。</strong> PPO 的一步要依次做：生成、打分、算旧策略和参考模型的 log 概率、算价值、算优势、更新 Critic、更新 Actor。每一步内部又是几十到几百张卡的分布式计算。HybridFlow 论文把这看成一个两层的数据流：上层是控制流（先做什么、后做什么，这就是 RL 算法本身），下层是计算流（一次前向反向怎样在多卡上执行）。</p>
-<p>两层可以合在一起写，也可以分开写：</p>
+<h3 id="s-vc-6">34.6 评测与未解决的问题</h3>
+<p>评测方法随能力一起换了几代。早期用像素指标和 CLIP 相似度，前面已经看到它们对结构和布局不敏感。静态基准随后接近饱和，GLM-5V-Turbo 在 Design2Code 上报告了 94.8。现在常用的是两类。一类是人工偏好：WebDev Arena 让两个模型根据同一条提示各生成一个网页应用，由用户投票，按 Bradley-Terry 模型排名（<a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">LMArena, 2025</a>）。另一类是让 agent 当验证者：MiniMax 的 VIBE 把生成的应用部署到沙箱里，由一个 agent 用 Playwright 实际操作后按评分细则打分（<a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">MiniMax, 2026</a>）。自动指标并非都不可用：在 3DCodeBench 上，SigLIP-2 的多视图相似度与人工偏好排名的相关系数是 0.964。</p>
+<p>几个方向剩下的问题相似：</p>
 <ul>
-<li><strong>多控制器</strong>：每张卡上都跑完整的 RL 循环，控制逻辑和计算交织在一起。通信最少，但算法代码和 FSDP 或 Megatron 绑死，换训练后端就要重写循环。</li>
-<li><strong>单控制器</strong>：一个进程写 RL 循环，把计算发给远程的多进程 worker。算法代码像单机程序一样好写、好改，代价是控制器和 worker 之间要传数据。</li>
+<li><strong>外观领先于功能和运动。</strong> IWR-Bench 上视觉还原度是交互正确率的两倍以上；会动、能交互的内容，目前还缺少像 IoU 那样便宜而可靠的奖励。</li>
+<li><strong>执行反馈不提高质量。</strong> 3DCodeBench 显示 agent 回路把可执行率推到了上限，形状质量没有跟着提高；SVG、网页和 CAD 上质量的提升，目前都来自训练时的渲染奖励。</li>
+<li><strong>评判模型的可靠性。</strong> 奖励和评测都越来越依赖 VLM 评判，而 UI2Code<sup>N</sup> 的比较器不经微调时与人工的一致率只有 62%。评判模型看不出来的差别，被训练的模型也学不到。</li>
 </ul>
-<p>verl 选了后者（图 35.1）。<code>PPOTrainer.fit()</code> 在单个 Ray actor 里运行，它调用的 <code>actor_rollout_wg.update_actor(batch)</code> 看起来是普通的方法调用，背后是一组 worker 的并行执行。</p>
-<p><strong>怎样做到。</strong> 控制器调用一组 worker 的方法，总要做三件事：把数据按 DP 切开，分发给各个 worker，收回结果拼起来。verl 用一个装饰器把这三件事声明在 worker 的方法上：</p>
-<pre class="sourceCode python"><code class="sourceCode python"><span class="kw">class</span> ActorRolloutRefWorker(Worker):
-    <span class="at">@register</span>(dispatch_mode<span class="op">=</span>make_nd_compute_dataproto_dispatch_fn(mesh_name<span class="op">=</span><span class="st">"actor"</span>))
-    <span class="kw">def</span> update_actor(<span class="va">self</span>, data):
-        <span class="cf">return</span> <span class="va">self</span>.actor.train_mini_batch(data)
-
-<span class="co"># 控制器里：一行调用，自动按 DP 切分、分发、收集</span>
-metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></pre>
-<p><code>WorkerGroup</code> 在构造时读取这些装饰器，为自己生成同名方法。分发方式有好几种：<code>ONE_TO_ALL</code> 把同一份参数发给所有 worker（如初始化模型）；按 DP 切分的模式会先查询每个 worker 在并行网格中的 DP 编号，把第 $i$ 份数据发给 DP 编号为 $i$ 的所有 rank（同一个 TP、PP 组内的 rank 拿到同一份），结果只从每组中指定的一个 rank 收回。TP、PP 的细节对控制器完全不可见。</p>
-<p><strong>资源池与共置。</strong> 每组 worker 放在一个资源池（一组 GPU）上。Actor、Rollout、Ref 通常合成一个 worker 类、放在同一个池上，这样 Actor 和 Rollout 在同一张卡上，权重同步不出卡；Ref 与 Actor 共置时，LoRA 训练可以直接把关掉 adapter 的 Actor 当 Ref 用。</p>
-<figure class="viz"><!-- FIG:ch34-controller --><figcaption>图 35.1　verl 的单控制器结构（V1）。控制器向各组 worker 发方法调用，只携带样本的 key；张量本身由 worker 直接从 TransferQueue 读写。</figcaption></figure>
-<p><strong>V1 的关键变化：数据不再经过控制器。</strong> 在旧版本中，每次调用都要把整个 batch 的张量发到控制器、切开、再发给 worker。数学题的回答只有几千 token 时问题不大；Agent 轨迹动辄十几万 token、一个 batch 数千条，单个控制器进程就成了瓶颈。V1 引入 TransferQueue（TQ）作为样本存储：每条样本有一个 key，如 <code>{uid}_{session}_{index}</code>，各阶段的结果（log 概率、优势……）按字段写回同一个 key。控制器只传 <code>KVBatchMeta</code>（key 列表加少量标签），worker 方法外面包了一层 <code>tqbridge</code>，进入方法前按 key 从 TQ 取出自己那份数据，返回时把结果写回 TQ。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　单控制器的代价是数据要经过控制器，V1 的做法是<strong>控制面和数据面分开</strong>：控制器只决定“谁对哪些样本做什么”，数据在 worker 和存储之间直接流动。这和分布式系统里元数据服务器与数据节点分开是同一个思路，也是后面异步训练能成立的前提：样本可以在 TQ 里等待、被丢弃或被晚一步消费，而控制器不必持有它们。</p></blockquote>
-
-<h3 id="s-cr-34-3">35.3 一个训练步</h3>
-<p>V1 的 <code>_step_once()</code> 把一次本地更新写成九个阶段（图 35.2），每个阶段都是控制器对某组 worker 的一次调用，或者控制器自己的一段计算：</p>
-<figure class="viz"><!-- FIG:ch34-step --><figcaption>图 35.2　verl V1 一个训练步的九个阶段。绿色由数据加载器从回放缓冲取样，蓝色在 Actor 上执行，橙色在 Critic 上执行，灰色是控制器或奖励函数。下方两个框是训练模式可以改写的钩子。</figcaption></figure>
-<p>几个值得注意的地方：</p>
-<ul>
-<li><strong>生成不在这九步里。</strong> 第一步是从回放缓冲取样，而不是调用生成。生成由一个独立的流式数据加载器 actor 驱动，结果写进 TQ。这样同步和异步只是“缓冲里的样本何时生成”的区别，主循环不用变。</li>
-<li><strong>负载均衡。</strong> 第三步按序列长度把样本重新分给各 DP rank，使每个 rank 的 token 总数接近，避免长回答集中在一张卡上拖慢整个 step。</li>
-<li><strong>old log p 可以不重算。</strong> 打开 bypass 模式时，直接用推理引擎生成时记下的 log 概率作为 $\pi_\text{old}$，省一次前向；代价是训推之间的数值差异会直接进入重要性比（第 27.5 节），需要配合 rollout correction 修正。</li>
-</ul>
-<p><strong>算法的扩展点。</strong> 新的 RL 算法大多只改优势怎么算、损失怎么算。<code>core_algos.py</code> 用两个注册表管理它们：</p>
-<pre class="sourceCode python"><code class="sourceCode python"><span class="at">@register_adv_est</span>(<span class="st">"grpo"</span>)
-<span class="kw">def</span> compute_grpo_outcome_advantage(token_level_rewards, response_mask, index, ...):
-    ...  <span class="co"># 组内减均值、除标准差</span>
-
-<span class="at">@register_policy_loss</span>(<span class="st">"gspo"</span>)
-<span class="kw">def</span> compute_policy_loss_gspo(old_log_prob, log_prob, advantages, response_mask, ...):
-    ...</code></pre>
-<p>目前注册的优势估计有 GAE、GRPO、RLOO、REINFORCE++、ReMax、OPO 等十余种，策略损失有标准 PPO、GSPO、CISPO、Clip-Cov、KL-Cov、DPPO 等。配置里写名字即可切换，主循环不动。第 14 章讲到的大部分算法变体，在这里都只是一个被注册的函数。</p>
-
-<h3 id="s-cr-34-4">35.4 训练引擎抽象</h3>
-<p><strong>问题。</strong> 同一个 PPO 循环，小模型想用 FSDP，大 MoE 想用 Megatron，昇腾上想用 MindSpeed。如果 Actor worker 里直接写 FSDP 的代码，每加一个后端就要复制一份 worker。</p>
-<p><strong>做法。</strong> V1 在 worker 和具体框架之间加了一层 <code>BaseEngine</code>。worker 只调用引擎的统一接口：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>接口</th><th>作用</th></tr></thead>
-<tbody>
-<tr><td class="nw"><code>initialize()</code></td><td>建模型、优化器、学习率调度器</td></tr>
-<tr><td class="nw"><code>train_mode()</code> / <code>eval_mode()</code></td><td>上下文管理器；开启卸载时，进入时把参数（训练时还有优化器状态）搬回 GPU，退出时搬回 CPU</td></tr>
-<tr><td class="nw"><code>train_batch()</code> / <code>infer_batch()</code></td><td>对一个 batch 做前向反向加更新，或只做前向（算 log 概率、价值）</td></tr>
-<tr><td class="nw"><code>get_per_tensor_param()</code></td><td>逐个张量导出权重，供权重同步使用</td></tr>
-<tr><td class="nw"><code>to(device)</code>、<code>save_model_to_cpu()</code></td><td>在 GPU 和 CPU 之间搬模型，用于共置时让出显存</td></tr>
-</tbody>
-</table></div>
-<p>具体引擎通过 <code>EngineRegistry.register(model_type, backend, device)</code> 注册，目前有语言模型的 <code>fsdp</code>/<code>fsdp2</code>、<code>megatron</code>、<code>veomni</code>、<code>torchtitan</code>、<code>automodel</code>、<code>fsdp_turbo</code>，以及价值模型的 FSDP、Megatron、VeOmni 版本。Megatron 引擎内部就是第 34.8 节描述的用法：Megatron Bridge 建模型，<code>get_forward_backward_func</code> 跑流水线调度。</p>
-<p>Actor 的 <code>train_mini_batch</code> 写在 worker 里，与后端无关：把本 rank 的数据切成 mini-batch，按 epoch 迭代，每个 mini-batch 调一次 <code>engine.train_batch</code>，在最后一个 mini-batch 更新学习率。训练时还会在 DP 组内 all-gather 每条序列的 token 数，用于按全局 token 数归一化损失。</p>
-
-<h3 id="s-cr-34-5">35.5 Rollout：推理服务与 Agent Loop</h3>
-<p><strong>推理以服务的形式存在。</strong> 早期 verl 的生成是在 worker 里调用推理引擎的离线接口，一次生成整个 batch。多轮 Agent 出现后，这种方式不够用：每条轨迹要和环境交互多次，交互次数各不相同，不能等整个 batch 一起走。现在每个推理引擎实例作为一个服务副本运行（<code>workers/rollout/replica.py</code>），支持“token 进、token 出”的生成接口；<code>LLMServerManager</code> 管理所有副本，请求经过全局负载均衡：</p>
-<ul>
-<li><strong>首轮</strong>选当前在飞请求最少的副本。</li>
-<li><strong>后续轮次</strong>按请求 ID 粘在同一个副本上（sticky session），这样上一轮的 KV cache 能被前缀缓存命中，不必重算整段历史。</li>
-</ul>
-<p><strong>Agent Loop。</strong> 用户实现 <code>AgentLoopBase.run()</code>，在里面自由地调用模型、调用工具、和环境交互，最后返回：</p>
-<pre class="sourceCode python"><code class="sourceCode python"><span class="kw">class</span> AgentLoopOutput(BaseModel):
-    prompt_ids: <span class="bu">list</span>[<span class="bu">int</span>]
-    response_ids: <span class="bu">list</span>[<span class="bu">int</span>]    <span class="co"># 模型生成的 token 与工具返回的 token 交替拼接</span>
-    response_mask: <span class="bu">list</span>[<span class="bu">int</span>]   <span class="co"># 1：模型生成，参与损失；0：工具返回，不参与</span></code></pre>
-<p><code>response_mask</code> 就是第 14.13 节“只对模型生成的 token 计算损失”在代码里的样子。内置的 <code>single_turn_agent_loop</code> 和 <code>tool_agent_loop</code> 覆盖单轮生成和基本的工具调用。AgentLoop worker 用协程并发地跑很多条轨迹，每条轨迹完成后直接写进 TQ。</p>
-<p>这一层的局限也很明显：Agent 的循环必须用 verl 的接口重写，跑在 verl 的进程里。想直接训练 Claude Code、Codex 这类已有的 Agent 程序，或者让轨迹在远程沙箱里执行，就需要第 36 章的 uni-agent。</p>
-
-<h3 id="s-cr-34-6">35.6 三种训练模式</h3>
-<p>V1 用 <code>trainer.v1.trainer_mode</code> 选择训练模式。三种模式共用第 35.3 节的九个阶段，只在几个钩子上不同。同步模式的全部差异就是下面这几行：</p>
-<pre class="sourceCode python"><code class="sourceCode python"><span class="at">@register_trainer</span>(<span class="st">"sync"</span>)
-<span class="kw">class</span> PPOTrainerSync(PPOTrainer):
-    <span class="kw">def</span> on_sample_end(<span class="va">self</span>):          <span class="co"># 样本凑齐：推理副本睡眠，释放权重和 KV cache</span>
-        <span class="va">self</span>.checkpoint_manager.sleep_replicas()
-
-    <span class="kw">def</span> on_step_end(<span class="va">self</span>):            <span class="co"># 训练完：唤醒副本并同步新权重</span>
-        <span class="va">self</span>.checkpoint_manager.update_weights(<span class="va">self</span>.global_steps)</code></pre>
-<p>共置异步在 <code>on_sample_end</code> 里先中止所有未完成的请求再睡眠，在 <code>on_step_end</code> 里同步权重后恢复生成；分离异步则改写了更多逻辑。三种模式的时间线见图 35.3：</p>
-<figure class="viz"><!-- FIG:ch34-modes --><figcaption>图 35.3　三种训练模式的 GPU 时间线（示意）。sync 每轮都要等最长的样本；colocate_async 中途打断、下轮续写；separate_async 推理和训练各用一组卡，训练按 mini-batch 推进。</figcaption></figure>
-<div class="table-wrap"><table>
-<thead><tr><th>模式</th><th>推理资源</th><th>做法</th><th>代价</th></tr></thead>
-<tbody>
-<tr><td class="nw"><code>sync</code></td><td>与训练共置</td><td>生成完一整批再训练，严格 on-policy</td><td>每轮等最长的样本；每轮切换一次显存</td></tr>
-<tr><td class="nw"><code>colocate_async</code></td><td>与训练共置</td><td>多发 prompt，凑够一批就停，未完成的保留已生成部分，下轮续写</td><td>一条轨迹可能跨越几个模型版本；续写时要重算前缀的 KV</td></tr>
-<tr><td class="nw"><code>separate_async</code></td><td>独立推理卡，可选借用训练卡</td><td>推理连续生成不睡眠；训练凑够一个 mini-batch 就训练</td><td>要配平两组卡；样本更旧，需要限制 staleness</td></tr>
-</tbody>
-</table></div>
-<p><strong>partial rollout。</strong> 两种异步模式都会在权重更新时打断生成。被打断的请求保留已生成的 token 和 log 概率，之后由负载均衡重新提交，可能落到新版本的模型上，在保留的前缀上重建 KV cache 后继续解码。这避免了长轨迹因为切换而被整条丢弃，代价是额外的 prefill，以及一条轨迹内部混有多个策略版本。</p>
-<p><strong>控制样本有多旧。</strong> 数据加载器以模型版本为单位记录每个 prompt 从发出到被训练经过了几次更新，超过 <code>max_off_policy_threshold</code>（默认 8）时按策略处理：<code>drop</code> 把整组样本丢掉，<code>wait</code> 则阻塞等它完成后照常训练。在飞的会话数用水位线控制：</p>
-$$\text{watermark\_sessions} = \text{watermark\_batches} \times \text{train\_batch\_size} \times n$$
-<p>其中 $n$ 是每个 prompt 的采样数。一个会话结束就释放一个槽位，数据加载器立刻补发新的 prompt，使推理副本保持接近满负荷。分离异步还有一个上限 <code>max_outstanding_batches</code>：生成比训练快时，已完成却没被训练的样本会越积越多、越来越旧，这个上限让 staleness 稳定在该值附近。文档建议它不超过 <code>max_off_policy_threshold - 1</code>。</p>
-<p><strong>分离异步的一个实现细节。</strong> 分离异步按 mini-batch 训练，一个 global step 内权重会变几次，但 PPO 要求整个 step 用同一个 $\pi_\text{old}$。做法是第一次把 $\pi_\text{old}$ 的权重拷到 CPU，之后每个 mini-batch 算 old log p 前先换回旧权重、算完再换回当前权重。4 个 mini-batch 共 4 次存、6 次恢复。</p>
-<blockquote class="key consensus"><p><strong>共识</strong>　“异步生成 + 部分 rollout + 限制样本落后的版本数”已是大规模 RL 的标准配置：Kimi k1.5 的 partial rollout（第 30.1 节）、AReaL 的完全异步与 staleness 控制、GLM 的 slime 异步模式（第 31.1 节），verl 的 <code>trainer/README.md</code> 也直接把这两类训练器称为“kimi-1.5 风格”（共置、带长度上限的部分 rollout）和“AReaL 风格”（训推完全分离、控制 staleness）。算法上的配套修正见第 14.16 节。</p></blockquote>
-
-<h3 id="s-cr-34-7">35.7 权重同步</h3>
-<p>每次训练后，推理副本要换上新权重。<code>checkpoint_engine/</code> 把这件事抽象成三个流式接口：<code>send_weights</code>（训练端逐个张量发出）、<code>receive_weights</code>（推理端逐个张量收下）、<code>get_weights</code>（推理端从本地缓存，如共享内存或磁盘，自行加载）。流式的意思是不先在显存里拼出整个模型再传，而是一边从训练引擎逐个导出（<code>get_per_tensor_param</code>）、一边分桶发送。</p>
-<div class="table-wrap"><table>
-<thead><tr><th>后端</th><th>拓扑</th><th>适用</th></tr></thead>
-<tbody>
-<tr><td class="nw">naive</td><td>同卡 all-gather</td><td>训推共置</td></tr>
-<tr><td class="nw">nccl / hccl</td><td>all-gather 后广播</td><td>训推分离、集群固定（GPU / 昇腾）</td></tr>
-<tr><td class="nw">nixl / mooncake</td><td>all-gather 后环形 P2P</td><td>推理副本可弹性增减、可容错、可异构</td></tr>
-<tr><td class="nw">sharded_nixl</td><td>每个训练 rank 只写推理端需要的分片</td><td>MoE 推理开 EP、TP 时，省掉训练端的 all-gather</td></tr>
-</tbody>
-</table></div>
-<p>README 给出的一组参考数字：Qwen3-30B-A3B，训练端 FSDP 2 卡，向 30 个推理副本同步，在 4 × 8 张 H100（400Gbps InfiniBand）上用 NCCL 或 NIXL 约 7 秒。这个测试只计接收，不含写入 vLLM/SGLang 的时间。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　verl 的演进方向是<strong>让 PPO 主循环越来越薄</strong>：训练后端藏在 Engine 后面，生成藏在服务副本和 Agent Loop 后面，数据藏在 TransferQueue 后面，同步和异步只是几个钩子的区别。主循环里剩下的，几乎只有算法本身。这也让 verl 能作为别的系统的“RL 后端”，下一章的 uni-agent 就是这样用它的。</p></blockquote>
 
 <h4>参考文献</h4>
 <ol type="1">
-<li>Sheng et al. <a href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener">HybridFlow: A Flexible and Efficient RLHF Framework</a>. EuroSys 2025.</li>
-<li>verl-project. <a href="https://github.com/verl-project/verl" target="_blank" rel="noopener">verl</a>（README、<code>docs/hybrid_flow.rst</code>、<code>docs/advance/v1_async_trainer.md</code>、<code>docs/advance/agent_loop.rst</code>、<code>verl/checkpoint_engine/README.md</code>），2026 年 12 月 14 日 main 分支（commit 6e278ed）。</li>
+<li>Rodriguez et al. <a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">StarVector: Generating Scalable Vector Graphics Code from Images and Text</a>. arXiv:2312.11556, 2023.</li>
+<li>Rodriguez et al. <a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rendering-Aware Reinforcement Learning for Vector Graphics Generation</a>. arXiv:2505.20793, 2025.</li>
+<li>Lin et al. <a href="https://arxiv.org/abs/2511.02778" target="_blank" rel="noopener">VCode: a Multimodal Coding Benchmark with SVG as Symbolic Visual Representation</a>. arXiv:2511.02778, 2025.</li>
+<li>Belouadi et al. <a href="https://arxiv.org/abs/2405.15306" target="_blank" rel="noopener">DeTikZify: Synthesizing Graphics Programs for Scientific Figures and Sketches with TikZ</a>. arXiv:2405.15306, 2024.</li>
+<li>Yang et al. <a href="https://arxiv.org/abs/2406.09961" target="_blank" rel="noopener">ChartMimic: Evaluating LMM’s Cross-Modal Reasoning Capability via Chart-to-Code Generation</a>. arXiv:2406.09961, 2024.</li>
+<li>Si et al. <a href="https://arxiv.org/abs/2403.03163" target="_blank" rel="noopener">Design2Code: Benchmarking Multimodal Code Generation for Automated Front-End Engineering</a>. arXiv:2403.03163, 2024.</li>
+<li>Laurençon et al. <a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Unlocking the conversion of Web Screenshots into HTML Code with the WebSight Dataset</a>. arXiv:2403.09029, 2024.</li>
+<li>Yang et al. <a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">UI2Code<sup>N</sup>: UI-to-Code Generation as Interactive Visual Optimization</a>. arXiv:2511.08195, 2025.</li>
+<li>Wu et al. <a href="https://arxiv.org/abs/2105.09492" target="_blank" rel="noopener">DeepCAD: A Deep Generative Network for Computer-Aided Design Models</a>. ICCV 2021.</li>
+<li>Rukhovich et al. <a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">CAD-Recode: Reverse Engineering CAD Code from Point Clouds</a>. arXiv:2412.14042, 2024.</li>
+<li>Kolodiazhnyi et al. <a href="https://arxiv.org/abs/2505.22914" target="_blank" rel="noopener">cadrille: Multimodal CAD Reconstruction with Reinforcement Learning</a>. arXiv:2505.22914, 2025.</li>
+<li>Hu et al. <a href="https://arxiv.org/abs/2403.01248" target="_blank" rel="noopener">SceneCraft: An LLM Agent for Synthesizing 3D Scene as Blender Code</a>. arXiv:2403.01248, 2024.</li>
+<li>Yang et al. <a href="https://arxiv.org/abs/2312.09067" target="_blank" rel="noopener">Holodeck: Language Guided Generation of 3D Embodied AI Environments</a>. arXiv:2312.09067, 2023.</li>
+<li>Gao et al. <a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">3DCodeBench: Benchmarking Agentic Procedural 3D Modeling Via Code</a>. arXiv:2606.01057, 2026.</li>
+<li>Ku et al. <a href="https://arxiv.org/abs/2502.19400" target="_blank" rel="noopener">TheoremExplainAgent: Towards Video-based Multimodal Explanations for LLM Theorem Understanding</a>. arXiv:2502.19400, 2025.</li>
+<li>Chen et al. <a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Code2Video: A Code-centric Paradigm for Educational Video Generation</a>. arXiv:2510.01174, 2025.</li>
+<li>Ma &amp; Agrawala. <a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">MoVer: Motion Verification for Motion Graphics Animations</a>. arXiv:2502.13372, 2025.</li>
+<li>IWR-Bench Team. <a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench: Can LVLMs reconstruct interactive webpage from a user interaction video?</a> arXiv:2509.24709, 2025.</li>
+<li>Kimi Team. <a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi K2.5: Visual Agentic Intelligence</a>. arXiv:2602.02276, 2026.</li>
+<li>Z.ai. <a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo: Toward a Native Foundation Model for Multimodal Agents</a>. arXiv:2604.26752, 2026.</li>
+<li>Qwen Team. <a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noopener">Qwen3-VL Technical Report</a>. arXiv:2511.21631, 2025.</li>
+<li>Google. <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro" target="_blank" rel="noopener">Gemini 3.1 Pro</a>. 官方博客，2026.</li>
+<li>LMArena. <a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">WebDev Arena</a>. 官方博客，2025.</li>
+<li>MiniMax. <a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">Post-Training Experience and Insights for Agent Models</a>. 官方博客，2026.</li>
 </ol>

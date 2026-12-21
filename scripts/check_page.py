@@ -74,7 +74,7 @@ def main(path):
 
     text = re.sub(r"<svg\b.*?</svg>", "", s, flags=re.S)
     text = re.sub(r"<(script|style)\b.*?</\1>", "", text, flags=re.S)
-    cn = {"1": "一", "2": "二", "3": "三", "4": "四", "5": "五"}
+    cn = {"1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六"}
     unit, labels, fig_errs = None, [], []
     count = {}
     for m in re.finditer(r'<h1 id="part-(\d)"|<h2 id="[^"]+">(.*?)</h2>|<figcaption>(.*?)</figcaption>', text, re.S):
@@ -103,7 +103,7 @@ def main(path):
         print("  ", e)
     body = re.sub(r"<figcaption>图 \S+?\u3000", "<figcaption>", text)
     plain = re.sub(r"<[^>]+>", "", body)
-    refs = set(re.findall(r"图 ?([一二三四五\d]+\.\d+)", plain))
+    refs = set(re.findall(r"图 ?([一二三四五六\d]+\.\d+)", plain))
     bad = sorted(r for r in refs if r not in set(labels))
     old_style = [m.group(0) for m in re.finditer(r"(?<!论文)图 ?\d+(?![\d.])", plain)]
     print(f"figure refs without figure: {bad}")
