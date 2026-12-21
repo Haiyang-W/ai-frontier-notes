@@ -13,8 +13,10 @@
 <ul>
 <li><strong class="hl-g">调用生成模型。</strong> 把图像或视频生成模型当作工具：贴图、背景和写实的片段由它产出，代码负责版式、文字、时间线和合成。OpenAI 称 GPT-5.4 经过训练，可以原生调用图像搜索和图像生成工具（<a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</li>
 <li><strong class="hl-g">使用现成素材。</strong> 已有的照片、视频和 3D 资产可以检索后直接使用，例如 Holodeck 从 Objaverse 资产库中取物体来布置场景（第 34.3 节）。</li>
-<li><strong class="hl-g">程序化生成。</strong> 自然景物可以由规则生成：Infinigen（<a href="https://arxiv.org/abs/2306.09310" target="_blank" rel="noopener">Raistrick et al., 2023</a>）完全用随机化的数学规则生成植物、动物、地形和云雨等自然现象，渲染结果是照片级的。模型可以调用这类生成器并设置参数，不必逐个顶点描述一棵树。人像还没有同样成熟的程序化方案，目前主要靠前两种。</li>
+<li><strong class="hl-g">程序化生成。</strong> 自然景物可以由规则生成，模型调用生成器并设置参数，不必逐个顶点描述一棵树。人像还没有同样成熟的程序化方案，目前主要靠前两种。</li>
 </ul>
+<p>程序化生成的代表是 Infinigen（<a href="https://arxiv.org/abs/2306.09310" target="_blank" rel="noopener">Raistrick et al., 2023</a>），它建在 Blender 之上，全部资产由随机化的规则算出，不使用外部素材。规则描述的是景物怎样形成：地形先由分形噪声和模拟器得到 SDF（signed distance function，有符号距离函数，给出空间中每一点到表面的距离），再用 Marching Cubes 提取成网格；树用随机游走和 space colonization 算法模拟生长；材质的颜色和表面凹凸也由程序计算，不贴照片。每个生成器只暴露少量高层参数，例如树的整体高度，其余细节随机采样。</p>
+<p>一张图的生成分四步（论文图 13）：排出场景布局和相机位姿，生成所需的全部资产，加上程序化材质和位移，最后用 Blender 的 Cycles 渲染。Cycles 是基于物理的路径追踪渲染器，通过追踪光线来模拟漫反射、镜面反射、折射和体积效果，论文在 1920×1080 分辨率下每像素采样 10,000 次。真实感因此有两个来源：几何细到每个面在画面上小于 1 个像素，平均每个场景有 1600 万个多边形；光照由物理模拟算出。代价是时间，生成一对 1080p 立体图像平均需要 3.5 小时。</p>
 <p>代码写得对不对是另一个问题，靠渲染反馈和训练解决，见后面各节。</p>
 
 <h3 id="s-vc-2">34.2 图像：SVG、图表与前端页面</h3>
