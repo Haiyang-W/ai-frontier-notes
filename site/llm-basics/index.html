@@ -10448,7 +10448,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h1 id="part-5" class="part-title"><span>第五部分 · 前沿技术</span></h1>
 <p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>
 <h2 id="sec-vc">第 34 章 Visual Coding：用代码生成图像、3D 与视频<a class="anchor" href="#sec-vc" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 22 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 23 分钟</p>
 <p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文先整理它们公开的做法和渲染工具，再根据公开了训练细节的论文推测训练方式。</p>
 
 <h3 id="s-vc-1">34.1 为什么写代码：把视觉生成并入通用模型<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
@@ -10516,10 +10516,20 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 <h3 id="s-vc-3">34.3 3D：Blender、Three.js 与 CAD<a class="anchor" href="#s-vc-3" aria-label="链接到本节">#</a></h3>
 <p><strong>官方披露。</strong> 3D 是两家披露最多的方向。Anthropic 称 Fable 5.2 能搭建可交互的 3D 世界、设计硬件。在预发布测试中，它根据一段提示设计了三台电子设备，包括电路板和用 CAD 建模的外壳，三台都不需要修改电路就能工作；在按“设计与参考几何和电路的接近程度”评分的 BenchCAD 2.1 上，它得 83.5 分，Opus 5.5 是 65.3 分（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026</a>）。OpenAI 用几篇开发者博客记录了 Astra 搭建建筑场景和游戏的过程，下面的工具细节主要来自这些博客。</p>
-<p><strong>渲染工具：离线用 Blender。</strong> Astra 通过 Blender 的 Python API（bpy）创建建筑、家具、材质、灯光和相机，再用 Blender 的后台模式执行脚本来摆相机、出图，渲染器是 Cycles。它查看预览渲染图后自行调整构图和光照，还通过 computer use 打开 Blender 界面检查场景。大片的森林没有逐棵建模，用的是 Poly Haven 的现成树木、蕨类和岩石资产（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。Anthropic 一侧，Blender 开发者提供了连接器，让 Claude 通过同一套 Python API 读写打开的场景（<a href="https://academy.claude.com/tutorials/using-the-blender-connector-in-claude" target="_blank" rel="noopener">Claude Academy</a>）。</p>
-<p><strong>实时用浏览器。</strong> Astra 做的游戏都选了 Three.js。Void Explorer 用它的 WebGPU 后端，大气、水面和光照写成着色器代码，地形程序化生成。检查靠两样东西：Playwright 加载预设的测试场景并截图，游戏另外暴露一个状态接口，报告绘制调用数、三角形数和地形是否就绪（<a href="https://developers.openai.com/blog/how-to-build-games-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。截图只能看外观，状态接口和操作测试才能发现碰撞面未就绪这类问题。</p>
-<p><strong>需要照片级光照时，模型自己写渲染器。</strong> Afterlight 里，GPT-6.3 Astra 写了一个 C++ 路径追踪器，预先算出光在建筑内多次反弹的结果并存成光照贴图，每个贴图像素平均 768 个样本，每条路径最多反弹 5 次；浏览器里的 GLSL 着色器查这张贴图，再实时计算高光和水面反射（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。OpenAI 在介绍持续运行模式时也说，Astra 可以为一段动画自建渲染器并反复调整光照。</p>
-<p><strong>零件用 CAD 内核。</strong> 两家没有说明用的是哪个内核。公开工作里常用 CadQuery，一个 Python 的 CAD 库，零件按“画草图、拉伸、布尔运算”的步骤写出来：</p>
+<p><strong>渲染工具。</strong> 3D 的工具分两层：建模工具用代码造出几何、材质和灯光，渲染器把它们算成画面。用哪一套取决于结果是离线成片、实时交互，还是要加工的零件。下表按四种情形整理了两家公开材料中出现的工具，后面逐行说明。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>用途</th><th>建模</th><th>渲染</th><th>模型怎样检查结果</th></tr></thead>
+<tbody>
+<tr><td class="nw">离线成片</td><td>Blender 的 Python API，加现成资产</td><td>Cycles 路径追踪</td><td>看渲染图；用 computer use 打开界面</td></tr>
+<tr><td class="nw">实时交互</td><td>在 Three.js 代码里生成网格和地形</td><td>浏览器的 WebGL 或 WebGPU</td><td>Playwright 截图；读游戏的状态接口</td></tr>
+<tr><td class="nw">实时，照片级光照</td><td>同上</td><td>自写路径追踪器预先烘焙，浏览器着色器查表</td><td>Playwright 检查运行中的游戏</td></tr>
+<tr><td class="nw">工程零件</td><td>CAD 库，例如 CadQuery</td><td>CAD 内核算出实体</td><td>官方未说明</td></tr>
+</tbody>
+</table></div>
+<p><strong>离线成片。</strong> Astra 通过 Blender 的 Python API（bpy）创建建筑、家具、材质、灯光和相机，用后台模式执行脚本来摆相机和出图，渲染器是 Cycles。大片的森林没有逐棵建模，用的是 Poly Haven 的现成树木、蕨类和岩石资产。它看过预览渲染图后自行调整构图和光照（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。Anthropic 一侧，Blender 开发者提供了连接器，让 Claude 通过同一套 Python API 读写打开的场景（<a href="https://academy.claude.com/tutorials/using-the-blender-connector-in-claude" target="_blank" rel="noopener">Claude Academy</a>）。</p>
+<p><strong>实时交互。</strong> Astra 做的游戏都选了 Three.js，网格、程序化地形、大气和水面的着色器都写在代码里，由浏览器实时绘制。截图只能看外观，所以游戏另外暴露一个状态接口，报告绘制调用数、三角形数和地形是否就绪，碰撞面未就绪这类问题要靠它和操作测试发现（<a href="https://developers.openai.com/blog/how-to-build-games-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
+<p><strong>实时，照片级光照。</strong> 浏览器来不及每帧追踪光线的多次反弹。Afterlight 里，GPT-6.3 Astra 写了一个 C++ 路径追踪器，预先算出光在建筑内反弹的结果并存成光照贴图，每个贴图像素平均 768 个样本，每条路径最多反弹 5 次；浏览器里的 GLSL 着色器查这张贴图，只实时计算高光和水面反射（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
+<p><strong>工程零件。</strong> 两家没有说明用的是哪个 CAD 内核。公开工作里常用 CadQuery，一个 Python 的 CAD 库，零件按“画草图、拉伸、布尔运算”的步骤写出来：</p>
 <pre><code>import cadquery as cq
 w = cq.Workplane('XY')
 w.box(100, 100, 14).union(
