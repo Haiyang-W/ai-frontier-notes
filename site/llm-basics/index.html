@@ -10448,12 +10448,11 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h1 id="part-5" class="part-title"><span>第五部分 · 前沿技术</span></h1>
 <p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>
 <h2 id="sec-vc">第 34 章 Visual Coding：用代码生成图像、3D 与视频<a class="anchor" href="#sec-vc" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 22 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 21 分钟</p>
 <p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文先整理它们公开的做法和渲染工具，再根据公开了训练细节的论文推测训练方式。</p>
 
 <h3 id="s-vc-1">34.1 为什么写代码：把视觉生成并入通用模型<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
 <p>让模型写代码而不是输出像素，最重要的原因是<strong class="hl-o">通用性</strong>。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
-<p>公开的结果显示，能力在两个方向上都会迁移。OpenAI 把 GPT-6.3 Astra 视频能力的提高归于视觉推理和编程能力的进步。反过来，GLM-5V-Turbo 加入视觉之后，纯文本的编程评测不低于它的纯语言基座（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）；Kimi K2.5 在视觉任务上做完 RL，纯文本的 MMLU-Pro 从 84.7 升到 86.4（第 30.5 节）。</p>
 <p>具身智能里出现了同样的转向：2026 年的第三方评测发现，没有针对机器人训练的 GPT-6 Astra 可以直接输出数值动作来控制机器人，商汤的报告认为这已对“为单个任务和本体构建专用模型”的范式构成挑战，尽管精确的低层控制仍有差距（<a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">SenseNova Team, 2026</a>）。</p>
 <p>模型自己并不画图，它驱动的是已有的渲染程序：浏览器负责 SVG 和网页，CAD 内核负责实体建模，Blender 负责 3D 场景的材质和光照，Manim 负责逐帧动画（图 34.1）。排版、几何和光照由这些程序保证，模型要做的是写出正确的调用。</p>
 <figure class="viz"><svg id="vc-routes" viewBox="0 0 720 262" role="img" aria-label="Visual coding 的共同流程：VLM 写代码，执行器渲染出图像、3D 模型或视频，渲染结果再返回给模型">
