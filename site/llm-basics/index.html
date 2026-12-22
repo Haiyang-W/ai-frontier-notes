@@ -10923,7 +10923,7 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑<a class="anchor" href="#sec-cu" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 20 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 21 分钟</p>
 <p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>，不再每一步都想周全。本章先解释它为什么快，再看实际表现和局限。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
@@ -11015,8 +11015,9 @@ for (let f = 0; f &lt; 90; f++) {
 <p>电脑这一端也会把关。指令还在路上时，屏幕上可能突然弹出通知，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，画面已经过时，电脑就跳过它，等模型重新决定。撤回和跳过的细节来自第三方对客户端的分析（<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>），打断则有官方说明（<a href="https://developers.openai.com/codex/features/skydive" target="_blank" rel="noopener">OpenAI 文档</a>）。</p>
 
 <h4 id="s-cu-3-2">35.3.2 时间省在哪里：主要是写得少<a class="anchor" href="#s-cu-3-2" aria-label="链接到本节">#</a></h4>
-<p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，所以时间只能主要省在模型身上。模型每走一步，要先读画面，再写出思考和动作。写比读慢得多，因为只能一个 token 接一个 token 地写（图 35.4）。</p>
-<figure class="viz"><svg id="cu-st" viewBox="0 0 720 196" role="img" aria-label="上：截图循环每一步依次截图、写一整段思考和动作、执行、等界面，然后再截图；下：Skydive 的画面和声音持续传入，模型每次只写一小段就执行，点错后马上看到并改正">
+<p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，所以时间只能主要省在模型身上。模型每走一步，要先读画面，再写出思考和动作。读可以一次处理一大批 token，写却只能一个接一个，所以写得越多，等得越久。</p>
+<p>以“把图例放到右侧”为例（图 35.4）。截图循环要先写一大段：图例在哪里，点开后会出现什么，接下来怎么做，最后才写出“点图例”。Skydive 只写出“点图例”就动手，菜单弹出后再写“点右侧”。假设模型每秒写 150 个 token，写 300 个要 2 秒，写 15 个只要 0.1 秒。</p>
+<figure class="viz"><svg id="cu-st" viewBox="0 0 720 210" role="img" aria-label="同一个任务“把图例放到右侧”：截图循环第 1 步要写约 300 个 token，约 2 秒；Skydive 每步只写约 15 个 token，约 0.1 秒，在同样的时间里已经点完图例、点完右侧并看到结果">
 <style>
 #cu-st text{font-family:var(--sans);fill:var(--text)}
 #cu-st .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -11032,28 +11033,14 @@ for (let f = 0; f &lt; 90; f++) {
 #cu-st .ah{fill:var(--text);fill-opacity:.65}
 </style>
 <defs><marker id="cu-st-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
-<text class="l" x="80" y="35">截图循环</text>
-<rect class="m" x="92" y="10" width="52" height="40" rx="6"/><text class="t" x="118" y="35">截图</text>
-<rect class="c" x="148" y="10" width="288" height="40" rx="6"/><text class="t" x="292" y="35">写：一整段思考，再加动作</text>
-<rect class="o" x="440" y="10" width="50" height="40" rx="6"/><text class="t" x="465" y="35">执行</text>
-<rect class="in" x="494" y="10" width="80" height="40" rx="6"/><text class="t" x="534" y="35">等界面</text>
-<rect class="m" x="578" y="10" width="52" height="40" rx="6"/><text class="t" x="604" y="35">截图</text>
-<rect class="c" x="634" y="10" width="56" height="40" rx="6"/><text class="t" x="662" y="35">写…</text>
-<text class="l" x="80" y="107">Skydive</text>
-<rect class="m" x="92" y="82" width="598" height="30" rx="6"/><text class="t" x="391" y="102">画面和声音持续传入</text>
-<rect class="c" x="92" y="130" width="40" height="34" rx="6"/><text class="t" x="112" y="152">写</text>
-<rect class="o" x="136" y="130" width="66" height="34" rx="6"/><text class="t" x="169" y="152">移动</text>
-<rect class="c" x="214" y="130" width="40" height="34" rx="6"/><text class="t" x="234" y="152">写</text>
-<rect class="o" x="258" y="130" width="66" height="34" rx="6"/><text class="t" x="291" y="152">点击</text>
-<rect class="c" x="336" y="130" width="40" height="34" rx="6"/><text class="t" x="356" y="152">写</text>
-<rect class="r" x="380" y="130" width="66" height="34" rx="6"/><text class="t" x="413" y="152">点错</text>
-<rect class="c" x="458" y="130" width="40" height="34" rx="6"/><text class="t" x="478" y="152">写</text>
-<rect class="o" x="502" y="130" width="66" height="34" rx="6"/><text class="t" x="535" y="152">改正</text>
-<rect class="c" x="580" y="130" width="40" height="34" rx="6"/><text class="t" x="600" y="152">写</text>
-<rect class="o" x="624" y="130" width="66" height="34" rx="6"/><text class="t" x="657" y="152">继续</text>
-<path class="fb" d="M413 130V114" marker-end="url(#cu-st-ah)"/><path class="fb" d="M478 112V128" marker-end="url(#cu-st-ah)"/><text class="s" x="391" y="186">马上看到点错了，下一步就改</text>
-</svg><figcaption>图 35.4　截图循环（上）想周全再动手，一步很长；Skydive（下）每次只写一小段，点错了下一步就改。（示意图，长度不代表实测时间）</figcaption></figure>
-<p><strong>少写很可能省得最多。</strong>假设模型每秒写 150 个 token，动手前写 300 个要 2 秒，只写 15 个是 0.1 秒，相差 20 倍，与官方的 17 倍在同一量级（数值为假设）。官方的对照组是同一个模型，而且已经用了 Fast 档，单靠写得更快很难解释这个差距。真机实测可以参考：连续动作的间隔约为 0.1 秒，需要等新画面再决定时约为 1 秒（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。</p>
+<rect class="m" x="100" y="6" width="14" height="14" rx="4"/><text class="s" x="120" y="18" style="text-anchor:start">读画面</text><rect class="c" x="198" y="6" width="14" height="14" rx="4"/><text class="s" x="218" y="18" style="text-anchor:start">写思考和动作</text><rect class="o" x="336" y="6" width="14" height="14" rx="4"/><text class="s" x="356" y="18" style="text-anchor:start">执行</text><rect class="in" x="422" y="6" width="14" height="14" rx="4"/><text class="s" x="442" y="18" style="text-anchor:start">等界面</text>
+<text class="l" x="88" y="65">截图循环</text><rect class="m" x="100" y="40" width="66" height="40" rx="4"/><rect class="c" x="168" y="40" width="400" height="40" rx="4"/><rect class="o" x="570" y="40" width="40" height="40" rx="4"/><rect class="in" x="612" y="40" width="84" height="40" rx="4"/><text class="t" x="368" y="65">写 300 个 token，约 2 秒</text><path d="M100 86V92H696V86" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="398.0" y="108">第 1 步：点图例</text>
+<text class="l" x="88" y="161">Skydive</text><rect class="m" x="100" y="136" width="66" height="40" rx="4"/><rect class="c" x="168" y="136" width="20" height="40" rx="4"/><rect class="o" x="190" y="136" width="40" height="40" rx="4"/><path d="M100 182V188H230V182" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="165.0" y="204">第 1 步：点图例</text>
+<rect class="m" x="242" y="136" width="66" height="40" rx="4"/><rect class="c" x="310" y="136" width="20" height="40" rx="4"/><rect class="o" x="332" y="136" width="40" height="40" rx="4"/><path d="M242 182V188H372V182" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="307.0" y="204">第 2 步：点“右侧”</text>
+<rect class="m" x="384" y="136" width="66" height="40" rx="4"/><rect class="c" x="452" y="136" width="20" height="40" rx="4"/><path d="M384 182V188H472V182" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="428.0" y="204">第 3 步：看结果</text>
+<text class="s" x="482" y="153" style="text-anchor:start">每步只写 15 个 token，约 0.1 秒</text><text class="s" x="482" y="171" style="text-anchor:start">上面一步还没做完，这里已经做完</text>
+</svg><figcaption>图 35.4　两行做的是同一个任务，重点看橙色：上面写一大段才动手，下面写一点就动手。（橙色按假设的写作速度画，其余长度为示意）</figcaption></figure>
+<p><strong>少写很可能省得最多。</strong>按上面的假设，写的时间相差 20 倍，与官方的 17 倍在同一量级。官方的对照组是同一个模型，而且已经用了 Fast 档，单靠写得更快很难解释这个差距。真机实测可以参考：连续动作的间隔约为 0.1 秒，需要等新画面再决定时约为 1 秒（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。</p>
 <p><strong>读的总量很可能反而更多。</strong>同一份实测显示，屏幕一变，Skydive 就上传一帧缩小的完整画面，每秒约 1 到 4 帧。它省下的是等待：不必等动作做完，再去请求截图。这也是它贵的一个原因：按客户端里的切块方式估算，每帧约 1,300 到 1,500 块，每秒 4 帧，一分钟就是 30 多万块（<a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">jarvis-arc</a>）。帧率低还会漏掉一闪而过的内容，有测试在 1 秒内闪过 5 个数字，它能记住 4 个（<a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Apiyi 转述</a>）。</p>
 <p>少写不等于不思考。OpenAI 在发布视频里说，画面和声音与模型的思考交错排列（<a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">AY Automate 的整理</a>），所以较长的思考很可能被切成小段，或趁等待界面时提前想好。有研究把操作窗口限定在 650 毫秒：临场思考的成功率是 50%，提前想好对策、到时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。</p>
 
