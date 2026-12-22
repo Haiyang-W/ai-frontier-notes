@@ -64,15 +64,11 @@ $$T=\underbrace{\frac{F+n/v}{p(n)}}_{\text{反复尝试}}+\underbrace{\left(\fra
 </tbody>
 </table></div>
 <p>（表中的概率和时间都是为说明而设的，不是 Skydive 的实测值。）在这组假设下，模型较弱时，少想都更慢：反馈虽快，省下的时间却赔在返工上。反馈慢时，较强的模型少想也不划算，因为错一次的代价太大。<strong>只有模型够强、反馈又够快，少想才更快。</strong>所以模型变强不只提高准确率，也让它可以少想，从而换来速度。</p>
-<p>论文里的实验也支持这种取舍。Real-Time Reasoning Gym 把三个小游戏改成不等人的环境：模型还在想，车照样开，苹果照样消失（<a href="https://arxiv.org/abs/2511.04898" target="_blank" rel="noopener">Wen et al., 2025</a>）。只做快速反应的模型，在简单局面里得 0.89 分，到困难局面只剩 0.15；只做长思考的模型，时间宽裕时得 0.92 分，时间最紧时只剩 0.05（图 35.5）。前者想得太浅，后者想完时局面已经变了。</p>
-<figure class="viz paper"><a href="img/ch35/35-5-realtime-gym.png" target="_blank" rel="noopener"><img src="img/ch35/35-5-realtime-gym.png" alt="左图横轴为局面难度，右图横轴为时间压力。快速反应的模型随难度上升而得分下降，长思考的模型随时间变紧而得分下降，两者结合的 AgileThinker 在最难和时间最紧时得分都最高" style="width:680px"></a><figcaption>图 35.5　左图越往右局面越难，看蓝线（快速反应）下降；右图越往右时间越紧，看黄绿线（长思考）下降。绿线把两者结合，局面最难、时间最紧时得分都最高。（来源：Wen et al., 2025, Figure 1）</figcaption></figure>
-<p>作者的解决办法 AgileThinker 让两个模型同时工作：一个持续做长远规划，另一个在每一步结束前，根据最新局面和<strong>还没写完的规划</strong>决定动作。同样的困难局面，它得 0.50 分，只做快速反应的模型是 0.15。所以少写不等于不思考，而是不让思考挡在动作前面。</p>
-<p>电脑操作上也是如此。Dong 等人把操作窗口限定在 650 毫秒，同一个模型临场生成动作，成功率是 50%；趁界面空闲时先写好“出现什么就做什么”，到时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。Skydive 怎样安排思考没有公开，只知道 OpenAI 在发布视频里说，画面和声音与思考交错排列（<a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">AY Automate 的整理</a>）。</p>
 
 <h4 id="s-cu-3-4">35.3.4 双工怎样实现：模型内部串行，与外部并行</h4>
 <p>边做边看，并不需要另开一个线程来监视。OpenAI 产品团队的 Ari Weinstein 说，接收画面、思考、听声音和执行动作“在同一个模型里交替进行”（<a href="https://www.engadget.com/2345641/chatgpt-can-now-use-your-computer-while-you-tell-it-what-to-do/" target="_blank" rel="noopener">Engadget</a>）。模型只负责发指令，动鼠标的是电脑，所以它发完就能接着看新画面。</p>
-<p>最接近的公开方案来自 Thinking Machines（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出动作，所有片段接成一条序列。模型内部仍是<strong>串行</strong>的，输出 1 要等输出 0 写完，并且依据它之前的全部内容。<strong>并行</strong>的是采集、计算和执行，三者互不等待（图 35.6）。Skydive 是否采用同样的切片，尚未公开。</p>
-<figure class="viz"><!-- FIG:ch35-pipeline --><figcaption>图 35.6　竖条标出同一时刻：电脑在采集输入 2，模型在写输出 1，电脑在执行输出 0。中间一行的模型计算仍是一段接一段。（时长为示意，200 毫秒的切片来自 Thinking Machines 的设计）</figcaption></figure>
+<p>最接近的公开方案来自 Thinking Machines（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出动作，所有片段接成一条序列。模型内部仍是<strong>串行</strong>的，输出 1 要等输出 0 写完，并且依据它之前的全部内容。<strong>并行</strong>的是采集、计算和执行，三者互不等待（图 35.5）。Skydive 是否采用同样的切片，尚未公开。</p>
+<figure class="viz"><!-- FIG:ch35-pipeline --><figcaption>图 35.5　竖条标出同一时刻：电脑在采集输入 2，模型在写输出 1，电脑在执行输出 0。中间一行的模型计算仍是一段接一段。（时长为示意，200 毫秒的切片来自 Thinking Machines 的设计）</figcaption></figure>
 <p>并行本身省不了多少时间，它的作用是不浪费等待：用户说话、界面加载时，模型已经在计算。前提是每一段都算得够快，否则延迟会越积越多。为此，Thinking Machines 把整段会话留在显存里，新内容直接接在后面，省去每次请求的准备。画面也可以只送变化的部分，微软等机构的 ReVision 用这种方法平均减少了 46% 的 token（<a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">Abaskohi et al., 2026</a>），但没有证据表明 Skydive 也这样做。</p>
 
 <h3 id="s-cu-4">35.4 实际表现与局限</h3>
@@ -123,8 +119,8 @@ $$T=\underbrace{\frac{F+n/v}{p(n)}}_{\text{反复尝试}}+\underbrace{\left(\fra
 </table></div>
 
 <h3 id="s-cu-6">35.6 可能的训练方式：先会操作，再学时机</h3>
-<p>OpenAI 没有公布 Skydive 的训练方法，也没有说明 GPT-6.1 Terra 是否为实时操作做过额外训练。下面前三步参考公开的论文和报告，最后一步是推测（图 35.7）。</p>
-<figure class="viz"><!-- FIG:ch35-train --><figcaption>图 35.7　可能的训练路线。虚线左侧的三步都有公开做法，右侧是把“会操作”变成“能实时操作”所需的额外一步。</figcaption></figure>
+<p>OpenAI 没有公布 Skydive 的训练方法，也没有说明 GPT-6.1 Terra 是否为实时操作做过额外训练。下面前三步参考公开的论文和报告，最后一步是推测（图 35.6）。</p>
+<figure class="viz"><!-- FIG:ch35-train --><figcaption>图 35.6　可能的训练路线。虚线左侧的三步都有公开做法，右侧是把“会操作”变成“能实时操作”所需的额外一步。</figcaption></figure>
 <p><strong>看懂屏幕，模仿操作。</strong>模型先要认出控件并报出准确的坐标，再从人的示范中学习整套操作。难点是示范太少：网上有大量录屏，却没有记录鼠标和键盘。OpenAI 2022 年的 VPT 给出过一个办法，先用约 2,000 小时带按键记录的 Minecraft 录像，训练一个根据前后画面反推动作的模型，再用它给约 7 万小时的网络视频标注动作（<a href="https://arxiv.org/abs/2206.11795" target="_blank" rel="noopener">Baker et al., 2022</a>）。字节的 UI-TARS-2 则让标注员边操作边说出想法，再把语音与动作对齐，得到带推理过程的示范（<a href="https://arxiv.org/abs/2509.02544" target="_blank" rel="noopener">Wang et al., 2025</a>）。</p>
 <p><strong>在虚拟机里做强化学习。</strong>模型在真实的软件里完成任务，按最终结果得到奖励。UI-TARS-2 在数千台虚拟机上训练：能用程序核对的任务直接核对，没有标准答案的，由模型根据操作历史和最后五张截图打分。OpenAI 与合同软件公司 Ironclad 的合作是同一思路：对方提供软件环境，OpenAI 据此合成训练任务并做强化学习；评测时每个任务按 8 到 50 条标准打分（<a href="https://openai.com/index/advancing-computer-use-with-ironclad/" target="_blank" rel="noopener">OpenAI, 2026</a>）。</p>
 <p><strong>学会时机（推测）。</strong>普通的训练环境会停下来等模型，模型想一分钟，屏幕也不动，因此学不到“来晚了”的后果。机器人研究遇到过同样的问题：把抓取策略直接改成边动边想，仿真中的成功率从约 92% 降到 84%；再把上一个动作还剩多少没做完也告诉模型，成功率就恢复了，每轮用时还缩短约三成（<a href="https://arxiv.org/abs/2004.06089" target="_blank" rel="noopener">Xiao et al., 2020</a>）。实时操作很可能需要三项改变：</p>
@@ -174,7 +170,6 @@ $$T=\underbrace{\frac{F+n/v}{p(n)}}_{\text{反复尝试}}+\underbrace{\left(\fra
 <li>Zieminski, K. <a href="https://karozieminski.substack.com/p/openai-skydive-for-mac-review" target="_blank" rel="noopener">OpenAI Skydive for Mac Review</a>. 2026.</li>
 <li>The Decoder. <a href="https://the-decoder.com/anthropic-officially-launches-claude-duet-in-more-than-150-countries-without-a-waitlist/" target="_blank" rel="noopener">Anthropic officially launches Claude Duet</a>. 2026.</li>
 <li>Vovy. <a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">OpenAI Skydive Alternative: Vovy vs Skydive</a>. 2026.</li>
-<li>AY Automate. <a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">OpenAI Skydive Explained: How It Works and the Risks</a>. 2026.</li>
 <li>Apiyi. <a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Skydive reverse-engineered one day after launch</a>. 2026.</li>
 <li>Abaskohi, A., He, Y., West, P., et al. <a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">ReVision: Scaling Computer-Use Agents via Temporal Visual Redundancy Reduction</a>. arXiv:2605.11212, 2026.</li>
 <li>TechRadar. <a href="https://www.techradar.com/ai-platforms-assistants/openais-skydive-is-so-much-more-than-voice-control-for-your-mac-and-its-demo-nearly-brought-me-to-tears" target="_blank" rel="noopener">OpenAI’s Skydive is so much more than voice control for your Mac</a>. 2026.</li>
@@ -186,8 +181,6 @@ $$T=\underbrace{\frac{F+n/v}{p(n)}}_{\text{反复尝试}}+\underbrace{\left(\fra
 <li>Abhyankar et al. <a href="https://arxiv.org/abs/2506.16042" target="_blank" rel="noopener">OSWorld-Human: Benchmarking the Efficiency of Computer-Use Agents</a>. arXiv:2506.16042, 2025.</li>
 <li>Yuan et al. <a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">OSWorld 2.0: Benchmarking Computer-Use Agents on Long-Horizon Real-World Tasks</a>. 项目主页，2026.</li>
 <li>Su et al. <a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Don’t Sleep, Keep Watch: Proactive Perception for Computer-Use Agents</a>. arXiv:2611.28947, 2026.</li>
-<li>Dong et al. <a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Why Are GUI Agents Correct but Late?</a> arXiv:2607.28399, 2026.</li>
-<li>Wen et al. <a href="https://arxiv.org/abs/2511.04898" target="_blank" rel="noopener">Real-Time Reasoning Agents in Evolving Environments</a>. arXiv:2511.04898, 2025.</li>
 <li>Xiao et al. <a href="https://arxiv.org/abs/2004.06089" target="_blank" rel="noopener">Thinking While Moving: Deep Reinforcement Learning with Concurrent Control</a>. ICLR 2020.</li>
 <li>Wang et al. <a href="https://arxiv.org/abs/2509.02544" target="_blank" rel="noopener">UI-TARS-2 Technical Report: Advancing GUI Agent with Multi-Turn Reinforcement Learning</a>. arXiv:2509.02544, 2025.</li>
 <li>Baker et al. <a href="https://arxiv.org/abs/2206.11795" target="_blank" rel="noopener">Video PreTraining (VPT): Learning to Act by Watching Unlabeled Online Videos</a>. arXiv:2206.11795, 2022.</li>
