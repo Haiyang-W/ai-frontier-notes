@@ -10923,7 +10923,7 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑<a class="anchor" href="#sec-cu" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 19 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 20 分钟</p>
 <p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。本章回答三个问题：为什么能这么快，实际用起来怎么样，局限在哪里。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
@@ -11008,12 +11008,15 @@ for (let f = 0; f &lt; 90; f++) {
 <li><strong>听到改口，换方向。</strong>模型听到“不对，放右边”，撤回还没执行的“点下方”，改发“点右侧”。</li>
 <li><strong>确认完成。</strong>模型从画面中看到图例已在右侧，于是停下，继续听。</li>
 </ol>
-<p>各方同时进行，也带来一个新问题：指令发出后，情况可能已经变了。Skydive 用两种办法处理（<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>）：</p>
+<p><strong>执行动作时，盯着屏幕的仍是同一个模型。</strong>OpenAI 的说法是这几件事都在一个模型里完成，不是另开一个线程来监视。模型只负责发指令，动鼠标的是用户的电脑，所以模型发完指令不必等它做完，马上接着看新画面、听新的声音，再决定继续、等待还是撤回。看、听、想、做在模型里交替进行，很可能每次只处理很短的一段，所以看起来像同时发生（第 35.3.2 节）。</p>
+<p><strong>动作能否中止，取决于它进行到哪一步：</strong></p>
 <ul>
-<li><strong class="hl-b">用户改了主意：撤回指令。</strong>还没执行的指令可以取消，上面第 4 步就是这样。</li>
-<li><strong class="hl-b">屏幕变了：跳过指令。</strong>假设模型要点“右侧”，指令还在路上，屏幕上突然弹出一个通知，正好盖住这个位置，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，电脑发现画面已经过时，就不执行，等模型看到新画面后重新决定。</li>
+<li><strong class="hl-b">还没执行：可以撤回。</strong>用户改口后，模型取消排队中的指令，换成新的，上面第 4 步就是这样（<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>）。</li>
+<li><strong class="hl-b">正在执行：可以打断。</strong>官方称任何动作途中都能打断和改方向，按停止键会取消当前动作（<a href="https://developers.openai.com/codex/features/skydive" target="_blank" rel="noopener">OpenAI 文档</a>）。拖动、输入长段文字这类持续较久的动作，才有中途停下的余地。</li>
+<li><strong class="hl-b">已经完成：收不回来。</strong>单击一瞬间就结束了，点错只能再做一步补救，例如撤销。所以发消息、永久删除文件之前，它会先停几秒等用户确认。</li>
 </ul>
-<p>以上细节来自第三方对特定版本的分析，未经 OpenAI 证实，之后的版本可能改变。</p>
+<p>除了模型，电脑这一端也会拦下指令。假设模型要点“右侧”，指令还在路上，屏幕上突然弹出一个通知，正好盖住这个位置，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，电脑发现画面已经过时，就跳过它，等模型看到新画面后重新决定。用户自己动鼠标时，电脑也会优先听用户的。</p>
+<p>其中撤回指令和核对画面的细节来自第三方对特定版本的分析，未经 OpenAI 证实，之后的版本可能改变。</p>
 
 <h4 id="s-cu-3-2">35.3.2 模型内部：一条序列，输入与输出交错（推测）<a class="anchor" href="#s-cu-3-2" aria-label="链接到本节">#</a></h4>
 <p>“同一个模型里交替进行”具体怎样实现，OpenAI 没有说明。最接近的公开方案来自 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每个片段先读入这段时间的画面和声音，再生成这段时间的输出，所有片段接成一条 token 序列。沉默也是序列的一部分，因此不需要另外判断用户有没有说完，打断和等待都成了普通内容（图 35.4）。</p>
@@ -11141,6 +11144,7 @@ for (let f = 0; f &lt; 90; f++) {
 <ol type="1">
 <li>OpenAI. <a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">Meet Skydive</a>. 官方博客，2026.</li>
 <li>OpenAI. <a href="https://deploymentsafety.openai.com/gpt-6-1-terra/skydive" target="_blank" rel="noopener">GPT-6.1 Terra System Card, Appendix: Skydive</a>. 系统卡，2026.</li>
+<li>OpenAI. <a href="https://developers.openai.com/codex/features/skydive" target="_blank" rel="noopener">Skydive</a>. 产品文档，2026.</li>
 <li>OpenAI. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac" target="_blank" rel="noopener">Using Skydive on Mac and Windows</a>. 帮助中心，2026.</li>
 <li>OpenAI. <a href="https://openai.com/index/advancing-computer-use-with-ironclad/" target="_blank" rel="noopener">Advancing computer use with Ironclad</a>. 官方博客，2026.</li>
 <li>OpenAI. <a href="https://developers.openai.com/api/docs/guides/tools-computer-use" target="_blank" rel="noopener">Computer use</a>. API 文档，2026.</li>
