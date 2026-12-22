@@ -18,9 +18,9 @@
 <p>循环还有两个毛病。一是<strong>盲等</strong>：程序不知道界面何时加载完，只能写死一个等待时间，OSWorld 各家官方脚本里从 0 到 10 秒不等（<a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Su et al., 2026</a>）。二是<strong>过时</strong>：模型依据的是几秒前的截图，判断正确，动作却来晚了。因此只换一个更快的模型还不够，循环本身也要改。</p>
 
 <h3 id="s-cu-3">35.3 怎么做到实时：把循环换成连续的流</h3>
-<p><strong>截图循环的时间大多花在等模型，所以 Skydive 的提速也主要来自这里：模型每做一个动作，要算的东西很可能少了许多。</strong>另外两处改变，是把看和做放到同时进行，以及让模型自己把握时机。</p>
+<p><strong>截图循环的时间大多花在等模型，所以 Skydive 的提速也主要来自这里：模型不必每一步都重新请求截图、再写完一整段回答。</strong>另外两处改变，是把看和做放到同时进行，以及让模型自己把握时机。</p>
 <ul>
-<li><strong class="hl-g">算得少：每次只读一点、写一点。</strong>OpenAI 重建了推理系统和连接电脑的软件，让画面和声音尽快流入模型，安全检查也换成了更快的版本。模型很可能不必每步都重读一张完整截图，见第 35.3.2 节。</li>
+<li><strong class="hl-g">算得巧：画面提前读，动作前少写。</strong>OpenAI 重建了推理系统和连接电脑的软件，让画面和声音尽快流入模型，安全检查也换成了更快的版本。具体分析见第 35.3.2 节。</li>
 <li><strong class="hl-g">全双工：看和做同时进行。</strong>截图循环像用对讲机，一方说完，另一方才能说：模型看图时不能动作，动作时看不到屏幕。Skydive 像打电话，双方可以同时说和听，通信里称为全双工。屏幕视频和用户的语音不停地传给模型，模型的动作也不停地传回来（图 35.2）。</li>
 <li><strong class="hl-g">时机：该动就动，该等就等。</strong>以前要等用户把话说完才开始，每做一步再等一段写死的时间。Skydive 一直在看、在听，信息够了就先做第一步，界面一加载完就接着点，用户改口就停下。这种判断很可能需要专门训练，见第 35.7 节。</li>
 </ul>
@@ -48,25 +48,26 @@
 <p>除了模型，电脑这一端也会拦下指令。假设模型要点“右侧”，指令还在路上，屏幕上突然弹出一个通知，正好盖住这个位置，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，电脑发现画面已经过时，就跳过它，等模型看到新画面后重新决定。用户自己动鼠标时，电脑也会优先听用户的。</p>
 <p>其中撤回指令和核对画面的细节来自第三方对特定版本的分析，未经 OpenAI 证实，之后的版本可能改变。</p>
 
-<h4 id="s-cu-3-2">35.3.2 模型计算为什么快：少读、少写、不重来（推测）</h4>
-<p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，因此提速只能主要来自模型计算。OpenAI 只说优化了推理系统，没有公开做法。最接近的公开方案是 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出这段时间的动作，所有片段接成一条序列（图 35.4）。</p>
+<h4 id="s-cu-3-2">35.3.2 模型计算为什么快：少写、提前读、不重来</h4>
+<p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，因此提速只能主要来自模型计算。OpenAI 在发布视频里说，画面和声音都与模型的思考交错排列（<a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">AY Automate 的整理</a>），但没有公开更多细节。最接近的公开方案是 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出这段时间的动作，所有片段接成一条序列（图 35.4）。</p>
 <figure class="viz"><!-- FIG:ch35-microturn --><figcaption>图 35.4　上两行是每个片段的输入和输出，最下一行是模型实际处理的序列，从左到右依次生成。用户在片段 2 改口，模型先停下，片段 3 换了方向。切片方式依据 Thinking Machines 公开的设计，操作内容是编的例子，语速有所压缩；Skydive 是否采用相同结构尚未公开。</figcaption></figure>
-<p>模型内部仍是<strong>串行</strong>的：输出 1 要等输出 0 写完，并且依据它之前的全部内容。变快是因为每一段都很短，三部分开销同时下降：</p>
+<p>模型内部仍是<strong>串行</strong>的：输出 1 要等输出 0 写完，并且依据它之前的全部内容。变快很可能来自三处：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>模型的开销</th><th>截图循环</th><th>连续的流</th></tr></thead>
 <tbody>
 <tr><td class="nw">写：动手前要输出多少</td><td>一整段思考，再加上动作</td><td>一小段，简单的点击只需十几个 token</td></tr>
-<tr><td class="nw">读：每次新增多少输入</td><td>一整张截图，约几千个 token</td><td>最近一小段音画，边到边处理</td></tr>
+<tr><td class="nw">读：新画面何时读入</td><td>动作做完才请求截图，再等模型读完</td><td>画面一变就送一帧，不用请求，提前读</td></tr>
 <tr><td class="nw">启动：每次请求的准备</td><td>重新发请求、排队、查找缓存</td><td>会话一直留在显存里，新内容接在后面</td></tr>
 </tbody>
 </table></div>
 <p><strong>少写很可能省得最多。</strong>假设模型每秒生成 150 个 token，动手前写 300 个要 2 秒，只写 15 个则是 0.1 秒，相差 20 倍，与官方的 17 倍在同一量级（数值为假设，不是实测）。官方的对照组是同一个模型，而且已经用了 Fast 档，可见单靠生成得更快很难解释这个差距。</p>
 <p>少写不等于不思考。客户端的配置里仍有多档推理强度，较长的思考很可能被切开，分在几个片段里写，或趁等待界面时提前想好。有研究把操作窗口限定在 650 毫秒：临场思考的成功率是 50%，提前想好对策、到时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。</p>
+<p><strong>读的总量很可能没有减少。</strong>有人在真机上测到，Skydive 上传的是缩到 900 像素高的完整画面，屏幕变化时才发，每秒约 1 到 4 帧（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。另一份客户端分析发现，画面按 32×32 像素切块，单屏默认最多 2,048 块（<a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">jarvis-arc</a>）。照此估算，每帧约 1,300 到 1,500 块。它读的画面很可能比截图循环还多，省下的是请求和等待。</p>
 <p><strong>并行的作用是不浪费等待。</strong>模型计算时，电脑同时在采集新画面、执行上一个动作（图 35.5）。这两件事本身省不了多少时间，好处在于用户说话、界面加载时模型已经在计算，屏幕一变也能马上发现。</p>
 <figure class="viz"><!-- FIG:ch35-pipeline --><figcaption>图 35.5　中间一行的模型计算一段接一段，是串行的；上、中、下三行之间是并行的。模型每段都要在 200 毫秒内算完，留出的空隙就是余量。图 35.4 为了易读省略了延迟，实际上动作的结果要晚一两个片段才出现在输入里。（时长为示意）</figcaption></figure>
 <p>代价是模型必须一直跟得上。每段的读和写合计不能超过 200 毫秒，否则延迟会越积越多。难点有两个：</p>
 <ul>
-<li><strong class="hl-g">画面太大。</strong>按 Claude 的计算方式，一张 1920×1080 的截图约 2,700 个 token，每秒 5 帧，一分钟就是约 80 万。屏幕多数时候几乎不变，因此很可能只有变化的区域保留高分辨率，其余压缩或丢弃。</li>
+<li><strong class="hl-g">画面太多。</strong>假设每块对应一个 token，每秒 4 帧，一分钟就是 30 多万。这很可能是帧率不高的原因，代价是会漏掉一闪而过的内容：有测试在 1 秒内闪过 5 个数字，它能记住 4 个（<a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Apiyi 转述</a>）。进一步的办法是只送变化的画面块，微软等机构的 ReVision 用它平均减少了 46% 的 token（<a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">Abaskohi et al., 2026</a>）。目前没有证据表明 Skydive 用了这种方法。</li>
 <li><strong class="hl-g">请求太碎。</strong>每秒要做许多次很小的 prefill 和 decode，常规推理框架每次请求的固定开销会变得很突出。Thinking Machines 让服务端在显存中保留一条持续增长的序列，这一功能已合入 SGLang。它比 prefix caching（第 22.6 节）更进一步，连查找前缀都省了。</li>
 </ul>
 
@@ -149,6 +150,11 @@
 <li>The AI Bridge. <a href="https://theaibridges.substack.com/p/chatgpt-skydive-tested-on-mac" target="_blank" rel="noopener">ChatGPT Skydive Tested on a Mac: Is It Worth It?</a> 2026.</li>
 <li>Zieminski, K. <a href="https://karozieminski.substack.com/p/openai-skydive-for-mac-review" target="_blank" rel="noopener">OpenAI Skydive for Mac Review</a>. 2026.</li>
 <li>The Decoder. <a href="https://the-decoder.com/anthropic-officially-launches-claude-duet-in-more-than-150-countries-without-a-waitlist/" target="_blank" rel="noopener">Anthropic officially launches Claude Duet</a>. 2026.</li>
+<li>Vovy. <a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">OpenAI Skydive Alternative: Vovy vs Skydive</a>. 2026.</li>
+<li>AY Automate. <a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">OpenAI Skydive Explained: How It Works and the Risks</a>. 2026.</li>
+<li>TKasperczyk. <a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">OpenAI Skydive: Protocol &amp; Binary Research</a>. GitHub，2026.</li>
+<li>Apiyi. <a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Skydive reverse-engineered one day after launch</a>. 2026.</li>
+<li>Abaskohi, A., He, Y., West, P., et al. <a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">ReVision: Scaling Computer-Use Agents via Temporal Visual Redundancy Reduction</a>. arXiv:2605.11212, 2026.</li>
 <li>Thinking Machines. <a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Interaction Models: A Scalable Approach to Human-AI Collaboration</a>. 官方博客，2026.</li>
 <li>Abhyankar et al. <a href="https://arxiv.org/abs/2506.16042" target="_blank" rel="noopener">OSWorld-Human: Benchmarking the Efficiency of Computer-Use Agents</a>. arXiv:2506.16042, 2025.</li>
 <li>Yuan et al. <a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">OSWorld 2.0: Benchmarking Computer-Use Agents on Long-Horizon Real-World Tasks</a>. 项目主页，2026.</li>
