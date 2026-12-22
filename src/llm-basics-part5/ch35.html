@@ -1,5 +1,5 @@
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑</h2>
-<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>，不再每一步都想周全。本章先解释它为什么快，再看实际表现和局限。</p>
+<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>，不再每一步都想周全。本章先解释它为什么快，再看实际表现和局限，最后讨论它为什么受关注、有哪些启发。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
 <h3 id="s-cu-1">35.1 Skydive 能做什么</h3>
@@ -80,10 +80,8 @@
 <p>另一类问题是抢跑。边听边做意味着它可能在关键条件说出之前就动手：有评测汇总提到，Skydive 没等用户说完就开始整理文件，五个只移动了三个；还有一次把改好的文章直接发布，没有等用户检查（<a href="https://karozieminski.substack.com/p/openai-skydive-for-mac-review" target="_blank" rel="noopener">Zieminski</a>转述 R&amp;D World 与 ZDNET）。同一位作者自己重复整理文件三次，都顺利完成，可见表现并不稳定。</p>
 
 <h3 id="s-cu-5">35.5 安全：检查也要跟上速度</h3>
-<p>操作快到人来不及阻止，检查就必须在动作执行之前自动完成。Skydive 采用两级：第一级是很快的探针，检查模型即将说的话和要做的动作；探针认为可疑的，再交给第二级的推理模型判断。发消息、永久删除文件等操作前，它还会停几秒等用户确认。</p>
-<p>两级的能力并不对称。针对模型偏离用户意图的行为，第一级能检出 82.1%，第二级能检出 99.6%（<a href="https://deploymentsafety.openai.com/gpt-6-1-terra/skydive" target="_blank" rel="noopener">GPT-6.1 Terra 系统卡</a>）。两级用的数据不同，数字不能直接相乘，但第一级放过的内容不会到达第二级，所以整体的上限取决于探针。这是用速度换来的代价。</p>
-<p>人工攻击测试最初发现 31 个问题，更新防护后复测了 24 个，仍有 6 个能完整复现。网页和邮件里还可能藏有写给模型的恶意指令，系统卡称 GPT-6.1 Terra 对这类注入有较强的抵抗力，但没有给出 Skydive 环境下的单独结果。</p>
-<p>隐私方面，OpenAI 称不保存也不用于训练屏幕画面和声音；安全检查发现问题时，可能留下对话文字、屏幕内容的文字摘要和操作记录（<a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac" target="_blank" rel="noopener">OpenAI 帮助中心</a>）。</p>
+<p>操作快到人来不及阻止，检查就必须在动作执行之前自动完成。Skydive 分两级检查：先由很快的探针筛查，可疑的再交给推理模型判断。关键在第一级，因为它漏掉的内容不会到达第二级。在针对“偏离用户意图”的测试中，探针能检出 82.1%（<a href="https://deploymentsafety.openai.com/gpt-6-1-terra/skydive" target="_blank" rel="noopener">GPT-6.1 Terra 系统卡</a>）。发消息、永久删除文件前，它还会停几秒等用户确认。</p>
+<p>风险并没有消除。人工攻击测试发现 31 个问题，更新防护后复测了 24 个，仍有 6 个能完整复现。隐私方面，OpenAI 称不保存屏幕画面和声音，也不用于训练；触发安全检查时，可能留下对话文字、屏幕内容的摘要和操作记录（<a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac" target="_blank" rel="noopener">OpenAI 帮助中心</a>）。</p>
 
 <h3 id="s-cu-6">35.6 与 Claude 等其他做法对比</h3>
 <p>Claude 公开的 computer use 接口仍是截图循环，提速的办法是让一轮多做几件事：模型一次返回一串动作，例如单击搜索框、输入文字、再截图，程序按顺序执行，某一步失败就停下（<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Claude 平台文档</a>）。三个动作原本要等三次模型，现在只等一次。Anthropic 的文档承认，与人配合时这种方式可能太慢，建议用在后台收集信息、自动化测试等不赶时间的场景。</p>
@@ -111,14 +109,30 @@
 </ul>
 <p>VPT 的模型已经能以每秒 20 次的频率输出鼠标和键盘动作，说明固定节奏的操作是可以学会的。Skydive 的难处在于，还要同时保持通用模型的理解能力。</p>
 
-<h3 id="s-cu-8">35.8 局限与趋势</h3>
+<h3 id="s-cu-8">35.8 局限</h3>
 <ul>
 <li><strong class="hl-r">做得快，没有做得更好。</strong>OSWorld 2.1 上的成功率与原来相近。OSWorld 2.0 的作者发现，前沿模型很少输在点不准，更多是忘记约束、漏掉中途出现的信息、该问用户时自己猜（<a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">Yuan et al., 2026</a>）。连续的画面有助于减少遗漏，另外两类要靠模型本身的能力。</li>
 <li><strong class="hl-r">贵。</strong>Pro 200 套餐的额度全部用在 Skydive 上，每周约 10 小时，后台聆听也计入用量。Pro 500 用默认档每周 25 小时，改用最快档只有 2.7 小时：响应再快约一半，消耗约为 9 倍。</li>
 <li><strong class="hl-r">占用整台电脑。</strong>它操作的是用户正在用的鼠标和屏幕，锁屏后不能工作，也不能从手机或另一台电脑遥控（<a href="https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/" target="_blank" rel="noopener">MacStories</a>）。</li>
 <li><strong class="hl-r">软件本身不够快。</strong>按第 35.4.1 节的估算，剩下的时间大多花在应用加载和渲染上，模型再快也帮不上忙。</li>
 </ul>
-<p>从这些限制可以推断接下来的方向。模型一侧，前台快速响应、后台深入思考的分工很可能成为常见结构。软件一侧，能用 API 或代码完成的步骤会绕开界面，必须看屏幕或需要人判断的部分才留给实时操作。</p>
+
+<h3 id="s-cu-9">35.9 为什么受关注，有哪些启发</h3>
+<p>Skydive 发布后迅速走红。MacStories 称它是自己见过的最令人印象深刻的电脑操作演示（<a href="https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/" target="_blank" rel="noopener">MacStories</a>）；次日出现的开源仿制项目 Freefall，一周就获得约 3.9 万个 GitHub star（<a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">GitHub</a>，12 月 22 日数据）。电脑操作功能早已有之，这次不同，原因很可能有三个：</p>
+<ul>
+<li><strong class="hl-o">跨过了“等待”这道门槛。</strong>这是关键。以前是交代任务、等结果，现在是人和模型看着同一块屏幕一起做。模型没有换，成功率也相近，只是快到能跟上说话，使用体验就完全不同了。</li>
+<li><strong class="hl-o">好处一眼就能看懂。</strong>话没说完，鼠标已经在动，不需要懂技术，也不需要看跑分。</li>
+<li><strong class="hl-o">人人都可能用得上。</strong>它不要求软件提供接口，也不要求用户熟悉软件。演示中，患有肌营养不良症的 Steve Way 原本只能用小指剪辑视频，改用语音后快了很多（<a href="https://www.techradar.com/ai-platforms-assistants/openais-skydive-is-so-much-more-than-voice-control-for-your-mac-and-its-demo-nearly-brought-me-to-tears" target="_blank" rel="noopener">TechRadar</a>）。</li>
+</ul>
+<p>也有人提醒，演示惊艳不代表天天好用。John Gruber 就借用乔布斯评价触屏电脑的话来说明这一点：“演示效果很棒”，长期使用却是另一回事（<a href="https://daringfireball.net/2026/12/skydemo" target="_blank" rel="noopener">Daring Fireball</a>）。目前的热度，更多说明人们想要这种交互方式，还不能证明它已经成熟。</p>
+<p>对做模型和 Agent 的人，它有四点启发：</p>
+<ul>
+<li><strong class="hl-b">延迟低到一定程度，会带来新的用法。</strong>同一个模型，几秒响应一次只能派活，不到一秒就能配合。速度不只是成本指标，也决定产品形态。</li>
+<li><strong class="hl-b">反馈够快，就不必每步都想周全。</strong>先做一小步，看到结果再改，有时比长时间规划更有效。前提是做错的代价小、能撤回；付款、删除这类操作仍要先想清楚。</li>
+<li><strong class="hl-b">要重做整条链路，不能只换模型。</strong>推理系统、客户端和安全检查，任何一处慢下来，实时感就没有了。</li>
+<li><strong class="hl-b">外壳容易仿制，实时模型很难。</strong>仿制项目几天内就出现了一大批，但在 MiniSkydive 团队自建的实时操作测试中，Skydive 得 815 分，最好的开源系统只有 453 分，满分 1,000，差距里也有底层模型不同的因素（<a href="https://github.com/MiG-NJU/MiniSkydive" target="_blank" rel="noopener">MiniSkydive</a>）。</li>
+</ul>
+<p>接下来，模型一侧，前台快速响应、后台深入思考的分工很可能成为常见结构。软件一侧，能用 API 或代码完成的步骤会绕开界面，必须看屏幕或需要人判断的部分才留给实时操作。</p>
 <blockquote class="key"><p><strong>Skydive 的主要进步是让模型跟上人的节奏，任务的成功率并没有明显提高。</strong>它一直看着屏幕，所以每次只需少写一点，边做边改，人也能随时插话。这适合剪辑、设计、学习新软件这类需要随时调整的工作。无人值守的长任务更看重可靠和成本，云端 Agent、批量动作和写代码仍更合适。两条路线很可能会合到同一个 Agent 里：有人在场时实时配合，人离开后转为后台执行。</p></blockquote>
 
 <h4>参考文献</h4>
@@ -142,6 +156,10 @@
 <li>TKasperczyk. <a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">OpenAI Skydive: Protocol &amp; Binary Research</a>. GitHub，2026.</li>
 <li>Apiyi. <a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Skydive reverse-engineered one day after launch</a>. 2026.</li>
 <li>Abaskohi, A., He, Y., West, P., et al. <a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">ReVision: Scaling Computer-Use Agents via Temporal Visual Redundancy Reduction</a>. arXiv:2605.11212, 2026.</li>
+<li>TechRadar. <a href="https://www.techradar.com/ai-platforms-assistants/openais-skydive-is-so-much-more-than-voice-control-for-your-mac-and-its-demo-nearly-brought-me-to-tears" target="_blank" rel="noopener">OpenAI’s Skydive is so much more than voice control for your Mac</a>. 2026.</li>
+<li>Gruber, J. <a href="https://daringfireball.net/2026/12/skydemo" target="_blank" rel="noopener">Skydemo</a>. Daring Fireball，2026.</li>
+<li>Boulanouar, W. <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">Freefall</a>. GitHub，2026.</li>
+<li>MiG-NJU. <a href="https://github.com/MiG-NJU/MiniSkydive" target="_blank" rel="noopener">MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use</a>. GitHub，2026.</li>
 <li>Thinking Machines. <a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Interaction Models: A Scalable Approach to Human-AI Collaboration</a>. 官方博客，2026.</li>
 <li>Abhyankar et al. <a href="https://arxiv.org/abs/2506.16042" target="_blank" rel="noopener">OSWorld-Human: Benchmarking the Efficiency of Computer-Use Agents</a>. arXiv:2506.16042, 2025.</li>
 <li>Yuan et al. <a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">OSWorld 2.0: Benchmarking Computer-Use Agents on Long-Horizon Real-World Tasks</a>. 项目主页，2026.</li>
