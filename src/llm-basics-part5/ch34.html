@@ -170,30 +170,73 @@ w.box(100, 100, 14).union(
 <li><strong>自然景物交给生成规则。</strong> Infinigen（<a href="https://arxiv.org/abs/2306.09310" target="_blank" rel="noopener">Raistrick et al., 2023</a>）用分形噪声生成地形，用生长算法生成树木，再由 Cycles 渲染。画面细节丰富，代价是一对 1080p 立体图像平均需要 3.5 小时。</li>
 </ul>
 
-<h3 id="s-vc-4">34.5 视频：逐帧渲染与合成</h3>
-<p><strong>官方披露。</strong> OpenAI 称 GPT-6.3 Astra 制作和编辑视频与动画的能力明显提高，并归因于视觉推理和编程能力的进步；它还能直接感知视频里的运动和声音（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。Anthropic 称 Fable 5.2 能用代码制作动画和带声音的教学视频，并在产品里提供 Claude Motion。后者的说明很直接：一段动画就是一段代码，驱动其中的文字、图表、形状和图片；它不使用视频生成模型，所以不产生写实的画面和人物（<a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Claude 帮助中心</a>）。</p>
-<p><strong>渲染工具。</strong> 这条路线里的视频是逐帧渲染再合成的。3D 镜头用 Blender：Astra 的建筑漫游由 Cycles 渲染出 900 帧 1080p 画面（30 秒，每秒 30 帧），再拼成影片，中间不插帧（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。2D 动效在浏览器里渲染：OpenAI 的提示指南把这类任务称为代码驱动的动画，举的例子是 WebGL 和 Blender（<a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI 文档</a>）；Claude Motion 可以导出 MP4、GIF 或 MOV。合成与转码用 ffmpeg，Anthropic 的沙箱已预装。</p>
-<p>声音同样来自代码。Claude Motion 的背景音乐和音效由代码合成，不用采样和录音，旁白是 AI 语音；Afterlight 的环境声用浏览器的 Web Audio API 合成。</p>
-<p>检查是视频与图像差别最大的环节，因为静态截图看不出运动的问题。OpenAI 的提示指南建议让模型检查帧与帧之间的运动，例如角色的脚在迈出下一步之前应当一直着地。GPT-6.3 Astra 能直接理解视频和音频，可以推测它检查的是渲染出的视频本身，而不只是抽出的几帧。Anthropic 没有说明 Fable 5.2 怎样检查自己生成的动画。</p>
-<p><strong>训练（推测）。</strong> 视频的奖励最难设计，公开工作给出了两种做法，两家可能用了其中之一或两者。第一种是让评判模型看渲染结果。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）分成三个角色（图 34.8）：Planner 把主题拆成分镜，Coder 写 Manim 代码并修复报错，Critic 观看渲染出的视频、调整布局。为了让 Critic 的意见能落到代码上，它把画布划成 6×6 的网格，模型只说“放在第几格”，系统记录每个元素占了哪些格、对应哪几行代码。</p>
-<figure class="viz paper"><a href="img/ch34/34-4-code2video.png" target="_blank" rel="noopener"><img src="img/ch34/34-4-code2video.png" alt="像素路线与代码路线生成教学视频的对比，以及 Code2Video 的三个 agent 和三类评测指标" style="width:700px"></a><figcaption>图 34.8　上：同一个主题，像素模型生成的画面文字无法辨认，代码渲染的画面是精确的。下：Code2Video 的三个角色和三类评测指标。（图片来源：Chen et al., 2025，Figure 1）</figcaption></figure>
-<p>它的效果用 TeachQuiz 衡量：让一个 VLM 先遗忘目标概念，再看视频，测答题正确率回升多少。像素模型 Veo3 得 2.5 分，Code2Video 配合 Claude Opus 4.1 得 86.0 分，人工制作的 3Blue1Brown 视频是 97.1 分。代价是时间，每个主题从直接写代码的 2.8 分钟增加到 13.8 分钟。</p>
-<p>第二种是程序化验证。MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">Ma &amp; Agrawala, 2025</a>）让 LLM 除了写动画代码，还把提示词翻译成一段一阶逻辑的验证程序，描述每个对象应有的运动及先后关系。验证程序直接在动画的逐帧数据上执行，输出哪几条不满足，再交还给 LLM 修改。在 5600 条提示上，不迭代时 58.8% 的动画完全正确，最多迭代 50 次后是 93.6%。它便宜且确定，但只适用于能写成逻辑谓词的性质，画面是否好看不在其内。</p>
-<p><strong>反方向：从视频还原代码。</strong> Fable 5.2 的测试者提到它擅长按视觉参考重建体验（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026</a>），这属于反方向的任务：输入一段操作录屏，输出能复现其交互的网页。第三方的 IWR-Bench（<a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench Team, 2025</a>）用 100 个真实网站的 113 段录屏评测了 28 个模型，最好的 GPT-5 总分是 36.35，其中视觉还原度 64.25，交互功能正确率只有 24.39。</p>
+<h3 id="s-vc-4">34.5 视频：把动画和剪辑都写成代码</h3>
+<p>用代码做视频，就是把每一帧都算出来，再按顺序拼起来。模型先写分镜，确定每一段的内容和时长，再写一段以帧号为输入的程序：2D 动效由浏览器画，3D 镜头由 Blender 画。程序从第 0 帧渲染到最后一帧，得到一串图片，由 ffmpeg 合成视频，并混入旁白、配乐和音效。模型接着查看渲染结果，修改代码后重新渲染。如果有实拍素材，代码还负责剪切、调色和叠加字幕。</p>
+<h4 id="s-vc-4-1">34.5.1 剪辑案例：Fable 剪自己的发布视频</h4>
+<p>2026 年 6 月，Anthropic 的工程师让 Fable 5 剪辑它自己的发布视频，并公开了过程（<a href="https://thariqs.github.io/cc-video-editing-deck/" target="_blank" rel="noopener">Claude Code 演示稿</a>）。素材是 17 条实拍镜头，成片 3 分钟，全程没有打开视频剪辑软件。能这样做，是因为每个剪辑决定都写成了文本，模型可以读取、修改和重新执行（图 34.8）。</p>
+<figure class="viz"><!-- FIG:ch34-edit --><figcaption>图 34.8　Fable 剪辑视频的流程。实线是制作顺序，虚线是检查后的返工。</figcaption></figure>
+<ol>
+<li><strong>用转写代替看片。</strong> Whisper 把每条镜头转成文字，并给每个词标上起止时间。之后找剪切点、放字幕，都在文字里检索。</li>
+<li><strong>选镜头。</strong> 每个场景由一个 subagent 挑出最完整、口误最少的一条，把起止时间和理由写进 JSON。</li>
+<li><strong>剪切和调色。</strong> ffmpeg 按 JSON 剪切、拼接，约 7 分钟得到初版。用户觉得颜色太灰，Fable 便手写了几种颜色查找表（LUT）供挑选。</li>
+<li><strong>动效。</strong> 设计师只给了 11 张静态图，Fable 用 Remotion 把它们重写成 React 组件。Remotion 是用网页代码制作视频的框架，每个动画的出现时间都对准转写稿里的某个词（图 34.9）。</li>
+</ol>
+<figure class="viz paper"><a href="img/ch34/34-5-fable-edit.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-5-fable-edit.jpg" alt="Fable 剪辑案例的三个画面：未调色的相机原片、调色并叠加卡片的版本、按设计师改版更新后的版本" style="width:740px"></a><figcaption>图 34.9　从原片到成片。人物是实拍的，颜色和文字动画由代码完成；(c) 中右侧的文字正在淡入。（图片来源：Anthropic，How Fable edited its own launch video）</figcaption></figure>
+<p>检查分两步：初版剪完后，Fable 重新转写自己的成片，确认没有残留的口误；每次完整渲染前，先导出静帧查看画面。整个过程历时四天，渲染了约十次，配色由用户挑选，动效也按设计师的修改重做过。模型承担的是执行，审美上的判断仍来自人。</p>
+<h4 id="s-vc-4-2">34.5.2 OpenAI 的做法：工具相近，检查时能直接看视频</h4>
+<p>OpenAI 没有公开同样详细的剪辑过程，已知的工具与 Claude 相近。Codex 的插件库收录了 Remotion 和 HyperFrames，后者把 HTML 渲染成视频（<a href="https://github.com/openai/plugins" target="_blank" rel="noopener">openai/plugins</a>）。3D 镜头用 Blender，第 34.4 节的住宅影片就是由 Cycles 渲染 900 帧后拼成的。</p>
+<p>差别在检查。单张截图看不出动作是否连贯，OpenAI 建议让模型检查帧与帧之间的运动，例如角色的脚在迈出下一步之前应当一直着地（<a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI 文档</a>）。Astra 可以直接输入视频和声音，并能以更高帧率重看某几秒（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。由此推测，它可以直接检查渲染出的视频，不过 OpenAI 没有说明制作时是否这样做。</p>
+<h4 id="s-vc-4-3">34.5.3 各种工具能做到什么程度</h4>
+<p>制作动画的工具有一个共同点：画面只由帧号决定。下面的代码让一张柱状图在一秒内长高，图 34.10 是它在几个帧号上的结果：</p>
+<pre class="sourceCode js"><code class="sourceCode js"><span class="co">// 画面只由帧号决定，同一个 frame 总是画出同样的结果</span>
+function draw(frame) {
+  const t = Math.min(frame / 30, 1);       <span class="co">// 每秒 30 帧，动画持续 1 秒</span>
+  const p = 1 - Math.pow(1 - t, 3);        <span class="co">// 缓动：先快后慢</span>
+  title.style.opacity = p;                 <span class="co">// 标题淡入</span>
+  bars.forEach((bar, i) =&gt; {
+    bar.style.height = values[i] * p + 'px';   <span class="co">// 柱子长高</span>
+  });
+}
+
+<span class="co">// 用 Playwright 逐帧截图，得到 0000.png、0001.png……</span>
+for (let f = 0; f &lt; 90; f++) {
+  await page.evaluate(n =&gt; draw(n), f);
+  await page.screenshot({ path: String(f).padStart(4, '0') + '.png' });
+}
+
+<span class="co">// 最后在命令行用 ffmpeg 合成：</span>
+<span class="co">// ffmpeg -framerate 30 -i %04d.png -pix_fmt yuv420p out.mp4</span></code></pre>
+<figure class="viz paper"><a href="img/ch34/34-5-frames.png" target="_blank" rel="noopener"><img src="img/ch34/34-5-frames.png" alt="同一段动画代码在第 0、5、10、20、30 帧的渲染结果，柱子逐渐长高，标题逐渐变清晰" style="width:740px"></a><figcaption>图 34.10　同一段代码在不同帧号上的画面。前 10 帧变化最快，之后逐渐放缓。（本书编写代码并渲染，数据为示意）</figcaption></figure>
+<p>Remotion 等工具把逐帧截图和合成封装好了，模型只需写画面随帧号怎样变化。改一个数字或一句文字，其余画面保持不变，这是像素模型难以保证的。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>工具</th><th>画面由谁渲染</th><th>适合</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td class="nw">Remotion、HyperFrames</td><td class="nw">浏览器</td><td>字幕、图表动画、产品演示</td><td>画面限于网页能画的内容</td></tr>
+<tr><td class="nw">Manim</td><td class="nw">Python 动画库</td><td>数学和教学动画</td><td>以图形和公式为主，不适合写实画面</td></tr>
+<tr><td class="nw">Blender</td><td class="nw">Cycles、EEVEE</td><td>3D 镜头、产品和建筑漫游</td><td>逐帧渲染慢，人物动作难做自然</td></tr>
+<tr><td class="nw">ffmpeg</td><td class="nw">不负责作画</td><td>剪切、拼接、调色、转码</td><td>只处理已有的画面和声音</td></tr>
+</tbody>
+</table></div>
+<p>代码做不出的主要是写实的人物和实景。Claude Motion 是 Anthropic 用代码生成动画的产品，官方说明它不使用视频生成模型，因此不产生写实的画面和人物；配乐和音效由代码合成，旁白是 AI 语音（<a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Claude 帮助中心</a>）。需要真人或实景时，要么像 Fable 的案例那样拍摄，要么调用视频生成模型，再由代码剪辑合成。</p>
+
 
 <h3 id="s-vc-5">34.6 共性：用渲染结果做训练信号</h3>
-<p>Anthropic 和 OpenAI 都没有公布训练方法，本节依据公开了细节的论文推测。三个方向很可能是同一条训练流程换了渲染器（图 34.9），公开工作中的流程都收敛到这三步。第一步的数据来得很便宜：任何一段能执行的代码，渲染一次就得到一对（代码，图像），所以 WebSight 可以合成 200 万对，CAD-Recode 可以程序化生成 100 万对，UI2Code<sup>N</sup> 可以爬取约 1000 万个网页。Kimi K2.5 的训练数据中也加入了 HTML、React、SVG 等代码与其渲染截图的配对数据（见第 30.5 节）。</p>
-<figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 34.9　三个方向共用的训练流程。前两步与普通的代码模型相同，第三步才用到渲染器；奖励的三种来源分别对应 RLRF、cadrille 和 UI2Code<sup>N</sup>。</figcaption></figure>
+<p>Anthropic 和 OpenAI 都没有公布训练方法，本节依据公开了细节的论文推测。三个方向很可能是同一条训练流程换了渲染器（图 34.11），公开工作中的流程都收敛到这三步。第一步的数据来得很便宜：任何一段能执行的代码，渲染一次就得到一对（代码，图像），所以 WebSight 可以合成 200 万对，CAD-Recode 可以程序化生成 100 万对，UI2Code<sup>N</sup> 可以爬取约 1000 万个网页。Kimi K2.5 的训练数据中也加入了 HTML、React、SVG 等代码与其渲染截图的配对数据（见第 30.5 节）。</p>
+<figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 34.11　三个方向共用的训练流程。前两步与普通的代码模型相同，第三步才用到渲染器；奖励的三种来源分别对应 RLRF、cadrille 和 UI2Code<sup>N</sup>。</figcaption></figure>
 <p><strong>图像的训练（推测）。</strong> 这类任务的输入是一张目标图像（一张图标、一份网页截图）或一段文字描述，输出是一段代码，渲染后应当与目标一致。合理的推测是公开工作验证过的两步。第一步是监督训练（SFT），数据是（图像，代码）配对，训练时把图像作为输入、代码作为要拟合的输出。</p>
 <p>配对数据的构造方向是从代码到图像：先拿到代码，渲染一次就得到它对应的图像，不需要人工标注。代码有两种来源。一种是收集现成的：StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）的 SVG-Stack 取自 GitHub 公开仓库中的 SVG 文件，共 210 万个，逐个渲染成位图，再用图像描述模型生成文字说明，供文字到 SVG 的任务使用；UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）以 Common Crawl 的网址为种子爬取了约 1000 万个网页。</p>
 <p>另一种是让 LLM 合成。真实网页的 HTML 往往很长，夹杂脚本和注释，还依赖外部的样式文件，单独拿出来无法还原页面。WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）因此分三步造数据：用 Mistral-7B 生成几百万个不重复的网站主题和设计描述，再让代码模型 Deepseek-Coder-33B 为每个主题写一份自包含的 HTML（样式用 Tailwind CSS 直接写在标签里），最后用 Playwright 截取整页截图，共得到 200 万对。</p>
-<p>第二步是 RL，不再需要参考代码。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）的输入仍是一张图像，模型为它采样多份 SVG 代码，逐份渲染后与输入图像比较，越相似奖励越高，再用 GRPO（第 14.7 节）更新（图 34.10）。在 Qwen2.5-VL-7B 上，SVG-Stack-Hard 的 MSE 从 8.60 降到 1.03。</p>
-<figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 34.10　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
+<p>第二步是 RL，不再需要参考代码。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）的输入仍是一张图像，模型为它采样多份 SVG 代码，逐份渲染后与输入图像比较，越相似奖励越高，再用 GRPO（第 14.7 节）更新（图 34.12）。在 Qwen2.5-VL-7B 上，SVG-Stack-Hard 的 MSE 从 8.60 降到 1.03。</p>
+<figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 34.12　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
 <p><strong>网页的奖励：两两比较，而不是相似度。</strong> 智谱的 UI2Code<sup>N</sup> 比较了三种奖励。CLIP 相似度对布局不敏感，结果比 SFT 基线还低；让 VLM 打绝对分只有小幅提升；效果最好的是两两比较：对同一张目标截图采样多份 HTML 并渲染，由评判 VLM 两两判断哪一份更接近目标，奖励是胜场数，渲染失败记 −1。Design2Code 上的得分由此从 SFT 的 79.3 升到 88.6，GLM-5V-Turbo 也采用了这一方法（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）。前提是评判模型可靠：比较器微调后与人工判断的一致率是 94%，微调前只有 62%。</p>
 <p><strong>修改也要训练。</strong> UI2Code<sup>N</sup> 把修改训练成与生成并列的任务，输入是当前代码的渲染图和目标截图，输出是改进后的代码。推理时重复这一步，真实网页测试集上的得分从 1 轮的 66.0 升到 5 轮的 74.0。</p>
 <p><strong>3D 的训练（推测）：有参考几何时用几何奖励。</strong> CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）说明数据可以程序化生成，它用 100 万个随机生成的 CadQuery 程序训练，但在真实扫描数据集 CC3D 上 IoU 只有约 60%，约 10% 的输出无法执行。</p>
 <p>cadrille（<a href="https://arxiv.org/abs/2505.22914" target="_blank" rel="noopener">Kolodiazhnyi et al., 2025</a>）在 SFT 之后做 RL，奖励是生成的模型与目标网格的 IoU，代码无效时给负分，把 CC3D 上的 IoU 从 61.8 提高到 67.9，无效率降到 0.2% 以下。这种奖励只需要目标几何，不需要参考代码。BenchCAD 的评分同样是与参考几何比较，这类指标可以直接用作奖励，不过 Anthropic 没有说明训练中是否用了它。</p>
 <p><strong>开放场景没有参考几何。</strong> 场景和游戏没有标准答案，奖励只能来自评判模型或自动测试。第 34.4 节的结果说明，推理时返回报错或渲染图，形状都没有明显改进，因此两家在 3D 上的进步可能部分来自训练中用过渲染结果。这是本书的推测，没有官方依据。</p>
+<p><strong>视频的训练（推测）。</strong> 视频的奖励最难设计，公开工作给出了两种做法，两家可能用了其中之一或两者。第一种是让评判模型看渲染结果。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）分成三个角色（图 34.13）：Planner 把主题拆成分镜，Coder 写 Manim 代码并修复报错，Critic 观看渲染出的视频、调整布局。为了让 Critic 的意见能落到代码上，它把画布划成 6×6 的网格，模型只说“放在第几格”，系统记录每个元素占哪些格、对应哪些代码。</p>
+<figure class="viz paper"><a href="img/ch34/34-4-code2video.png" target="_blank" rel="noopener"><img src="img/ch34/34-4-code2video.png" alt="像素路线与代码路线生成教学视频的对比，以及 Code2Video 的三个 agent 和三类评测指标" style="width:700px"></a><figcaption>图 34.13　上：同一个主题，像素模型生成的画面文字无法辨认，代码渲染的画面是精确的。下：Code2Video 的三个角色和三类评测指标。（图片来源：Chen et al., 2025，Figure 1）</figcaption></figure>
+<p>它的效果用 TeachQuiz 衡量：让一个 VLM 先遗忘目标概念，再看视频，测答题正确率回升多少。像素模型 Veo3 得 2.5 分，Code2Video 配合 Claude Opus 4.1 得 86.0 分，人工制作的 3Blue1Brown 视频是 97.1 分。代价是时间，每个主题从直接写代码的 2.8 分钟增加到 13.8 分钟。</p>
+<p>第二种是程序化验证。MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">Ma &amp; Agrawala, 2025</a>）让 LLM 除了写动画代码，还把提示词翻译成一段一阶逻辑的验证程序，描述每个对象应有的运动及先后关系。验证程序直接在动画的逐帧数据上执行，输出哪几条不满足，再交还给 LLM 修改。在 5600 条提示上，不迭代时 58.8% 的动画完全正确，最多迭代 50 次后是 93.6%。它便宜且确定，但只适用于能写成逻辑谓词的性质，画面是否好看不在其内。</p>
 <p>第三步的差别集中在奖励怎么算，下表列出三项工作的选择。</p>
 <div class="table-wrap"><table>
 <thead><tr><th>工作</th><th>代码</th><th>奖励</th><th>需要的参照</th><th>论文报告的问题</th></tr></thead>
@@ -210,6 +253,7 @@ w.box(100, 100, 14).union(
 
 <h3 id="s-vc-6">34.7 评测与未解决的问题</h3>
 <p>评测方法随能力一起换了几代。早期用像素指标和 CLIP 相似度，前面已经看到它们对结构和布局不敏感。静态基准随后接近饱和，GLM-5V-Turbo 在 Design2Code 上报告了 94.8。现在常用的是两类。一类是人工偏好：WebDev Arena 让两个模型根据同一条提示各生成一个网页应用，由用户投票，按 Bradley-Terry 模型排名（<a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">LMArena, 2025</a>）。另一类是让 agent 当验证者：MiniMax 的 VIBE 把生成的应用部署到沙箱里，由一个 agent 用 Playwright 实际操作后按评分细则打分（<a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">MiniMax, 2026</a>）。自动指标并非都不可用：在 3DCodeBench 上，SigLIP-2 的多视图相似度与人工偏好排名的相关系数是 0.964。</p>
+<p>Fable 5.2 的测试者提到它擅长按视觉参考重建体验（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026</a>），这属于从视频还原代码的任务：输入一段操作录屏，输出能复现其交互的网页。第三方的 IWR-Bench（<a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench Team, 2025</a>）用 100 个真实网站的 113 段录屏评测了 28 个模型，最好的 GPT-5 总分是 36.35，其中视觉还原度 64.25，交互功能正确率只有 24.39。</p>
 <p>几个方向剩下的问题相似：</p>
 <ul>
 <li><strong>外观领先于功能和运动。</strong> IWR-Bench 上视觉还原度是交互正确率的两倍以上；会动、能交互的内容，目前还缺少像 IoU 那样便宜而可靠的奖励。</li>
@@ -239,6 +283,7 @@ w.box(100, 100, 14).union(
 <li>OpenAI. <a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">Designing delightful frontends with GPT-5.4</a>. 开发者博客，2026.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Introducing Claude Fable 5.2 and Claude Mythos 5.2</a>. 2026.</li>
 <li>Anthropic. <a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Cloud sandbox reference</a>. Claude 平台文档，2026.</li>
+<li>Shihipar, T. <a href="https://thariqs.github.io/cc-video-editing-deck/" target="_blank" rel="noopener">How Fable edited its own launch video</a>. Claude Code 演示稿，2026.</li>
 <li>Anthropic. <a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Get started with Claude Motion</a>. Claude 帮助中心，2026.</li>
 <li>Anthropic. <a href="https://academy.claude.com/tutorials/using-the-blender-connector-in-claude" target="_blank" rel="noopener">Using the Blender Connector in Claude</a>. Claude Academy，2026.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Harness design for long-running application development</a>. 研究博客，2026.</li>
