@@ -10555,7 +10555,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>迭代并不保证越改越好。分数总体上升，随后停滞，作者有时更喜欢中间某一轮的结果。标准的措辞也会左右风格，写入“the best designs are museum quality”之后，各次结果的风格趋于相似。这篇文章发表于 2026 年 3 月，早于 Fable 5.2；新模型是否仍需要两个 agent，Anthropic 没有说明。</p>
 <h4 id="s-vc-2-2">34.3.2 OpenAI 的做法：新网页先出设计稿，简单图形直接写代码<a class="anchor" href="#s-vc-2-2" aria-label="链接到本节">#</a></h4>
 <p>OpenAI 在 Codex 的网页开发 skill 中规定，从零做网页或大幅改版时，先用图像生成模型画出设计稿，再照着写代码；写完后把浏览器截图与设计稿对比，不一致就继续改（<a href="https://github.com/openai/plugins/blob/main/plugins/build-web-apps/skills/frontend-app-builder/SKILL.md" target="_blank" rel="noopener">frontend-app-builder</a>）。与 Claude 案例中按标准打分不同，这里的修改有一张具体的图可以对照。</p>
-<p>简单的图标、示意图和线框图不走这一步，直接写 SVG 或 HTML/CSS；照片、插画和纹理则由图像生成模型画好，作为素材放进页面（<a href="https://github.com/openai/skills/blob/main/skills/.system/imagegen/SKILL.md" target="_blank" rel="noopener">imagegen</a>）。这些是 skill 写明的工作流程，没有加载 skill 时，模型未必会先画设计稿。</p>
+<p>简单的图标、示意图和线框图不走这一步，直接写 SVG 或 HTML/CSS；照片、插画和纹理则由图像生成模型画好，作为素材放进页面（<a href="https://github.com/openai/skills/blob/main/skills/.system/imagegen/SKILL.md" target="_blank" rel="noopener">imagegen</a>）。这些流程写在 skill 里，没有加载时，模型未必会先画设计稿。</p>
 <p>效果方面，OpenAI 报告在 855 条网站提示上，评审在近五分之四的比较中更喜欢 GPT-6.3 Astra 而不是 GPT-6.2 Astra 的结果（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>），但没有说明进步来自哪里。</p>
 <h4 id="s-vc-2-3">34.3.3 各种工具能画到什么程度<a class="anchor" href="#s-vc-2-3" aria-label="链接到本节">#</a></h4>
 <p>两家用到的渲染工具大多是现成的，例如 Anthropic 的云端沙箱预装了 Chromium、Playwright、Matplotlib 和 TeX Live（<a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Claude 平台文档</a>）。它们的差别主要在于位置由谁计算。</p>
