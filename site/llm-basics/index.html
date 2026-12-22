@@ -10521,7 +10521,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>并非所有任务都有完整的两步。网页和 SVG 是二维的，没有光照，浏览器只需排版并填充颜色。机械零件相反，要交付的是精确的几何，建模完成任务就完成了，渲染只用来查看。</p>
 
 <h3 id="s-vc-2">34.3 图像：画面由代码确定，难在判断好坏<a class="anchor" href="#s-vc-2" aria-label="链接到本节">#</a></h3>
-<p>网页、图标和图表都是二维的，浏览器或绘图库很快就能画出来，渲染本身很少成为瓶颈。困难有两处：模型写代码时看不到画面，文字溢出、元素重叠要等渲染之后才会暴露；画面是否好看，也没有报错可以依据。Anthropic 公开的一个网页设计案例针对的正是第二个问题（<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Anthropic 研究博客</a>）。</p>
+<p>用代码做一张图，两家公开的做法大体是同一个流程。模型先根据提示词或参考图选择用什么代码：网页和海报用 HTML/CSS，图标用 SVG，数据图表用 Matplotlib。接着把文字、布局和配色写进代码，在沙箱中运行，由无头浏览器或绘图库渲染成图片。然后模型查看这张图片，找出文字溢出、元素重叠等问题，修改代码后重新渲染，如此反复。照片和写实纹理难以用代码画出，就调用图像生成模型，再由代码放进版面。最后交付图片，或仍可修改的代码。</p>
+<p>二维画面渲染很快，这个流程难在判断好坏：溢出和重叠看图就能发现，画面是否好看却没有明确的对错。Anthropic 公开的一个网页设计案例针对的正是这个问题（<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Anthropic 研究博客</a>）。</p>
 <h4 id="s-vc-2-1">34.3.1 网页案例：让写的和评的分开<a class="anchor" href="#s-vc-2-1" aria-label="链接到本节">#</a></h4>
 <p>直接让 Claude 设计网页，得到的往往是能用但平淡的模板。让它评价自己的作品也作用有限，因为模型倾向于自我称赞。案例因此使用两个 agent：一个写网页，另一个只负责挑问题（图 34.3）。</p>
 <figure class="viz"><svg id="vc-gan" viewBox="0 34 720 170" role="img" aria-label="Claude 的网页设计循环：生成 agent 写网页，Chromium 渲染，评价 agent 用 Playwright 操作页面、截图并按四项标准打分，意见返回给生成 agent">
