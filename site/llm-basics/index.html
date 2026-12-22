@@ -359,7 +359,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-cu" title="第 35 章 Skydive：边看、边听、边操作电脑"><span class="tn">35</span><span class="tt">Skydive</span></a><ul class="toc-sub">
 <li class="toc-sec"><a href="#s-cu-1" title="35.1 Skydive 能做什么"><span class="tn">35.1</span><span class="tt">能做什么</span></a></li>
 <li class="toc-sec"><a href="#s-cu-2" title="35.2 以前为什么慢：看一眼，做一步"><span class="tn">35.2</span><span class="tt">以前为什么慢</span></a></li>
-<li class="toc-sec"><a href="#s-cu-3" title="35.3 怎么做到实时：把循环换成连续的流"><span class="tn">35.3</span><span class="tt">怎么做到实时</span></a></li>
+<li class="toc-sec"><a href="#s-cu-3" title="35.3 为什么快：每次少写一点，边看边改"><span class="tn">35.3</span><span class="tt">为什么快</span></a></li>
 <li class="toc-sec"><a href="#s-cu-4" title="35.4 实际表现"><span class="tn">35.4</span><span class="tt">实际表现</span></a></li>
 <li class="toc-sec"><a href="#s-cu-5" title="35.5 安全：检查也要跟上速度"><span class="tn">35.5</span><span class="tt">安全</span></a></li>
 <li class="toc-sec"><a href="#s-cu-6" title="35.6 与 Claude 等其他做法对比"><span class="tn">35.6</span><span class="tt">与 Claude 对比</span></a></li>
@@ -10923,8 +10923,8 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑<a class="anchor" href="#sec-cu" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 23 分钟</p>
-<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。本章回答三个问题：为什么能这么快，实际用起来怎么样，局限在哪里。</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 20 分钟</p>
+<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>，不再每一步都想周全。本章先解释它为什么快，再看实际表现和局限。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
 <h3 id="s-cu-1">35.1 Skydive 能做什么<a class="anchor" href="#s-cu-1" aria-label="链接到本节">#</a></h3>
@@ -10961,18 +10961,14 @@ for (let f = 0; f &lt; 90; f++) {
 </svg><figcaption>图 35.1　两个 Agent 完成 OSWorld 任务时的耗时占比。蓝色和橙色都是大模型调用。各项是分别求的平均值，Agent S2 合计不足 100%。（根据 OSWorld-Human 表 1 绘制）</figcaption></figure>
 <p>循环还有两个毛病。一是<strong>盲等</strong>：程序不知道界面何时加载完，只能写死一个等待时间，OSWorld 各家官方脚本里从 0 到 10 秒不等（<a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Su et al., 2026</a>）。二是<strong>过时</strong>：模型依据的是几秒前的截图，判断正确，动作却来晚了。因此只换一个更快的模型还不够，循环本身也要改。</p>
 
-<h3 id="s-cu-3">35.3 怎么做到实时：把循环换成连续的流<a class="anchor" href="#s-cu-3" aria-label="链接到本节">#</a></h3>
-<p><strong>截图循环的时间大多花在等模型，所以 Skydive 的提速也主要来自这里：模型不必每一步都重新请求截图、再写完一整段回答。</strong>另外两处改变，是把看和做放到同时进行，以及让模型自己把握时机。</p>
-<ul>
-<li><strong class="hl-g">算得巧：画面提前读，动作前少写。</strong>OpenAI 重建了推理系统和连接电脑的软件，让画面和声音尽快流入模型，安全检查也换成了更快的版本。具体分析见第 35.3.2 节。</li>
-<li><strong class="hl-g">全双工：看和做同时进行。</strong>截图循环像用对讲机，一方说完，另一方才能说：模型看图时不能动作，动作时看不到屏幕。Skydive 像打电话，双方可以同时说和听，通信里称为全双工。屏幕视频和用户的语音不停地传给模型，模型的动作也不停地传回来（图 35.2）。</li>
-<li><strong class="hl-g">时机：该动就动，该等就等。</strong>以前要等用户把话说完才开始，每做一步再等一段写死的时间。Skydive 一直在看、在听，信息够了就先做第一步，界面一加载完就接着点，用户改口就停下。这种判断很可能需要专门训练，见第 35.7 节。</li>
-</ul>
+<h3 id="s-cu-3">35.3 为什么快：每次少写一点，边看边改<a class="anchor" href="#s-cu-3" aria-label="链接到本节">#</a></h3>
+<p>截图循环里，模型看一眼就看不见了，所以每一步都得先想周全，写完一大段才敢动手。Skydive 一直看着屏幕，做错了马上就能发现，于是可以先做一小步，再根据结果调整。<strong>写得少，每一步才快；一直看得见，才能放心少写。</strong></p>
+<p>这是根据现有资料作出的推断：前半句很可能是提速的主要原因，后半句靠的是<strong>全双工</strong>。截图循环像用对讲机，一方说完，另一方才能说。全双工像打电话，双方可以同时说和听：画面和声音不停地传给模型，模型的动作也不停地传回来（图 35.2）。</p>
 <figure class="viz paper"><a href="img/ch35/35-2-skydive-stream.jpg" target="_blank" rel="noopener"><img src="img/ch35/35-2-skydive-stream.jpg" alt="上半部分：旧方式依次请求截图、发送截图、执行动作、再取新截图；下半部分：Skydive 的视频和音频持续输入，模型在其间多次执行动作" style="width:640px"></a><figcaption>图 35.2　旧方式（上）的观察和动作排成一列，互相等待；Skydive（下）的视频、音频和动作各占一行，同时进行。（来源：OpenAI, Meet Skydive）</figcaption></figure>
-<p>模型本身并没有换。Skydive 使用 GPT-6.1 Terra，官方测速时，原有功能用的也是它。OpenAI 产品团队的 Ari Weinstein 说，接收新画面、思考、听麦克风和执行动作是并行的，“在同一个模型里交替进行”（<a href="https://www.engadget.com/2345641/chatgpt-can-now-use-your-computer-while-you-tell-it-what-to-do/" target="_blank" rel="noopener">Engadget</a>）。OpenAI 没有展开细节，下面借助第三方的分析来看。</p>
+<p>模型本身并没有换，官方测速时，新旧两种方式用的都是 GPT-6.1 Terra。变化在于使用模型的方式，以及为此重建的推理系统、客户端和安全检查。OpenAI 没有公开细节，下面结合第三方的分析来看。</p>
 
-<h4 id="s-cu-3-1">35.3.1 完整流程：一边传画面，一边收指令<a class="anchor" href="#s-cu-3-1" aria-label="链接到本节">#</a></h4>
-<p>发布后不久就有开发者分析了 macOS 客户端（<a href="https://github.com/aezizhu/skydive-reverse-engineering" target="_blank" rel="noopener">客户端静态分析</a>）。它采用视频会议常用的 WebRTC 连接，相当于和云端的模型开了一场共享屏幕的会议：电脑把屏幕视频和声音传上去，模型发回文字指令，例如点击某个坐标、拖动、输入文字。模型在云端运行，本地只负责采集画面和执行指令（图 35.3）。</p>
+<h4 id="s-cu-3-1">35.3.1 一次操作的完整流程<a class="anchor" href="#s-cu-3-1" aria-label="链接到本节">#</a></h4>
+<p>Skydive 相当于和云端的模型开了一场共享屏幕的会议：电脑把屏幕视频和声音传上去，模型发回文字指令，例如点击某个坐标、拖动、输入文字，再由电脑执行（图 35.3，<a href="https://github.com/aezizhu/skydive-reverse-engineering" target="_blank" rel="noopener">客户端静态分析</a>）。</p>
 <figure class="viz"><svg id="cu-df" viewBox="0 0 720 222" role="img" aria-label="Skydive 的数据流：用户电脑持续上传屏幕视频和声音，云端模型边看边输出带时间戳的文字指令，经安全检查后传回电脑执行，屏幕变化又进入视频流">
 <style>
 #cu-df text{font-family:var(--sans);fill:var(--text)}
@@ -11002,68 +10998,68 @@ for (let f = 0; f &lt; 90; f++) {
 </svg><figcaption>图 35.3　Skydive 的数据流。上传画面与下发指令互不等待；执行后的屏幕变化自然出现在后续视频里，不需要单独回传截图。（根据系统卡和第三方逆向分析绘制，安全检查的位置是示意）</figcaption></figure>
 <p>假设用户说：“把图例放到下面……不对，放右边。”整个过程大致如下（例子为说明而编）：</p>
 <ol>
-<li><strong>持续上传。</strong>从会话开始，电脑就不断把屏幕画面和用户的声音传给云端，中间不停。</li>
 <li><strong>没说完就动手。</strong>模型听到“把图例”，就发回指令“点击图例”。电脑执行时，用户还在继续说。</li>
-<li><strong>看到结果，接着做。</strong>图例菜单弹出，这个变化已经在上传的画面里。模型不必再要一张截图，直接准备点“下方”。</li>
+<li><strong>看到结果，接着做。</strong>图例菜单弹出，新画面随即传到。模型不必再要一张截图，直接准备点“下方”。</li>
 <li><strong>听到改口，换方向。</strong>模型听到“不对，放右边”，撤回还没执行的“点下方”，改发“点右侧”。</li>
-<li><strong>确认完成。</strong>模型从画面中看到图例已在右侧，于是停下，继续听。</li>
+<li><strong>确认完成。</strong>模型看到图例已在右侧，于是停下，继续听。</li>
 </ol>
-<p><strong>执行动作时，盯着屏幕的仍是同一个模型。</strong>OpenAI 的说法是这几件事都在一个模型里完成，不是另开一个线程来监视。模型只负责发指令，动鼠标的是用户的电脑，所以模型发完指令不必等它做完，马上接着看新画面、听新的声音，再决定继续、等待还是撤回。看、听、想、做在模型里交替进行，很可能每次只处理很短的一段，所以看起来像同时发生（第 35.3.2 节）。</p>
-<p><strong>动作能否中止，取决于它进行到哪一步：</strong></p>
-<ul>
-<li><strong class="hl-b">还没执行：可以撤回。</strong>用户改口后，模型取消排队中的指令，换成新的，上面第 4 步就是这样（<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>）。</li>
-<li><strong class="hl-b">正在执行：可以打断。</strong>官方称任何动作途中都能打断和改方向，按停止键会取消当前动作（<a href="https://developers.openai.com/codex/features/skydive" target="_blank" rel="noopener">OpenAI 文档</a>）。拖动、输入长段文字这类持续较久的动作，才有中途停下的余地。</li>
-<li><strong class="hl-b">已经完成：收不回来。</strong>单击一瞬间就结束了，点错只能再做一步补救，例如撤销。所以发消息、永久删除文件之前，它会先停几秒等用户确认。</li>
-</ul>
-<p>除了模型，电脑这一端也会拦下指令。假设模型要点“右侧”，指令还在路上，屏幕上突然弹出一个通知，正好盖住这个位置，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，电脑发现画面已经过时，就跳过它，等模型看到新画面后重新决定。用户自己动鼠标时，电脑也会优先听用户的。</p>
-<p>其中撤回指令和核对画面的细节来自第三方对特定版本的分析，未经 OpenAI 证实，之后的版本可能改变。</p>
-
-<h4 id="s-cu-3-2">35.3.2 模型计算为什么快：少写、提前读、不重来<a class="anchor" href="#s-cu-3-2" aria-label="链接到本节">#</a></h4>
-<p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，因此提速只能主要来自模型计算。OpenAI 在发布视频里说，画面和声音都与模型的思考交错排列（<a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">AY Automate 的整理</a>），但没有公开更多细节。最接近的公开方案是 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出这段时间的动作，所有片段接成一条序列（图 35.4）。</p>
-<figure class="viz"><svg id="cu-mt" viewBox="0 0 720 240" role="img" aria-label="每 200 毫秒一个片段，模型先读入画面和声音，再输出动作，所有片段排成一条 token 序列；输出 1“点击图例”依据的是它之前的输入 0、输出 0 和输入 1">
-<style>
-#cu-mt text{font-family:var(--sans);fill:var(--text)}
-#cu-mt .t{font-size:13px;font-weight:600;text-anchor:middle}
-#cu-mt .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
-#cu-mt .l{font-size:12.5px;text-anchor:end}
-#cu-mt .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
-#cu-mt .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
-#cu-mt .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
-#cu-mt .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
-#cu-mt .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
-#cu-mt .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
-#cu-mt .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
-#cu-mt .ah{fill:var(--text);fill-opacity:.65}
-#cu-mt .hi{fill:#ef7d2d;fill-opacity:.42;stroke:#e06a17;stroke-width:2.2}
-#cu-mt .hs{font-size:11.5px;font-weight:600;text-anchor:middle}
-</style>
-<defs><marker id="cu-mt-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
-<text class="s" x="80" y="16" style="text-anchor:end">时间（ms）</text><text class="l" x="80" y="58">看到、听到</text><text class="l" x="80" y="125">模型输出</text><text class="l" x="80" y="187">token 序列</text>
-<text class="s" x="148" y="16">片段 0：0–200</text><rect class="m" x="92" y="28" width="112" height="52" rx="7"/><text class="t" x="148" y="50">表格</text><text class="s" x="148" y="69">“把图例”</text><rect class="c" x="92" y="102" width="112" height="36" rx="7"/><text class="t" x="148" y="125">移动指针</text>
-<rect class="m" x="92" y="168" width="66" height="30"/><text class="s" x="125" y="187">输入 0</text><rect class="c" x="158" y="168" width="56" height="30"/><text class="s" x="186" y="187">输出 0</text>
-<text class="s" x="270" y="16">片段 1：200–400</text><rect class="m" x="214" y="28" width="112" height="52" rx="7"/><text class="t" x="270" y="50">指针在图例上</text><text class="s" x="270" y="69">“放到下面”</text><rect class="hi" x="214" y="102" width="112" height="36" rx="7"/><text class="t" x="270" y="125">点击图例</text>
-<rect class="m" x="214" y="168" width="66" height="30"/><text class="s" x="247" y="187">输入 1</text><rect class="hi" x="280" y="168" width="56" height="30"/><text class="hs" x="308" y="187">输出 1</text>
-<text class="s" x="392" y="16">片段 2：400–600</text><rect class="m" x="336" y="28" width="112" height="52" rx="7"/><text class="t" x="392" y="50">菜单已弹出</text><text class="s" x="392" y="69">“不对，”</text><rect class="c" x="336" y="102" width="112" height="36" rx="7"/><text class="t" x="392" y="125">先不选</text>
-<rect class="m" x="336" y="168" width="66" height="30"/><text class="s" x="369" y="187">输入 2</text><rect class="c" x="402" y="168" width="56" height="30"/><text class="s" x="430" y="187">输出 2</text>
-<text class="s" x="514" y="16">片段 3：600–800</text><rect class="m" x="458" y="28" width="112" height="52" rx="7"/><text class="t" x="514" y="50">菜单仍打开</text><text class="s" x="514" y="69">“放右边”</text><rect class="c" x="458" y="102" width="112" height="36" rx="7"/><text class="t" x="514" y="125">点“右侧”</text>
-<rect class="m" x="458" y="168" width="66" height="30"/><text class="s" x="491" y="187">输入 3</text><rect class="c" x="524" y="168" width="56" height="30"/><text class="s" x="552" y="187">输出 3</text>
-<text class="s" x="636" y="16">片段 4：800–1000</text><rect class="m" x="580" y="28" width="112" height="52" rx="7"/><text class="t" x="636" y="50">图例在右侧</text><text class="s" x="636" y="69">（安静）</text><rect class="c" x="580" y="102" width="112" height="36" rx="7"/><text class="t" x="636" y="125">不动</text>
-<rect class="m" x="580" y="168" width="66" height="30"/><text class="s" x="613" y="187">输入 4</text><rect class="c" x="646" y="168" width="56" height="30"/><text class="s" x="674" y="187">输出 4</text>
-<path class="a" d="M93 204V212H308V201" marker-end="url(#cu-mt-ah)"/><path class="a" d="M278 204V212"/><text class="s" x="93" y="232" style="text-anchor:start">“点击图例”（输出 1）的依据：输入 0、输出 0、输入 1，即它之前的全部内容</text>
-</svg><figcaption>图 35.4　上两行是每个片段的输入和输出，最下一行是模型实际处理的序列，从左到右依次生成。用户在片段 2 改口，模型先停下，片段 3 换了方向。切片方式依据 Thinking Machines 公开的设计，操作内容是编的例子，语速有所压缩；Skydive 是否采用相同结构尚未公开。</figcaption></figure>
-<p>模型内部仍是<strong>串行</strong>的：输出 1 要等输出 0 写完，并且依据它之前的全部内容。变快很可能来自三处：</p>
+<p>改口能否来得及，取决于动作进行到哪一步：</p>
 <div class="table-wrap"><table>
-<thead><tr><th>模型的开销</th><th>截图循环</th><th>连续的流</th></tr></thead>
+<thead><tr><th>动作的状态</th><th>能否中止</th><th>例子</th></tr></thead>
 <tbody>
-<tr><td class="nw">写：动手前要输出多少</td><td>一整段思考，再加上动作</td><td>一小段，简单的点击只需十几个 token</td></tr>
-<tr><td class="nw">读：新画面何时读入</td><td>动作做完才请求截图，再等模型读完</td><td>画面一变就送一帧，不用请求，提前读</td></tr>
-<tr><td class="nw">启动：每次请求的准备</td><td>重新发请求、排队、查找缓存</td><td>会话一直留在显存里，新内容接在后面</td></tr>
+<tr><td class="nw">还没执行</td><td>可以撤回，换成新指令</td><td>上面第 3 步的“点下方”</td></tr>
+<tr><td class="nw">正在执行</td><td>可以打断</td><td>拖动、输入长段文字</td></tr>
+<tr><td class="nw">已经完成</td><td>收不回来，只能再做一步补救</td><td>单击、发送消息</td></tr>
 </tbody>
 </table></div>
-<p><strong>少写很可能省得最多。</strong>假设模型每秒生成 150 个 token，动手前写 300 个要 2 秒，只写 15 个则是 0.1 秒，相差 20 倍，与官方的 17 倍在同一量级（数值为假设，不是实测）。官方的对照组是同一个模型，而且已经用了 Fast 档，可见单靠生成得更快很难解释这个差距。</p>
-<p>少写不等于不思考。客户端的配置里仍有多档推理强度，较长的思考很可能被切开，分在几个片段里写，或趁等待界面时提前想好。有研究把操作窗口限定在 650 毫秒：临场思考的成功率是 50%，提前想好对策、到时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。</p>
-<p><strong>读的总量很可能没有减少。</strong>有人在真机上测到，Skydive 上传的是缩到 900 像素高的完整画面，屏幕变化时才发，每秒约 1 到 4 帧（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。另一份客户端分析发现，画面按 32×32 像素切块，单屏默认最多 2,048 块（<a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">jarvis-arc</a>）。照此估算，每帧约 1,300 到 1,500 块。它读的画面很可能比截图循环还多，省下的是请求和等待。</p>
-<p><strong>并行的作用是不浪费等待。</strong>模型计算时，电脑同时在采集新画面、执行上一个动作（图 35.5）。这两件事本身省不了多少时间，好处在于用户说话、界面加载时模型已经在计算，屏幕一变也能马上发现。</p>
+<p>电脑这一端也会把关。指令还在路上时，屏幕上可能突然弹出通知，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，画面已经过时，电脑就跳过它，等模型重新决定。撤回和跳过的细节来自第三方对客户端的分析（<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>），打断则有官方说明（<a href="https://developers.openai.com/codex/features/skydive" target="_blank" rel="noopener">OpenAI 文档</a>）。</p>
+
+<h4 id="s-cu-3-2">35.3.2 时间省在哪里：主要是写得少<a class="anchor" href="#s-cu-3-2" aria-label="链接到本节">#</a></h4>
+<p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，所以时间只能主要省在模型身上。模型每走一步，要先读画面，再写出思考和动作。写比读慢得多，因为只能一个 token 接一个 token 地写（图 35.4）。</p>
+<figure class="viz"><svg id="cu-st" viewBox="0 0 720 196" role="img" aria-label="上：截图循环每一步依次截图、写一整段思考和动作、执行、等界面，然后再截图；下：Skydive 的画面和声音持续传入，模型每次只写一小段就执行，点错后马上看到并改正">
+<style>
+#cu-st text{font-family:var(--sans);fill:var(--text)}
+#cu-st .t{font-size:13px;font-weight:600;text-anchor:middle}
+#cu-st .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#cu-st .l{font-size:12.5px;text-anchor:end}
+#cu-st .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#cu-st .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#cu-st .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#cu-st .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#cu-st .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#cu-st .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#cu-st .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#cu-st .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="cu-st-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="l" x="80" y="35">截图循环</text>
+<rect class="m" x="92" y="10" width="52" height="40" rx="6"/><text class="t" x="118" y="35">截图</text>
+<rect class="c" x="148" y="10" width="288" height="40" rx="6"/><text class="t" x="292" y="35">写：一整段思考，再加动作</text>
+<rect class="o" x="440" y="10" width="50" height="40" rx="6"/><text class="t" x="465" y="35">执行</text>
+<rect class="in" x="494" y="10" width="80" height="40" rx="6"/><text class="t" x="534" y="35">等界面</text>
+<rect class="m" x="578" y="10" width="52" height="40" rx="6"/><text class="t" x="604" y="35">截图</text>
+<rect class="c" x="634" y="10" width="56" height="40" rx="6"/><text class="t" x="662" y="35">写…</text>
+<text class="l" x="80" y="107">Skydive</text>
+<rect class="m" x="92" y="82" width="598" height="30" rx="6"/><text class="t" x="391" y="102">画面和声音持续传入</text>
+<rect class="c" x="92" y="130" width="40" height="34" rx="6"/><text class="t" x="112" y="152">写</text>
+<rect class="o" x="136" y="130" width="66" height="34" rx="6"/><text class="t" x="169" y="152">移动</text>
+<rect class="c" x="214" y="130" width="40" height="34" rx="6"/><text class="t" x="234" y="152">写</text>
+<rect class="o" x="258" y="130" width="66" height="34" rx="6"/><text class="t" x="291" y="152">点击</text>
+<rect class="c" x="336" y="130" width="40" height="34" rx="6"/><text class="t" x="356" y="152">写</text>
+<rect class="r" x="380" y="130" width="66" height="34" rx="6"/><text class="t" x="413" y="152">点错</text>
+<rect class="c" x="458" y="130" width="40" height="34" rx="6"/><text class="t" x="478" y="152">写</text>
+<rect class="o" x="502" y="130" width="66" height="34" rx="6"/><text class="t" x="535" y="152">改正</text>
+<rect class="c" x="580" y="130" width="40" height="34" rx="6"/><text class="t" x="600" y="152">写</text>
+<rect class="o" x="624" y="130" width="66" height="34" rx="6"/><text class="t" x="657" y="152">继续</text>
+<path class="fb" d="M413 130V114" marker-end="url(#cu-st-ah)"/><path class="fb" d="M478 112V128" marker-end="url(#cu-st-ah)"/><text class="s" x="391" y="186">马上看到点错了，下一步就改</text>
+</svg><figcaption>图 35.4　截图循环（上）想周全再动手，一步很长；Skydive（下）每次只写一小段，点错了下一步就改。（示意图，长度不代表实测时间）</figcaption></figure>
+<p><strong>少写很可能省得最多。</strong>假设模型每秒写 150 个 token，动手前写 300 个要 2 秒，只写 15 个是 0.1 秒，相差 20 倍，与官方的 17 倍在同一量级（数值为假设）。官方的对照组是同一个模型，而且已经用了 Fast 档，单靠写得更快很难解释这个差距。真机实测可以参考：连续动作的间隔约为 0.1 秒，需要等新画面再决定时约为 1 秒（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。</p>
+<p><strong>读的总量很可能反而更多。</strong>同一份实测显示，屏幕一变，Skydive 就上传一帧缩小的完整画面，每秒约 1 到 4 帧。它省下的是等待：不必等动作做完，再去请求截图。这也是它贵的一个原因：按客户端里的切块方式估算，每帧约 1,300 到 1,500 块，每秒 4 帧，一分钟就是 30 多万块（<a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">jarvis-arc</a>）。帧率低还会漏掉一闪而过的内容，有测试在 1 秒内闪过 5 个数字，它能记住 4 个（<a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Apiyi 转述</a>）。</p>
+<p>少写不等于不思考。OpenAI 在发布视频里说，画面和声音与模型的思考交错排列（<a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">AY Automate 的整理</a>），所以较长的思考很可能被切成小段，或趁等待界面时提前想好。有研究把操作窗口限定在 650 毫秒：临场思考的成功率是 50%，提前想好对策、到时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。</p>
+
+<h4 id="s-cu-3-3">35.3.3 双工怎样实现：模型内部串行，与外部并行<a class="anchor" href="#s-cu-3-3" aria-label="链接到本节">#</a></h4>
+<p>边做边看，并不需要另开一个线程来监视。OpenAI 产品团队的 Ari Weinstein 说，接收画面、思考、听声音和执行动作“在同一个模型里交替进行”（<a href="https://www.engadget.com/2345641/chatgpt-can-now-use-your-computer-while-you-tell-it-what-to-do/" target="_blank" rel="noopener">Engadget</a>）。模型只负责发指令，动鼠标的是电脑，所以它发完就能接着看新画面。</p>
+<p>最接近的公开方案来自 Thinking Machines（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出动作，所有片段接成一条序列。模型内部仍是<strong>串行</strong>的，输出 1 要等输出 0 写完，并且依据它之前的全部内容。<strong>并行</strong>的是采集、计算和执行，三者互不等待（图 35.5）。Skydive 是否采用同样的切片，尚未公开。</p>
 <figure class="viz"><svg id="cu-pl" viewBox="0 0 720 236" role="img" aria-label="三条时间线：电脑每 200 毫秒采集一段输入，模型在下一段时间里读入并生成输出，电脑随后执行动作；同一时刻，电脑在采集输入 2，模型在生成输出 1，电脑在执行输出 0">
 <style>
 #cu-pl text{font-family:var(--sans);fill:var(--text)}
@@ -11095,12 +11091,8 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="o" x="314" y="154" width="100" height="42" rx="6"/><text class="t" x="364" y="180">执行输出 0</text>
 <rect class="o" x="436" y="154" width="100" height="42" rx="6"/><text class="t" x="486" y="180">执行输出 1</text>
 <rect class="o" x="558" y="154" width="100" height="42" rx="6"/><text class="t" x="608" y="180">执行输出 2</text>
-</svg><figcaption>图 35.5　中间一行的模型计算一段接一段，是串行的；上、中、下三行之间是并行的。模型每段都要在 200 毫秒内算完，留出的空隙就是余量。图 35.4 为了易读省略了延迟，实际上动作的结果要晚一两个片段才出现在输入里。（时长为示意）</figcaption></figure>
-<p>代价是模型必须一直跟得上。每段的读和写合计不能超过 200 毫秒，否则延迟会越积越多。难点有两个：</p>
-<ul>
-<li><strong class="hl-g">画面太多。</strong>假设每块对应一个 token，每秒 4 帧，一分钟就是 30 多万。这很可能是帧率不高的原因，代价是会漏掉一闪而过的内容：有测试在 1 秒内闪过 5 个数字，它能记住 4 个（<a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Apiyi 转述</a>）。进一步的办法是只送变化的画面块，微软等机构的 ReVision 用它平均减少了 46% 的 token（<a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">Abaskohi et al., 2026</a>）。目前没有证据表明 Skydive 用了这种方法。</li>
-<li><strong class="hl-g">请求太碎。</strong>每秒要做许多次很小的 prefill 和 decode，常规推理框架每次请求的固定开销会变得很突出。Thinking Machines 让服务端在显存中保留一条持续增长的序列，这一功能已合入 SGLang。它比 prefix caching（第 22.6 节）更进一步，连查找前缀都省了。</li>
-</ul>
+</svg><figcaption>图 35.5　竖条标出同一时刻：电脑在采集输入 2，模型在写输出 1，电脑在执行输出 0。中间一行的模型计算仍是一段接一段。（时长为示意，200 毫秒的切片来自 Thinking Machines 的设计）</figcaption></figure>
+<p>并行本身省不了多少时间，它的作用是不浪费等待：用户说话、界面加载时，模型已经在计算。前提是每一段都算得够快，否则延迟会越积越多。为此，Thinking Machines 把整段会话留在显存里，新内容直接接在后面，省去每次请求的准备。画面也可以只送变化的部分，微软等机构的 ReVision 用这种方法平均减少了 46% 的 token（<a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">Abaskohi et al., 2026</a>），但没有证据表明 Skydive 也这样做。</p>
 
 <h3 id="s-cu-4">35.4 实际表现<a class="anchor" href="#s-cu-4" aria-label="链接到本节">#</a></h3>
 <h4 id="s-cu-4-1">35.4.1 官方数字：响应快 17 倍，任务快 5 倍<a class="anchor" href="#s-cu-4-1" aria-label="链接到本节">#</a></h4>
@@ -11184,7 +11176,7 @@ for (let f = 0; f &lt; 90; f++) {
 <li><strong class="hl-r">软件本身不够快。</strong>按第 35.4.1 节的估算，剩下的时间大多花在应用加载和渲染上，模型再快也帮不上忙。</li>
 </ul>
 <p>从这些限制可以推断接下来的方向。模型一侧，前台快速响应、后台深入思考的分工很可能成为常见结构。软件一侧，能用 API 或代码完成的步骤会绕开界面，必须看屏幕或需要人判断的部分才留给实时操作。</p>
-<blockquote class="key"><p><strong>Skydive 的主要进步是让模型跟上人的节奏，任务的成功率并没有明显提高。</strong>它把“看一眼、做一步”的循环换成连续的音画流，使人可以边看边改，适合剪辑、设计、学习新软件这类需要随时调整的工作。无人值守的长任务更看重可靠和成本，云端 Agent、批量动作和写代码仍更合适。两条路线很可能会合到同一个 Agent 里：有人在场时实时配合，人离开后转为后台执行。</p></blockquote>
+<blockquote class="key"><p><strong>Skydive 的主要进步是让模型跟上人的节奏，任务的成功率并没有明显提高。</strong>它一直看着屏幕，所以每次只需少写一点，边做边改，人也能随时插话。这适合剪辑、设计、学习新软件这类需要随时调整的工作。无人值守的长任务更看重可靠和成本，云端 Agent、批量动作和写代码仍更合适。两条路线很可能会合到同一个 Agent 里：有人在场时实时配合，人离开后转为后台执行。</p></blockquote>
 
 <h4>参考文献</h4>
 <ol type="1">

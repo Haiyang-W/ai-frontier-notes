@@ -1,0 +1,37 @@
+<svg id="cu-st" viewBox="0 0 720 196" role="img" aria-label="上：截图循环每一步依次截图、写一整段思考和动作、执行、等界面，然后再截图；下：Skydive 的画面和声音持续传入，模型每次只写一小段就执行，点错后马上看到并改正">
+<style>
+#cu-st text{font-family:var(--sans);fill:var(--text)}
+#cu-st .t{font-size:13px;font-weight:600;text-anchor:middle}
+#cu-st .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#cu-st .l{font-size:12.5px;text-anchor:end}
+#cu-st .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#cu-st .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#cu-st .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#cu-st .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#cu-st .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#cu-st .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#cu-st .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#cu-st .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="cu-st-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="l" x="80" y="35">截图循环</text>
+<rect class="m" x="92" y="10" width="52" height="40" rx="6"/><text class="t" x="118" y="35">截图</text>
+<rect class="c" x="148" y="10" width="288" height="40" rx="6"/><text class="t" x="292" y="35">写：一整段思考，再加动作</text>
+<rect class="o" x="440" y="10" width="50" height="40" rx="6"/><text class="t" x="465" y="35">执行</text>
+<rect class="in" x="494" y="10" width="80" height="40" rx="6"/><text class="t" x="534" y="35">等界面</text>
+<rect class="m" x="578" y="10" width="52" height="40" rx="6"/><text class="t" x="604" y="35">截图</text>
+<rect class="c" x="634" y="10" width="56" height="40" rx="6"/><text class="t" x="662" y="35">写…</text>
+<text class="l" x="80" y="107">Skydive</text>
+<rect class="m" x="92" y="82" width="598" height="30" rx="6"/><text class="t" x="391" y="102">画面和声音持续传入</text>
+<rect class="c" x="92" y="130" width="40" height="34" rx="6"/><text class="t" x="112" y="152">写</text>
+<rect class="o" x="136" y="130" width="66" height="34" rx="6"/><text class="t" x="169" y="152">移动</text>
+<rect class="c" x="214" y="130" width="40" height="34" rx="6"/><text class="t" x="234" y="152">写</text>
+<rect class="o" x="258" y="130" width="66" height="34" rx="6"/><text class="t" x="291" y="152">点击</text>
+<rect class="c" x="336" y="130" width="40" height="34" rx="6"/><text class="t" x="356" y="152">写</text>
+<rect class="r" x="380" y="130" width="66" height="34" rx="6"/><text class="t" x="413" y="152">点错</text>
+<rect class="c" x="458" y="130" width="40" height="34" rx="6"/><text class="t" x="478" y="152">写</text>
+<rect class="o" x="502" y="130" width="66" height="34" rx="6"/><text class="t" x="535" y="152">改正</text>
+<rect class="c" x="580" y="130" width="40" height="34" rx="6"/><text class="t" x="600" y="152">写</text>
+<rect class="o" x="624" y="130" width="66" height="34" rx="6"/><text class="t" x="657" y="152">继续</text>
+<path class="fb" d="M413 130V114" marker-end="url(#cu-st-ah)"/><path class="fb" d="M478 112V128" marker-end="url(#cu-st-ah)"/><text class="s" x="391" y="186">马上看到点错了，下一步就改</text>
+</svg>
