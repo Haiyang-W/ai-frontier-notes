@@ -10449,7 +10449,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h1 id="part-5" class="part-title"><span>第五部分 · 前沿技术</span></h1>
 <p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>
 <h2 id="sec-vc">第 34 章 Visual Coding：用代码生成图像、3D 与视频<a class="anchor" href="#sec-vc" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 42 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 43 分钟</p>
 <p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文先整理它们公开的做法和渲染工具，再根据公开了训练细节的论文推测训练方式。</p>
 
 <h3 id="s-vc-1">34.1 为什么写代码：把视觉生成并入通用模型<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
@@ -10790,9 +10790,10 @@ for (let f = 0; f &lt; 90; f++) {
 </table></div>
 <h4 id="s-vc-4-4">34.5.4 写实人像：调用视频生成模型<a class="anchor" href="#s-vc-4-4" aria-label="链接到本节">#</a></h4>
 <p>写实的人物很难靠模型现写代码做出来。皮肤、头发、表情和肢体动作的细节太多，难以归纳成简短的规则，观众对人脸的瑕疵又格外敏感。Claude Motion 是 Anthropic 用代码生成动画的产品，官方说明它不使用视频生成模型，因此不产生写实的画面和人物（<a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Claude 帮助中心</a>）。需要人像时，要么像 Fable 的案例那样实拍，要么调用视频生成模型。</p>
+<p>用 Blender 能否渲染出和真人一样的视频？渲染器本身不是障碍，电影已经做到过：《双子杀手》（2019）中年轻的威尔·史密斯是全数字角色，表演来自演员本人的动作和表情捕捉（<a href="https://theasc.com/post/the-film-book/weta-virtual-face-for-gemini-man/" target="_blank" rel="noopener">ASC 访谈</a>），特效团队还专门模拟了毛孔、眼球和皮肤对光的吸收（<a href="https://foundry.com/insights/film-tv/weta-digital-gemini-man" target="_blank" rel="noopener">Foundry</a>）。Blender 的 Cycles 同样能做路径追踪，难的是渲染之前的扫描、建模和表演数据，这些不是模型现写几段代码能补上的。即使基座模型将来能调度这些素材，成本也很可能高于直接生成。</p>
 <p>调用时，语言模型相当于导演：写脚本和每个镜头的提示词，通过工具接口交给视频生成服务，拿回片段后再用代码剪辑。这类服务目前主要来自第三方。Claude 可以通过 MCP 连接 HeyGen，生成数字人讲解视频（<a href="https://www.heygen.com/blog/generate-ai-videos-with-claude" target="_blank" rel="noopener">HeyGen 博客</a>）。OpenAI 曾提供自己的 Sora 2，但它的 API 已在 2026 年 9 月关停，官方没有给出直接的替代品（<a href="https://developers.openai.com/api/docs/guides/video-generation" target="_blank" rel="noopener">OpenAI 文档</a>）；Codex 的插件库则收录了 Higgsfield，可以调用多家的图像和视频模型（<a href="https://github.com/openai/plugins/tree/main/plugins/higgsfield" target="_blank" rel="noopener">openai/plugins</a>）。</p>
 <p>生成的片段是像素，不能像代码那样只改一个字或一个数字，往往要整段重新生成，同一个人物在不同镜头里也可能变样。因此合理的分工是：人物和实景交给生成模型，字幕和图表由代码叠加。</p>
-<blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p><p>本书的判断是，基座模型会从执行单个步骤走向负责整条制作流程：能直接看懂视频之后，它可以自己检查成片并返工。它的上限取决于两点：代码只能画出能用规则或现成素材描述的内容，写实程度因此受限于素材库和视频生成模型；画面好不好看缺少可靠的自动评判，最终取舍仍要靠人。</p></blockquote>
+<blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p><p>我认为，在写实人像上，短期内看不到基座模型替换视频生成模型的可能；动效、界面、产品和建筑这类画面，则会越来越多地由代码完成。差别在于细节从哪里来：代码需要把细节写出来，或者取自现成素材；视频生成模型则从大量真实视频里学到了皮肤、表情和动作的规律。更可能的走向是分工：基座模型当导演，负责脚本、调度、检查和返工，写实人像交给视频生成模型。</p></blockquote>
 
 
 <h3 id="s-vc-5">34.6 共性：用渲染结果做训练信号<a class="anchor" href="#s-vc-5" aria-label="链接到本节">#</a></h3>
