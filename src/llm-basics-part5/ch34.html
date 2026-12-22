@@ -171,7 +171,7 @@ w.box(100, 100, 14).union(
 </ul>
 
 <h3 id="s-vc-4">34.5 视频：把动画和剪辑都写成代码</h3>
-<p>用代码做视频，就是把每一帧都算出来，再按顺序拼起来。模型先写分镜，确定每一段的内容和时长，再写一段以帧号为输入的程序：2D 动效由浏览器画，3D 镜头由 Blender 画。程序从第 0 帧渲染到最后一帧，得到一串图片，由 ffmpeg 合成视频，并混入旁白、配乐和音效。模型接着查看渲染结果，修改代码后重新渲染。如果有实拍素材，代码还负责剪切、调色和叠加字幕。</p>
+<p>用代码做视频，就是把每一帧都算出来，再按顺序拼起来。模型先写分镜，确定每一段的内容和时长，再写一段以帧号为输入的程序：2D 动效由浏览器画，3D 镜头由 Blender 画。程序从第 0 帧渲染到最后一帧，得到一串图片，由 ffmpeg 合成视频，并混入旁白、配乐和音效。模型接着查看渲染结果，修改代码后重新渲染。写实的人物和实景则来自实拍或视频生成模型，代码负责剪切、调色和叠加字幕。</p>
 <h4 id="s-vc-4-1">34.5.1 剪辑案例：Fable 剪自己的发布视频</h4>
 <p>2026 年 6 月，Anthropic 的工程师让 Fable 5 剪辑它自己的发布视频，并公开了过程（<a href="https://thariqs.github.io/cc-video-editing-deck/" target="_blank" rel="noopener">Claude Code 演示稿</a>）。素材是 17 条实拍镜头，成片 3 分钟，全程没有打开视频剪辑软件。能这样做，是因为每个剪辑决定都写成了文本，模型可以读取、修改和重新执行（图 34.8）。</p>
 <figure class="viz"><!-- FIG:ch34-edit --><figcaption>图 34.8　Fable 剪辑视频的流程。实线是制作顺序，虚线是检查后的返工。</figcaption></figure>
@@ -217,7 +217,10 @@ for (let f = 0; f &lt; 90; f++) {
 <tr><td class="nw">ffmpeg</td><td class="nw">不负责作画</td><td>剪切、拼接、调色、转码</td><td>只处理已有的画面和声音</td></tr>
 </tbody>
 </table></div>
-<p>代码做不出的主要是写实的人物和实景。Claude Motion 是 Anthropic 用代码生成动画的产品，官方说明它不使用视频生成模型，因此不产生写实的画面和人物；配乐和音效由代码合成，旁白是 AI 语音（<a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Claude 帮助中心</a>）。需要真人或实景时，要么像 Fable 的案例那样拍摄，要么调用视频生成模型，再由代码剪辑合成。</p>
+<h4 id="s-vc-4-4">34.5.4 写实人像：调用视频生成模型</h4>
+<p>写实的人物很难靠模型现写代码做出来。皮肤、头发、表情和肢体动作的细节太多，难以归纳成简短的规则，观众对人脸的瑕疵又格外敏感。Claude Motion 是 Anthropic 用代码生成动画的产品，官方说明它不使用视频生成模型，因此不产生写实的画面和人物（<a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Claude 帮助中心</a>）。需要人像时，要么像 Fable 的案例那样实拍，要么调用视频生成模型。</p>
+<p>调用时，语言模型相当于导演：写脚本和每个镜头的提示词，通过工具接口交给视频生成服务，拿回片段后再用代码剪辑。这类服务目前主要来自第三方。Claude 可以通过 MCP 连接 HeyGen，生成数字人讲解视频（<a href="https://www.heygen.com/blog/generate-ai-videos-with-claude" target="_blank" rel="noopener">HeyGen 博客</a>）。OpenAI 曾提供自己的 Sora 2，但它的 API 已在 2026 年 9 月关停，官方没有给出直接的替代品（<a href="https://developers.openai.com/api/docs/guides/video-generation" target="_blank" rel="noopener">OpenAI 文档</a>）；Codex 的插件库则收录了 Higgsfield，可以调用多家的图像和视频模型（<a href="https://github.com/openai/plugins/tree/main/plugins/higgsfield" target="_blank" rel="noopener">openai/plugins</a>）。</p>
+<p>生成的片段是像素，不能像代码那样只改一个字或一个数字，往往要整段重新生成，同一个人物在不同镜头里也可能变样。因此合理的分工是：人物和实景交给生成模型，字幕和图表由代码叠加。</p>
 
 
 <h3 id="s-vc-5">34.6 共性：用渲染结果做训练信号</h3>
@@ -296,6 +299,8 @@ for (let f = 0; f &lt; 90; f++) {
 <li>OpenAI. <a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">Using GPT-6.3</a>. API 文档，2026.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Claude Fable 5.2</a>. 官方页面，2026.</li>
 <li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a>. 官方博客，2026.</li>
+<li>OpenAI. <a href="https://developers.openai.com/api/docs/guides/video-generation" target="_blank" rel="noopener">Video generation with Sora</a>. API 文档（已停止服务），2026.</li>
+<li>HeyGen. <a href="https://www.heygen.com/blog/generate-ai-videos-with-claude" target="_blank" rel="noopener">Generate AI videos straight from Claude with HeyGen’s MCP connector</a>. 官方博客，2026.</li>
 <li>LMArena. <a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">WebDev Arena</a>. 官方博客，2025.</li>
 <li>MiniMax. <a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">Post-Training Experience and Insights for Agent Models</a>. 官方博客，2026.</li>
 </ol>
