@@ -22,9 +22,9 @@
 <rect class="d" x="118" y="52" width="72" height="44" rx="8"/><text class="t" x="154" y="79">渲染图</text>
 <path class="a" d="M98 74H116" marker-end="url(#vc-recipe-ah)"/>
 <text class="s" x="108" y="124">代码来自爬取或程序合成</text><text class="s" x="108" y="142">执行一次就得到配对的图</text><text class="s" x="108" y="172">百万到千万对</text>
-<rect class="p2" x="222" y="10" width="170" height="216" rx="10"/><text class="ti" x="307" y="32">② 监督微调</text>
+<rect class="p2" x="222" y="10" width="170" height="216" rx="10"/><text class="ti" x="307" y="32">② 预训练和 SFT</text>
 <rect class="m" x="262" y="52" width="90" height="44" rx="8"/><text class="t" x="307" y="79">VLM</text>
-<text class="s" x="307" y="124">输入图像或文本</text><text class="s" x="307" y="142">逐 token 拟合参考代码</text><text class="s" x="307" y="172">训练中不执行代码</text>
+<text class="s" x="307" y="124">输入图像或文本</text><text class="s" x="307" y="142">逐 token 拟合参考代码</text><text class="s" x="307" y="172">不看渲染出的画面</text>
 <path class="a" d="M206 74H260" marker-end="url(#vc-recipe-ah)"/>
 <rect class="p3" x="408" y="10" width="302" height="216" rx="10"/><text class="ti" x="559" y="32">③ 渲染奖励 RL</text>
 <rect class="c" x="424" y="52" width="82" height="44" rx="8"/><text class="t" x="465" y="71">采样</text><text class="s" x="465" y="88">N 份代码</text>
@@ -34,8 +34,9 @@
 <path class="a" d="M506 74H522" marker-end="url(#vc-recipe-ah)"/><path class="a" d="M594 74H610" marker-end="url(#vc-recipe-ah)"/>
 <path class="fb" d="M653 96V112H465V98" marker-end="url(#vc-recipe-ah)"/>
 <text class="s" x="559" y="130">按组内相对奖励更新策略</text>
-<rect class="g" x="422" y="148" width="88" height="34" rx="8"/><text class="k" x="466" y="169">与目标图比较</text>
-<rect class="g" x="514" y="148" width="92" height="34" rx="8"/><text class="k" x="560" y="169">与目标几何比较</text>
-<rect class="g" x="610" y="148" width="88" height="34" rx="8"/><text class="k" x="654" y="169">VLM 两两比较</text>
-<text class="s" x="559" y="206">执行失败的代码得到负奖励</text>
+<rect class="g" x="414" y="148" width="68" height="34" rx="8"/><text class="k" x="448.0" y="169">对比目标图</text>
+<rect class="g" x="486" y="148" width="64" height="34" rx="8"/><text class="k" x="518.0" y="169">对比几何</text>
+<rect class="g" x="554" y="148" width="82" height="34" rx="8"/><text class="k" x="595.0" y="169">VLM 两两比较</text>
+<rect class="g" x="640" y="148" width="64" height="34" rx="8"/><text class="k" x="672.0" y="169">程序检查</text>
+<text class="s" x="559" y="206">从头生成和看图修改，都这样训练</text>
 </svg>

@@ -353,8 +353,8 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-sec"><a href="#s-vc-2" title="34.3 图像：画面由代码确定，难在判断好坏"><span class="tn">34.3</span><span class="tt">图像</span></a></li>
 <li class="toc-sec"><a href="#s-vc-3" title="34.4 3D：同一个场景，不同的渲染方式"><span class="tn">34.4</span><span class="tt">3D</span></a></li>
 <li class="toc-sec"><a href="#s-vc-4" title="34.5 视频：把动画和剪辑都写成代码"><span class="tn">34.5</span><span class="tt">视频</span></a></li>
-<li class="toc-sec"><a href="#s-vc-5" title="34.6 共性：用渲染结果做训练信号"><span class="tn">34.6</span><span class="tt">渲染结果做训练信号</span></a></li>
-<li class="toc-sec"><a href="#s-vc-6" title="34.7 评测与未解决的问题"><span class="tn">34.7</span><span class="tt">评测与开放问题</span></a></li>
+<li class="toc-sec"><a href="#s-vc-5" title="34.6 训练：先学会写，再按画面打分"><span class="tn">34.6</span><span class="tt">训练路线</span></a></li>
+<li class="toc-sec"><a href="#s-vc-6" title="34.7 评测、局限与趋势"><span class="tn">34.7</span><span class="tt">局限与趋势</span></a></li>
 </ul></li>
 </ul></li>
 <!-- PART5-TOC:END -->
@@ -10449,7 +10449,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h1 id="part-5" class="part-title"><span>第五部分 · 前沿技术</span></h1>
 <p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>
 <h2 id="sec-vc">第 34 章 Visual Coding：用代码生成图像、3D 与视频<a class="anchor" href="#sec-vc" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 43 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 38 分钟</p>
 <p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文先整理它们公开的做法和渲染工具，再根据公开了训练细节的论文推测训练方式。</p>
 
 <h3 id="s-vc-1">34.1 为什么写代码：把视觉生成并入通用模型<a class="anchor" href="#s-vc-1" aria-label="链接到本节">#</a></h3>
@@ -10796,8 +10796,8 @@ for (let f = 0; f &lt; 90; f++) {
 <blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p><p>我认为，在写实人像上，短期内看不到基座模型替换视频生成模型的可能；动效、界面、产品和建筑这类画面，则会越来越多地由代码完成。差别在于细节从哪里来：代码需要把细节写出来，或者取自现成素材；视频生成模型则从大量真实视频里学到了皮肤、表情和动作的规律。更可能的走向是分工：基座模型当导演，负责脚本、调度、检查和返工，写实人像交给视频生成模型。</p></blockquote>
 
 
-<h3 id="s-vc-5">34.6 共性：用渲染结果做训练信号<a class="anchor" href="#s-vc-5" aria-label="链接到本节">#</a></h3>
-<p>Anthropic 和 OpenAI 都没有公布训练方法，本节依据公开了细节的论文推测。三个方向很可能是同一条训练流程换了渲染器（图 34.11），公开工作中的流程都收敛到这三步。第一步的数据来得很便宜：任何一段能执行的代码，渲染一次就得到一对（代码，图像），所以 WebSight 可以合成 200 万对，CAD-Recode 可以程序化生成 100 万对，UI2Code<sup>N</sup> 可以爬取约 1000 万个网页。Kimi K2.5 的训练数据中也加入了 HTML、React、SVG 等代码与其渲染截图的配对数据（见第 30.5 节）。</p>
+<h3 id="s-vc-5">34.6 训练：先学会写，再按画面打分<a class="anchor" href="#s-vc-5" aria-label="链接到本节">#</a></h3>
+<p>Anthropic 和 OpenAI 都没有公开训练方法。我认为最可能的路线分三步：先用成对的代码和渲染图做预训练和监督微调（SFT），让模型学会写；再做强化学习（RL），按渲染出的画面给奖励，让它画得更准、更好；看图修改旧代码，也作为单独的任务来训练（图 34.11）。下面用公开论文说明每一步怎么做。</p>
 <figure class="viz"><svg id="vc-recipe" viewBox="0 0 720 236" role="img" aria-label="三个阶段的训练流程：成对数据、监督微调、用渲染结果计算奖励的强化学习">
 <style>
 #vc-recipe text{font-family:var(--sans);fill:var(--text)}
@@ -10822,9 +10822,9 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="d" x="118" y="52" width="72" height="44" rx="8"/><text class="t" x="154" y="79">渲染图</text>
 <path class="a" d="M98 74H116" marker-end="url(#vc-recipe-ah)"/>
 <text class="s" x="108" y="124">代码来自爬取或程序合成</text><text class="s" x="108" y="142">执行一次就得到配对的图</text><text class="s" x="108" y="172">百万到千万对</text>
-<rect class="p2" x="222" y="10" width="170" height="216" rx="10"/><text class="ti" x="307" y="32">② 监督微调</text>
+<rect class="p2" x="222" y="10" width="170" height="216" rx="10"/><text class="ti" x="307" y="32">② 预训练和 SFT</text>
 <rect class="m" x="262" y="52" width="90" height="44" rx="8"/><text class="t" x="307" y="79">VLM</text>
-<text class="s" x="307" y="124">输入图像或文本</text><text class="s" x="307" y="142">逐 token 拟合参考代码</text><text class="s" x="307" y="172">训练中不执行代码</text>
+<text class="s" x="307" y="124">输入图像或文本</text><text class="s" x="307" y="142">逐 token 拟合参考代码</text><text class="s" x="307" y="172">不看渲染出的画面</text>
 <path class="a" d="M206 74H260" marker-end="url(#vc-recipe-ah)"/>
 <rect class="p3" x="408" y="10" width="302" height="216" rx="10"/><text class="ti" x="559" y="32">③ 渲染奖励 RL</text>
 <rect class="c" x="424" y="52" width="82" height="44" rx="8"/><text class="t" x="465" y="71">采样</text><text class="s" x="465" y="88">N 份代码</text>
@@ -10834,62 +10834,55 @@ for (let f = 0; f &lt; 90; f++) {
 <path class="a" d="M506 74H522" marker-end="url(#vc-recipe-ah)"/><path class="a" d="M594 74H610" marker-end="url(#vc-recipe-ah)"/>
 <path class="fb" d="M653 96V112H465V98" marker-end="url(#vc-recipe-ah)"/>
 <text class="s" x="559" y="130">按组内相对奖励更新策略</text>
-<rect class="g" x="422" y="148" width="88" height="34" rx="8"/><text class="k" x="466" y="169">与目标图比较</text>
-<rect class="g" x="514" y="148" width="92" height="34" rx="8"/><text class="k" x="560" y="169">与目标几何比较</text>
-<rect class="g" x="610" y="148" width="88" height="34" rx="8"/><text class="k" x="654" y="169">VLM 两两比较</text>
-<text class="s" x="559" y="206">执行失败的代码得到负奖励</text>
-</svg><figcaption>图 34.11　三个方向共用的训练流程。前两步与普通的代码模型相同，第三步才用到渲染器；奖励的三种来源分别对应 RLRF、cadrille 和 UI2Code<sup>N</sup>。</figcaption></figure>
-<p><strong>图像的训练（推测）。</strong> 这类任务的输入是一张目标图像（一张图标、一份网页截图）或一段文字描述，输出是一段代码，渲染后应当与目标一致。合理的推测是公开工作验证过的两步。第一步是监督训练（SFT），数据是（图像，代码）配对，训练时把图像作为输入、代码作为要拟合的输出。</p>
-<p>配对数据的构造方向是从代码到图像：先拿到代码，渲染一次就得到它对应的图像，不需要人工标注。代码有两种来源。一种是收集现成的：StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）的 SVG-Stack 取自 GitHub 公开仓库中的 SVG 文件，共 210 万个，逐个渲染成位图，再用图像描述模型生成文字说明，供文字到 SVG 的任务使用；UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）以 Common Crawl 的网址为种子爬取了约 1000 万个网页。</p>
-<p>另一种是让 LLM 合成。真实网页的 HTML 往往很长，夹杂脚本和注释，还依赖外部的样式文件，单独拿出来无法还原页面。WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）因此分三步造数据：用 Mistral-7B 生成几百万个不重复的网站主题和设计描述，再让代码模型 Deepseek-Coder-33B 为每个主题写一份自包含的 HTML（样式用 Tailwind CSS 直接写在标签里），最后用 Playwright 截取整页截图，共得到 200 万对。</p>
-<p>第二步是 RL，不再需要参考代码。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）的输入仍是一张图像，模型为它采样多份 SVG 代码，逐份渲染后与输入图像比较，越相似奖励越高，再用 GRPO（第 14.7 节）更新（图 34.12）。在 Qwen2.5-VL-7B 上，SVG-Stack-Hard 的 MSE 从 8.60 降到 1.03。</p>
+<rect class="g" x="414" y="148" width="68" height="34" rx="8"/><text class="k" x="448.0" y="169">对比目标图</text>
+<rect class="g" x="486" y="148" width="64" height="34" rx="8"/><text class="k" x="518.0" y="169">对比几何</text>
+<rect class="g" x="554" y="148" width="82" height="34" rx="8"/><text class="k" x="595.0" y="169">VLM 两两比较</text>
+<rect class="g" x="640" y="148" width="64" height="34" rx="8"/><text class="k" x="672.0" y="169">程序检查</text>
+<text class="s" x="559" y="206">从头生成和看图修改，都这样训练</text>
+</svg><figcaption>图 34.11　图像、3D 和视频共用的训练路线。三个方向的主要差别在最后一步的奖励。</figcaption></figure>
+<h4 id="s-vc-5-1">34.6.1 成对数据：渲染一次就得到一对<a class="anchor" href="#s-vc-5-1" aria-label="链接到本节">#</a></h4>
+<p>任何能执行的代码，渲染一次就得到配对的画面，不需要人工标注，难点只在代码从哪里来。一种办法是收集：智谱的 UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）从网上爬取约 1000 万个网页及其截图，用于预训练。另一种是合成：WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）先让 LLM 想出各种网站主题，再让代码模型为每个主题写一份完整的 HTML，得到 200 万对。</p>
+<p>三个方向的差别在于现成代码的多少。网页和 SVG 在网上很多；3D 脚本少，CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）用程序随机生成了 100 万个零件；视频动画的代码更少，我没有看到规模相当的公开数据集。</p>
+<p>这一步能教会语法和常见写法，但训练时只比对代码文本，不看画面。一个坐标写错，文本上只差几个字符，画面却可能完全错位。</p>
+<h4 id="s-vc-5-2">34.6.2 渲染奖励：画面越好，奖励越高<a class="anchor" href="#s-vc-5-2" aria-label="链接到本节">#</a></h4>
+<p>RL 补上了看画面这一环。模型为同一个输入写出多份代码，逐份渲染后打分，得分高的写法得到加强，无法执行的代码会被扣分。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）用这种方法训练图片转 SVG，在 Qwen2.5-VL-7B 上，渲染图与原图的像素误差（MSE）从 8.60 降到 1.03（图 34.12）。</p>
 <figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 34.12　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
-<p><strong>网页的奖励：两两比较，而不是相似度。</strong> 智谱的 UI2Code<sup>N</sup> 比较了三种奖励。CLIP 相似度对布局不敏感，结果比 SFT 基线还低；让 VLM 打绝对分只有小幅提升；效果最好的是两两比较：对同一张目标截图采样多份 HTML 并渲染，由评判 VLM 两两判断哪一份更接近目标，奖励是胜场数，渲染失败记 −1。Design2Code 上的得分由此从 SFT 的 79.3 升到 88.6，GLM-5V-Turbo 也采用了这一方法（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）。前提是评判模型可靠：比较器微调后与人工判断的一致率是 94%，微调前只有 62%。</p>
-<p><strong>修改也要训练。</strong> UI2Code<sup>N</sup> 把修改训练成与生成并列的任务，输入是当前代码的渲染图和目标截图，输出是改进后的代码。推理时重复这一步，真实网页测试集上的得分从 1 轮的 66.0 升到 5 轮的 74.0。</p>
-<p><strong>3D 的训练（推测）：有参考几何时用几何奖励。</strong> CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）说明数据可以程序化生成，它用 100 万个随机生成的 CadQuery 程序训练，但在真实扫描数据集 CC3D 上 IoU 只有约 60%，约 10% 的输出无法执行。</p>
-<p>cadrille（<a href="https://arxiv.org/abs/2505.22914" target="_blank" rel="noopener">Kolodiazhnyi et al., 2025</a>）在 SFT 之后做 RL，奖励是生成的模型与目标网格的 IoU，代码无效时给负分，把 CC3D 上的 IoU 从 61.8 提高到 67.9，无效率降到 0.2% 以下。这种奖励只需要目标几何，不需要参考代码。BenchCAD 的评分同样是与参考几何比较，这类指标可以直接用作奖励，不过 Anthropic 没有说明训练中是否用了它。</p>
-<p><strong>开放场景没有参考几何。</strong> 场景和游戏没有标准答案，奖励只能来自评判模型或自动测试。第 34.4 节的结果说明，推理时返回报错或渲染图，形状都没有明显改进，因此两家在 3D 上的进步可能部分来自训练中用过渲染结果。这是本书的推测，没有官方依据。</p>
-<p><strong>视频的训练（推测）。</strong> 视频的奖励最难设计，公开工作给出了两种做法，两家可能用了其中之一或两者。第一种是让评判模型看渲染结果。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）分成三个角色（图 34.13）：Planner 把主题拆成分镜，Coder 写 Manim 代码并修复报错，Critic 观看渲染出的视频、调整布局。为了让 Critic 的意见能落到代码上，它把画布划成 6×6 的网格，模型只说“放在第几格”，系统记录每个元素占哪些格、对应哪些代码。</p>
-<figure class="viz paper"><a href="img/ch34/34-4-code2video.png" target="_blank" rel="noopener"><img src="img/ch34/34-4-code2video.png" alt="像素路线与代码路线生成教学视频的对比，以及 Code2Video 的三个 agent 和三类评测指标" style="width:700px"></a><figcaption>图 34.13　上：同一个主题，像素模型生成的画面文字无法辨认，代码渲染的画面是精确的。下：Code2Video 的三个角色和三类评测指标。（图片来源：Chen et al., 2025，Figure 1）</figcaption></figure>
-<p>它的效果用 TeachQuiz 衡量：让一个 VLM 先遗忘目标概念，再看视频，测答题正确率回升多少。像素模型 Veo3 得 2.5 分，Code2Video 配合 Claude Opus 4.1 得 86.0 分，人工制作的 3Blue1Brown 视频是 97.1 分。代价是时间，每个主题从直接写代码的 2.8 分钟增加到 13.8 分钟。</p>
-<p>第二种是程序化验证。MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">Ma &amp; Agrawala, 2025</a>）让 LLM 除了写动画代码，还把提示词翻译成一段一阶逻辑的验证程序，描述每个对象应有的运动及先后关系。验证程序直接在动画的逐帧数据上执行，输出哪几条不满足，再交还给 LLM 修改。在 5600 条提示上，不迭代时 58.8% 的动画完全正确，最多迭代 50 次后是 93.6%。它便宜且确定，但只适用于能写成逻辑谓词的性质，画面是否好看不在其内。</p>
-<p>第三步的差别集中在奖励怎么算，下表列出三项工作的选择。</p>
+<p>奖励怎么算，取决于任务有没有标准答案：</p>
 <div class="table-wrap"><table>
-<thead><tr><th>工作</th><th>代码</th><th>奖励</th><th>需要的参照</th><th>论文报告的问题</th></tr></thead>
+<thead><tr><th>方向</th><th>怎样打分</th><th>代表工作</th><th>局限</th></tr></thead>
 <tbody>
-<tr><td class="nw">RLRF</td><td class="nw">SVG</td><td>渲染图与输入图的像素距离和感知相似度，加代码长度项</td><td>目标图像</td><td>模型缩小 viewBox、把提示文字直接画进图里来骗取高分</td></tr>
-<tr><td class="nw">UI2Code<sup>N</sup></td><td class="nw">HTML/CSS</td><td>微调过的 VLM 对同组渲染截图两两比较，按胜场数计分</td><td>目标截图</td><td>CLIP 相似度作奖励时低于 SFT 基线</td></tr>
-<tr><td class="nw">cadrille</td><td class="nw">CadQuery</td><td>与目标网格的 IoU 乘以 10，无效代码记 −10</td><td>目标网格</td><td>离线 DPO 只降低无效率，在线 RL 才提高 IoU</td></tr>
+<tr><td class="nw">图标、SVG</td><td>渲染图与目标图的相似度</td><td class="nw">RLRF</td><td>容易被钻空子，如把画布缩到极小来降低误差</td></tr>
+<tr><td class="nw">网页</td><td>VLM 两两比较，看哪份更接近目标截图</td><td class="nw">UI2Code<sup>N</sup></td><td>评判模型要先训练，与人的一致率才从 62% 升到 94%</td></tr>
+<tr><td class="nw">3D 零件</td><td>与目标几何的重合度（IoU）</td><td class="nw">cadrille（<a href="https://arxiv.org/abs/2505.22914" target="_blank" rel="noopener">2025</a>）</td><td>只适用于形状有标准答案的任务</td></tr>
+<tr><td class="nw">动画</td><td>程序逐条检查运动是否符合要求</td><td class="nw">MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">2025</a>）</td><td>只能检查写得成规则的性质；原文用于推理时修改，没有用于训练</td></tr>
 </tbody>
 </table></div>
-<p>奖励越接近人对结果的判断，就越难被钻空子，也越贵。RLRF 记录了两种典型的作弊。一种是模型输出极小的 viewBox，渲染图和输入图都被缩到很低的分辨率，像素误差自然很小；修复方法是固定按输入图的尺寸渲染。另一种出现在文本生成 SVG 时：模型用 <code>&lt;text&gt;</code> 元素把提示词原样写进图里，CLIP 给出很高的图文相似度；修复方法是渲染前去掉文字元素，并在奖励里加入一个 VLM 评判。几何 IoU 直接比较形状，cadrille 也没有报告类似的作弊，但只有 CAD 这种目标形状完全确定的任务才用得上。</p>
-<blockquote class="key"><p><strong>渲染奖励最大的价值，是训练不再需要参考代码。</strong> SFT 需要（输入，代码）配对，而且要求代码的写法前后一致；RL 只需要目标的图像或几何，加一个渲染器。cadrille 因此能用没有代码标注的真实零件训练，UI2Code<sup>N</sup> 在 RL 阶段加入真实网页截图后，各项评测都有提升。真实世界里有大量只有外观、没有源码的视觉内容，这部分数据只有通过渲染奖励才能利用。</p></blockquote>
-<p>前沿模型披露的做法不多，且并不一致。Kimi K2.5 的报告称，只用文本数据做 SFT 就能激活视觉工具的使用，加入图文 SFT 数据的效果在初步实验中反而差很多，作者推测原因是缺少高质量的视觉数据。GLM-5V-Turbo 则强调在预训练和 SFT 中都加入多模态编程数据，再在 30 多类任务上联合做 RL，并指出 RL 没有覆盖到的能力在后训练之后可能下降。</p>
-<p>对 Fable 5.2 和 GPT-6.3 Astra，官方给出的线索只有两条：OpenAI 把视频能力的进步归于视觉推理和编程；Anthropic 称 Fable 5.2 在机器人控制上的进步，也出现在从未专门训练过的任务上。两条都指向通用能力的迁移，与“每个方向各做一轮渲染奖励 RL”的推测并不完全一致，哪一种占主要成分目前无法判断。</p>
+<p>最难的是没有标准答案的任务，例如“设计一个好看的网页”“搭一座有电影感的住宅”，只能依靠评判模型。第 34.3 节的 Claude 案例里，评价 agent 已经在推理时按标准打分、写意见。我认为，把同样的评判用作训练奖励是很自然的下一步，但没有官方信息证实这一点。</p>
+<blockquote class="key"><p><strong>渲染奖励最大的价值，是训练不再需要参考代码。</strong>只要有目标图像或几何，再加一个渲染器，就能训练。真实世界里有大量只看得到外观、拿不到源码的网页、零件和动画，这些数据因此也能派上用场。</p></blockquote>
+<h4 id="s-vc-5-3">34.6.3 看图修改，也要专门训练<a class="anchor" href="#s-vc-5-3" aria-label="链接到本节">#</a></h4>
+<p>前面几节的案例都要反复看图修改，这种能力也可以训练。UI2Code<sup>N</sup> 把修改作为与生成并列的任务：输入目标截图、当前代码和它的渲染图，输出改进后的代码。训练之后，模型在真实网页测试集上每多改一轮，得分就高一些，五轮内从 66.0 升到 74.0。相比之下，第 34.4 节的 3DCodeBench 让通用模型看图修改 3D 脚本，形状相似度几乎没有变化。两者任务不同，不能直接比较，但说明看到画面不代表就会改。</p>
+<p>这条路线有两处不确定。第一，公开论文训练的多是只做一种任务的专用模型，前沿模型更可能把这些奖励混入通用的 RL，GLM-5V-Turbo（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">Z.ai, 2026</a>）就把网页转代码并入 30 多类任务联合训练。第二，部分能力可能来自迁移，而不是专门训练：Kimi K2.5（<a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi Team, 2026</a>）的 SFT 只用文本，就激活了视觉推理和工具使用；OpenAI 也把 Astra 制作视频的进步归于视觉推理和编程。我判断两种来源都有，各占多少则无法从公开信息得知。</p>
 
-<h3 id="s-vc-6">34.7 评测与未解决的问题<a class="anchor" href="#s-vc-6" aria-label="链接到本节">#</a></h3>
-<p>评测方法随能力一起换了几代。早期用像素指标和 CLIP 相似度，前面已经看到它们对结构和布局不敏感。静态基准随后接近饱和，GLM-5V-Turbo 在 Design2Code 上报告了 94.8。现在常用的是两类。一类是人工偏好：WebDev Arena 让两个模型根据同一条提示各生成一个网页应用，由用户投票，按 Bradley-Terry 模型排名（<a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">LMArena, 2025</a>）。另一类是让 agent 当验证者：MiniMax 的 VIBE 把生成的应用部署到沙箱里，由一个 agent 用 Playwright 实际操作后按评分细则打分（<a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">MiniMax, 2026</a>）。自动指标并非都不可用：在 3DCodeBench 上，SigLIP-2 的多视图相似度与人工偏好排名的相关系数是 0.964。</p>
-<p>Fable 5.2 的测试者提到它擅长按视觉参考重建体验（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026</a>），这属于从视频还原代码的任务：输入一段操作录屏，输出能复现其交互的网页。第三方的 IWR-Bench（<a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench Team, 2025</a>）用 100 个真实网站的 113 段录屏评测了 28 个模型，最好的 GPT-5 总分是 36.35，其中视觉还原度 64.25，交互功能正确率只有 24.39。</p>
-<p>几个方向剩下的问题相似：</p>
+
+<h3 id="s-vc-6">34.7 评测、局限与趋势<a class="anchor" href="#s-vc-6" aria-label="链接到本节">#</a></h3>
+<p>画面好不好没有标准答案，所以现在的评测主要靠两种办法。一种是人工投票：WebDev Arena 让两个模型根据同一条提示各做一个网页应用，由用户选出更好的一个（<a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">LMArena, 2025</a>）。另一种是让 agent 实际操作：MiniMax 的 VIBE 把生成的应用部署到沙箱里，由 agent 用 Playwright 操作后按细则打分（<a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">MiniMax, 2026</a>）。</p>
+<p>从这些评测和前面的案例看，还有三个问题没有解决：</p>
 <ul>
-<li><strong>外观领先于功能和运动。</strong> IWR-Bench 上视觉还原度是交互正确率的两倍以上；会动、能交互的内容，目前还缺少像 IoU 那样便宜而可靠的奖励。</li>
-<li><strong>推理时的反馈不总能提高质量。</strong> 3DCodeBench 的 agent 回路几乎消除了报错，形状质量没有跟着提高；UI2Code<sup>N</sup> 专门训练过修改，看渲染图迭代才持续提高网页的还原度。3D 上是否也能这样训练出来，还没有公开的结果。</li>
-<li><strong>专用还是通用。</strong> 前面引用的渲染奖励 RL 都是在一种语言上训练专用模型。GLM-5V-Turbo 把 UI 转代码的 RL 并入 30 多类任务的联合训练，是把它放进通用模型的一个公开例子；其余几种奖励能否同样并入，还没有公开的对照。</li>
-<li><strong>评判模型的可靠性。</strong> 奖励和评测都越来越依赖 VLM 评判，而 UI2Code<sup>N</sup> 的比较器不经微调时与人工的一致率只有 62%。评判模型看不出来的差别，被训练的模型也学不到。</li>
+<li><strong>看起来对，用起来不对。</strong> IWR-Bench（<a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench Team, 2025</a>）让模型根据操作录屏还原网页，总分最高的 GPT-5 视觉还原度为 64.25，交互功能正确率只有 24.39。外观一张截图就能检查，交互和运动要实际操作才能发现问题。</li>
+<li><strong>复杂 3D 的结构仍然粗糙。</strong> 报错信息能让脚本跑通，却不能让鱼鳍的比例变对。公开案例中的精细场景，依靠的是现成素材和用户的多轮反馈。</li>
+<li><strong>评判跟不上生成。</strong> 奖励和评测都越来越依赖 VLM，评判模型看不出的差别，被训练的模型也学不到。风格和审美尤其如此，目前仍要由人做最后的取舍。</li>
 </ul>
+<blockquote class="key"><p><strong>我认为，代码会成为视觉内容生产的主干，生成模型负责补上写实的部分。</strong>网页、图表、动效、产品和建筑这类画面结构明确，又需要反复修改，会逐渐由代码完成；写实人像和自然细节仍由图像、视频生成模型提供，再由代码放进画面。渲染器已经足够好，瓶颈正在转向两处：模型能把细节建到多精细，以及由谁来可靠地判断画面的好坏。</p></blockquote>
 
 <h4>参考文献</h4>
 <ol type="1">
-<li>Rodriguez et al. <a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">StarVector: Generating Scalable Vector Graphics Code from Images and Text</a>. arXiv:2312.11556, 2023.</li>
 <li>Rodriguez et al. <a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rendering-Aware Reinforcement Learning for Vector Graphics Generation</a>. arXiv:2505.20793, 2025.</li>
-<li>Si et al. <a href="https://arxiv.org/abs/2403.03163" target="_blank" rel="noopener">Design2Code: Benchmarking Multimodal Code Generation for Automated Front-End Engineering</a>. arXiv:2403.03163, 2024.</li>
 <li>Laurençon et al. <a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Unlocking the conversion of Web Screenshots into HTML Code with the WebSight Dataset</a>. arXiv:2403.09029, 2024.</li>
 <li>Yang et al. <a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">UI2Code<sup>N</sup>: UI-to-Code Generation as Interactive Visual Optimization</a>. arXiv:2511.08195, 2025.</li>
 <li>Rukhovich et al. <a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">CAD-Recode: Reverse Engineering CAD Code from Point Clouds</a>. arXiv:2412.14042, 2024.</li>
 <li>Kolodiazhnyi et al. <a href="https://arxiv.org/abs/2505.22914" target="_blank" rel="noopener">cadrille: Multimodal CAD Reconstruction with Reinforcement Learning</a>. arXiv:2505.22914, 2025.</li>
 <li>Yang et al. <a href="https://arxiv.org/abs/2312.09067" target="_blank" rel="noopener">Holodeck: Language Guided Generation of 3D Embodied AI Environments</a>. arXiv:2312.09067, 2023.</li>
 <li>Gao et al. <a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">3DCodeBench: Benchmarking Agentic Procedural 3D Modeling Via Code</a>. arXiv:2606.01057, 2026.</li>
-<li>Chen et al. <a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Code2Video: A Code-centric Paradigm for Educational Video Generation</a>. arXiv:2510.01174, 2025.</li>
 <li>Ma &amp; Agrawala. <a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">MoVer: Motion Verification for Motion Graphics Animations</a>. arXiv:2502.13372, 2025.</li>
 <li>IWR-Bench Team. <a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench: Can LVLMs reconstruct interactive webpage from a user interaction video?</a> arXiv:2509.24709, 2025.</li>
 <li>Kimi Team. <a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi K2.5: Visual Agentic Intelligence</a>. arXiv:2602.02276, 2026.</li>
