@@ -10792,7 +10792,7 @@ for (let f = 0; f &lt; 90; f++) {
 <p>写实的人物很难靠模型现写代码做出来。皮肤、头发、表情和肢体动作的细节太多，难以归纳成简短的规则，观众对人脸的瑕疵又格外敏感。Claude Motion 是 Anthropic 用代码生成动画的产品，官方说明它不使用视频生成模型，因此不产生写实的画面和人物（<a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Claude 帮助中心</a>）。需要人像时，要么像 Fable 的案例那样实拍，要么调用视频生成模型。</p>
 <p>调用时，语言模型相当于导演：写脚本和每个镜头的提示词，通过工具接口交给视频生成服务，拿回片段后再用代码剪辑。这类服务目前主要来自第三方。Claude 可以通过 MCP 连接 HeyGen，生成数字人讲解视频（<a href="https://www.heygen.com/blog/generate-ai-videos-with-claude" target="_blank" rel="noopener">HeyGen 博客</a>）。OpenAI 曾提供自己的 Sora 2，但它的 API 已在 2026 年 9 月关停，官方没有给出直接的替代品（<a href="https://developers.openai.com/api/docs/guides/video-generation" target="_blank" rel="noopener">OpenAI 文档</a>）；Codex 的插件库则收录了 Higgsfield，可以调用多家的图像和视频模型（<a href="https://github.com/openai/plugins/tree/main/plugins/higgsfield" target="_blank" rel="noopener">openai/plugins</a>）。</p>
 <p>生成的片段是像素，不能像代码那样只改一个字或一个数字，往往要整段重新生成，同一个人物在不同镜头里也可能变样。因此合理的分工是：人物和实景交给生成模型，字幕和图表由代码叠加。</p>
-<blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p></blockquote>
+<blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p><p>本书的判断是，基座模型会从执行单个步骤走向负责整条制作流程：能直接看懂视频之后，它可以自己检查成片并返工。它的上限取决于两点：代码只能画出能用规则或现成素材描述的内容，写实程度因此受限于素材库和视频生成模型；画面好不好看缺少可靠的自动评判，最终取舍仍要靠人。</p></blockquote>
 
 
 <h3 id="s-vc-5">34.6 共性：用渲染结果做训练信号<a class="anchor" href="#s-vc-5" aria-label="链接到本节">#</a></h3>
