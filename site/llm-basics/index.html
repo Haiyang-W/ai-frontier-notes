@@ -10962,10 +10962,14 @@ for (let f = 0; f &lt; 90; f++) {
 <p>循环还有两个毛病。一是<strong>盲等</strong>：程序不知道界面何时加载完，只能写死一个等待时间，OSWorld 各家官方脚本里从 0 到 10 秒不等（<a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Su et al., 2026</a>）。二是<strong>过时</strong>：模型依据的是几秒前的截图，判断正确，动作却来晚了。因此只换一个更快的模型还不够，循环本身也要改。</p>
 
 <h3 id="s-cu-3">35.3 怎么做到实时：把循环换成连续的流<a class="anchor" href="#s-cu-3" aria-label="链接到本节">#</a></h3>
-<p>截图循环像用对讲机：一方说完，另一方才能说。模型看图时不能动作，动作时看不到屏幕。Skydive 更像打电话，双方可以同时说和听，通信里称为<strong>全双工</strong>：画面和声音不停地传给模型，模型的动作也不停地传回来，谁也不用等谁。</p>
-<p>整个桌面以实时视频送入模型，语音直接作为音频 token 送入，不先转成文字；模型在这两路输入持续到来的同时输出动作（图 35.2）。动作执行期间它也一直看着屏幕，所以不必再请求截图，也不必猜要等多久。</p>
+<p><strong>Skydive 快在三处：看和做同时进行，不用轮流等；什么时候动手由模型自己判断，不用等人说完，也不用等固定的秒数；每次响应本身也更短。</strong></p>
+<ul>
+<li><strong class="hl-g">全双工：看和做同时进行。</strong>截图循环像用对讲机，一方说完，另一方才能说：模型看图时不能动作，动作时看不到屏幕。Skydive 像打电话，双方可以同时说和听，通信里称为全双工。屏幕视频和用户的语音不停地传给模型，模型的动作也不停地传回来（图 35.2）。</li>
+<li><strong class="hl-g">时机：该动就动，该等就等。</strong>以前要等用户把话说完才开始，每做一步再等一段写死的时间。Skydive 一直在看、在听，信息够了就先做第一步，界面一加载完就接着点，用户改口就停下。这种判断很可能需要专门训练，见第 35.7 节。</li>
+<li><strong class="hl-g">链路：每次响应更短。</strong>OpenAI 重建了推理系统和连接电脑的软件，安全检查也换成了更快的版本。</li>
+</ul>
 <figure class="viz paper"><a href="img/ch35/35-2-skydive-stream.jpg" target="_blank" rel="noopener"><img src="img/ch35/35-2-skydive-stream.jpg" alt="上半部分：旧方式依次请求截图、发送截图、执行动作、再取新截图；下半部分：Skydive 的视频和音频持续输入，模型在其间多次执行动作" style="width:640px"></a><figcaption>图 35.2　旧方式（上）的观察和动作排成一列，互相等待；Skydive（下）的视频、音频和动作各占一行，同时进行。（来源：OpenAI, Meet Skydive）</figcaption></figure>
-<p>负责产品的 Ari Weinstein 在媒体会上说，接收新画面、思考、听麦克风和执行动作是并行的，“在同一个模型里交替进行”（<a href="https://www.engadget.com/2345641/chatgpt-can-now-use-your-computer-while-you-tell-it-what-to-do/" target="_blank" rel="noopener">Engadget</a>）。这个模型就是 GPT-6.1 Terra，原有的电脑操作功能也能用它。所以加速不是因为换了更强的模型，而是来自三处重建：<strong>推理系统、连接电脑的软件，以及安全检查</strong>。OpenAI 没有展开细节，下面借助第三方的分析来看。</p>
+<p>模型本身并没有换。Skydive 使用 GPT-6.1 Terra，官方测速时，原有功能用的也是它。OpenAI 产品团队的 Ari Weinstein 说，接收新画面、思考、听麦克风和执行动作是并行的，“在同一个模型里交替进行”（<a href="https://www.engadget.com/2345641/chatgpt-can-now-use-your-computer-while-you-tell-it-what-to-do/" target="_blank" rel="noopener">Engadget</a>）。OpenAI 没有展开细节，下面借助第三方的分析来看。</p>
 
 <h4 id="s-cu-3-1">35.3.1 完整流程：一边传画面，一边收指令<a class="anchor" href="#s-cu-3-1" aria-label="链接到本节">#</a></h4>
 <p>发布后不久就有开发者分析了 macOS 客户端（<a href="https://github.com/aezizhu/skydive-reverse-engineering" target="_blank" rel="noopener">客户端静态分析</a>）。它采用视频会议常用的 WebRTC 连接，相当于和云端的模型开了一场共享屏幕的会议：电脑把屏幕视频和声音传上去，模型发回文字指令，例如点击某个坐标、拖动、输入文字。模型在云端运行，本地只负责采集画面和执行指令（图 35.3）。</p>
