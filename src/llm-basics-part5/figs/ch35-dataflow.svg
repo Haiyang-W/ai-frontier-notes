@@ -1,0 +1,27 @@
+<svg id="cu-df" viewBox="0 0 720 222" role="img" aria-label="Skydive 的数据流：用户电脑持续上传屏幕视频和声音，云端模型边看边输出带时间戳的文字指令，经安全检查后传回电脑执行，屏幕变化又进入视频流">
+<style>
+#cu-df text{font-family:var(--sans);fill:var(--text)}
+#cu-df .t{font-size:13px;font-weight:600;text-anchor:middle}
+#cu-df .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#cu-df .l{font-size:12.5px;text-anchor:end}
+#cu-df .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#cu-df .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#cu-df .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#cu-df .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#cu-df .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#cu-df .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#cu-df .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#cu-df .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="cu-df-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="in" x="8" y="8" width="236" height="206" rx="10"/><text class="t" x="126" y="32">用户的电脑</text>
+<rect class="in" x="476" y="8" width="236" height="206" rx="10"/><text class="t" x="594" y="32">云端</text>
+<rect class="m" x="24" y="48" width="204" height="58" rx="8"/><text class="t" x="126" y="72">采集</text><text class="s" x="126" y="92">屏幕视频、麦克风声音</text>
+<rect class="o" x="24" y="138" width="204" height="58" rx="8"/><text class="t" x="126" y="162">执行</text><text class="s" x="126" y="182">核对时间戳，再动鼠标键盘</text>
+<rect class="c" x="492" y="48" width="204" height="58" rx="8"/><text class="t" x="594" y="72">GPT-6.1 Terra</text><text class="s" x="594" y="92">看、听、想、输出指令</text>
+<rect class="r" x="492" y="138" width="204" height="58" rx="8"/><text class="t" x="594" y="162">安全检查</text><text class="s" x="594" y="182">探针，可疑时交给推理模型</text>
+<path class="a" d="M228 77H490" marker-end="url(#cu-df-ah)"/><text class="s" x="360" y="68">音画流，持续上传</text>
+<path class="a" d="M594 106V136" marker-end="url(#cu-df-ah)"/>
+<path class="a" d="M492 167H230" marker-end="url(#cu-df-ah)"/><text class="s" x="360" y="158">文字指令，带画面时间戳</text>
+<path class="fb" d="M126 138V108" marker-end="url(#cu-df-ah)"/><text class="s" x="134" y="126" style="text-anchor:start">屏幕随之变化</text>
+</svg>
