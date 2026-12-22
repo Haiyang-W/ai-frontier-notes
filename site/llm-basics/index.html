@@ -10570,8 +10570,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tbody>
 </table></div>
 <p>HTML 有自动排版：模型只需说明三张卡片等宽并排，浏览器会算出每张卡片的位置，并随文字长度调整。Matplotlib 同样会根据数据算出坐标轴和刻度。SVG 没有这一层，每条路径的坐标都要由模型写出，图形越复杂，越容易错位。</p>
-<figure class="viz paper"><a href="img/ch34/34-3-code-range.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-3-code-range.jpg" alt="四种由代码渲染的画面：HTML 界面、Matplotlib 图表、SVG 图标和 SVG 画的猫" style="width:720px"></a><figcaption>图 34.4　代码能画到的程度。前三格的文字、数值和线条都准确；(d) 轮廓和比例正确，但没有毛发质感，仍是插画。（本书编写代码并渲染，数据为示意）</figcaption></figure>
-<p>图 34.4 中的猫说明了代码画图的上限。渲染器忠实地画出了每个图元，但几十个图元表达不了成千上万根毛发，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工。在 Astra 制作的 3D 泳池演示 Afterlight 中（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>），瓷砖釉面的颜色和裂纹由图像生成模型给出，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
+<figure class="viz paper"><a href="img/ch34/34-3-code-canvas.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-3-code-canvas.jpg" alt="四种由代码渲染的画面：HTML 界面、Matplotlib 图表、Canvas 粒子流场和 SVG 画的猫" style="width:720px"></a><figcaption>图 34.4　代码能画到的程度。(a)(b) 的文字和数值准确；(c) 由 6000 个粒子的轨迹组成；(d) 轮廓和比例正确，但没有毛发质感，仍是插画。（本书编写代码并渲染，数据为示意）</figcaption></figure>
+<p>图 34.4 的后两格说明了代码画图的上限。粒子流场虽然复杂，但有公式可循，一个循环就能画出几千条线。猫的毛发、光影和姿态很难写成简短的规则，代码只能用几十个图元概括，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工。在 Astra 制作的 3D 泳池演示 Afterlight 中（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>），瓷砖釉面的颜色和裂纹由图像生成模型给出，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
 
 <h3 id="s-vc-3">34.4 3D：同一个场景，不同的渲染方式<a class="anchor" href="#s-vc-3" aria-label="链接到本节">#</a></h3>
 <p>3D 任务的做法取决于交付什么。影片和静帧的视角事先固定，可以用路径追踪慢慢算；游戏和网页的视角由用户决定，只能实时渲染；零件交付几何本身，不依赖渲染。OpenAI 在 2026 年 9 月公开的一个住宅案例同时包含前两种，下面以它为主线（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
