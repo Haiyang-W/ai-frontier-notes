@@ -10923,7 +10923,7 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑<a class="anchor" href="#sec-cu" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 18 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 19 分钟</p>
 <p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。本章回答三个问题：为什么能这么快，实际用起来怎么样，局限在哪里。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
@@ -10962,12 +10962,13 @@ for (let f = 0; f &lt; 90; f++) {
 <p>循环还有两个毛病。一是<strong>盲等</strong>：程序不知道界面何时加载完，只能写死一个等待时间，OSWorld 各家官方脚本里从 0 到 10 秒不等（<a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Su et al., 2026</a>）。二是<strong>过时</strong>：模型依据的是几秒前的截图，判断正确，动作却来晚了。因此只换一个更快的模型还不够，循环本身也要改。</p>
 
 <h3 id="s-cu-3">35.3 怎么做到实时：把循环换成连续的流<a class="anchor" href="#s-cu-3" aria-label="链接到本节">#</a></h3>
+<p>截图循环像用对讲机：一方说完，另一方才能说。模型看图时不能动作，动作时看不到屏幕。Skydive 更像打电话，双方可以同时说和听，通信里称为<strong>全双工</strong>：画面和声音不停地传给模型，模型的动作也不停地传回来，谁也不用等谁。</p>
 <p>整个桌面以实时视频送入模型，语音直接作为音频 token 送入，不先转成文字；模型在这两路输入持续到来的同时输出动作（图 35.2）。动作执行期间它也一直看着屏幕，所以不必再请求截图，也不必猜要等多久。</p>
 <figure class="viz paper"><a href="img/ch35/35-2-skydive-stream.jpg" target="_blank" rel="noopener"><img src="img/ch35/35-2-skydive-stream.jpg" alt="上半部分：旧方式依次请求截图、发送截图、执行动作、再取新截图；下半部分：Skydive 的视频和音频持续输入，模型在其间多次执行动作" style="width:640px"></a><figcaption>图 35.2　旧方式（上）的观察和动作排成一列，互相等待；Skydive（下）的视频、音频和动作各占一行，同时进行。（来源：OpenAI, Meet Skydive）</figcaption></figure>
 <p>负责产品的 Ari Weinstein 在媒体会上说，接收新画面、思考、听麦克风和执行动作是并行的，“在同一个模型里交替进行”（<a href="https://www.engadget.com/2345641/chatgpt-can-now-use-your-computer-while-you-tell-it-what-to-do/" target="_blank" rel="noopener">Engadget</a>）。这个模型就是 GPT-6.1 Terra，原有的电脑操作功能也能用它。所以加速不是因为换了更强的模型，而是来自三处重建：<strong>推理系统、连接电脑的软件，以及安全检查</strong>。OpenAI 没有展开细节，下面借助第三方的分析来看。</p>
 
-<h4 id="s-cu-3-1">35.3.1 客户端：视频上行，指令下行<a class="anchor" href="#s-cu-3-1" aria-label="链接到本节">#</a></h4>
-<p>发布后不久就有开发者分析了 macOS 客户端（<a href="https://github.com/aezizhu/skydive-reverse-engineering" target="_blank" rel="noopener">客户端静态分析</a>）。它与服务器之间是一条视频会议常用的 WebRTC 连接：上行是 H.264 屏幕视频和 Opus 音频，下行是一行行文字指令，例如点击、拖动、输入文字、画线和等待。模型在云端运行，本地只负责采集画面和执行指令（图 35.3）。</p>
+<h4 id="s-cu-3-1">35.3.1 完整流程：一边传画面，一边收指令<a class="anchor" href="#s-cu-3-1" aria-label="链接到本节">#</a></h4>
+<p>发布后不久就有开发者分析了 macOS 客户端（<a href="https://github.com/aezizhu/skydive-reverse-engineering" target="_blank" rel="noopener">客户端静态分析</a>）。它采用视频会议常用的 WebRTC 连接，相当于和云端的模型开了一场共享屏幕的会议：电脑把屏幕视频和声音传上去，模型发回文字指令，例如点击某个坐标、拖动、输入文字。模型在云端运行，本地只负责采集画面和执行指令（图 35.3）。</p>
 <figure class="viz"><svg id="cu-df" viewBox="0 0 720 222" role="img" aria-label="Skydive 的数据流：用户电脑持续上传屏幕视频和声音，云端模型边看边输出带时间戳的文字指令，经安全检查后传回电脑执行，屏幕变化又进入视频流">
 <style>
 #cu-df text{font-family:var(--sans);fill:var(--text)}
@@ -10995,20 +10996,20 @@ for (let f = 0; f &lt; 90; f++) {
 <path class="a" d="M492 167H230" marker-end="url(#cu-df-ah)"/><text class="s" x="360" y="158">文字指令，带画面时间戳</text>
 <path class="fb" d="M126 138V108" marker-end="url(#cu-df-ah)"/><text class="s" x="134" y="126" style="text-anchor:start">屏幕随之变化</text>
 </svg><figcaption>图 35.3　Skydive 的数据流。上传画面与下发指令互不等待；执行后的屏幕变化自然出现在后续视频里，不需要单独回传截图。（根据系统卡和第三方逆向分析绘制，安全检查的位置是示意）</figcaption></figure>
-<p>指令本身也是流式的。下面是一次输入文字的过程，字段来自<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方 Python 客户端</a>的文档，数值为示意：</p>
-<pre class="sourceCode json"><code class="sourceCode json">{"op": "begin", "command_id": "c1", "command_type": "computer.text",
- "input_video_capture_ntp_ms": 3980000000123}            // 这条指令依据的是哪一刻的画面
-{"op": "delta", "command_id": "c1", "field": "text", "append": "图例"}
-{"op": "delta", "command_id": "c1", "field": "text", "append": "放在右侧"}
-{"op": "ready", "command_id": "c1",                       // 指令完整，可以执行
- "command": {"type": "computer.text", "text": "图例放在右侧"}}
-</code></pre>
-<p>这里有两个细节对实时操作很关键：</p>
+<p>假设用户说：“把图例放到下面……不对，放右边。”整个过程大致如下（例子为说明而编）：</p>
+<ol>
+<li><strong>持续上传。</strong>从会话开始，电脑就不断把屏幕画面和用户的声音传给云端，中间不停。</li>
+<li><strong>没说完就动手。</strong>模型听到“把图例”，就发回指令“点击图例”。电脑执行时，用户还在继续说。</li>
+<li><strong>看到结果，接着做。</strong>图例菜单弹出，这个变化已经在上传的画面里。模型不必再要一张截图，直接准备点“下方”。</li>
+<li><strong>听到改口，换方向。</strong>模型听到“不对，放右边”，撤回还没执行的“点下方”，改发“点右侧”。</li>
+<li><strong>确认完成。</strong>模型从画面中看到图例已在右侧，于是停下，继续听。</li>
+</ol>
+<p>各方同时进行，也带来一个新问题：指令发出后，情况可能已经变了。Skydive 用两种办法处理（<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>）：</p>
 <ul>
-<li><strong class="hl-b">指令可以作废。</strong>一条指令先开始、再逐段补全，最后标记为可执行或已取消。用户中途改口，还没执行的指令就能直接取消。</li>
-<li><strong class="hl-b">指令带有画面的时间戳。</strong>坐标是针对某一刻的画面给出的。如果画面已经变了，客户端可以跳过这条指令，避免点到刚弹出来的按钮上。截图循环里没有这层保护，因为它假定屏幕会停下来等。</li>
+<li><strong class="hl-b">用户改了主意：撤回指令。</strong>还没执行的指令可以取消，上面第 4 步就是这样。</li>
+<li><strong class="hl-b">屏幕变了：跳过指令。</strong>假设模型要点“右侧”，指令还在路上，屏幕上突然弹出一个通知，正好盖住这个位置，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，电脑发现画面已经过时，就不执行，等模型看到新画面后重新决定。</li>
 </ul>
-<p>这些内容来自对特定版本的分析，未经 OpenAI 证实，之后的版本可能改变。</p>
+<p>以上细节来自第三方对特定版本的分析，未经 OpenAI 证实，之后的版本可能改变。</p>
 
 <h4 id="s-cu-3-2">35.3.2 模型内部：一条序列，输入与输出交错（推测）<a class="anchor" href="#s-cu-3-2" aria-label="链接到本节">#</a></h4>
 <p>“同一个模型里交替进行”具体怎样实现，OpenAI 没有说明。最接近的公开方案来自 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每个片段先读入这段时间的画面和声音，再生成这段时间的输出，所有片段接成一条 token 序列。沉默也是序列的一部分，因此不需要另外判断用户有没有说完，打断和等待都成了普通内容（图 35.4）。</p>
