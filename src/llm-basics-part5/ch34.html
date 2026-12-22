@@ -222,15 +222,15 @@ for (let f = 0; f &lt; 90; f++) {
 <p>用 Blender 能否渲染出和真人一样的视频？渲染器本身不是障碍，电影已经做到过：《双子杀手》（2019）中年轻的威尔·史密斯是全数字角色，表演来自演员本人的动作和表情捕捉（<a href="https://theasc.com/post/the-film-book/weta-virtual-face-for-gemini-man/" target="_blank" rel="noopener">ASC 访谈</a>），特效团队还专门模拟了毛孔、眼球和皮肤对光的吸收（<a href="https://foundry.com/insights/film-tv/weta-digital-gemini-man" target="_blank" rel="noopener">Foundry</a>）。Blender 的 Cycles 同样能做路径追踪，难的是渲染之前的扫描、建模和表演数据，这些不是模型现写几段代码能补上的。即使基座模型将来能调度这些素材，成本也很可能高于直接生成。</p>
 <p>调用时，语言模型相当于导演：写脚本和每个镜头的提示词，通过工具接口交给视频生成服务，拿回片段后再用代码剪辑。这类服务目前主要来自第三方。Claude 可以通过 MCP 连接 HeyGen，生成数字人讲解视频（<a href="https://www.heygen.com/blog/generate-ai-videos-with-claude" target="_blank" rel="noopener">HeyGen 博客</a>）。OpenAI 曾提供自己的 Sora 2，但它的 API 已在 2026 年 9 月关停，官方没有给出直接的替代品（<a href="https://developers.openai.com/api/docs/guides/video-generation" target="_blank" rel="noopener">OpenAI 文档</a>）；Codex 的插件库则收录了 Higgsfield，可以调用多家的图像和视频模型（<a href="https://github.com/openai/plugins/tree/main/plugins/higgsfield" target="_blank" rel="noopener">openai/plugins</a>）。</p>
 <p>生成的片段是像素，不能像代码那样只改一个字或一个数字，往往要整段重新生成，同一个人物在不同镜头里也可能变样。因此合理的分工是：人物和实景交给生成模型，字幕和图表由代码叠加。</p>
-<blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p><p>我认为，在写实人像上，短期内看不到基座模型替换视频生成模型的可能；动效、界面、产品和建筑这类画面，则会越来越多地由代码完成。差别在于细节从哪里来：代码需要把细节写出来，或者取自现成素材；视频生成模型则从大量真实视频里学到了皮肤、表情和动作的规律。更可能的走向是分工：基座模型当导演，负责脚本、调度、检查和返工，写实人像交给视频生成模型。</p></blockquote>
+<blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p><p>在写实人像上，短期内还看不到基座模型替换视频生成模型的可能；动效、界面、产品和建筑这类画面，则会越来越多地由代码完成。差别在于细节从哪里来：代码需要把细节写出来，或者取自现成素材；视频生成模型则从大量真实视频里学到了皮肤、表情和动作的规律。更可能的走向是分工：基座模型当导演，负责脚本、调度、检查和返工，写实人像交给视频生成模型。</p></blockquote>
 
 
 <h3 id="s-vc-5">34.6 训练：先学会写，再按画面打分</h3>
-<p>Anthropic 和 OpenAI 都没有公开训练方法。我认为最可能的路线分三步：先用成对的代码和渲染图做预训练和监督微调（SFT），让模型学会写；再做强化学习（RL），按渲染出的画面给奖励，让它画得更准、更好；看图修改旧代码，也作为单独的任务来训练（图 34.11）。下面用公开论文说明每一步怎么做。</p>
+<p>Anthropic 和 OpenAI 都没有公开训练方法。从公开论文推测，最可能的路线分三步：先用成对的代码和渲染图做预训练和监督微调（SFT），让模型学会写；再做强化学习（RL），按渲染出的画面给奖励，让它画得更准、更好；看图修改旧代码，也作为单独的任务来训练（图 34.11）。下面逐步说明做法和依据。</p>
 <figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 34.11　图像、3D 和视频共用的训练路线。三个方向的主要差别在最后一步的奖励。</figcaption></figure>
 <h4 id="s-vc-5-1">34.6.1 成对数据：渲染一次就得到一对</h4>
 <p>任何能执行的代码，渲染一次就得到配对的画面，不需要人工标注，难点只在代码从哪里来。一种办法是收集：智谱的 UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）从网上爬取约 1000 万个网页及其截图，用于预训练。另一种是合成：WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）先让 LLM 想出各种网站主题，再让代码模型为每个主题写一份完整的 HTML，得到 200 万对。</p>
-<p>三个方向的差别在于现成代码的多少。网页和 SVG 在网上很多；3D 脚本少，CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）用程序随机生成了 100 万个零件；视频动画的代码更少，我没有看到规模相当的公开数据集。</p>
+<p>三个方向的差别在于现成代码的多少。网页和 SVG 在网上很多；3D 脚本少，CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）用程序随机生成了 100 万个零件；视频动画的代码更少，目前未见规模相当的公开数据集。</p>
 <p>这一步能教会语法和常见写法，但训练时只比对代码文本，不看画面。一个坐标写错，文本上只差几个字符，画面却可能完全错位。</p>
 <h4 id="s-vc-5-2">34.6.2 渲染奖励：画面越好，奖励越高</h4>
 <p>RL 补上了看画面这一环。模型为同一个输入写出多份代码，逐份渲染后打分，得分高的写法得到加强，无法执行的代码会被扣分。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）用这种方法训练图片转 SVG，在 Qwen2.5-VL-7B 上，渲染图与原图的像素误差（MSE）从 8.60 降到 1.03（图 34.12）。</p>
@@ -245,11 +245,11 @@ for (let f = 0; f &lt; 90; f++) {
 <tr><td class="nw">动画</td><td>程序逐条检查运动是否符合要求</td><td class="nw">MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">2025</a>）</td><td>只能检查写得成规则的性质；原文用于推理时修改，没有用于训练</td></tr>
 </tbody>
 </table></div>
-<p>最难的是没有标准答案的任务，例如“设计一个好看的网页”“搭一座有电影感的住宅”，只能依靠评判模型。第 34.3 节的 Claude 案例里，评价 agent 已经在推理时按标准打分、写意见。我认为，把同样的评判用作训练奖励是很自然的下一步，但没有官方信息证实这一点。</p>
+<p>最难的是没有标准答案的任务，例如“设计一个好看的网页”“搭一座有电影感的住宅”，只能依靠评判模型。第 34.3 节的 Claude 案例里，评价 agent 已经在推理时按标准打分、写意见。据此推测，同样的评判也可能被用作训练奖励，但没有官方信息证实这一点。</p>
 <blockquote class="key"><p><strong>渲染奖励最大的价值，是训练不再需要参考代码。</strong>只要有目标图像或几何，再加一个渲染器，就能训练。真实世界里有大量只看得到外观、拿不到源码的网页、零件和动画，这些数据因此也能派上用场。</p></blockquote>
 <h4 id="s-vc-5-3">34.6.3 看图修改，也要专门训练</h4>
 <p>前面几节的案例都要反复看图修改，这种能力也可以训练。UI2Code<sup>N</sup> 把修改作为与生成并列的任务：输入目标截图、当前代码和它的渲染图，输出改进后的代码。训练之后，模型在真实网页测试集上每多改一轮，得分就高一些，五轮内从 66.0 升到 74.0。相比之下，第 34.4 节的 3DCodeBench 让通用模型看图修改 3D 脚本，形状相似度几乎没有变化。两者任务不同，不能直接比较，但说明看到画面不代表就会改。</p>
-<p>这条路线有两处不确定。第一，公开论文训练的多是只做一种任务的专用模型，前沿模型更可能把这些奖励混入通用的 RL，GLM-5V-Turbo（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">Z.ai, 2026</a>）就把网页转代码并入 30 多类任务联合训练。第二，部分能力可能来自迁移，而不是专门训练：Kimi K2.5（<a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi Team, 2026</a>）的 SFT 只用文本，就激活了视觉推理和工具使用；OpenAI 也把 Astra 制作视频的进步归于视觉推理和编程。我判断两种来源都有，各占多少则无法从公开信息得知。</p>
+<p>这条路线有两处不确定。第一，公开论文训练的多是只做一种任务的专用模型，前沿模型更可能把这些奖励混入通用的 RL，GLM-5V-Turbo（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">Z.ai, 2026</a>）就把网页转代码并入 30 多类任务联合训练。第二，部分能力可能来自迁移，而不是专门训练：Kimi K2.5（<a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi Team, 2026</a>）的 SFT 只用文本，就激活了视觉推理和工具使用；OpenAI 也把 Astra 制作视频的进步归于视觉推理和编程。两种来源很可能都有，各占多少则无法从公开信息得知。</p>
 
 
 <h3 id="s-vc-6">34.7 评测、局限与趋势</h3>
