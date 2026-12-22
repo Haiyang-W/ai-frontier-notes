@@ -1,0 +1,32 @@
+<svg id="cu-pl" viewBox="0 0 720 236" role="img" aria-label="三条时间线：电脑每 200 毫秒采集一段输入，模型在下一段时间里读入并生成输出，电脑随后执行动作；同一时刻，电脑在采集输入 2，模型在生成输出 1，电脑在执行输出 0">
+<style>
+#cu-pl text{font-family:var(--sans);fill:var(--text)}
+#cu-pl .t{font-size:13px;font-weight:600;text-anchor:middle}
+#cu-pl .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#cu-pl .l{font-size:12.5px;text-anchor:end}
+#cu-pl .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#cu-pl .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#cu-pl .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#cu-pl .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#cu-pl .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#cu-pl .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#cu-pl .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#cu-pl .ah{fill:var(--text);fill-opacity:.65}
+#cu-pl .band{fill:var(--text);fill-opacity:.07}
+</style>
+<defs><marker id="cu-pl-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="band" x="352" y="22" width="48" height="186" rx="4"/><text class="s" x="376" y="226">同一时刻，三件事并行</text>
+<text class="s" x="80" y="16" style="text-anchor:end">时间（ms）</text><text class="s" x="92" y="16" style="text-anchor:start">0</text><text class="s" x="214" y="16">200</text><text class="s" x="336" y="16">400</text><text class="s" x="458" y="16">600</text><text class="s" x="580" y="16">800</text><text class="s" x="702" y="16">1000</text>
+<text class="l" x="80" y="57">电脑采集</text><text class="l" x="80" y="119">模型计算</text><text class="l" x="80" y="181">电脑执行</text><rect class="m" x="92" y="30" width="118" height="42" rx="6"/><text class="t" x="151" y="56">输入 0</text>
+<rect class="c" x="214" y="92" width="96" height="42" rx="6"/><text class="t" x="262" y="110">生成输出 0</text><text class="s" x="262" y="126">先读输入 0</text>
+<rect class="m" x="214" y="30" width="118" height="42" rx="6"/><text class="t" x="273" y="56">输入 1</text>
+<rect class="c" x="336" y="92" width="96" height="42" rx="6"/><text class="t" x="384" y="110">生成输出 1</text><text class="s" x="384" y="126">先读输入 1</text>
+<rect class="m" x="336" y="30" width="118" height="42" rx="6"/><text class="t" x="395" y="56">输入 2</text>
+<rect class="c" x="458" y="92" width="96" height="42" rx="6"/><text class="t" x="506" y="110">生成输出 2</text><text class="s" x="506" y="126">先读输入 2</text>
+<rect class="m" x="458" y="30" width="118" height="42" rx="6"/><text class="t" x="517" y="56">输入 3</text>
+<rect class="c" x="580" y="92" width="96" height="42" rx="6"/><text class="t" x="628" y="110">生成输出 3</text><text class="s" x="628" y="126">先读输入 3</text>
+<rect class="m" x="580" y="30" width="118" height="42" rx="6"/><text class="t" x="639" y="56">输入 4</text>
+<rect class="o" x="314" y="154" width="100" height="42" rx="6"/><text class="t" x="364" y="180">执行输出 0</text>
+<rect class="o" x="436" y="154" width="100" height="42" rx="6"/><text class="t" x="486" y="180">执行输出 1</text>
+<rect class="o" x="558" y="154" width="100" height="42" rx="6"/><text class="t" x="608" y="180">执行输出 2</text>
+</svg>
