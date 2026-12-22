@@ -42,9 +42,10 @@
 <p>“好不好看”难以稳定打分，“是否符合这几条设计原则”则容易得多。评价标准有四项：设计质量看整体风格是否统一，原创性看是否摆脱了模板，工艺看字体层级、间距和对比度，可用性看用户能否找到主要操作。Claude 在后两项上本来就表现不错，所以前两项的权重更高。评价 agent 还用带有详细评分的示例校准过，使它的判断接近作者的偏好。</p>
 <p>每一轮中，评价 agent 通过 Playwright 浏览页面、截图、逐项打分并写出意见；生成 agent 据此改进，或者换一种风格重做。一次生成迭代 5 到 15 轮，最长约 4 小时。在为一家虚构的荷兰美术馆做网站时，前九轮得到一个精致但常规的深色页面；第十轮推翻重来，用 CSS 透视搭出一间铺着棋盘格地板的展厅，访客穿过门洞在展厅之间移动。</p>
 <p>迭代并不保证越改越好。分数总体上升，随后停滞，作者有时更喜欢中间某一轮的结果。标准的措辞也会左右风格，写入“the best designs are museum quality”之后，各次结果的风格趋于相似。这篇文章发表于 2026 年 3 月，早于 Fable 5.2；新模型是否仍需要两个 agent，Anthropic 没有说明。</p>
-<h4 id="s-vc-2-2">34.3.2 OpenAI 的做法：先有参考图，再写代码</h4>
-<p>OpenAI 公开的流程把图像生成模型放在前面。GPT-5.4 经过训练，可以直接调用图像搜索和图像生成工具，官方建议先让它生成情绪板或几种视觉方案，选定后再写页面；写完后用 Playwright 在不同屏幕尺寸下检查，并与参考图对照（<a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。Astra 也有类似的做法，制作 Afterlight 时先生成一张泳池的参考图，再据此安排台阶和窗户（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。参考图让模型在修改时有了具体的比较对象。</p>
-<p>OpenAI 还报告，在 855 条网站提示上，评审在近五分之四的比较中更喜欢 GPT-6.3 Astra 的结果，而不是 GPT-6.2 Astra 的（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。这是 OpenAI 自己组织的偏好比较，没有说明进步来自哪里。</p>
+<h4 id="s-vc-2-2">34.3.2 OpenAI 的做法：新网页先出设计稿，简单图形直接写代码</h4>
+<p>OpenAI 在 Codex 的网页开发 skill 中规定，从零做网页或大幅改版时，先用图像生成模型画出设计稿，再照着写代码；写完后把浏览器截图与设计稿对比，不一致就继续改（<a href="https://github.com/openai/plugins/blob/main/plugins/build-web-apps/skills/frontend-app-builder/SKILL.md" target="_blank" rel="noopener">frontend-app-builder</a>）。与 Claude 案例中按标准打分不同，这里的修改有一张具体的图可以对照。</p>
+<p>简单的图标、示意图和线框图不走这一步，直接写 SVG 或 HTML/CSS；照片、插画和纹理则由图像生成模型画好，作为素材放进页面（<a href="https://github.com/openai/skills/blob/main/skills/.system/imagegen/SKILL.md" target="_blank" rel="noopener">imagegen</a>）。这些是 skill 写明的工作流程，没有加载 skill 时，模型未必会先画设计稿。</p>
+<p>效果方面，OpenAI 报告在 855 条网站提示上，评审在近五分之四的比较中更喜欢 GPT-6.3 Astra 而不是 GPT-6.2 Astra 的结果（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>），但没有说明进步来自哪里。</p>
 <h4 id="s-vc-2-3">34.3.3 各种工具能画到什么程度</h4>
 <p>两家用到的渲染工具大多是现成的，例如 Anthropic 的云端沙箱预装了 Chromium、Playwright、Matplotlib 和 TeX Live（<a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Claude 平台文档</a>）。它们的差别主要在于位置由谁计算。</p>
 <div class="table-wrap"><table>
@@ -59,7 +60,7 @@
 </table></div>
 <p>HTML 有自动排版：模型只需说明三张卡片等宽并排，浏览器会算出每张卡片的位置，并随文字长度调整。Matplotlib 同样会根据数据算出坐标轴和刻度。SVG 没有这一层，每条路径的坐标都要由模型写出，图形越复杂，越容易错位。</p>
 <figure class="viz paper"><a href="img/ch34/34-3-code-range.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-3-code-range.jpg" alt="四种由代码渲染的画面：HTML 界面、Matplotlib 图表、SVG 图标和 SVG 画的猫" style="width:720px"></a><figcaption>图 34.4　代码能画到的程度。前三格的文字、数值和线条都准确；(d) 轮廓和比例正确，但没有毛发质感，仍是插画。（本书编写代码并渲染，数据为示意）</figcaption></figure>
-<p>图 34.4 中的猫说明了代码画图的上限。渲染器忠实地画出了每个图元，但几十个图元表达不了成千上万根毛发，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工：Afterlight 的瓷砖由图像生成模型给出釉面的颜色和裂纹，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
+<p>图 34.4 中的猫说明了代码画图的上限。渲染器忠实地画出了每个图元，但几十个图元表达不了成千上万根毛发，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工。在 Astra 制作的 3D 泳池演示 Afterlight 中（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>），瓷砖釉面的颜色和裂纹由图像生成模型给出，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
 
 <h3 id="s-vc-3">34.4 3D：同一个场景，不同的渲染方式</h3>
 <p>3D 任务的做法取决于交付什么。影片和静帧的视角事先固定，可以用路径追踪慢慢算；游戏和网页的视角由用户决定，只能实时渲染；零件交付几何本身，不依赖渲染。OpenAI 在 2026 年 9 月公开的一个住宅案例同时包含前两种，下面以它为主线（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
