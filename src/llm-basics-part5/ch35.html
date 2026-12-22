@@ -46,7 +46,7 @@
 
 <h4 id="s-cu-3-2">35.3.2 时间省在哪里：主要是写得少</h4>
 <p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，所以时间只能主要省在模型身上。模型每走一步，要先读画面，再写出思考和动作。读可以一次处理一大批 token，写却只能一个接一个，所以写得越多，等得越久。</p>
-<p>以“把图例放到右侧”为例（图 35.4）。截图循环要先写一大段：图例在哪里，点开后会出现什么，接下来怎么做，最后才写出“点图例”。Skydive 只写出“点图例”就动手，菜单弹出后再写“点右侧”。假设模型每秒写 150 个 token，写 300 个要 2 秒，写 15 个只要 0.1 秒。</p>
+<p>以“把图例放到右侧”为例（图 35.4）。截图循环里，模型动手前要先写一大段：图例在哪里，点开后会出现什么，接下来怎么做，最后才写出“点图例”。Skydive 只写出“点图例”就动手，菜单弹出后再写“点右侧”。假设模型每秒写 150 个 token，写 300 个要 2 秒，写 15 个只要 0.1 秒。</p>
 <figure class="viz"><!-- FIG:ch35-step --><figcaption>图 35.4　两行做的是同一个任务，重点看橙色：上面写一大段才动手，下面写一点就动手。（橙色按假设的写作速度画，其余长度为示意）</figcaption></figure>
 <p><strong>少写很可能省得最多。</strong>按上面的假设，写的时间相差 20 倍，与官方的 17 倍在同一量级。官方的对照组是同一个模型，而且已经用了 Fast 档，单靠写得更快很难解释这个差距。真机实测可以参考：连续动作的间隔约为 0.1 秒，需要等新画面再决定时约为 1 秒（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。</p>
 <p><strong>读的总量很可能反而更多。</strong>同一份实测显示，屏幕一变，Skydive 就上传一帧缩小的完整画面，每秒约 1 到 4 帧。它省下的是等待：不必等动作做完，再去请求截图。这也是它贵的一个原因：按客户端里的切块方式估算，每帧约 1,300 到 1,500 块，每秒 4 帧，一分钟就是 30 多万块（<a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">jarvis-arc</a>）。帧率低还会漏掉一闪而过的内容，有测试在 1 秒内闪过 5 个数字，它能记住 4 个（<a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Apiyi 转述</a>）。</p>
