@@ -10923,7 +10923,7 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑<a class="anchor" href="#sec-cu" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 20 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 21 分钟</p>
 <p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。本章回答三个问题：为什么能这么快，实际用起来怎么样，局限在哪里。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
@@ -11020,7 +11020,8 @@ for (let f = 0; f &lt; 90; f++) {
 
 <h4 id="s-cu-3-2">35.3.2 模型内部：一条序列，输入与输出交错（推测）<a class="anchor" href="#s-cu-3-2" aria-label="链接到本节">#</a></h4>
 <p>“同一个模型里交替进行”具体怎样实现，OpenAI 没有说明。最接近的公开方案来自 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每个片段先读入这段时间的画面和声音，再生成这段时间的输出，所有片段接成一条 token 序列。沉默也是序列的一部分，因此不需要另外判断用户有没有说完，打断和等待都成了普通内容（图 35.4）。</p>
-<figure class="viz"><svg id="cu-mt" viewBox="0 0 720 214" role="img" aria-label="每 200 毫秒一个片段，输入画面和声音，输出动作；用户中途改口，下一个片段就改变动作；所有片段交错成一条 token 序列">
+<p>模型每次输出，依据的是序列里<strong>此前的全部内容</strong>，不只是同一个片段的输入。以图 35.4 的“点击图例”为例，它用到了三样东西：片段 0 的画面和“把图例”这句话，模型自己刚发出的“移动指针”，以及片段 1 的画面，其中指针已经停在图例上。用户说的“不对”在片段 2 才到，所以影响不了这次点击，只能改变后面的动作。</p>
+<figure class="viz"><svg id="cu-mt" viewBox="0 0 720 240" role="img" aria-label="每 200 毫秒一个片段，模型先读入画面和声音，再输出动作，所有片段排成一条 token 序列；输出 1“点击图例”依据的是它之前的输入 0、输出 0 和输入 1">
 <style>
 #cu-mt text{font-family:var(--sans);fill:var(--text)}
 #cu-mt .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -11034,20 +11035,23 @@ for (let f = 0; f &lt; 90; f++) {
 #cu-mt .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
 #cu-mt .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
 #cu-mt .ah{fill:var(--text);fill-opacity:.65}
+#cu-mt .hi{fill:#ef7d2d;fill-opacity:.42;stroke:#e06a17;stroke-width:2.2}
+#cu-mt .hs{font-size:11.5px;font-weight:600;text-anchor:middle}
 </style>
 <defs><marker id="cu-mt-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
-<text class="l" x="80" y="58">输入</text><text class="l" x="80" y="126">输出</text><text class="l" x="80" y="196">token 序列</text><text class="s" x="148" y="16">0–200 ms</text><rect class="m" x="92" y="28" width="112" height="52" rx="7"/><text class="t" x="148" y="50">表格画面</text><text class="s" x="148" y="69">“图例放下面”</text><rect class="c" x="92" y="104" width="112" height="36" rx="7"/><text class="t" x="148" y="127">移动指针</text><path class="a" d="M148 80V102" marker-end="url(#cu-mt-ah)"/>
-<rect class="m" x="92" y="176" width="66" height="30"/><text class="s" x="125" y="195">输入 0</text><rect class="c" x="158" y="176" width="56" height="30"/><text class="s" x="186" y="195">输出 0</text>
-<text class="s" x="270" y="16">200–400 ms</text><rect class="m" x="214" y="28" width="112" height="52" rx="7"/><text class="t" x="270" y="50">表格画面</text><text class="s" x="270" y="69">（安静）</text><rect class="c" x="214" y="104" width="112" height="36" rx="7"/><text class="t" x="270" y="127">点击图例</text><path class="a" d="M270 80V102" marker-end="url(#cu-mt-ah)"/>
-<rect class="m" x="214" y="176" width="66" height="30"/><text class="s" x="247" y="195">输入 1</text><rect class="c" x="280" y="176" width="56" height="30"/><text class="s" x="308" y="195">输出 1</text>
-<text class="s" x="392" y="16">400–600 ms</text><rect class="m" x="336" y="28" width="112" height="52" rx="7"/><text class="t" x="392" y="50">指针已移动</text><text class="s" x="392" y="69">“不对，”</text><rect class="c" x="336" y="104" width="112" height="36" rx="7"/><text class="t" x="392" y="127">暂不选择</text><path class="a" d="M392 80V102" marker-end="url(#cu-mt-ah)"/>
-<rect class="m" x="336" y="176" width="66" height="30"/><text class="s" x="369" y="195">输入 2</text><rect class="c" x="402" y="176" width="56" height="30"/><text class="s" x="430" y="195">输出 2</text>
-<text class="s" x="514" y="16">600–800 ms</text><rect class="m" x="458" y="28" width="112" height="52" rx="7"/><text class="t" x="514" y="50">图例菜单打开</text><text class="s" x="514" y="69">“放右边”</text><rect class="c" x="458" y="104" width="112" height="36" rx="7"/><text class="t" x="514" y="127">点“右侧”</text><path class="a" d="M514 80V102" marker-end="url(#cu-mt-ah)"/>
-<rect class="m" x="458" y="176" width="66" height="30"/><text class="s" x="491" y="195">输入 3</text><rect class="c" x="524" y="176" width="56" height="30"/><text class="s" x="552" y="195">输出 3</text>
-<text class="s" x="636" y="16">800–1000 ms</text><rect class="m" x="580" y="28" width="112" height="52" rx="7"/><text class="t" x="636" y="50">图例在右侧</text><text class="s" x="636" y="69">（安静）</text><rect class="c" x="580" y="104" width="112" height="36" rx="7"/><text class="t" x="636" y="127">无动作</text><path class="a" d="M636 80V102" marker-end="url(#cu-mt-ah)"/>
-<rect class="m" x="580" y="176" width="66" height="30"/><text class="s" x="613" y="195">输入 4</text><rect class="c" x="646" y="176" width="56" height="30"/><text class="s" x="674" y="195">输出 4</text>
-
-</svg><figcaption>图 35.4　用户在第 3 个片段改口，模型随即停下，第 4 个片段换了方向。切片方式依据 Thinking Machines 公开的设计，操作内容是为说明而编的例子，语速有所压缩；Skydive 是否采用相同结构尚未公开。</figcaption></figure>
+<text class="s" x="80" y="16" style="text-anchor:end">时间（ms）</text><text class="l" x="80" y="58">看到、听到</text><text class="l" x="80" y="125">模型输出</text><text class="l" x="80" y="187">token 序列</text>
+<text class="s" x="148" y="16">片段 0：0–200</text><rect class="m" x="92" y="28" width="112" height="52" rx="7"/><text class="t" x="148" y="50">表格</text><text class="s" x="148" y="69">“把图例”</text><rect class="c" x="92" y="102" width="112" height="36" rx="7"/><text class="t" x="148" y="125">移动指针</text>
+<rect class="m" x="92" y="168" width="66" height="30"/><text class="s" x="125" y="187">输入 0</text><rect class="c" x="158" y="168" width="56" height="30"/><text class="s" x="186" y="187">输出 0</text>
+<text class="s" x="270" y="16">片段 1：200–400</text><rect class="m" x="214" y="28" width="112" height="52" rx="7"/><text class="t" x="270" y="50">指针在图例上</text><text class="s" x="270" y="69">“放到下面”</text><rect class="hi" x="214" y="102" width="112" height="36" rx="7"/><text class="t" x="270" y="125">点击图例</text>
+<rect class="m" x="214" y="168" width="66" height="30"/><text class="s" x="247" y="187">输入 1</text><rect class="hi" x="280" y="168" width="56" height="30"/><text class="hs" x="308" y="187">输出 1</text>
+<text class="s" x="392" y="16">片段 2：400–600</text><rect class="m" x="336" y="28" width="112" height="52" rx="7"/><text class="t" x="392" y="50">菜单已弹出</text><text class="s" x="392" y="69">“不对，”</text><rect class="c" x="336" y="102" width="112" height="36" rx="7"/><text class="t" x="392" y="125">先不选</text>
+<rect class="m" x="336" y="168" width="66" height="30"/><text class="s" x="369" y="187">输入 2</text><rect class="c" x="402" y="168" width="56" height="30"/><text class="s" x="430" y="187">输出 2</text>
+<text class="s" x="514" y="16">片段 3：600–800</text><rect class="m" x="458" y="28" width="112" height="52" rx="7"/><text class="t" x="514" y="50">菜单仍打开</text><text class="s" x="514" y="69">“放右边”</text><rect class="c" x="458" y="102" width="112" height="36" rx="7"/><text class="t" x="514" y="125">点“右侧”</text>
+<rect class="m" x="458" y="168" width="66" height="30"/><text class="s" x="491" y="187">输入 3</text><rect class="c" x="524" y="168" width="56" height="30"/><text class="s" x="552" y="187">输出 3</text>
+<text class="s" x="636" y="16">片段 4：800–1000</text><rect class="m" x="580" y="28" width="112" height="52" rx="7"/><text class="t" x="636" y="50">图例在右侧</text><text class="s" x="636" y="69">（安静）</text><rect class="c" x="580" y="102" width="112" height="36" rx="7"/><text class="t" x="636" y="125">不动</text>
+<rect class="m" x="580" y="168" width="66" height="30"/><text class="s" x="613" y="187">输入 4</text><rect class="c" x="646" y="168" width="56" height="30"/><text class="s" x="674" y="187">输出 4</text>
+<path class="a" d="M93 204V212H308V201" marker-end="url(#cu-mt-ah)"/><path class="a" d="M278 204V212"/><text class="s" x="93" y="232" style="text-anchor:start">“点击图例”（输出 1）的依据：输入 0、输出 0、输入 1，即它之前的全部内容</text>
+</svg><figcaption>图 35.4　上两行是每个片段的输入和输出，最下一行是模型实际处理的序列，从左到右依次生成。用户在片段 2 改口，模型先停下，片段 3 换了方向。切片方式依据 Thinking Machines 公开的设计，操作内容是编的例子，语速有所压缩；Skydive 是否采用相同结构尚未公开。</figcaption></figure>
 <p>不论具体结构如何，实时操作都要解决三个工程问题：</p>
 <ul>
 <li><strong class="hl-g">画面太大。</strong>按 Claude 的计算方式，一张 1920×1080 的截图约 2,700 个 token；每秒 5 帧，一分钟就是约 80 万。屏幕多数时候几乎不变，因此很可能只对变化的区域或关键时刻保留高分辨率，其余压缩或丢弃。</li>

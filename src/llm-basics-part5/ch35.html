@@ -50,7 +50,8 @@
 
 <h4 id="s-cu-3-2">35.3.2 模型内部：一条序列，输入与输出交错（推测）</h4>
 <p>“同一个模型里交替进行”具体怎样实现，OpenAI 没有说明。最接近的公开方案来自 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每个片段先读入这段时间的画面和声音，再生成这段时间的输出，所有片段接成一条 token 序列。沉默也是序列的一部分，因此不需要另外判断用户有没有说完，打断和等待都成了普通内容（图 35.4）。</p>
-<figure class="viz"><!-- FIG:ch35-microturn --><figcaption>图 35.4　用户在第 3 个片段改口，模型随即停下，第 4 个片段换了方向。切片方式依据 Thinking Machines 公开的设计，操作内容是为说明而编的例子，语速有所压缩；Skydive 是否采用相同结构尚未公开。</figcaption></figure>
+<p>模型每次输出，依据的是序列里<strong>此前的全部内容</strong>，不只是同一个片段的输入。以图 35.4 的“点击图例”为例，它用到了三样东西：片段 0 的画面和“把图例”这句话，模型自己刚发出的“移动指针”，以及片段 1 的画面，其中指针已经停在图例上。用户说的“不对”在片段 2 才到，所以影响不了这次点击，只能改变后面的动作。</p>
+<figure class="viz"><!-- FIG:ch35-microturn --><figcaption>图 35.4　上两行是每个片段的输入和输出，最下一行是模型实际处理的序列，从左到右依次生成。用户在片段 2 改口，模型先停下，片段 3 换了方向。切片方式依据 Thinking Machines 公开的设计，操作内容是编的例子，语速有所压缩；Skydive 是否采用相同结构尚未公开。</figcaption></figure>
 <p>不论具体结构如何，实时操作都要解决三个工程问题：</p>
 <ul>
 <li><strong class="hl-g">画面太大。</strong>按 Claude 的计算方式，一张 1920×1080 的截图约 2,700 个 token；每秒 5 帧，一分钟就是约 80 万。屏幕多数时候几乎不变，因此很可能只对变化的区域或关键时刻保留高分辨率，其余压缩或丢弃。</li>
