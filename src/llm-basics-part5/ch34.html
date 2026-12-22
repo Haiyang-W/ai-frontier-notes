@@ -33,23 +33,38 @@
 </table></div>
 <p>并非所有任务都有完整的两步。网页和 SVG 是二维的，没有光照，浏览器只需排版并填充颜色。机械零件相反，要交付的是精确的几何，建模完成任务就完成了，渲染只用来查看。</p>
 
-<h3 id="s-vc-2">34.3 图像：网页、矢量图与图表</h3>
-<p>Anthropic 和 OpenAI 都没有公布 Claude Fable 5.2 和 GPT-6.3 Astra 的训练方法。第 34.3–34.5 节整理两家公开披露的做法和渲染工具，并推测训练方式，其中 3D 的训练放在第 34.6 节。推测以公开了细节的论文为依据，并在句中标明。图像方向两家披露得很少，直接从工具说起。</p>
-<p><strong>渲染工具。</strong> 这个方向的渲染器都是现成的。Anthropic 的云端沙箱预装了 Playwright 和 Chromium、Matplotlib、TeX Live 和 ImageMagick（<a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Claude 平台文档</a>），分别用于网页与 SVG 的截图、图表、TikZ 排版和图像处理。OpenAI 的开发者博客里，Astra 同样用 Playwright 加载页面、截图并读取页面状态（<a href="https://developers.openai.com/blog/how-to-build-games-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。由此推断，推理时的回路是：写代码，在无头浏览器里渲染，截图，模型看图后再改。</p>
-<p>难以用代码画出的图片由图像生成模型提供。在 Afterlight 这个演示里，GPT-6.3 Astra 调用图像生成得到一张没有接缝和反光的瓷砖颜色贴图，再自己写着色器来排布瓷砖、压低砖缝、控制反光（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。生成模型给出颜色和纹理，几何和光照仍由代码决定。</p>
-<p><strong>训练（推测）。</strong> 这类任务的输入是一张目标图像（一张图标、一份网页截图）或一段文字描述，输出是一段代码，渲染后应当与目标一致。合理的推测是公开工作验证过的两步。第一步是监督训练（SFT），数据是（图像，代码）配对，训练时把图像作为输入、代码作为要拟合的输出。</p>
-<p>配对数据的构造方向是从代码到图像：先拿到代码，渲染一次就得到它对应的图像，不需要人工标注。代码有两种来源。一种是收集现成的：StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）的 SVG-Stack 取自 GitHub 公开仓库中的 SVG 文件，共 210 万个，逐个渲染成位图，再用图像描述模型生成文字说明，供文字到 SVG 的任务使用；UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）以 Common Crawl 的网址为种子爬取了约 1000 万个网页。</p>
-<p>另一种是让 LLM 合成。真实网页的 HTML 往往很长，夹杂脚本和注释，还依赖外部的样式文件，单独拿出来无法还原页面。WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）因此分三步造数据：用 Mistral-7B 生成几百万个不重复的网站主题和设计描述，再让代码模型 Deepseek-Coder-33B 为每个主题写一份自包含的 HTML（样式用 Tailwind CSS 直接写在标签里），最后用 Playwright 截取整页截图，共得到 200 万对。</p>
-<p>第二步是 RL，不再需要参考代码。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）的输入仍是一张图像，模型为它采样多份 SVG 代码，逐份渲染后与输入图像比较，越相似奖励越高，再用 GRPO（第 14.7 节）更新（图 34.3）。在 Qwen2.5-VL-7B 上，SVG-Stack-Hard 的 MSE 从 8.60 降到 1.03。</p>
-<figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 34.3　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
-<p><strong>网页的奖励：两两比较，而不是相似度。</strong> 智谱的 UI2Code<sup>N</sup> 比较了三种奖励。CLIP 相似度对布局不敏感，结果比 SFT 基线还低；让 VLM 打绝对分只有小幅提升；效果最好的是两两比较：对同一张目标截图采样多份 HTML 并渲染，由评判 VLM 两两判断哪一份更接近目标，奖励是胜场数，渲染失败记 −1。Design2Code 上的得分由此从 SFT 的 79.3 升到 88.6，GLM-5V-Turbo 也采用了这一方法（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）。前提是评判模型可靠：比较器微调后与人工判断的一致率是 94%，微调前只有 62%。</p>
-<p><strong>修改也要训练。</strong> UI2Code<sup>N</sup> 把修改训练成与生成并列的任务，输入是当前代码的渲染图和目标截图，输出是改进后的代码。推理时重复这一步，真实网页测试集上的得分从 1 轮的 66.0 升到 5 轮的 74.0。</p>
+<h3 id="s-vc-2">34.3 图像：画面由代码确定，难在判断好坏</h3>
+<p>网页、图标和图表都是二维的，浏览器或绘图库很快就能画出来，渲染本身很少成为瓶颈。困难有两处：模型写代码时看不到画面，文字溢出、元素重叠要等渲染之后才会暴露；画面是否好看，也没有报错可以依据。Anthropic 公开的一个网页设计案例针对的正是第二个问题（<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Anthropic 研究博客</a>）。</p>
+<h4 id="s-vc-2-1">34.3.1 网页案例：让写的和评的分开</h4>
+<p>直接让 Claude 设计网页，得到的往往是能用但平淡的模板。让它评价自己的作品也作用有限，因为模型倾向于自我称赞。案例因此使用两个 agent：一个写网页，另一个只负责挑问题（图 34.3）。</p>
+<figure class="viz"><!-- FIG:ch34-webloop --><figcaption>图 34.3　Claude 的网页设计循环。评价 agent 操作的是运行中的页面，虚线是它返回的意见。</figcaption></figure>
+<p>“好不好看”难以稳定打分，“是否符合这几条设计原则”则容易得多。评价标准有四项：设计质量看整体风格是否统一，原创性看是否摆脱了模板，工艺看字体层级、间距和对比度，可用性看用户能否找到主要操作。Claude 在后两项上本来就表现不错，所以前两项的权重更高。评价 agent 还用带有详细评分的示例校准过，使它的判断接近作者的偏好。</p>
+<p>每一轮中，评价 agent 通过 Playwright 浏览页面、截图、逐项打分并写出意见；生成 agent 据此改进，或者换一种风格重做。一次生成迭代 5 到 15 轮，最长约 4 小时。在为一家虚构的荷兰美术馆做网站时，前九轮得到一个精致但常规的深色页面；第十轮推翻重来，用 CSS 透视搭出一间铺着棋盘格地板的展厅，访客穿过门洞在展厅之间移动。</p>
+<p>迭代并不保证越改越好。分数总体上升，随后停滞，作者有时更喜欢中间某一轮的结果。标准的措辞也会左右风格，写入“the best designs are museum quality”之后，各次结果的风格趋于相似。这篇文章发表于 2026 年 3 月，早于 Fable 5.2；新模型是否仍需要两个 agent，Anthropic 没有说明。</p>
+<h4 id="s-vc-2-2">34.3.2 OpenAI 的做法：先有参考图，再写代码</h4>
+<p>OpenAI 公开的流程把图像生成模型放在前面。GPT-5.4 经过训练，可以直接调用图像搜索和图像生成工具，官方建议先让它生成情绪板或几种视觉方案，选定后再写页面；写完后用 Playwright 在不同屏幕尺寸下检查，并与参考图对照（<a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。Astra 也有类似的做法，制作 Afterlight 时先生成一张泳池的参考图，再据此安排台阶和窗户（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。参考图让模型在修改时有了具体的比较对象。</p>
+<p>OpenAI 还报告，在 855 条网站提示上，评审在近五分之四的比较中更喜欢 GPT-6.3 Astra 的结果，而不是 GPT-6.2 Astra 的（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。这是 OpenAI 自己组织的偏好比较，没有说明进步来自哪里。</p>
+<h4 id="s-vc-2-3">34.3.3 各种工具能画到什么程度</h4>
+<p>两家用到的渲染工具大多是现成的，例如 Anthropic 的云端沙箱预装了 Chromium、Playwright、Matplotlib 和 TeX Live（<a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Claude 平台文档</a>）。它们的差别主要在于位置由谁计算。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>代码</th><th>渲染程序</th><th>适合</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td class="nw">HTML/CSS</td><td class="nw">浏览器</td><td>网页、界面、海报</td><td>不规则图形难画，不同屏幕宽度要分别检查</td></tr>
+<tr><td class="nw">SVG</td><td class="nw">浏览器</td><td>图标、示意图、简单插画</td><td>坐标由模型给出，文字不会自动换行</td></tr>
+<tr><td class="nw">Canvas、WebGL</td><td class="nw">浏览器</td><td>粒子、着色器效果、大量图元</td><td>输出的是像素，单个元素不能直接选中修改</td></tr>
+<tr><td class="nw">Matplotlib</td><td class="nw">Python 绘图库</td><td>数据图表</td><td>版式较固定，标签可能重叠</td></tr>
+<tr><td class="nw">TikZ</td><td class="nw">TeX</td><td>论文插图、公式与几何图</td><td>编译较慢，复杂布局仍要手工定位</td></tr>
+</tbody>
+</table></div>
+<p>HTML 有自动排版：模型只需说明三张卡片等宽并排，浏览器会算出每张卡片的位置，并随文字长度调整。Matplotlib 同样会根据数据算出坐标轴和刻度。SVG 没有这一层，每条路径的坐标都要由模型写出，图形越复杂，越容易错位。</p>
+<figure class="viz paper"><a href="img/ch34/34-3-code-range.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-3-code-range.jpg" alt="四种由代码渲染的画面：HTML 界面、Matplotlib 图表、SVG 图标和 SVG 画的猫" style="width:720px"></a><figcaption>图 34.4　代码能画到的程度。前三格的文字、数值和线条都准确；(d) 轮廓和比例正确，但没有毛发质感，仍是插画。（本书编写代码并渲染，数据为示意）</figcaption></figure>
+<p>图 34.4 中的猫说明了代码画图的上限。渲染器忠实地画出了每个图元，但几十个图元表达不了成千上万根毛发，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工：Afterlight 的瓷砖由图像生成模型给出釉面的颜色和裂纹，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
 
 <h3 id="s-vc-3">34.4 3D：同一个场景，不同的渲染方式</h3>
 <p>3D 任务的做法取决于交付什么。影片和静帧的视角事先固定，可以用路径追踪慢慢算；游戏和网页的视角由用户决定，只能实时渲染；零件交付几何本身，不依赖渲染。OpenAI 在 2026 年 9 月公开的一个住宅案例同时包含前两种，下面以它为主线（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
 <h4 id="s-vc-3-1">34.4.1 住宅案例：用 Blender 建模，用 Cycles 出片</h4>
-<p>案例的起点只有一句提示：设计一座带花园的住宅，家具简约而细节丰富，画面有电影感。Astra 通过 Blender 的 Python 接口 <code>bpy</code> 写脚本，用代码搭建场景，得到的模型之后仍可编辑（图 34.4）。</p>
-<figure class="viz"><!-- FIG:ch34-house --><figcaption>图 34.4　住宅案例的流程。虚线是交付前的自查循环；右侧两条路径共用同一个场景，区别在渲染方式和用途。</figcaption></figure>
+<p>案例的起点只有一句提示：设计一座带花园的住宅，家具简约而细节丰富，画面有电影感。Astra 通过 Blender 的 Python 接口 <code>bpy</code> 写脚本，用代码搭建场景，得到的模型之后仍可编辑（图 34.5）。</p>
+<figure class="viz"><!-- FIG:ch34-house --><figcaption>图 34.5　住宅案例的流程。虚线是交付前的自查循环；右侧两条路径共用同一个场景，区别在渲染方式和用途。</figcaption></figure>
 <ol>
 <li><strong>先出初版，再定平面图。</strong> 初版由一条提示得到。扩建成家庭住宅时，用户要求先画平面图，确认房间关系后才开始建模。</li>
 <li><strong>建模。</strong> 建筑、家具和餐具都是几何体，水槽有真实的开口，衣柜内部有层板。森林里的树木、蕨类和岩石，以及部分木纹和灰泥贴图，取自素材库 Poly Haven。</li>
@@ -71,8 +86,8 @@ w.box(100, 100, 14).union(
 <p>Claude 公开的 3D 细节主要在这个方向。Fable 5.2 根据简短的提示设计了三台电子设备，外壳由它写代码在 CAD 软件中建模，文章没有说明是哪一款。它检查的是几何而不是画面：写代码判断电路板能否装进外壳，发现音箱的电路板直接放入会让静音开关撞上后壁，需要倾斜约 25 度装入（<a href="https://www.anthropic.com/research/claude-electronics-design" target="_blank" rel="noopener">Anthropic 研究博客</a>）。在根据工程图纸和渲染图重建零件、装配体和电路板的 BenchCAD 2.1 上，它得 83.5 分，Opus 5.5 为 65.3 分（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026</a>）。</p>
 <p>Claude 制作 3D 场景的过程则很少披露。可以确定的是，Blender 开发者提供了连接器，让 Claude 通过同一套 Python 接口读写打开的场景（<a href="https://academy.claude.com/tutorials/using-the-blender-connector-in-claude" target="_blank" rel="noopener">Claude Academy</a>）。Fable 5.2 能搭建可交互的 3D 世界，但 Anthropic 没有说明用了哪些渲染工具。</p>
 <h4 id="s-vc-3-4">34.4.4 局限主要在建模</h4>
-<p>渲染器已经能算出照片级的光照，差距更多出在场景本身。3DCodeBench（<a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">Gao et al., 2026</a>）让前沿模型为 212 类物体写 Blender 脚本。把报错返回给模型重试，可执行率从 0.702 升到 0.974；换成能自行运行和修改脚本的 coding agent，可执行率同样大幅提高，但在两种方式都成功的物体上，形状相似度几乎不变（图 34.5）。报错能告诉模型代码哪里不能运行，却不能告诉它鱼鳍的比例不对。</p>
-<figure class="viz paper"><a href="img/ch34/34-3-3dcodebench.png" target="_blank" rel="noopener"><img src="img/ch34/34-3-3dcodebench.png" alt="六个物体类别上，参考脚本与四个前沿模型生成的 Blender 脚本的渲染结果对比" style="width:680px"></a><figcaption>图 34.5　第一行是参考脚本的结果，其余各行是模型在 coding agent 中生成的脚本。脚本都能执行，轮廓大致正确，结构细节和部件比例仍有明显差距。（图片来源：Gao et al., 2026，Figure 6）</figcaption></figure>
+<p>渲染器已经能算出照片级的光照，差距更多出在场景本身。3DCodeBench（<a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">Gao et al., 2026</a>）让前沿模型为 212 类物体写 Blender 脚本。把报错返回给模型重试，可执行率从 0.702 升到 0.974；换成能自行运行和修改脚本的 coding agent，可执行率同样大幅提高，但在两种方式都成功的物体上，形状相似度几乎不变（图 34.6）。报错能告诉模型代码哪里不能运行，却不能告诉它鱼鳍的比例不对。</p>
+<figure class="viz paper"><a href="img/ch34/34-3-3dcodebench.png" target="_blank" rel="noopener"><img src="img/ch34/34-3-3dcodebench.png" alt="六个物体类别上，参考脚本与四个前沿模型生成的 Blender 脚本的渲染结果对比" style="width:680px"></a><figcaption>图 34.6　第一行是参考脚本的结果，其余各行是模型在 coding agent 中生成的脚本。脚本都能执行，轮廓大致正确，结构细节和部件比例仍有明显差距。（图片来源：Gao et al., 2026，Figure 6）</figcaption></figure>
 <p>让模型看自己的渲染图也没有解决问题。同一论文的附录让模型对照渲染图修改脚本，相似度只变化了约 0.01：输入是文本时略有提高，输入是图像时多数模型反而下降。住宅和泳池的效果好得多，但它们经过了用户多轮反馈，也使用了现成素材或生成的贴图，不能与单次生成直接比较。</p>
 <p>对模型不擅长的部分，常见做法是换一种建模方式：</p>
 <ul>
@@ -85,15 +100,22 @@ w.box(100, 100, 14).union(
 <p><strong>渲染工具。</strong> 这条路线里的视频是逐帧渲染再合成的。3D 镜头用 Blender：Astra 的建筑漫游由 Cycles 渲染出 900 帧 1080p 画面（30 秒，每秒 30 帧），再拼成影片，中间不插帧（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。2D 动效在浏览器里渲染：OpenAI 的提示指南把这类任务称为代码驱动的动画，举的例子是 WebGL 和 Blender（<a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI 文档</a>）；Claude Motion 可以导出 MP4、GIF 或 MOV。合成与转码用 ffmpeg，Anthropic 的沙箱已预装。</p>
 <p>声音同样来自代码。Claude Motion 的背景音乐和音效由代码合成，不用采样和录音，旁白是 AI 语音；Afterlight 的环境声用浏览器的 Web Audio API 合成。</p>
 <p>检查是视频与图像差别最大的环节，因为静态截图看不出运动的问题。OpenAI 的提示指南建议让模型检查帧与帧之间的运动，例如角色的脚在迈出下一步之前应当一直着地。GPT-6.3 Astra 能直接理解视频和音频，可以推测它检查的是渲染出的视频本身，而不只是抽出的几帧。Anthropic 没有说明 Fable 5.2 怎样检查自己生成的动画。</p>
-<p><strong>训练（推测）。</strong> 视频的奖励最难设计，公开工作给出了两种做法，两家可能用了其中之一或两者。第一种是让评判模型看渲染结果。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）分成三个角色（图 34.6）：Planner 把主题拆成分镜，Coder 写 Manim 代码并修复报错，Critic 观看渲染出的视频、调整布局。为了让 Critic 的意见能落到代码上，它把画布划成 6×6 的网格，模型只说“放在第几格”，系统记录每个元素占了哪些格、对应哪几行代码。</p>
-<figure class="viz paper"><a href="img/ch34/34-4-code2video.png" target="_blank" rel="noopener"><img src="img/ch34/34-4-code2video.png" alt="像素路线与代码路线生成教学视频的对比，以及 Code2Video 的三个 agent 和三类评测指标" style="width:700px"></a><figcaption>图 34.6　上：同一个主题，像素模型生成的画面文字无法辨认，代码渲染的画面是精确的。下：Code2Video 的三个角色和三类评测指标。（图片来源：Chen et al., 2025，Figure 1）</figcaption></figure>
+<p><strong>训练（推测）。</strong> 视频的奖励最难设计，公开工作给出了两种做法，两家可能用了其中之一或两者。第一种是让评判模型看渲染结果。Code2Video（<a href="https://arxiv.org/abs/2510.01174" target="_blank" rel="noopener">Chen et al., 2025</a>）分成三个角色（图 34.7）：Planner 把主题拆成分镜，Coder 写 Manim 代码并修复报错，Critic 观看渲染出的视频、调整布局。为了让 Critic 的意见能落到代码上，它把画布划成 6×6 的网格，模型只说“放在第几格”，系统记录每个元素占了哪些格、对应哪几行代码。</p>
+<figure class="viz paper"><a href="img/ch34/34-4-code2video.png" target="_blank" rel="noopener"><img src="img/ch34/34-4-code2video.png" alt="像素路线与代码路线生成教学视频的对比，以及 Code2Video 的三个 agent 和三类评测指标" style="width:700px"></a><figcaption>图 34.7　上：同一个主题，像素模型生成的画面文字无法辨认，代码渲染的画面是精确的。下：Code2Video 的三个角色和三类评测指标。（图片来源：Chen et al., 2025，Figure 1）</figcaption></figure>
 <p>它的效果用 TeachQuiz 衡量：让一个 VLM 先遗忘目标概念，再看视频，测答题正确率回升多少。像素模型 Veo3 得 2.5 分，Code2Video 配合 Claude Opus 4.1 得 86.0 分，人工制作的 3Blue1Brown 视频是 97.1 分。代价是时间，每个主题从直接写代码的 2.8 分钟增加到 13.8 分钟。</p>
 <p>第二种是程序化验证。MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">Ma &amp; Agrawala, 2025</a>）让 LLM 除了写动画代码，还把提示词翻译成一段一阶逻辑的验证程序，描述每个对象应有的运动及先后关系。验证程序直接在动画的逐帧数据上执行，输出哪几条不满足，再交还给 LLM 修改。在 5600 条提示上，不迭代时 58.8% 的动画完全正确，最多迭代 50 次后是 93.6%。它便宜且确定，但只适用于能写成逻辑谓词的性质，画面是否好看不在其内。</p>
 <p><strong>反方向：从视频还原代码。</strong> Fable 5.2 的测试者提到它擅长按视觉参考重建体验（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026</a>），这属于反方向的任务：输入一段操作录屏，输出能复现其交互的网页。第三方的 IWR-Bench（<a href="https://arxiv.org/abs/2509.24709" target="_blank" rel="noopener">IWR-Bench Team, 2025</a>）用 100 个真实网站的 113 段录屏评测了 28 个模型，最好的 GPT-5 总分是 36.35，其中视觉还原度 64.25，交互功能正确率只有 24.39。</p>
 
 <h3 id="s-vc-5">34.6 共性：用渲染结果做训练信号</h3>
-<p>把前三节的推测合起来，三个方向很可能是同一条训练流程换了渲染器（图 34.7），公开工作中的流程都收敛到这三步。第一步的数据来得很便宜：任何一段能执行的代码，渲染一次就得到一对（代码，图像），所以 WebSight 可以合成 200 万对，CAD-Recode 可以程序化生成 100 万对，UI2Code<sup>N</sup> 可以爬取约 1000 万个网页。Kimi K2.5 的训练数据中也加入了 HTML、React、SVG 等代码与其渲染截图的配对数据（见第 30.5 节）。</p>
-<figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 34.7　三个方向共用的训练流程。前两步与普通的代码模型相同，第三步才用到渲染器；奖励的三种来源分别对应 RLRF、cadrille 和 UI2Code<sup>N</sup>。</figcaption></figure>
+<p>Anthropic 和 OpenAI 都没有公布训练方法，本节依据公开了细节的论文推测。三个方向很可能是同一条训练流程换了渲染器（图 34.8），公开工作中的流程都收敛到这三步。第一步的数据来得很便宜：任何一段能执行的代码，渲染一次就得到一对（代码，图像），所以 WebSight 可以合成 200 万对，CAD-Recode 可以程序化生成 100 万对，UI2Code<sup>N</sup> 可以爬取约 1000 万个网页。Kimi K2.5 的训练数据中也加入了 HTML、React、SVG 等代码与其渲染截图的配对数据（见第 30.5 节）。</p>
+<figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 34.8　三个方向共用的训练流程。前两步与普通的代码模型相同，第三步才用到渲染器；奖励的三种来源分别对应 RLRF、cadrille 和 UI2Code<sup>N</sup>。</figcaption></figure>
+<p><strong>图像的训练（推测）。</strong> 这类任务的输入是一张目标图像（一张图标、一份网页截图）或一段文字描述，输出是一段代码，渲染后应当与目标一致。合理的推测是公开工作验证过的两步。第一步是监督训练（SFT），数据是（图像，代码）配对，训练时把图像作为输入、代码作为要拟合的输出。</p>
+<p>配对数据的构造方向是从代码到图像：先拿到代码，渲染一次就得到它对应的图像，不需要人工标注。代码有两种来源。一种是收集现成的：StarVector（<a href="https://arxiv.org/abs/2312.11556" target="_blank" rel="noopener">Rodriguez et al., 2023</a>）的 SVG-Stack 取自 GitHub 公开仓库中的 SVG 文件，共 210 万个，逐个渲染成位图，再用图像描述模型生成文字说明，供文字到 SVG 的任务使用；UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）以 Common Crawl 的网址为种子爬取了约 1000 万个网页。</p>
+<p>另一种是让 LLM 合成。真实网页的 HTML 往往很长，夹杂脚本和注释，还依赖外部的样式文件，单独拿出来无法还原页面。WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）因此分三步造数据：用 Mistral-7B 生成几百万个不重复的网站主题和设计描述，再让代码模型 Deepseek-Coder-33B 为每个主题写一份自包含的 HTML（样式用 Tailwind CSS 直接写在标签里），最后用 Playwright 截取整页截图，共得到 200 万对。</p>
+<p>第二步是 RL，不再需要参考代码。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）的输入仍是一张图像，模型为它采样多份 SVG 代码，逐份渲染后与输入图像比较，越相似奖励越高，再用 GRPO（第 14.7 节）更新（图 34.9）。在 Qwen2.5-VL-7B 上，SVG-Stack-Hard 的 MSE 从 8.60 降到 1.03。</p>
+<figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 34.9　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
+<p><strong>网页的奖励：两两比较，而不是相似度。</strong> 智谱的 UI2Code<sup>N</sup> 比较了三种奖励。CLIP 相似度对布局不敏感，结果比 SFT 基线还低；让 VLM 打绝对分只有小幅提升；效果最好的是两两比较：对同一张目标截图采样多份 HTML 并渲染，由评判 VLM 两两判断哪一份更接近目标，奖励是胜场数，渲染失败记 −1。Design2Code 上的得分由此从 SFT 的 79.3 升到 88.6，GLM-5V-Turbo 也采用了这一方法（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">GLM-5V-Turbo 技术报告</a>）。前提是评判模型可靠：比较器微调后与人工判断的一致率是 94%，微调前只有 62%。</p>
+<p><strong>修改也要训练。</strong> UI2Code<sup>N</sup> 把修改训练成与生成并列的任务，输入是当前代码的渲染图和目标截图，输出是改进后的代码。推理时重复这一步，真实网页测试集上的得分从 1 轮的 66.0 升到 5 轮的 74.0。</p>
 <p><strong>3D 的训练（推测）：有参考几何时用几何奖励。</strong> CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）说明数据可以程序化生成，它用 100 万个随机生成的 CadQuery 程序训练，但在真实扫描数据集 CC3D 上 IoU 只有约 60%，约 10% 的输出无法执行。</p>
 <p>cadrille（<a href="https://arxiv.org/abs/2505.22914" target="_blank" rel="noopener">Kolodiazhnyi et al., 2025</a>）在 SFT 之后做 RL，奖励是生成的模型与目标网格的 IoU，代码无效时给负分，把 CC3D 上的 IoU 从 61.8 提高到 67.9，无效率降到 0.2% 以下。这种奖励只需要目标几何，不需要参考代码。BenchCAD 的评分同样是与参考几何比较，这类指标可以直接用作奖励，不过 Anthropic 没有说明训练中是否用了它。</p>
 <p><strong>开放场景没有参考几何。</strong> 场景和游戏没有标准答案，奖励只能来自评判模型或自动测试。第 34.4 节的结果说明，推理时返回报错或渲染图，形状都没有明显改进，因此两家在 3D 上的进步可能部分来自训练中用过渲染结果。这是本书的推测，没有官方依据。</p>
@@ -144,6 +166,7 @@ w.box(100, 100, 14).union(
 <li>Anthropic. <a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Cloud sandbox reference</a>. Claude 平台文档，2026.</li>
 <li>Anthropic. <a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Get started with Claude Motion</a>. Claude 帮助中心，2026.</li>
 <li>Anthropic. <a href="https://academy.claude.com/tutorials/using-the-blender-connector-in-claude" target="_blank" rel="noopener">Using the Blender Connector in Claude</a>. Claude Academy，2026.</li>
+<li>Anthropic. <a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Harness design for long-running apps</a>. 研究博客，2026.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/research/claude-electronics-design" target="_blank" rel="noopener">Claude can design electronic prototypes from start to finish</a>. 研究博客，2026.</li>
 <li>OpenAI. <a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">Architectural visualization with Astra</a>. 开发者博客，2026.</li>
 <li>OpenAI. <a href="https://developers.openai.com/blog/how-to-build-games-with-astra" target="_blank" rel="noopener">Building games with Astra</a>. 开发者博客，2026.</li>

@@ -1,0 +1,25 @@
+<svg id="vc-gan" viewBox="0 34 720 170" role="img" aria-label="Claude 的网页设计循环：生成 agent 写网页，Chromium 渲染，评价 agent 用 Playwright 操作页面、截图并按四项标准打分，意见返回给生成 agent">
+<style>
+#vc-gan text{font-family:var(--sans);fill:var(--text)}
+#vc-gan .t{font-size:13px;font-weight:600;text-anchor:middle}
+#vc-gan .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#vc-gan .h{font-size:12px;fill:var(--muted);text-anchor:middle}
+#vc-gan .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#vc-gan .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#vc-gan .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#vc-gan .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#vc-gan .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#vc-gan .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#vc-gan .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#vc-gan .ah{fill:var(--text);fill-opacity:.65}
+#vc-gan .sep{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4}
+</style>
+<defs><marker id="vc-gan-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="in" x="8" y="62" width="92" height="62" rx="8"/><text class="t" x="54" y="89">提示词</text><text class="s" x="54" y="108">加四项标准</text>
+<rect class="m" x="134" y="62" width="144" height="62" rx="8"/><text class="t" x="206" y="89">生成 agent</text><text class="s" x="206" y="108">写 HTML/CSS/JS</text>
+<rect class="r" x="312" y="62" width="144" height="62" rx="8"/><text class="t" x="384" y="89">浏览器</text><text class="s" x="384" y="108">渲染成可操作的页面</text>
+<rect class="c" x="490" y="46" width="222" height="94" rx="8"/><text class="t" x="601" y="70">评价 agent</text><text class="s" x="601" y="91">用 Playwright 浏览、截图</text><text class="s" x="601" y="109">设计质量、原创性</text><text class="s" x="601" y="127">工艺、可用性</text>
+<path class="a" d="M100 93H132" marker-end="url(#vc-gan-ah)"/><path class="a" d="M278 93H310" marker-end="url(#vc-gan-ah)"/><path class="a" d="M456 93H488" marker-end="url(#vc-gan-ah)"/>
+<path class="fb" d="M601 140V176H206V126" marker-end="url(#vc-gan-ah)"/>
+<text class="s" x="404" y="196">分数和书面意见：沿当前方向改进，或换一种风格重做，共 5–15 轮</text>
+</svg>
