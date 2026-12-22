@@ -59,8 +59,32 @@
 </tbody>
 </table></div>
 <p>HTML 有自动排版：模型只需说明三张卡片等宽并排，浏览器会算出每张卡片的位置，并随文字长度调整。Matplotlib 同样会根据数据算出坐标轴和刻度。SVG 没有这一层，每条路径的坐标都要由模型写出，图形越复杂，越容易错位。</p>
+<pre class="sourceCode html"><code class="sourceCode html"><span class="co">&lt;!-- HTML：只说明三列等宽，位置由浏览器计算 --&gt;</span>
+&lt;div style="display:grid; grid-template-columns:repeat(3,1fr)"&gt;
+  &lt;div&gt;运行中 12&lt;/div&gt; &lt;div&gt;利用率 87%&lt;/div&gt; &lt;div&gt;排队 5&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="co">&lt;!-- SVG：猫的左耳和脸，每个坐标都要写出 --&gt;</span>
+&lt;svg viewBox="0 0 800 550"&gt;
+  &lt;path d="M300 165 L288 62 L372 120 Z" fill="#c67b36"/&gt;
+  &lt;ellipse cx="410" cy="212" rx="128" ry="108" fill="#efb473"/&gt;
+&lt;/svg&gt;</code></pre>
 <figure class="viz paper"><a href="img/ch34/34-3-code-canvas.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-3-code-canvas.jpg" alt="四种由代码渲染的画面：HTML 界面、Matplotlib 图表、Canvas 粒子流场和 SVG 画的猫" style="width:720px"></a><figcaption>图 34.4　代码能画到的程度。(a)(b) 的文字和数值准确；(c) 由 6000 个粒子的轨迹组成；(d) 轮廓和比例正确，但没有毛发质感，仍是插画。（本书编写代码并渲染，数据为示意）</figcaption></figure>
-<p>图 34.4 的后两格说明了代码画图的上限。粒子流场虽然复杂，但有公式可循，一个循环就能画出几千条线。猫的毛发、光影和姿态很难写成简短的规则，代码只能用几十个图元概括，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工。在 Astra 制作的 3D 泳池演示 Afterlight 中（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>），瓷砖釉面的颜色和裂纹由图像生成模型给出，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
+<p>图 34.4 的后两格说明了代码画图的上限。粒子流场虽然复杂，但有公式可循，一个循环就能画出几千条线，核心代码只有十几行：</p>
+<pre class="sourceCode js"><code class="sourceCode js">const ctx = document.querySelector('canvas').getContext('2d');
+ctx.strokeStyle = 'rgba(90, 110, 240, 0.2)';
+for (let i = 0; i &lt; 6000; i++) {        <span class="co">// 6000 个粒子，起点随机</span>
+  let x = Math.random() * 800, y = Math.random() * 550;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  for (let t = 0; t &lt; 70; t++) {        <span class="co">// 每个粒子走 70 步</span>
+    const [u, v] = flow(x, y);          <span class="co">// 由公式给出此处的流动方向</span>
+    x += u; y += v;
+    ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}</code></pre>
+<p>猫的毛发、光影和姿态很难写成简短的规则，代码只能用几十个图元概括，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工。在 Astra 制作的 3D 泳池演示 Afterlight 中（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>），瓷砖釉面的颜色和裂纹由图像生成模型给出，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
 
 <h3 id="s-vc-3">34.4 3D：同一个场景，不同的渲染方式</h3>
 <p>3D 任务的做法取决于交付什么。影片和静帧的视角事先固定，可以用路径追踪慢慢算；游戏和网页的视角由用户决定，只能实时渲染；零件交付几何本身，不依赖渲染。OpenAI 在 2026 年 9 月公开的一个住宅案例同时包含前两种，下面以它为主线（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
@@ -73,9 +97,56 @@
 <li><strong>检查。</strong> Astra 用后台模式运行脚本，渲染预览图，看图后修改；也通过 computer use 打开 Blender 查看场景，并用程序检查门洞和墙体的连接。不锈钢水槽的底面看起来有褶皱，就是从渲染图中发现的，原因是表面法线有误。</li>
 <li><strong>出片。</strong> 脚本设置相机的高度、焦段和运动，Cycles 逐帧渲染，30 秒的影片共 900 帧 1080p 画面，用自适应采样和降噪控制噪点。</li>
 </ol>
+<p>建模和渲染可以写在同一个脚本里。下面用一块桌面示意，并非案例的原始代码：</p>
+<pre class="sourceCode python"><code class="sourceCode python">import bpy
+bpy.ops.wm.read_factory_settings(use_empty=True)     <span class="co"># 清空场景</span>
+
+<span class="co"># 建模：一块 1.6 m × 0.8 m 的桌面，加上木色材质</span>
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.75))
+table = bpy.context.object
+table.scale = (1.6, 0.8, 0.04)
+mat = bpy.data.materials.new('wood')
+mat.use_nodes = True
+bsdf = mat.node_tree.nodes['Principled BSDF']
+bsdf.inputs['Base Color'].default_value = (0.4, 0.2, 0.08, 1)
+table.data.materials.append(mat)
+
+<span class="co"># 灯光和相机</span>
+bpy.ops.object.light_add(type='AREA', location=(0, 0, 3))
+bpy.context.object.data.energy = 300
+bpy.ops.object.camera_add(location=(0, -4, 2), rotation=(1.27, 0, 0))
+
+<span class="co"># 渲染：交给 Cycles 做路径追踪</span>
+scene = bpy.context.scene
+scene.camera = bpy.context.object
+scene.render.engine = 'CYCLES'
+scene.cycles.samples = 128
+scene.render.filepath = '/tmp/table.png'
+bpy.ops.render.render(write_still=True)</code></pre>
+<p>前半段描述场景里有什么，最后一段决定怎么算出画面。真实场景的物体、材质和灯光要多得多，但脚本同样由这几部分组成。</p>
 <h4 id="s-vc-3-2">34.4.2 换成实时渲染，要补什么</h4>
 <p>同一座住宅后来被导出到 Unreal Engine 5，做成可以走动的程序。几何可以直接搬过去：Astra 导出 FBX 文件，另写一份 JSON 记录每个部件的位置、材质和灯光。其余部分需要重做。两个软件的材质系统不同，部分着色效果只能近似；光照改由 Unreal 的实时方案 Lumen 计算，浴室镜子里仍有反射瑕疵；此外还要加上碰撞体，人才不会穿墙。两个版本的几何相同，画面差别主要来自渲染方式和材质转换。</p>
 <p>更轻量的选择是浏览器。Three.js 是建立在 WebGL 和 WebGPU 之上的 JavaScript 库，负责管理网格、相机和着色器，用户打开网页即可运行。Astra 制作的太空游戏 Void Explorer 用它实时生成一万多颗行星的地形。这种地形在每个方向上只有一个高度值，所以做不出洞穴和悬崖下的空间（<a href="https://developers.openai.com/blog/how-to-build-games-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
+<p>同一块桌面用 Three.js 写出来结构相似，区别在最后：Blender 脚本渲染一张图就结束，网页则每一帧都要重新渲染。</p>
+<pre class="sourceCode js"><code class="sourceCode js">import * as THREE from 'three';
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 1, 4);
+
+const table = new THREE.Mesh(
+  new THREE.BoxGeometry(1.6, 0.04, 0.8),
+  new THREE.MeshStandardMaterial({ color: 0x9a6236 }));
+const light = new THREE.DirectionalLight(0xffffff, 3);
+light.position.set(1, 3, 2);
+scene.add(table, light);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+renderer.setAnimationLoop(() =&gt; {       <span class="co">// 每一帧都重新渲染</span>
+  table.rotation.y += 0.01;
+  renderer.render(scene, camera);
+});</code></pre>
 <p>要在浏览器里得到接近照片的光照，就需要烘焙。Afterlight 是一座可以走动的废弃泳池，Astra 为它写了一个 C++ 路径追踪器，离线计算阳光在室内的反弹，每个贴图像素平均取 768 个样本，最多反弹 5 次，后期的一次烘焙约需 41 分钟。浏览器运行时只计算随视角变化的高光和水面反射。太阳因此固定在黄昏的位置，换一个角度就要重新烘焙（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
 <p>实时程序的检查也更复杂，因为静态截图看不出闪烁和碰撞问题。两个项目都用 Playwright 运行测试：Void Explorer 向测试脚本开放地形是否就绪、飞行模式等内部状态；Afterlight 把相机放在门槛两侧相距 10 微米的位置，比较两帧是否几乎相同，以此检查光照闪烁。</p>
 <h4 id="s-vc-3-3">34.4.3 零件：交付几何，不依赖渲染</h4>
