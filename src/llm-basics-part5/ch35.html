@@ -1,0 +1,111 @@
+<h2 id="sec-cu">第 35 章 Computer Use：从逐张截图到实时操作</h2>
+<p>Computer use 指模型像人一样看屏幕、动鼠标、敲键盘，从而使用任何现成的软件。它长期的问题是慢：点一下、等几秒，人在旁边看着反而着急。2026 年 12 月 14 日，OpenAI 发布 Skydive，用户边说，它边操作，响应时间缩短到原来的 1/17（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。本章以它为主线，讲清楚原来慢在哪里、它改了什么，再与 Claude 的做法对比。OpenAI 只公开了产品层面的做法，没有公布模型结构和训练方法，这两部分根据公开的论文和报告推测，文中会标明。</p>
+
+<h3 id="s-cu-1">35.1 模型怎样操作电脑：截图、动作、再截图</h3>
+<p>通行的做法是一个循环。程序把当前屏幕截成一张图，连同任务一起发给模型；模型看图后输出一个动作，例如“在 (640, 60) 处单击”；程序在电脑上执行这个动作，等界面稳定后再截一张图发回去。如此反复，直到模型认为任务完成。模型始终不接触软件的内部接口，它看到的是像素，给出的是坐标和按键。</p>
+<p>下面用 Claude 的接口写出这个循环。工具只需声明一行，其中包含截图、单击、输入文字等 17 个动作，<code>execute</code> 由开发者实现，负责真正地截图和操作鼠标键盘（<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Claude 平台文档</a>）：</p>
+<pre class="sourceCode python"><code class="sourceCode python">tools = [{"type": "computer_toolset_20260801"}]
+messages = [{"role": "user", "content": "把图表的图例移到右侧"}]
+while True:
+    reply = client.messages.create(model="claude-opus-5-6", max_tokens=4096,
+                                   tools=tools, messages=messages)   # 等模型看图、思考、输出
+    messages.append({"role": "assistant", "content": reply.content})
+    calls = [b for b in reply.content if b.type == "tool_use"]
+    if not calls:                                                    # 不再要求动作，任务结束
+        break
+    messages.append({"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": b.id, "toolset_name": "computer",
+         "content": execute(b.name, b.input)}                        # 截图、单击、输入文字……
+        for b in calls]})
+</code></pre>
+<p>这样做的好处是<strong class="hl-o">通用</strong>：没有 API 的老软件、内部系统和桌面应用都能操作。代价也在这段代码里：每一轮都要等模型完整地答完，而在等待期间，模型看不到屏幕上发生的任何事。</p>
+
+<h3 id="s-cu-2">35.2 慢在哪里：时间花在等模型，不在点鼠标</h3>
+<p>OSWorld-Human 逐步记录了两个电脑操作 Agent 的耗时，结论很清楚：截图和执行动作加起来只占 1% 到 3%，绝大部分时间花在调用大模型做规划，以及检查上一步做得对不对（图 35.1）。任务越往后，历史越长，后面的一步可以比开头的一步慢 3 倍（<a href="https://arxiv.org/abs/2506.16042" target="_blank" rel="noopener">Abhyankar et al., 2025</a>）。</p>
+<figure class="viz"><!-- FIG:ch35-latency --><figcaption>图 35.1　两个 Agent 完成 OSWorld 任务时的耗时占比。蓝色和橙色都是大模型调用。各项是分别求的平均值，Agent S2 合计不足 100%。（根据 OSWorld-Human 表 1 绘制）</figcaption></figure>
+<p>除了模型本身，循环的形式还带来三种浪费：</p>
+<ul>
+<li><strong class="hl-b">步数多。</strong>同一篇论文发现，最好的 Agent 也要走必要步数的 2.7 到 4.3 倍。很多连续动作看一次屏幕就能决定，循环却要求做一步看一次。</li>
+<li><strong class="hl-b">盲等。</strong>动作执行后界面要多久才稳定，程序并不知道，只能写死一个等待时间。OSWorld 各家官方脚本里，这个值从 0 到 10 秒不等（<a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Su et al., 2026</a>）。等短了，界面还没加载完；等长了，时间就浪费了。</li>
+<li><strong class="hl-b">过时。</strong>模型依据的是几秒前的截图。弹窗已经消失、视频已经播过，动作本身判断正确，却来晚了。</li>
+</ul>
+<p>因此，换一个输出更快的模型只能解决一部分问题。要做到实时，还得改掉“看一眼、做一步”的循环。</p>
+
+<h3 id="s-cu-3">35.3 Skydive 的做法：把循环换成连续的流</h3>
+<p>Skydive 使用的仍是已有的模型 GPT-6.1 Terra，改动主要在模型与电脑的连接方式。整个桌面以实时视频送入模型，用户的语音直接作为音频 token 送入，不先转成文字；模型在这两路输入持续到来的同时输出点击、输入和滚动。动作执行期间它也一直看着屏幕，所以不必再请求截图，也不必猜要等多久。用户说到一半，它就可以开始做第一步；用户改口，它就中途换方向。它还能在屏幕上写字、画圈，指给用户看该点哪里。</p>
+<figure class="viz paper"><a href="img/ch35/35-2-skydive-stream.jpg" target="_blank" rel="noopener"><img src="img/ch35/35-2-skydive-stream.jpg" alt="上半部分：旧方式依次请求截图、发送截图、执行动作、再取新截图；下半部分：Skydive 的视频和音频持续输入，模型在其间多次执行动作" style="width:640px"></a><figcaption>图 35.2　旧方式（上）的观察和动作排成一列，互相等待；Skydive（下）的视频、音频和动作各占一行，同时进行。（来源：OpenAI, Meet Skydive）</figcaption></figure>
+
+<h4 id="s-cu-3-1">35.3.1 快了多少：响应快 17 倍，任务快 5 倍</h4>
+<p>OpenAI 给出了两种口径，比较对象都是同一个模型在 ChatGPT 原有 computer use 中的表现。<strong>响应时间</strong>指从屏幕出现新信息到模型点下去，默认档快 17 倍，最快档快 26 倍。<strong>任务时间</strong>在 OSWorld 2.1 上测量，从平均约 11 分钟降到约 2 分钟，快 5 倍多，成功率相近。</p>
+<p>两个数字的差距说明了瓶颈的转移。假设只有等待模型的时间缩短到 1/17，操作步数不变，由总加速约 5.5 倍可以反推：原来约 87% 的时间在等模型，与图 35.1 的量级一致；其余约 1.4 分钟没有变快，已经占到新用时的七成左右。按这个估算，模型即使快到不花时间，任务也只能再快约 1.4 倍。OpenAI 列出的首要局限也是这一点：网页加载和应用渲染，Skydive 同样要等。</p>
+<p>OpenAI 还提到人完成这些任务的中位用时是 1.6 小时。这不能理解为 Skydive 比人快几十倍：正文没有给出成功率的数值，而这个基准上的任务，模型往往只完成一部分。</p>
+
+<h4 id="s-cu-3-2">35.3.2 可能的实现：按时间切片，输入与输出交错</h4>
+<p>OpenAI 只说重建了推理系统和连接电脑的软件，没有说明模型怎样同时处理输入和输出。目前最接近的公开方案来自 Thinking Machines 的实时交互模型（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）。它把时间切成 200 毫秒的片段，每个片段先读入这段时间的画面和声音，再生成这段时间的输出，所有片段首尾相接，成为一条 token 序列。沉默也是序列的一部分，没有事情可做时模型就不说不动。这样不需要另外判断用户有没有说完，打断和等待都成了序列中的普通内容。</p>
+<figure class="viz"><!-- FIG:ch35-microturn --><figcaption>图 35.3　按 200 毫秒切片后，用户在第 3 个片段改口，模型随即停下，第 4 个片段换了方向。切片方式依据 Thinking Machines 公开的设计，操作内容是为说明而编的例子，语速有所压缩；Skydive 是否采用相同结构尚未公开。</figcaption></figure>
+<p>沿这条路线做实时操作，有三个工程问题必须解决：</p>
+<ul>
+<li><strong class="hl-g">画面太大。</strong>按 Claude 的计算方式，一张 1920×1080 的截图约 2,700 个 token；每秒 5 帧，一分钟就是约 80 万。屏幕多数时候几乎不变，因此很可能只对变化的区域或关键时刻保留高分辨率，其余压缩或丢弃。</li>
+<li><strong class="hl-g">请求太碎。</strong>每秒要做许多次很小的 prefill 和 decode，常规推理框架在每次请求上的固定开销会变得很突出。Thinking Machines 的做法是让服务端在显存中保留一条持续增长的序列，新片段直接接在后面，这一功能已合入 SGLang。它可以看作 prefix caching（第 22.6 节）的进一步：连查找前缀都省了。</li>
+<li><strong class="hl-g">思考太长。</strong>一次点击只需十几个 token，点击之前若先写几百个 token 的推理，延迟就回到秒级。有研究在 650 毫秒的操作窗口内测试同一个模型：临场生成的成功率是 50%，趁屏幕空闲时先想好各种情况的对策、事件发生时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。</li>
+</ul>
+<p>第三点的关键是<strong>把思考挪到不赶时间的时候</strong>，而不是取消思考。Thinking Machines 采用另一种分工：前台模型保持响应，复杂的推理交给后台模型异步完成。Skydive 用的是哪一种没有公开，但系统卡在 Skydive 环境下做过思维链监控的评测，说明它至少在部分任务中仍会生成推理过程。</p>
+
+<h4 id="s-cu-3-3">35.3.3 安全检查也要跟上速度</h4>
+<p>操作快到人来不及阻止，检查就必须在动作执行之前自动完成。Skydive 采用两级：第一级是很快的探针，检查模型即将说的话和要做的动作；探针认为可疑的，再交给第二级的推理模型判断。两级都在动作执行之前完成，发现问题就拦下。发消息、永久删除文件等操作前还会停几秒，等用户确认；用户一动鼠标，控制权就交还给用户。</p>
+<p>两级的能力并不对称。针对模型偏离用户意图的行为，第一级能检出 82.1%，第二级能检出 99.6%（<a href="https://deploymentsafety.openai.com/gpt-6-1-terra/skydive" target="_blank" rel="noopener">GPT-6.1 Terra 系统卡</a>）。两级用的数据不同，数字不能直接相乘，但结构决定了第一级放过的内容不会到达第二级，所以整体的上限取决于探针。这是用速度换来的代价。</p>
+
+<h3 id="s-cu-4">35.4 Claude 的做法：保留循环，减少往返</h3>
+<p>Claude 公开的接口仍是第 35.1 节的截图循环，提速的办法是让一轮多做几件事。模型可以一次返回一串动作，例如单击搜索框、输入文字、再截图，程序按顺序执行，某一步失败就停下并告诉模型（<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Claude 平台文档</a>）。三个动作原本要等三次模型，现在只等一次。看不清的小字用 <code>zoom</code> 单独放大，不必每次都发送最高分辨率的全屏图。</p>
+<p>更进一步，可以让模型直接写代码来操作。OpenAI 的 API 文档就建议新接入的应用先从代码执行环境开始：模型写一小段 Python 或 JavaScript，由它连续完成多个操作，再返回截图供模型检查（<a href="https://developers.openai.com/api/docs/guides/tools-computer-use" target="_blank" rel="noopener">OpenAI API 文档</a>）。循环和条件判断都在代码里执行，重复性的工作因此特别快。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>方式</th><th>模型看到什么</th><th>一次输出</th><th>适合</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td class="nw">逐张截图</td><td>每步之后的图</td><td>一个动作</td><td>陌生的界面</td><td>每一步都要等模型</td></tr>
+<tr><td class="nw">批量动作（Claude）</td><td>几步之后的图</td><td>几个动作</td><td>步骤可以预料的操作</td><td>界面中途变化就会失败</td></tr>
+<tr><td class="nw">写代码操作</td><td>代码返回的结果</td><td>一段程序</td><td>批量、重复的操作</td><td>需要可编程控制的环境</td></tr>
+<tr><td class="nw">连续的流（Skydive）</td><td>实时视频和声音</td><td>连续动作</td><td>有人在旁边指挥</td><td>持续消耗算力，尚无 API</td></tr>
+</tbody>
+</table></div>
+<p>批量动作和写代码减少的是等待次数，Skydive 则让观察和动作同时进行。选择取决于有没有人在旁边。Anthropic 的文档承认，与人配合时 computer use 可能太慢，建议用在后台收集信息、自动化测试等不赶时间的场景。这类任务晚几分钟完成并无影响，批量动作和代码反而更省算力。</p>
+
+<h3 id="s-cu-5">35.5 可能的训练方式：先会操作，再学时机</h3>
+<p>两家都没有公布完整的训练方法。前三步参考公开的论文和报告，最后一步是针对实时操作的推测（图 35.4）。OpenAI 只说 Skydive 与原有功能用的是同一个模型，没有说明 GPT-6.1 Terra 是否为实时操作做过额外训练。</p>
+<figure class="viz"><!-- FIG:ch35-train --><figcaption>图 35.4　可能的训练路线。虚线左侧的三步都有公开做法，右侧是把“会操作”变成“能实时操作”所需的额外一步。</figcaption></figure>
+<p><strong>看懂屏幕，模仿操作。</strong>模型先要认出控件并报出准确的坐标，再从人的示范中学习整套操作。难点是示范太少：网上有大量录屏，却没有记录鼠标和键盘。OpenAI 2022 年的 VPT 给出过一个办法，先用约 2,000 小时带按键记录的 Minecraft 录像，训练一个根据前后画面反推动作的模型，再用它给约 7 万小时的网络视频标注动作（<a href="https://arxiv.org/abs/2206.11795" target="_blank" rel="noopener">Baker et al., 2022</a>）。字节的 UI-TARS-2 则让标注员边操作边说出想法，再把语音与动作对齐，得到带推理过程的示范（<a href="https://arxiv.org/abs/2509.02544" target="_blank" rel="noopener">Wang et al., 2025</a>）。</p>
+<p><strong>在虚拟机里做强化学习。</strong>模型在真实的软件里完成任务，按最终结果得到奖励。UI-TARS-2 在数千台虚拟机上训练：能用程序核对的任务直接核对，没有标准答案的，由模型根据操作历史和最后五张截图打分。OpenAI 与合同软件公司 Ironclad 的合作是同一思路：对方提供软件环境，OpenAI 据此合成训练任务并做强化学习；评测时每个任务按 8 到 50 条标准打分（<a href="https://openai.com/index/advancing-computer-use-with-ironclad/" target="_blank" rel="noopener">OpenAI, 2026</a>）。</p>
+<p><strong>学会时机（推测）。</strong>普通的训练环境会停下来等模型，模型想一分钟，屏幕也不动，因此学不到“来晚了”的后果。实时操作很可能需要三项改变：</p>
+<ul>
+<li><strong class="hl-g">环境不等人。</strong>模型思考时，画面、声音和弹窗照常推进，想得久就会错过。延迟也可以按假定的生成速度折算进去，Ironclad 评测中的用时就是这样估算的。</li>
+<li><strong class="hl-g">示范带时间。</strong>画面、语音和动作要按时间对齐，并包含大量“此刻不该动”的片段，以及用户改口、打断和接管的例子。</li>
+<li><strong class="hl-g">奖励计入时间。</strong>同样做对，早完成的得分更高；抢在用户说完关键条件之前误操作，则要扣分。</li>
+</ul>
+<p>VPT 的模型已经能以每秒 20 次的频率输出鼠标和键盘动作，说明固定节奏的操作是可以学会的。Skydive 的难处在于，还要同时保持通用模型的理解能力。</p>
+
+<h3 id="s-cu-6">35.6 局限与趋势</h3>
+<p>速度提高之后，问题集中在四处：</p>
+<ul>
+<li><strong class="hl-r">做得快，没有做得更好。</strong>OSWorld 2.1 上的成功率与原来相近。OSWorld 2.0 的作者分析失败原因时发现，前沿模型很少输在点不准，更多是忘记约束、漏掉中途出现的信息、该问用户时自己猜（<a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">Yuan et al., 2026</a>）。连续的画面有助于减少遗漏，另外两类要靠模型本身的能力。</li>
+<li><strong class="hl-r">贵。</strong>Pro 200 套餐的额度全部用在 Skydive 上，每周约 10 小时，后台聆听也计入用量。Pro 500 用默认档每周 25 小时，改用最快档只有 2.7 小时：响应再快约一半，消耗约为 9 倍。</li>
+<li><strong class="hl-r">要给出整个屏幕。</strong>网页或邮件里可能藏有写给模型的恶意指令。系统卡称 GPT-6.1 Terra 对这类注入有较强的抵抗力，但在 Skydive 环境下没有给出单独的量化结果。人工攻击测试最初发现 31 个问题，更新防护后复测了 24 个，仍有 6 个能完整复现。</li>
+<li><strong class="hl-r">软件本身不够快。</strong>按第 35.3.1 节的估算，剩下的时间大多花在应用加载和渲染上，模型再快也帮不上忙。</li>
+</ul>
+<p>从这些限制可以推断接下来的方向。模型一侧，前台快速响应、后台深入思考的分工很可能成为常见结构，既不让用户等，又能处理复杂任务。软件一侧，能用 API 或代码完成的步骤会绕开界面，只有必须看屏幕、或需要人参与判断的部分才留给实时操作。</p>
+<blockquote class="key"><p><strong>Skydive 的主要进步是让模型跟上人的节奏，任务的成功率并没有明显提高。</strong>它把“看一眼、做一步”的循环换成连续的音画流，使人可以边看边改，适合剪辑、设计、学习新软件这类需要随时调整的工作。无人值守的长任务更看重可靠和成本，批量动作和写代码仍更合适。两条路线很可能会合到同一个 Agent 里：有人在场时实时配合，人离开后转为后台执行。</p></blockquote>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>OpenAI. <a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">Meet Skydive</a>. 官方博客，2026.</li>
+<li>OpenAI. <a href="https://deploymentsafety.openai.com/gpt-6-1-terra/skydive" target="_blank" rel="noopener">GPT-6.1 Terra System Card, Appendix: Skydive</a>. 系统卡，2026.</li>
+<li>OpenAI. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac" target="_blank" rel="noopener">Using Skydive on Mac and Windows</a>. 帮助中心，2026.</li>
+<li>OpenAI. <a href="https://openai.com/index/advancing-computer-use-with-ironclad/" target="_blank" rel="noopener">Advancing computer use with Ironclad</a>. 官方博客，2026.</li>
+<li>OpenAI. <a href="https://developers.openai.com/api/docs/guides/tools-computer-use" target="_blank" rel="noopener">Computer use</a>. API 文档，2026.</li>
+<li>Anthropic. <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Computer use tool</a>. Claude 平台文档，2026.</li>
+<li>Thinking Machines. <a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Interaction Models: A Scalable Approach to Human-AI Collaboration</a>. 官方博客，2026.</li>
+<li>Abhyankar et al. <a href="https://arxiv.org/abs/2506.16042" target="_blank" rel="noopener">OSWorld-Human: Benchmarking the Efficiency of Computer-Use Agents</a>. arXiv:2506.16042, 2025.</li>
+<li>Yuan et al. <a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">OSWorld 2.0: Benchmarking Computer-Use Agents on Long-Horizon Real-World Tasks</a>. 项目主页，2026.</li>
+<li>Su et al. <a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Don’t Sleep, Keep Watch: Proactive Perception for Computer-Use Agents</a>. arXiv:2611.28947, 2026.</li>
+<li>Dong et al. <a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Why Are GUI Agents Correct but Late?</a> arXiv:2607.28399, 2026.</li>
+<li>Wang et al. <a href="https://arxiv.org/abs/2509.02544" target="_blank" rel="noopener">UI-TARS-2 Technical Report: Advancing GUI Agent with Multi-Turn Reinforcement Learning</a>. arXiv:2509.02544, 2025.</li>
+<li>Baker et al. <a href="https://arxiv.org/abs/2206.11795" target="_blank" rel="noopener">Video PreTraining (VPT): Learning to Act by Watching Unlabeled Online Videos</a>. arXiv:2206.11795, 2022.</li>
+</ol>
