@@ -365,7 +365,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-sec"><a href="#s-cu-6" title="35.6 与 Claude 等其他做法对比"><span class="tn">35.6</span><span class="tt">与 Claude 对比</span></a></li>
 <li class="toc-sec"><a href="#s-cu-7" title="35.7 可能的训练方式：先会操作，再学时机"><span class="tn">35.7</span><span class="tt">训练路线</span></a></li>
 <li class="toc-sec"><a href="#s-cu-8" title="35.8 局限"><span class="tn">35.8</span><span class="tt">局限</span></a></li>
-<li class="toc-sec"><a href="#s-cu-9" title="35.9 为什么受关注，有哪些启发"><span class="tn">35.9</span><span class="tt">热度与启发</span></a></li>
+<li class="toc-sec"><a href="#s-cu-9" title="35.9 为什么受关注，核心启发是什么"><span class="tn">35.9</span><span class="tt">热度与启发</span></a></li>
 </ul></li>
 </ul></li>
 <!-- PART5-TOC:END -->
@@ -10924,8 +10924,8 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑<a class="anchor" href="#sec-cu" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 22 分钟</p>
-<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>，不再每一步都想周全。本章先解释它为什么快，再看实际表现和局限，最后讨论它为什么受关注、有哪些启发。</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 23 分钟</p>
+<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>，不再每一步都想周全。本章先解释它为什么快，再看实际表现和局限，最后讨论它为什么受关注、核心启发是什么。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
 <h3 id="s-cu-1">35.1 Skydive 能做什么<a class="anchor" href="#s-cu-1" aria-label="链接到本节">#</a></h3>
@@ -11162,7 +11162,7 @@ for (let f = 0; f &lt; 90; f++) {
 <li><strong class="hl-r">软件本身不够快。</strong>按第 35.4.1 节的估算，剩下的时间大多花在应用加载和渲染上，模型再快也帮不上忙。</li>
 </ul>
 
-<h3 id="s-cu-9">35.9 为什么受关注，有哪些启发<a class="anchor" href="#s-cu-9" aria-label="链接到本节">#</a></h3>
+<h3 id="s-cu-9">35.9 为什么受关注，核心启发是什么<a class="anchor" href="#s-cu-9" aria-label="链接到本节">#</a></h3>
 <p>Skydive 发布后迅速走红。MacStories 称它是自己见过的最令人印象深刻的电脑操作演示（<a href="https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/" target="_blank" rel="noopener">MacStories</a>）；次日出现的开源仿制项目 Freefall，一周就获得约 3.9 万个 GitHub star（<a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">GitHub</a>，12 月 22 日数据）。电脑操作功能早已有之，这次不同，原因很可能有三个：</p>
 <ul>
 <li><strong class="hl-o">跨过了“等待”这道门槛。</strong>这是关键。以前是交代任务、等结果，现在是人和模型看着同一块屏幕一起做。模型没有换，成功率也相近，只是快到能跟上说话，使用体验就完全不同了。</li>
@@ -11170,13 +11170,8 @@ for (let f = 0; f &lt; 90; f++) {
 <li><strong class="hl-o">人人都可能用得上。</strong>它不要求软件提供接口，也不要求用户熟悉软件。演示中，患有肌营养不良症的 Steve Way 原本只能用小指剪辑视频，改用语音后快了很多（<a href="https://www.techradar.com/ai-platforms-assistants/openais-skydive-is-so-much-more-than-voice-control-for-your-mac-and-its-demo-nearly-brought-me-to-tears" target="_blank" rel="noopener">TechRadar</a>）。</li>
 </ul>
 <p>也有人提醒，演示惊艳不代表天天好用。John Gruber 就借用乔布斯评价触屏电脑的话来说明这一点：“演示效果很棒”，长期使用却是另一回事（<a href="https://daringfireball.net/2026/12/skydemo" target="_blank" rel="noopener">Daring Fireball</a>）。目前的热度，更多说明人们想要这种交互方式，还不能证明它已经成熟。</p>
-<p>对做模型和 Agent 的人，它有四点启发：</p>
-<ul>
-<li><strong class="hl-b">延迟低到一定程度，会带来新的用法。</strong>同一个模型，几秒响应一次只能派活，不到一秒就能配合。速度不只是成本指标，也决定产品形态。</li>
-<li><strong class="hl-b">反馈够快，就不必每步都想周全。</strong>先做一小步，看到结果再改，有时比长时间规划更有效。前提是做错的代价小、能撤回；付款、删除这类操作仍要先想清楚。</li>
-<li><strong class="hl-b">要重做整条链路，不能只换模型。</strong>推理系统、客户端和安全检查，任何一处慢下来，实时感就没有了。</li>
-<li><strong class="hl-b">外壳容易仿制，实时模型很难。</strong>仿制项目几天内就出现了一大批，但在 MiniSkydive 团队自建的实时操作测试中，Skydive 得 815 分，最好的开源系统只有 453 分，满分 1,000，差距里也有底层模型不同的因素（<a href="https://github.com/MiG-NJU/MiniSkydive" target="_blank" rel="noopener">MiniSkydive</a>）。</li>
-</ul>
+<p><strong>最核心的技术启发是：反馈足够快，就能用“边做边改”代替“想好再做”。</strong>截图循环反馈慢，错一步代价很大，只能靠多想来避免出错。Skydive 把反馈缩短到一秒左右甚至更短，错了马上能改，每步就可以少想；想得少，反馈又更快，两者互相促进。机器人和游戏 Agent 早已这样做（<a href="https://borisagain.substack.com/p/the-future-is-real-time-action-putting" target="_blank" rel="noopener">Tseitlin, 2026</a>），Skydive 把它用到了通用大模型操作电脑上。前提是做错了能撤回，付款、删除这类操作仍要先想清楚。</p>
+<p><strong>Skydive 主要是工程上的极致，但很可能不只是工程。</strong>模型没有换，成功率相近，流式传输、会话常驻显存等技术也早已有之；难在把推理、客户端和安全检查全部重做，任何一处慢下来，反馈就不够快。不过，工程只能解释一部分差距。MiniSkydive 团队在自建的实时操作测试中，用同一个底层模型、不做训练，只改系统设计（全双工、快慢分工等），得分就从 343 升到 453（满分 1,000），而 Skydive 是 815（<a href="https://github.com/MiG-NJU/MiniSkydive" target="_blank" rel="noopener">MiniSkydive</a>）。剩下的差距，很可能来自更强的模型、更快的推理，以及针对实时操作的训练。</p>
 <p>接下来，模型一侧，前台快速响应、后台深入思考的分工很可能成为常见结构。软件一侧，能用 API 或代码完成的步骤会绕开界面，必须看屏幕或需要人判断的部分才留给实时操作。</p>
 <blockquote class="key"><p><strong>Skydive 的主要进步是让模型跟上人的节奏，任务的成功率并没有明显提高。</strong>它一直看着屏幕，所以每次只需少写一点，边做边改，人也能随时插话。这适合剪辑、设计、学习新软件这类需要随时调整的工作。无人值守的长任务更看重可靠和成本，云端 Agent、批量动作和写代码仍更合适。两条路线很可能会合到同一个 Agent 里：有人在场时实时配合，人离开后转为后台执行。</p></blockquote>
 
@@ -11205,6 +11200,7 @@ for (let f = 0; f &lt; 90; f++) {
 <li>Gruber, J. <a href="https://daringfireball.net/2026/12/skydemo" target="_blank" rel="noopener">Skydemo</a>. Daring Fireball，2026.</li>
 <li>Boulanouar, W. <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">Freefall</a>. GitHub，2026.</li>
 <li>MiG-NJU. <a href="https://github.com/MiG-NJU/MiniSkydive" target="_blank" rel="noopener">MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use</a>. GitHub，2026.</li>
+<li>Tseitlin, B. <a href="https://borisagain.substack.com/p/the-future-is-real-time-action-putting" target="_blank" rel="noopener">The future is real-time action: putting Skydive in context</a>. 2026.</li>
 <li>Thinking Machines. <a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Interaction Models: A Scalable Approach to Human-AI Collaboration</a>. 官方博客，2026.</li>
 <li>Abhyankar et al. <a href="https://arxiv.org/abs/2506.16042" target="_blank" rel="noopener">OSWorld-Human: Benchmarking the Efficiency of Computer-Use Agents</a>. arXiv:2506.16042, 2025.</li>
 <li>Yuan et al. <a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">OSWorld 2.0: Benchmarking Computer-Use Agents on Long-Horizon Real-World Tasks</a>. 项目主页，2026.</li>
