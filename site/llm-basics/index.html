@@ -360,12 +360,10 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-sec"><a href="#s-cu-1" title="35.1 Skydive 能做什么"><span class="tn">35.1</span><span class="tt">能做什么</span></a></li>
 <li class="toc-sec"><a href="#s-cu-2" title="35.2 以前为什么慢：看一眼，做一步"><span class="tn">35.2</span><span class="tt">以前为什么慢</span></a></li>
 <li class="toc-sec"><a href="#s-cu-3" title="35.3 为什么快：每次少写一点，边看边改"><span class="tn">35.3</span><span class="tt">为什么快</span></a></li>
-<li class="toc-sec"><a href="#s-cu-4" title="35.4 实际表现"><span class="tn">35.4</span><span class="tt">实际表现</span></a></li>
-<li class="toc-sec"><a href="#s-cu-5" title="35.5 安全：检查也要跟上速度"><span class="tn">35.5</span><span class="tt">安全</span></a></li>
-<li class="toc-sec"><a href="#s-cu-6" title="35.6 与 Claude 等其他做法对比"><span class="tn">35.6</span><span class="tt">与 Claude 对比</span></a></li>
-<li class="toc-sec"><a href="#s-cu-7" title="35.7 可能的训练方式：先会操作，再学时机"><span class="tn">35.7</span><span class="tt">训练路线</span></a></li>
-<li class="toc-sec"><a href="#s-cu-8" title="35.8 局限"><span class="tn">35.8</span><span class="tt">局限</span></a></li>
-<li class="toc-sec"><a href="#s-cu-9" title="35.9 为什么受关注，核心启发是什么"><span class="tn">35.9</span><span class="tt">热度与启发</span></a></li>
+<li class="toc-sec"><a href="#s-cu-4" title="35.4 实际表现与局限"><span class="tn">35.4</span><span class="tt">表现与局限</span></a></li>
+<li class="toc-sec"><a href="#s-cu-5" title="35.5 与 Claude 等其他做法对比"><span class="tn">35.5</span><span class="tt">与 Claude 对比</span></a></li>
+<li class="toc-sec"><a href="#s-cu-6" title="35.6 可能的训练方式：先会操作，再学时机"><span class="tn">35.6</span><span class="tt">训练路线</span></a></li>
+<li class="toc-sec"><a href="#s-cu-7" title="35.7 核心启发：少想也够准，错了马上能改"><span class="tn">35.7</span><span class="tt">核心启发</span></a></li>
 </ul></li>
 </ul></li>
 <!-- PART5-TOC:END -->
@@ -10924,8 +10922,8 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-cu">第 35 章 Skydive：边看、边听、边操作电脑<a class="anchor" href="#sec-cu" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 23 分钟</p>
-<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>，不再每一步都想周全。本章先解释它为什么快，再看实际表现和局限，最后讨论它为什么受关注、核心启发是什么。</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 26 分钟</p>
+<p>Skydive 是 OpenAI 在 2026 年 12 月 14 日发布的实时电脑操作功能，内置于 ChatGPT 桌面应用。用户用语音或文字说出要做什么，它看着屏幕，直接移动鼠标、点击和打字，往往话没说完就已开始动手（<a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">OpenAI, 2026</a>）。模型操作电脑并不新鲜，新的是速度：OpenAI 称它看到变化后的响应时间是原有功能的 1/17。快的关键很可能是<strong>每次只写一小段就动手，边看边改</strong>。能这样做，需要模型强到少想也够准，系统快到错了马上能改。本章先解释这两个条件，再看实际表现、其他做法和可能的训练方式，最后归纳核心启发。</p>
 <p>依据分三类：OpenAI 的发布文章与系统卡，媒体和用户的实测，以及第三方对客户端的逆向分析。模型结构和训练方法没有公开，相关内容是推测，文中会标明。</p>
 
 <h3 id="s-cu-1">35.1 Skydive 能做什么<a class="anchor" href="#s-cu-1" aria-label="链接到本节">#</a></h3>
@@ -10963,10 +10961,10 @@ for (let f = 0; f &lt; 90; f++) {
 <p>循环还有两个毛病。一是<strong>盲等</strong>：程序不知道界面何时加载完，只能写死一个等待时间，OSWorld 各家官方脚本里从 0 到 10 秒不等（<a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Su et al., 2026</a>）。二是<strong>过时</strong>：模型依据的是几秒前的截图，判断正确，动作却来晚了。因此只换一个更快的模型还不够，循环本身也要改。</p>
 
 <h3 id="s-cu-3">35.3 为什么快：每次少写一点，边看边改<a class="anchor" href="#s-cu-3" aria-label="链接到本节">#</a></h3>
-<p>截图循环里，模型看一眼就看不见了，所以每一步都得先想周全，写完一大段才敢动手。Skydive 一直看着屏幕，做错了马上就能发现，于是可以先做一小步，再根据结果调整。<strong>写得少，每一步才快；一直看得见，才能放心少写。</strong></p>
-<p>这是根据现有资料作出的推断：前半句很可能是提速的主要原因，后半句靠的是<strong>全双工</strong>。截图循环像用对讲机，一方说完，另一方才能说。全双工像打电话，双方可以同时说和听：画面和声音不停地传给模型，模型的动作也不停地传回来（图 35.2）。</p>
+<p>截图循环里，模型看一眼就看不见了，所以每一步都得先想周全，写完一大段才敢动手。Skydive 一直看着屏幕，做错了马上就能发现，于是可以先做一小步，再根据结果调整。<strong>写得少，每一步才快；模型够强、又一直看得见，才能放心少写。</strong></p>
+<p>“一直看得见”靠的是<strong>全双工</strong>。截图循环像用对讲机，一方说完，另一方才能说。全双工像打电话，双方可以同时说和听：画面和声音不停地传给模型，模型的动作也不停地传回来（图 35.2）。</p>
 <figure class="viz paper"><a href="img/ch35/35-2-skydive-stream.jpg" target="_blank" rel="noopener"><img src="img/ch35/35-2-skydive-stream.jpg" alt="上半部分：旧方式依次请求截图、发送截图、执行动作、再取新截图；下半部分：Skydive 的视频和音频持续输入，模型在其间多次执行动作" style="width:640px"></a><figcaption>图 35.2　旧方式（上）的观察和动作排成一列，互相等待；Skydive（下）的视频、音频和动作各占一行，同时进行。（来源：OpenAI, Meet Skydive）</figcaption></figure>
-<p>模型本身并没有换，官方测速时，新旧两种方式用的都是 GPT-6.1 Terra。变化在于使用模型的方式，以及为此重建的推理系统、客户端和安全检查。OpenAI 没有公开细节，下面结合第三方的分析来看。</p>
+<p>官方测速时，新旧两种方式用的都是 GPT-6.1 Terra，变的是使用模型的方式，以及为此重建的推理系统、客户端和安全检查。OpenAI 没有公布提速的来源，下面的解释是根据第三方分析和相关论文作出的推断。</p>
 
 <h4 id="s-cu-3-1">35.3.1 一次操作的完整流程<a class="anchor" href="#s-cu-3-1" aria-label="链接到本节">#</a></h4>
 <p>Skydive 相当于和云端的模型开了一场共享屏幕的会议：电脑把屏幕视频和声音传上去，模型发回文字指令，例如点击某个坐标、拖动、输入文字，再由电脑执行（图 35.3，<a href="https://github.com/aezizhu/skydive-reverse-engineering" target="_blank" rel="noopener">客户端静态分析</a>）。</p>
@@ -11013,7 +11011,7 @@ for (let f = 0; f &lt; 90; f++) {
 <tr><td class="nw">已经完成</td><td>收不回来，只能再做一步补救</td><td>单击、发送消息</td></tr>
 </tbody>
 </table></div>
-<p>电脑这一端也会把关。指令还在路上时，屏幕上可能突然弹出通知，照点就会点错。所以每条指令都注明它依据的是哪一刻的画面，画面已经过时，电脑就跳过它，等模型重新决定。撤回和跳过的细节来自第三方对客户端的分析（<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>），打断则有官方说明（<a href="https://developers.openai.com/codex/features/skydive" target="_blank" rel="noopener">OpenAI 文档</a>）。</p>
+<p>电脑这一端也会把关。指令还在路上时，屏幕上可能突然弹出通知，照点就会点错。所以每条指令都注明依据的是哪一刻的画面，画面过时，电脑就跳过它，等模型重新决定（撤回和跳过来自<a href="https://github.com/kevinjosethomas/skydive" target="_blank" rel="noopener">非官方客户端文档</a>，打断来自 <a href="https://developers.openai.com/codex/features/skydive" target="_blank" rel="noopener">OpenAI 文档</a>）。</p>
 
 <h4 id="s-cu-3-2">35.3.2 时间省在哪里：主要是写得少<a class="anchor" href="#s-cu-3-2" aria-label="链接到本节">#</a></h4>
 <p>采集屏幕和点鼠标本来就很快，在图 35.1 里合计只占 1% 到 3%，所以时间只能主要省在模型身上。模型每走一步，要先读画面，再写出思考和动作。读可以一次处理一大批 token，写却只能一个接一个，所以写得越多，等得越久。</p>
@@ -11041,13 +11039,29 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="m" x="384" y="136" width="66" height="40" rx="4"/><rect class="c" x="452" y="136" width="20" height="40" rx="4"/><path d="M384 182V188H472V182" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="428.0" y="204">第 3 步：看结果</text>
 <text class="s" x="482" y="153" style="text-anchor:start">每步只写 15 个 token，约 0.1 秒</text><text class="s" x="482" y="171" style="text-anchor:start">上面第 1 步还没做完，这里三步都做完了</text>
 </svg><figcaption>图 35.4　两行做的是同一个任务，重点看橙色：上面写一大段才动手，下面写一点就动手。（橙色按假设的写作速度画，其余长度为示意）</figcaption></figure>
-<p><strong>少写很可能省得最多。</strong>按上面的假设，写的时间相差 20 倍，与官方的 17 倍在同一量级。官方的对照组是同一个模型，而且已经用了 Fast 档，单靠写得更快很难解释这个差距。真机实测可以参考：连续动作的间隔约为 0.1 秒，需要等新画面再决定时约为 1 秒（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。</p>
-<p><strong>读的总量很可能反而更多。</strong>同一份实测显示，屏幕一变，Skydive 就上传一帧缩小的完整画面，每秒约 1 到 4 帧。它省下的是等待：不必等动作做完，再去请求截图。这也是它贵的一个原因：按客户端里的切块方式估算，每帧约 1,300 到 1,500 块，每秒 4 帧，一分钟就是 30 多万块（<a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">jarvis-arc</a>）。帧率低还会漏掉一闪而过的内容，有测试在 1 秒内闪过 5 个数字，它能记住 4 个（<a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Apiyi 转述</a>）。</p>
-<p>少写不等于不思考。OpenAI 在发布视频里说，画面和声音与模型的思考交错排列（<a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">AY Automate 的整理</a>），所以较长的思考很可能被切成小段，或趁等待界面时提前想好。有研究把操作窗口限定在 650 毫秒：临场思考的成功率是 50%，提前想好对策、到时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。</p>
+<p><strong>少写很可能省得最多。</strong>按上面的假设，写的时间相差 20 倍，与官方的 17 倍在同一量级。官方的对照组是同一个模型，而且已经用了 Fast 档，单靠写得更快很难解释这个差距。真机实测也吻合：连续动作的间隔约为 0.1 秒，需要等新画面再决定时约为 1 秒（<a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">Vovy</a>，该公司也做同类产品）。</p>
+<p><strong>读的总量很可能反而更多。</strong>同一份实测显示，屏幕一变，Skydive 就上传一帧缩小的完整画面，每秒约 1 到 4 帧。它省下的是请求截图的等待，代价是持续消耗算力，这也是它贵的一个原因。帧率低还会漏掉一闪而过的内容：有测试在 1 秒内闪过 5 个数字，它能记住 4 个（<a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Apiyi 转述</a>）。</p>
 
-<h4 id="s-cu-3-3">35.3.3 双工怎样实现：模型内部串行，与外部并行<a class="anchor" href="#s-cu-3-3" aria-label="链接到本节">#</a></h4>
+<h4 id="s-cu-3-3">35.3.3 为什么敢少写：模型够强，反馈够快<a class="anchor" href="#s-cu-3-3" aria-label="链接到本节">#</a></h4>
+<p>少写有代价：想得少，更容易做错。是否划算，可以用一个简化的式子来看。假设做错了能看出来，也能重来，那么做对一步平均要花的时间是：</p>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">n</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 是一次反馈的固定时间，包括读画面、执行动作和等界面变化；<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 是动手前写的 token 数，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> 是每秒能写多少；<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 是写 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个 token 后做对的概率，平均要试 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 次。多写会提高 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>，但每次尝试都更久。沿用前面的假设，写 300 个 token 要 2 秒，写 15 个要 0.1 秒，再设想得充分时做对的概率是 95%：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>做对一步的平均时间</th><th>想好再做</th><th>少想，模型较弱（40%）</th><th>少想，模型较强（80%）</th></tr></thead>
+<tbody>
+<tr><td class="nw">反馈慢（5 秒）</td><td>7.4 秒</td><td>12.8 秒</td><td>6.4 秒</td></tr>
+<tr><td class="nw">反馈快（0.5 秒）</td><td>2.6 秒</td><td>1.5 秒</td><td><strong>0.75 秒</strong></td></tr>
+</tbody>
+</table></div>
+<p>（表中的概率和反馈时间都是为说明而设的，不是 Skydive 的实测值。）反馈慢时，较弱的模型少想反而更慢，较强的模型也只快一点。反馈快了，少想才明显划算；模型再强一些，时间又减半。<strong>两个条件都满足，才从 7.4 秒降到 0.75 秒。</strong>模型变强不只提高准确率，也让它可以少想，从而换来速度。</p>
+<p>论文里的实验也支持这种取舍。Real-Time Reasoning Gym 把三个小游戏改成不等人的环境：模型还在想，车照样开，苹果照样消失（<a href="https://arxiv.org/abs/2511.04898" target="_blank" rel="noopener">Wen et al., 2025</a>）。只做快速反应的模型，在简单局面里得 0.89 分，到困难局面只剩 0.15；只做长思考的模型，时间宽裕时得 0.92 分，时间最紧时只剩 0.05（图 35.5）。前者想得太浅，后者想完时局面已经变了。</p>
+<figure class="viz paper"><a href="img/ch35/35-5-realtime-gym.png" target="_blank" rel="noopener"><img src="img/ch35/35-5-realtime-gym.png" alt="左图横轴为局面难度，右图横轴为时间压力。快速反应的模型随难度上升而得分下降，长思考的模型随时间变紧而得分下降，两者结合的 AgileThinker 在最难和时间最紧时得分都最高" style="width:680px"></a><figcaption>图 35.5　左图越往右局面越难，看蓝线（快速反应）下降；右图越往右时间越紧，看黄绿线（长思考）下降。绿线把两者结合，局面最难、时间最紧时得分都最高。（来源：Wen et al., 2025, Figure 1）</figcaption></figure>
+<p>作者的解决办法 AgileThinker 让两个模型同时工作：一个持续做长远规划，另一个在每一步结束前，根据最新局面和<strong>还没写完的规划</strong>决定动作。同样的困难局面，它得 0.50 分，只做快速反应的模型是 0.15。所以少写不等于不思考，而是不让思考挡在动作前面。</p>
+<p>电脑操作上也是如此。Dong 等人把操作窗口限定在 650 毫秒，同一个模型临场生成动作，成功率是 50%；趁界面空闲时先写好“出现什么就做什么”，到时只做选择，成功率升到 79%（<a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Dong et al., 2026</a>）。Skydive 怎样安排思考没有公开，只知道 OpenAI 在发布视频里说，画面和声音与思考交错排列（<a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">AY Automate 的整理</a>）。</p>
+
+<h4 id="s-cu-3-4">35.3.4 双工怎样实现：模型内部串行，与外部并行<a class="anchor" href="#s-cu-3-4" aria-label="链接到本节">#</a></h4>
 <p>边做边看，并不需要另开一个线程来监视。OpenAI 产品团队的 Ari Weinstein 说，接收画面、思考、听声音和执行动作“在同一个模型里交替进行”（<a href="https://www.engadget.com/2345641/chatgpt-can-now-use-your-computer-while-you-tell-it-what-to-do/" target="_blank" rel="noopener">Engadget</a>）。模型只负责发指令，动鼠标的是电脑，所以它发完就能接着看新画面。</p>
-<p>最接近的公开方案来自 Thinking Machines（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出动作，所有片段接成一条序列。模型内部仍是<strong>串行</strong>的，输出 1 要等输出 0 写完，并且依据它之前的全部内容。<strong>并行</strong>的是采集、计算和执行，三者互不等待（图 35.5）。Skydive 是否采用同样的切片，尚未公开。</p>
+<p>最接近的公开方案来自 Thinking Machines（<a href="https://thinkingmachines.ai/blog/interaction-models/" target="_blank" rel="noopener">Thinking Machines, 2026</a>）：把时间切成 200 毫秒的片段，每段先读入新的画面和声音，再写出动作，所有片段接成一条序列。模型内部仍是<strong>串行</strong>的，输出 1 要等输出 0 写完，并且依据它之前的全部内容。<strong>并行</strong>的是采集、计算和执行，三者互不等待（图 35.6）。Skydive 是否采用同样的切片，尚未公开。</p>
 <figure class="viz"><svg id="cu-pl" viewBox="0 0 720 236" role="img" aria-label="三条时间线：电脑每 200 毫秒采集一段输入，模型在下一段时间里读入并生成输出，电脑随后执行动作；同一时刻，电脑在采集输入 2，模型在生成输出 1，电脑在执行输出 0">
 <style>
 #cu-pl text{font-family:var(--sans);fill:var(--text)}
@@ -11079,14 +11093,15 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="o" x="314" y="154" width="100" height="42" rx="6"/><text class="t" x="364" y="180">执行输出 0</text>
 <rect class="o" x="436" y="154" width="100" height="42" rx="6"/><text class="t" x="486" y="180">执行输出 1</text>
 <rect class="o" x="558" y="154" width="100" height="42" rx="6"/><text class="t" x="608" y="180">执行输出 2</text>
-</svg><figcaption>图 35.5　竖条标出同一时刻：电脑在采集输入 2，模型在写输出 1，电脑在执行输出 0。中间一行的模型计算仍是一段接一段。（时长为示意，200 毫秒的切片来自 Thinking Machines 的设计）</figcaption></figure>
+</svg><figcaption>图 35.6　竖条标出同一时刻：电脑在采集输入 2，模型在写输出 1，电脑在执行输出 0。中间一行的模型计算仍是一段接一段。（时长为示意，200 毫秒的切片来自 Thinking Machines 的设计）</figcaption></figure>
 <p>并行本身省不了多少时间，它的作用是不浪费等待：用户说话、界面加载时，模型已经在计算。前提是每一段都算得够快，否则延迟会越积越多。为此，Thinking Machines 把整段会话留在显存里，新内容直接接在后面，省去每次请求的准备。画面也可以只送变化的部分，微软等机构的 ReVision 用这种方法平均减少了 46% 的 token（<a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">Abaskohi et al., 2026</a>），但没有证据表明 Skydive 也这样做。</p>
 
-<h3 id="s-cu-4">35.4 实际表现<a class="anchor" href="#s-cu-4" aria-label="链接到本节">#</a></h3>
+<h3 id="s-cu-4">35.4 实际表现与局限<a class="anchor" href="#s-cu-4" aria-label="链接到本节">#</a></h3>
+<p>Skydive 明显更快，但没有更准。它适合画面稳定、有人看着的操作；画面一直在动，或者做错了无法撤回时，问题就会暴露。</p>
 <h4 id="s-cu-4-1">35.4.1 官方数字：响应快 17 倍，任务快 5 倍<a class="anchor" href="#s-cu-4-1" aria-label="链接到本节">#</a></h4>
 <p>OpenAI 给出了两种口径，比较对象都是同一个模型在 ChatGPT 原有 computer use 中的表现。<strong>响应时间</strong>指从屏幕出现新信息到模型点下去，默认档快 17 倍，最快档快 26 倍。<strong>任务时间</strong>在 OSWorld 2.1 上测量，从平均约 11 分钟降到约 2 分钟，快 5 倍多，成功率相近。</p>
-<p>两个数字的差距说明了瓶颈的转移。假设只有等待模型的时间缩短到 1/17，操作步数不变，由总加速约 5.5 倍可以反推：原来约 87% 的时间在等模型，与图 35.1 的量级一致；其余约 1.4 分钟没有变快，已经占到新用时的七成左右。按这个估算，模型即使快到不花时间，任务也只能再快约 1.4 倍。OpenAI 列出的首要局限也是这一点：网页加载和应用渲染，Skydive 同样要等。</p>
-<p>OpenAI 还提到人完成这些任务的中位用时是 1.6 小时。这不能理解为 Skydive 比人快几十倍：正文没有给出成功率的数值，而这个基准上的任务，模型往往只完成一部分。</p>
+<p>两个数字的差距说明瓶颈转移了。假设操作步数不变，只有等模型的时间缩短到 1/17，由总加速约 5.5 倍可以反推：原来约 87% 的时间在等模型，与图 35.1 的量级一致；其余约 1.4 分钟没有变快，已经占到新用时的七成左右。<strong>模型即使快到不花时间，任务也只能再快约 1.4 倍</strong>，剩下的要靠网页和应用自己变快。</p>
+<p>OpenAI 还提到，人完成这些任务的中位用时是 1.6 小时。这不能理解为 Skydive 比人快几十倍：正文没有给出成功率的数值，而这个基准上的任务，模型往往只完成一部分。</p>
 
 <h4 id="s-cu-4-2">35.4.2 第三方实测：静止画面极快，动态画面吃力<a class="anchor" href="#s-cu-4-2" aria-label="链接到本节">#</a></h4>
 <p>目前的实测大多是个人体验，样本很小，但指向一致（<a href="https://theaibridges.substack.com/p/chatgpt-skydive-tested-on-mac" target="_blank" rel="noopener">The AI Bridge</a>；<a href="https://karozieminski.substack.com/p/openai-skydive-for-mac-review" target="_blank" rel="noopener">Zieminski</a>）：</p>
@@ -11101,13 +11116,21 @@ for (let f = 0; f &lt; 90; f++) {
 </tbody>
 </table></div>
 <p>这组结果说明，<strong>点得快和反应快是两回事</strong>。目标不动时，模型看一次就能下发一串指令，速度取决于执行；目标在动时，每次点击都要依据最新的画面，整条链路的延迟就显现出来，还需要预判。</p>
-<p>另一类问题是抢跑。边听边做意味着它可能在关键条件说出之前就动手：有评测汇总提到，Skydive 没等用户说完就开始整理文件，五个只移动了三个；还有一次把改好的文章直接发布，没有等用户检查（<a href="https://karozieminski.substack.com/p/openai-skydive-for-mac-review" target="_blank" rel="noopener">Zieminski</a>转述 R&amp;D World 与 ZDNET）。同一位作者自己重复整理文件三次，都顺利完成，可见表现并不稳定。</p>
+<p>另一类问题是抢跑，也就是在关键条件说出之前就动手。有评测汇总提到，Skydive 没等用户说完就开始整理文件，五个只移动了三个；还有一次没等用户检查，就把改好的文章直接发布了（<a href="https://karozieminski.substack.com/p/openai-skydive-for-mac-review" target="_blank" rel="noopener">Zieminski</a>转述 R&amp;D World 与 ZDNET）。同一位作者自己重复整理文件三次，都顺利完成，可见表现并不稳定。</p>
 
-<h3 id="s-cu-5">35.5 安全：检查也要跟上速度<a class="anchor" href="#s-cu-5" aria-label="链接到本节">#</a></h3>
+<h4 id="s-cu-4-3">35.4.3 安全：检查也要跟上速度<a class="anchor" href="#s-cu-4-3" aria-label="链接到本节">#</a></h4>
 <p>操作快到人来不及阻止，检查就必须在动作执行之前自动完成。Skydive 分两级检查：先由很快的探针筛查，可疑的再交给推理模型判断。关键在第一级，因为它漏掉的内容不会到达第二级。在针对“偏离用户意图”的测试中，探针能检出 82.1%（<a href="https://deploymentsafety.openai.com/gpt-6-1-terra/skydive" target="_blank" rel="noopener">GPT-6.1 Terra 系统卡</a>）。发消息、永久删除文件前，它还会停几秒等用户确认。</p>
 <p>风险并没有消除。人工攻击测试发现 31 个问题，更新防护后复测了 24 个，仍有 6 个能完整复现。隐私方面，OpenAI 称不保存屏幕画面和声音，也不用于训练；触发安全检查时，可能留下对话文字、屏幕内容的摘要和操作记录（<a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac" target="_blank" rel="noopener">OpenAI 帮助中心</a>）。</p>
 
-<h3 id="s-cu-6">35.6 与 Claude 等其他做法对比<a class="anchor" href="#s-cu-6" aria-label="链接到本节">#</a></h3>
+<h4 id="s-cu-4-4">35.4.4 局限：准确率、价格和占用<a class="anchor" href="#s-cu-4-4" aria-label="链接到本节">#</a></h4>
+<ul>
+<li><strong class="hl-r">做得快，没有做得更好。</strong>OSWorld 2.1 上的成功率与原来相近。OSWorld 2.0 的作者发现，前沿模型很少输在点不准，更多是忘记约束、漏掉中途出现的信息、该问用户时自己猜（<a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">Yuan et al., 2026</a>）。连续的画面有助于减少遗漏，另外两类要靠模型本身的能力。</li>
+<li><strong class="hl-r">贵。</strong>Pro 200 套餐的额度全部用在 Skydive 上，每周约 10 小时，后台聆听也计入用量。Pro 500 用默认档每周 25 小时，改用最快档只有 2.7 小时：响应再快约一半，消耗约为 9 倍。</li>
+<li><strong class="hl-r">占用整台电脑。</strong>它操作的是用户正在用的鼠标和屏幕，锁屏后不能工作，也不能从手机或另一台电脑遥控（<a href="https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/" target="_blank" rel="noopener">MacStories</a>）。</li>
+</ul>
+
+<h3 id="s-cu-5">35.5 与 Claude 等其他做法对比<a class="anchor" href="#s-cu-5" aria-label="链接到本节">#</a></h3>
+<p>减少等待不只有实时这一条路，也可以让模型想一次、多做几步。实时操作适合有人在场，后者适合步骤可以预料的任务。</p>
 <p>Claude 公开的 computer use 接口仍是截图循环，提速的办法是让一轮多做几件事：模型一次返回一串动作，例如单击搜索框、输入文字、再截图，程序按顺序执行，某一步失败就停下（<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Claude 平台文档</a>）。三个动作原本要等三次模型，现在只等一次。Anthropic 的文档承认，与人配合时这种方式可能太慢，建议用在后台收集信息、自动化测试等不赶时间的场景。</p>
 <p>另一条路线是不占用用户的屏幕。Anthropic 12 月正式推出的 Claude Duet 在云端使用自己的电脑和浏览器，用户离开后仍继续工作（<a href="https://the-decoder.com/anthropic-officially-launches-claude-duet-in-more-than-150-countries-without-a-waitlist/" target="_blank" rel="noopener">The Decoder</a>）。它要解决的是无人值守，与 Skydive 正好互补。还可以让模型写一小段代码连续操作，OpenAI 的 API 文档就建议新应用先从这种方式开始（<a href="https://developers.openai.com/api/docs/guides/tools-computer-use" target="_blank" rel="noopener">OpenAI API 文档</a>）。</p>
 <div class="table-wrap"><table>
@@ -11120,8 +11143,8 @@ for (let f = 0; f &lt; 90; f++) {
 </tbody>
 </table></div>
 
-<h3 id="s-cu-7">35.7 可能的训练方式：先会操作，再学时机<a class="anchor" href="#s-cu-7" aria-label="链接到本节">#</a></h3>
-<p>OpenAI 没有公布 Skydive 的训练方法，也没有说明 GPT-6.1 Terra 是否为实时操作做过额外训练。下面前三步参考公开的论文和报告，最后一步是推测（图 35.6）。</p>
+<h3 id="s-cu-6">35.6 可能的训练方式：先会操作，再学时机<a class="anchor" href="#s-cu-6" aria-label="链接到本节">#</a></h3>
+<p>OpenAI 没有公布 Skydive 的训练方法，也没有说明 GPT-6.1 Terra 是否为实时操作做过额外训练。下面前三步参考公开的论文和报告，最后一步是推测（图 35.7）。</p>
 <figure class="viz"><svg id="cu-tr" viewBox="0 0 720 174" role="img" aria-label="可能的训练路线：先看懂屏幕，再模仿人的操作，再在虚拟机里做强化学习，最后在带时间的音画流上做实时化训练">
 <style>
 #cu-tr text{font-family:var(--sans);fill:var(--text)}
@@ -11143,10 +11166,10 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="r" x="376" y="34" width="152" height="84" rx="8"/><text class="t" x="452" y="58">强化学习</text><text class="s" x="452" y="81">虚拟机里做任务</text><text class="s" x="452" y="101">按最终状态给奖励</text>
 <rect class="o" x="560" y="34" width="152" height="84" rx="8"/><text class="t" x="636" y="58">实时化</text><text class="s" x="636" y="81">带时间的音画流</text><text class="s" x="636" y="101">何时动、何时等、何时停</text>
 <path class="a" d="M160 76H190" marker-end="url(#cu-tr-ah)"/><path class="a" d="M344 76H374" marker-end="url(#cu-tr-ah)"/><path class="a" d="M528 76H558" marker-end="url(#cu-tr-ah)"/><path class="fb" d="M452 118V148H268V120" marker-end="url(#cu-tr-ah)"/><text class="s" x="360" y="165">成功的轨迹回流为示范数据</text>
-</svg><figcaption>图 35.6　可能的训练路线。虚线左侧的三步都有公开做法，右侧是把“会操作”变成“能实时操作”所需的额外一步。</figcaption></figure>
+</svg><figcaption>图 35.7　可能的训练路线。虚线左侧的三步都有公开做法，右侧是把“会操作”变成“能实时操作”所需的额外一步。</figcaption></figure>
 <p><strong>看懂屏幕，模仿操作。</strong>模型先要认出控件并报出准确的坐标，再从人的示范中学习整套操作。难点是示范太少：网上有大量录屏，却没有记录鼠标和键盘。OpenAI 2022 年的 VPT 给出过一个办法，先用约 2,000 小时带按键记录的 Minecraft 录像，训练一个根据前后画面反推动作的模型，再用它给约 7 万小时的网络视频标注动作（<a href="https://arxiv.org/abs/2206.11795" target="_blank" rel="noopener">Baker et al., 2022</a>）。字节的 UI-TARS-2 则让标注员边操作边说出想法，再把语音与动作对齐，得到带推理过程的示范（<a href="https://arxiv.org/abs/2509.02544" target="_blank" rel="noopener">Wang et al., 2025</a>）。</p>
 <p><strong>在虚拟机里做强化学习。</strong>模型在真实的软件里完成任务，按最终结果得到奖励。UI-TARS-2 在数千台虚拟机上训练：能用程序核对的任务直接核对，没有标准答案的，由模型根据操作历史和最后五张截图打分。OpenAI 与合同软件公司 Ironclad 的合作是同一思路：对方提供软件环境，OpenAI 据此合成训练任务并做强化学习；评测时每个任务按 8 到 50 条标准打分（<a href="https://openai.com/index/advancing-computer-use-with-ironclad/" target="_blank" rel="noopener">OpenAI, 2026</a>）。</p>
-<p><strong>学会时机（推测）。</strong>普通的训练环境会停下来等模型，模型想一分钟，屏幕也不动，因此学不到“来晚了”的后果。实时操作很可能需要三项改变：</p>
+<p><strong>学会时机（推测）。</strong>普通的训练环境会停下来等模型，模型想一分钟，屏幕也不动，因此学不到“来晚了”的后果。机器人研究遇到过同样的问题：把抓取策略直接改成边动边想，仿真中的成功率从约 92% 降到 84%；再把上一个动作还剩多少没做完也告诉模型，成功率就恢复了，每轮用时还缩短约三成（<a href="https://arxiv.org/abs/2004.06089" target="_blank" rel="noopener">Xiao et al., 2020</a>）。实时操作很可能需要三项改变：</p>
 <ul>
 <li><strong class="hl-g">环境不等人。</strong>模型思考时，画面、声音和弹窗照常推进，想得久就会错过。延迟也可以按假定的生成速度折算进去，Ironclad 评测中的用时就是这样估算的。</li>
 <li><strong class="hl-g">示范带时间。</strong>画面、语音和动作要按时间对齐，并包含大量“此刻不该动”的片段，以及用户改口、打断和接管的例子。</li>
@@ -11154,26 +11177,27 @@ for (let f = 0; f &lt; 90; f++) {
 </ul>
 <p>VPT 的模型已经能以每秒 20 次的频率输出鼠标和键盘动作，说明固定节奏的操作是可以学会的。Skydive 的难处在于，还要同时保持通用模型的理解能力。</p>
 
-<h3 id="s-cu-8">35.8 局限<a class="anchor" href="#s-cu-8" aria-label="链接到本节">#</a></h3>
+<h3 id="s-cu-7">35.7 核心启发：少想也够准，错了马上能改<a class="anchor" href="#s-cu-7" aria-label="链接到本节">#</a></h3>
+<p>Skydive 发布后迅速走红，次日出现的开源仿制项目 Freefall 一周就获得约 3.9 万个 GitHub star（<a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">GitHub</a>，12 月 22 日数据）。电脑操作功能早已有之，这次引起关注，很可能是因为<strong>它跨过了“等待”这道门槛</strong>：以前是交代任务、等结果，现在是人和模型看着同一块屏幕一起做。它也不要求软件提供接口，演示中，患有肌营养不良症的 Steve Way 原本只能用小指剪辑视频，改用语音后快了很多（<a href="https://www.techradar.com/ai-platforms-assistants/openais-skydive-is-so-much-more-than-voice-control-for-your-mac-and-its-demo-nearly-brought-me-to-tears" target="_blank" rel="noopener">TechRadar</a>）。</p>
+<p><strong>这道门槛要靠模型和系统一起跨过。</strong>模型强到少想也够准，系统快到错了马上能改，“边做边改”才能代替“想好再做”。这个思路在机器人和游戏 Agent 里早已有之（<a href="https://borisagain.substack.com/p/the-future-is-real-time-action-putting" target="_blank" rel="noopener">Tseitlin, 2026</a>），Skydive 把它带到了通用大模型的电脑操作中。</p>
+<p>开源仿制项目说明了只做一半会怎样。MiniSkydive 团队让几个系统使用同一个底层模型，比较了两类测试（<a href="https://github.com/MiG-NJU/MiniSkydive" target="_blank" rel="noopener">MiniSkydive</a>，团队自测）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>系统</th><th>底层模型</th><th>普通电脑任务（百分制）</th><th>实时操作（满分 1,000）</th></tr></thead>
+<tbody>
+<tr><td class="nw">截图循环，先想再做</td><td>相同</td><td>47.2</td><td>343</td></tr>
+<tr><td class="nw">Freefall，实时</td><td>相同</td><td>19.4</td><td>200</td></tr>
+<tr><td class="nw">MiniSkydive，实时加后台规划</td><td>相同</td><td>47.5</td><td>453</td></tr>
+<tr><td class="nw">Skydive</td><td>GPT-6.1 Terra</td><td>未测</td><td><strong>815</strong></td></tr>
+</tbody>
+</table></div>
+<p>Freefall 响应更快，两项得分却都低于截图循环，可见只做成实时还不够。MiniSkydive 加上后台规划，普通任务的得分回到原来的水平，实时操作也有提高，这部分是<strong>工程</strong>的贡献。它与 Skydive 之间仍有很大差距，很可能来自更强的模型、更快的推理，以及针对实时操作的训练。所以 Skydive 主要是工程上的极致，但很可能不只是工程。</p>
+<p>还有几个问题没有答案：</p>
 <ul>
-<li><strong class="hl-r">做得快，没有做得更好。</strong>OSWorld 2.1 上的成功率与原来相近。OSWorld 2.0 的作者发现，前沿模型很少输在点不准，更多是忘记约束、漏掉中途出现的信息、该问用户时自己猜（<a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">Yuan et al., 2026</a>）。连续的画面有助于减少遗漏，另外两类要靠模型本身的能力。</li>
-<li><strong class="hl-r">贵。</strong>Pro 200 套餐的额度全部用在 Skydive 上，每周约 10 小时，后台聆听也计入用量。Pro 500 用默认档每周 25 小时，改用最快档只有 2.7 小时：响应再快约一半，消耗约为 9 倍。</li>
-<li><strong class="hl-r">占用整台电脑。</strong>它操作的是用户正在用的鼠标和屏幕，锁屏后不能工作，也不能从手机或另一台电脑遥控（<a href="https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/" target="_blank" rel="noopener">MacStories</a>）。</li>
-<li><strong class="hl-r">软件本身不够快。</strong>按第 35.4.1 节的估算，剩下的时间大多花在应用加载和渲染上，模型再快也帮不上忙。</li>
+<li><strong class="hl-b">什么时候该停下来想。</strong>“边做边改”的前提是能看出错误，也能撤回。付款、删除和跨越很多步的规划不满足这个前提，模型需要自己判断何时放慢。</li>
+<li><strong class="hl-b">怎样评测实时能力。</strong>多数基准会停下来等模型，测不出“对了但晚了”。成功率、响应时间和误操作需要放在一起看。</li>
+<li><strong class="hl-b">日常使用是否值得。</strong>John Gruber 借用乔布斯评价触屏电脑的话提醒，演示效果很棒，长期使用却是另一回事（<a href="https://daringfireball.net/2026/12/skydemo" target="_blank" rel="noopener">Daring Fireball</a>）。价格和稳定性会决定它能否成为习惯。</li>
 </ul>
-
-<h3 id="s-cu-9">35.9 为什么受关注，核心启发是什么<a class="anchor" href="#s-cu-9" aria-label="链接到本节">#</a></h3>
-<p>Skydive 发布后迅速走红。MacStories 称它是自己见过的最令人印象深刻的电脑操作演示（<a href="https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/" target="_blank" rel="noopener">MacStories</a>）；次日出现的开源仿制项目 Freefall，一周就获得约 3.9 万个 GitHub star（<a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">GitHub</a>，12 月 22 日数据）。电脑操作功能早已有之，这次不同，原因很可能有三个：</p>
-<ul>
-<li><strong class="hl-o">跨过了“等待”这道门槛。</strong>这是关键。以前是交代任务、等结果，现在是人和模型看着同一块屏幕一起做。模型没有换，成功率也相近，只是快到能跟上说话，使用体验就完全不同了。</li>
-<li><strong class="hl-o">好处一眼就能看懂。</strong>话没说完，鼠标已经在动，不需要懂技术，也不需要看跑分。</li>
-<li><strong class="hl-o">人人都可能用得上。</strong>它不要求软件提供接口，也不要求用户熟悉软件。演示中，患有肌营养不良症的 Steve Way 原本只能用小指剪辑视频，改用语音后快了很多（<a href="https://www.techradar.com/ai-platforms-assistants/openais-skydive-is-so-much-more-than-voice-control-for-your-mac-and-its-demo-nearly-brought-me-to-tears" target="_blank" rel="noopener">TechRadar</a>）。</li>
-</ul>
-<p>也有人提醒，演示惊艳不代表天天好用。John Gruber 就借用乔布斯评价触屏电脑的话来说明这一点：“演示效果很棒”，长期使用却是另一回事（<a href="https://daringfireball.net/2026/12/skydemo" target="_blank" rel="noopener">Daring Fireball</a>）。目前的热度，更多说明人们想要这种交互方式，还不能证明它已经成熟。</p>
-<p><strong>最核心的技术启发是：反馈足够快，就能用“边做边改”代替“想好再做”。</strong>截图循环反馈慢，错一步代价很大，只能靠多想来避免出错。Skydive 把反馈缩短到一秒左右甚至更短，错了马上能改，每步就可以少想；想得少，反馈又更快，两者互相促进。机器人和游戏 Agent 早已这样做（<a href="https://borisagain.substack.com/p/the-future-is-real-time-action-putting" target="_blank" rel="noopener">Tseitlin, 2026</a>），Skydive 把它用到了通用大模型操作电脑上。前提是做错了能撤回，付款、删除这类操作仍要先想清楚。</p>
-<p><strong>Skydive 主要是工程上的极致，但很可能不只是工程。</strong>模型没有换，成功率相近，流式传输、会话常驻显存等技术也早已有之；难在把推理、客户端和安全检查全部重做，任何一处慢下来，反馈就不够快。不过，工程只能解释一部分差距。MiniSkydive 团队在自建的实时操作测试中，用同一个底层模型、不做训练，只改系统设计（全双工、快慢分工等），得分就从 343 升到 453（满分 1,000），而 Skydive 是 815（<a href="https://github.com/MiG-NJU/MiniSkydive" target="_blank" rel="noopener">MiniSkydive</a>）。剩下的差距，很可能来自更强的模型、更快的推理，以及针对实时操作的训练。</p>
-<p>接下来，模型一侧，前台快速响应、后台深入思考的分工很可能成为常见结构。软件一侧，能用 API 或代码完成的步骤会绕开界面，必须看屏幕或需要人判断的部分才留给实时操作。</p>
-<blockquote class="key"><p><strong>Skydive 的主要进步是让模型跟上人的节奏，任务的成功率并没有明显提高。</strong>它用快速的反馈代替每一步都想周全，边做边改，人也能随时插话。这适合剪辑、设计、学习新软件这类需要随时调整的工作。无人值守的长任务更看重可靠和成本，云端 Agent、批量动作和写代码仍更合适。两条路线很可能会合到同一个 Agent 里：有人在场时实时配合，人离开后转为后台执行。</p></blockquote>
+<blockquote class="key"><p><strong>Skydive 的主要进步是让模型跟上人的节奏，任务的成功率并没有明显提高。</strong>模型强到少想也够准，系统快到错了马上能改，两者合起来，才让它可以边做边改，人也能随时插话。这适合剪辑、设计、学习新软件这类需要随时调整的工作。无人值守的长任务更看重可靠和成本，云端 Agent、批量动作和写代码仍更合适。两条路线很可能会合到同一个 Agent 里：有人在场时实时配合，人离开后转为后台执行。</p></blockquote>
 
 <h4>参考文献</h4>
 <ol type="1">
@@ -11193,7 +11217,6 @@ for (let f = 0; f &lt; 90; f++) {
 <li>The Decoder. <a href="https://the-decoder.com/anthropic-officially-launches-claude-duet-in-more-than-150-countries-without-a-waitlist/" target="_blank" rel="noopener">Anthropic officially launches Claude Duet</a>. 2026.</li>
 <li>Vovy. <a href="https://vovy.ai/skydive-alternative" target="_blank" rel="noopener">OpenAI Skydive Alternative: Vovy vs Skydive</a>. 2026.</li>
 <li>AY Automate. <a href="https://www.ayautomate.com/blog/openai-skydive" target="_blank" rel="noopener">OpenAI Skydive Explained: How It Works and the Risks</a>. 2026.</li>
-<li>TKasperczyk. <a href="https://github.com/TKasperczyk/jarvis-arc/tree/HEAD/skydive-research" target="_blank" rel="noopener">OpenAI Skydive: Protocol &amp; Binary Research</a>. GitHub，2026.</li>
 <li>Apiyi. <a href="https://help.apiyi.com/en/skydive-open-source-reverse-engineering-30-minutes-1-fps-en.html" target="_blank" rel="noopener">Skydive reverse-engineered one day after launch</a>. 2026.</li>
 <li>Abaskohi, A., He, Y., West, P., et al. <a href="https://arxiv.org/abs/2605.11212" target="_blank" rel="noopener">ReVision: Scaling Computer-Use Agents via Temporal Visual Redundancy Reduction</a>. arXiv:2605.11212, 2026.</li>
 <li>TechRadar. <a href="https://www.techradar.com/ai-platforms-assistants/openais-skydive-is-so-much-more-than-voice-control-for-your-mac-and-its-demo-nearly-brought-me-to-tears" target="_blank" rel="noopener">OpenAI’s Skydive is so much more than voice control for your Mac</a>. 2026.</li>
@@ -11206,6 +11229,8 @@ for (let f = 0; f &lt; 90; f++) {
 <li>Yuan et al. <a href="https://osworld-v2.xlang.ai/" target="_blank" rel="noopener">OSWorld 2.0: Benchmarking Computer-Use Agents on Long-Horizon Real-World Tasks</a>. 项目主页，2026.</li>
 <li>Su et al. <a href="https://arxiv.org/abs/2611.28947" target="_blank" rel="noopener">Don’t Sleep, Keep Watch: Proactive Perception for Computer-Use Agents</a>. arXiv:2611.28947, 2026.</li>
 <li>Dong et al. <a href="https://arxiv.org/abs/2607.28399" target="_blank" rel="noopener">Why Are GUI Agents Correct but Late?</a> arXiv:2607.28399, 2026.</li>
+<li>Wen et al. <a href="https://arxiv.org/abs/2511.04898" target="_blank" rel="noopener">Real-Time Reasoning Agents in Evolving Environments</a>. arXiv:2511.04898, 2025.</li>
+<li>Xiao et al. <a href="https://arxiv.org/abs/2004.06089" target="_blank" rel="noopener">Thinking While Moving: Deep Reinforcement Learning with Concurrent Control</a>. ICLR 2020.</li>
 <li>Wang et al. <a href="https://arxiv.org/abs/2509.02544" target="_blank" rel="noopener">UI-TARS-2 Technical Report: Advancing GUI Agent with Multi-Turn Reinforcement Learning</a>. arXiv:2509.02544, 2025.</li>
 <li>Baker et al. <a href="https://arxiv.org/abs/2206.11795" target="_blank" rel="noopener">Video PreTraining (VPT): Learning to Act by Watching Unlabeled Online Videos</a>. arXiv:2206.11795, 2022.</li>
 </ol>
