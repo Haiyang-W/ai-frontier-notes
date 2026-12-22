@@ -1,0 +1,33 @@
+<svg id="vc-house" viewBox="0 0 720 236" role="img" aria-label="住宅案例的流程：提示词经 Astra 写成 bpy 脚本，在 Blender 中得到场景，预览渲染后修改；定稿后的场景用 Cycles 渲染成影片，或导出到 Unreal 成为可走动的程序">
+<style>
+#vc-house text{font-family:var(--sans);fill:var(--text)}
+#vc-house .t{font-size:13px;font-weight:600;text-anchor:middle}
+#vc-house .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#vc-house .h{font-size:12px;fill:var(--muted);text-anchor:middle}
+#vc-house .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#vc-house .m{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#vc-house .c{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#vc-house .r{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#vc-house .o{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#vc-house .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#vc-house .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#vc-house .ah{fill:var(--text);fill-opacity:.65}
+#vc-house .sep{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4}
+</style>
+<defs><marker id="vc-house-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="205" y="18">建模</text><text class="h" x="567" y="18">渲染</text>
+<path class="sep" d="M422 8V228"/>
+<rect class="in" x="8" y="84" width="84" height="56" rx="8"/><text class="t" x="50" y="108">提示词</text><text class="s" x="50" y="127">平面图</text>
+<rect class="m" x="118" y="84" width="112" height="56" rx="8"/><text class="t" x="174" y="108">Astra</text><text class="s" x="174" y="127">写 bpy 脚本</text>
+<rect class="c" x="256" y="84" width="150" height="56" rx="8"/><text class="t" x="331" y="108">Blender 场景</text><text class="s" x="331" y="127">几何、材质、灯光、相机</text>
+<path class="a" d="M92 112H116" marker-end="url(#vc-house-ah)"/><path class="a" d="M230 112H254" marker-end="url(#vc-house-ah)"/>
+<path class="a" d="M406 102C430 102 420 56 442 56" marker-end="url(#vc-house-ah)"/>
+<path class="a" d="M406 122C430 122 420 168 442 168" marker-end="url(#vc-house-ah)"/>
+<rect class="r" x="444" y="28" width="142" height="56" rx="8"/><text class="t" x="515" y="52">Cycles</text><text class="s" x="515" y="71">路径追踪，离线</text>
+<rect class="r" x="444" y="140" width="142" height="56" rx="8"/><text class="t" x="515" y="164">Unreal Engine 5</text><text class="s" x="515" y="183">实时渲染，加碰撞</text>
+<rect class="o" x="612" y="28" width="100" height="56" rx="8"/><text class="t" x="662" y="52">影片、静帧</text><text class="s" x="662" y="71">视角已固定</text>
+<rect class="o" x="612" y="140" width="100" height="56" rx="8"/><text class="t" x="662" y="164">可走动的住宅</text><text class="s" x="662" y="183">视角由用户定</text>
+<path class="a" d="M586 56H610" marker-end="url(#vc-house-ah)"/><path class="a" d="M586 168H610" marker-end="url(#vc-house-ah)"/>
+<path class="fb" d="M331 140V204H174V142" marker-end="url(#vc-house-ah)"/>
+<text class="s" x="252" y="222">预览渲染、几何检查，发现问题后改脚本</text>
+</svg>
