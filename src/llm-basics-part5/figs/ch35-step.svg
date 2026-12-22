@@ -19,5 +19,5 @@
 <text class="l" x="88" y="161">Skydive</text><rect class="m" x="100" y="136" width="66" height="40" rx="4"/><rect class="c" x="168" y="136" width="20" height="40" rx="4"/><rect class="o" x="190" y="136" width="40" height="40" rx="4"/><path d="M100 182V188H230V182" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="165.0" y="204">第 1 步：点图例</text>
 <rect class="m" x="242" y="136" width="66" height="40" rx="4"/><rect class="c" x="310" y="136" width="20" height="40" rx="4"/><rect class="o" x="332" y="136" width="40" height="40" rx="4"/><path d="M242 182V188H372V182" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="307.0" y="204">第 2 步：点“右侧”</text>
 <rect class="m" x="384" y="136" width="66" height="40" rx="4"/><rect class="c" x="452" y="136" width="20" height="40" rx="4"/><path d="M384 182V188H472V182" style="fill:none;stroke:currentColor;stroke-opacity:.45"/><text class="s" x="428.0" y="204">第 3 步：看结果</text>
-<text class="s" x="482" y="153" style="text-anchor:start">每步只写 15 个 token，约 0.1 秒</text><text class="s" x="482" y="171" style="text-anchor:start">上面一步还没做完，这里已经做完</text>
+<text class="s" x="482" y="153" style="text-anchor:start">每步只写 15 个 token，约 0.1 秒</text><text class="s" x="482" y="171" style="text-anchor:start">上面第 1 步还没做完，这里三步都做完了</text>
 </svg>
