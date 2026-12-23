@@ -38,13 +38,13 @@
 <text class="t" x="99.0" y="158.0">其他候选模型</text>
 <text class="s" x="99.0" y="175.0">未公开名称</text>
 <rect class="b" x="248" y="14" width="236" height="60" rx="6"/>
-<text class="t" x="366.0" y="40.0">改进自己的基础设施</text>
+<text class="t" x="366.0" y="40.0">加速数字世界的研发</text>
 <text class="s" x="366.0" y="57.0">GPU kernel、芯片、JS 引擎</text>
 <path class="a" d="M188 112C216 112 216 44 246 44" marker-end="url(#ga-map-ah)"/>
 <path class="a" d="M484 44C512 44 512 112 540 112" marker-end="url(#ga-map-ah)"/>
 <rect class="g" x="248" y="82" width="236" height="60" rx="6"/>
 <text class="t" x="366.0" y="108.0">进入物理世界</text>
-<text class="s" x="366.0" y="125.0">机器人、汽车、电路板</text>
+<text class="s" x="366.0" y="125.0">机器人、电路板</text>
 <path class="a" d="M188 112C216 112 216 112 246 112" marker-end="url(#ga-map-ah)"/>
 <path class="a" d="M484 112C512 112 512 112 540 112" marker-end="url(#ga-map-ah)"/>
 <rect class="p" x="248" y="150" width="236" height="60" rx="6"/>
