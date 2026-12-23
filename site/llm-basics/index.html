@@ -367,7 +367,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-ada" title="第 36 章 GPT-Ada 与 Voyager：加速科技研发，从数字到物理世界"><span class="tn">36</span><span class="tt">GPT-Ada 与 Voyager</span></a><ul class="toc-sub">
 <li class="toc-sec"><a href="#s-ada-1" title="36.1 Voyager 想做什么：用最强的模型打通全栈研发"><span class="tn">36.1</span><span class="tt">Voyager 想做什么</span></a></li>
 <li class="toc-sec"><a href="#s-ada-2" title="36.2 第一条线：加速数字世界的研发"><span class="tn">36.2</span><span class="tt">加速数字研发</span></a></li>
-<li class="toc-sec"><a href="#s-ada-3" title="36.3 第二条线：进入物理世界"><span class="tn">36.3</span><span class="tt">进入物理世界</span></a></li>
+<li class="toc-sec"><a href="#s-ada-3" title="36.3 第二条线：提升具身能力，走向物理世界"><span class="tn">36.3</span><span class="tt">提升具身能力</span></a></li>
 <li class="toc-sec"><a href="#s-ada-4" title="36.4 OpenAI 往哪里走"><span class="tn">36.4</span><span class="tt">OpenAI 的方向</span></a></li>
 <li class="toc-sec"><a href="#s-ada-5" title="36.5 借鉴：先让结果可以验证，再放大规模"><span class="tn">36.5</span><span class="tt">借鉴</span></a></li>
 </ul></li>
@@ -11510,7 +11510,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>三个案例合起来说明，<strong>在结果能自动验证的领域，专家经验开始可以用算力来换</strong>。为每个模型、每种硬件专门优化，过去因为专家太少而不划算，以后很可能成为常规做法，硬件厂商的软件优势也可能因此变小。</p>
 <p>证据仍有边界：kernel 只公开了一个外部模型的结果，OpenAI 称经 SemiAnalysis 验证，但方式不详；CPU 的吞吐是仿真估算，没有公布流片结果；JavaScript 引擎的最终版本用到了多个模型。</p>
 
-<h3 id="s-ada-3">36.3 第二条线：进入物理世界<a class="anchor" href="#s-ada-3" aria-label="链接到本节">#</a></h3>
+<h3 id="s-ada-3">36.3 第二条线：提升具身能力，走向物理世界<a class="anchor" href="#s-ada-3" aria-label="链接到本节">#</a></h3>
 <p>过去几年，具身的主流路线是视觉-语言-动作模型（VLA）：在视觉语言模型上加入动作输出，再用机器人数据训练。GPT-Ada 是一个通用模型，却在 BEHAVIOR-1K 的 100 项仿真家务上做到 60.8% 的完整成功率，超过 2026 年挑战赛第一名的 48.2%。这很可能预示了具身的走向：<strong class="hl-o">通用基模会逐步吸收 VLA，现在的慢很可能是暂时的，通用才是根本优势</strong>。先看两条路线分别怎样完成任务（图 36.4）。</p>
 <figure class="viz"><svg id="ga-ct" viewBox="0 0 720 372" role="img" aria-label="两种控制流程。上方 VLA 路线：大模型拆任务，VLA 输出未来 50 步的关节目标，控制器带动电机。下方是 GPT-6 Astra 在插试管任务中的真实调用：模型看三路画面，调用 move_eef 给出左手目标坐标，运动规划程序换算成关节路径，仿真机械臂执行后返回新画面和偏差">
 <style>
