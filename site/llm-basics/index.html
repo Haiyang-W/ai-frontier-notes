@@ -254,8 +254,8 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
   <nav class="sidebar" id="sidebar" aria-label="目录">
     <input class="search" id="tocSearch" type="search" placeholder="筛选章节…">
     <ul id="toc">
-<li class="toc-ch toc-top"><a href="#sec-1">知识地图</a></li>
 <li class="toc-ch toc-top"><a href="#news">News</a></li>
+<li class="toc-ch toc-top"><a href="#sec-1">知识地图</a></li>
 <li class="toc-part"><a href="#part-1">第一部分 · 模型基础</a><ul>
 <li class="toc-ch"><a href="#sec-2" title="第 1 章 Tokenizer：文本怎么变成数字"><span class="tn">1</span><span class="tt">Tokenizer：文本变数字</span></a></li>
 <li class="toc-ch"><a href="#sec-3" title="第 2 章 Transformer 结构"><span class="tn">2</span><span class="tt">Transformer 结构</span></a></li>
@@ -415,10 +415,16 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
       <h1>LLM 基础</h1>
       <p class="sub">AI 正变得越来越强，我希望人也能随它一起变强。AI 应当是人的伙伴，而不是竞争者，它的进步应当让每个人做得更好、走得更远。与它同行，要先理解它。这个博客想陪你做这件事：把大语言模型一步步讲清楚，希望你读完之后，能看懂这些模型是怎样工作的，也更有把握用好它们。</p>
       <p class="sub">内容分四部分：<b>基础知识</b>，从 Tokenizer、Transformer 讲到训练与推理系统，说明每项技术的动机、关键计算与取舍；<b>技术报告解读</b>，看 DeepSeek、Kimi、GLM、Qwen、MiniMax 怎样把这些技术组合成真实模型；<b>前沿技术</b>，跟进仍在快速变化的方向，从 visual coding 开始；<b>代码仓解读</b>，看 Megatron-LM、verl、uni-agent 怎样把这些技术写成代码。博客优先保证覆盖面，每项技术讲到能把握思路为止；遇到你感兴趣的方向，可以顺着文中引用的论文与代码继续深入。</p>
-      <div class="meta"><span><b>6</b> 个部分</span><span><b>39</b> 章</span><span>更新于 2026-12-18</span></div>
+      <div class="meta"><span><b>6</b> 个部分</span><span><b>39</b> 章</span><span>更新于 2026-12-23</span></div>
     </header>
     <article id="content">
 
+<h2 id="news">News<a class="anchor" href="#news" aria-label="链接到本节">#</a></h2>
+<ul class="news">
+<li><time datetime="2026-12-23">2026-12-23</time><span>新增三篇前沿技术解读：<a href="#sec-vc">Visual Coding</a>（用代码生成图像、3D 与视频）、<a href="#sec-cu">Skydive</a>（边看、边听、边操作电脑）、<a href="#sec-ada">GPT-Ada 与 Voyager</a>（加速科技研发，从数字到物理世界）。</span></li>
+<li><time datetime="2026-12-14">2026-12-14</time><span>更新技术报告解读：DeepSeek、Kimi、GLM、Qwen、MiniMax 五家的技术报告。</span></li>
+<li><time datetime="2026-12-10">2026-12-10</time><span>更新 LLM 基础：模型结构、训练流程与 Infra，共 26 章。</span></li>
+</ul>
 <h2 id="sec-1">知识地图<a class="anchor" href="#sec-1" aria-label="链接到本节">#</a></h2>
 <div class="kmap">
 <section class="kpart"><a class="khead" href="#part-1"><span class="kno">第一部分</span>模型基础</a><ul>
@@ -482,11 +488,6 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <!-- PART6-KMAP:END -->
 
 </div>
-<h2 id="news">News<a class="anchor" href="#news" aria-label="链接到本节">#</a></h2>
-<ul class="news">
-<li><time datetime="2026-12-14">2026-12-14</time><span>更新技术报告解读：DeepSeek、Kimi、GLM、Qwen、MiniMax 五家的技术报告。</span></li>
-<li><time datetime="2026-12-10">2026-12-10</time><span>更新 LLM 基础：模型结构、训练流程与 Infra，共 26 章。</span></li>
-</ul>
 <h1 id="part-1" class="part-title"><span>第一部分 · 模型基础</span></h1>
 <h2 id="sec-2">第 1 章 Tokenizer：文本怎么变成数字<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h2>
 <p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 9 分钟</p>
