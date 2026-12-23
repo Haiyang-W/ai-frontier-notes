@@ -11514,7 +11514,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h3 id="s-ada-3">36.3 第二条线：进入物理世界<a class="anchor" href="#s-ada-3" aria-label="链接到本节">#</a></h3>
 <p>过去几年，具身的主流路线是视觉-语言-动作模型（VLA）：在视觉语言模型上加入动作输出，再用机器人数据训练。GPT-Ada 是一个通用模型，却在 BEHAVIOR-1K 的 100 项仿真家务上做到 60.8% 的完整成功率，超过 2026 年挑战赛第一名的 48.2%。这很可能预示了具身的走向：<strong class="hl-o">通用基模会逐步吸收 VLA，现在的慢是暂时的，通用才是根本优势</strong>。</p>
 <p><strong>两条路线的取舍：VLA 用通用性换速度，基模用速度换通用性。</strong>VLA 是为机器人特化的模型，规模较小，直接输出固定格式的动作，所以反应快、容易部署，但能力也被限制在训练过的机器人和任务附近。基模输出的是文本和代码，每一步都要先思考，所以慢；但文本和代码几乎可以描述任何任务、调用任何工具。同一个 GPT-6 Astra，换一套接口就能从控制双臂转为控制人形机器人，中间不需要 VLA（图 36.4；<a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">Zhang et al., 2026</a>）。</p>
-<figure class="viz"><svg id="ga-ct" viewBox="0 0 720 366" role="img" aria-label="取出花瓶任务的两种完整流程。上方 VLA：人遥控示范、训练 VLA、看画面、VLA 直接输出动作、机械臂连续执行；换任务或场景常要重新采数据。下方通用基模：用文字下任务、看画面思考、写出文本指令、普通程序换算成关节动作、机械臂走一小步，再看新画面纠正；换任务只需改文字">
+<p>差别首先在输出。以 π0 为例，VLA 一次给出未来 50 步的动作，每步直接写明各个关节转到什么角度，关节控制器照着执行即可（<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">Black et al., 2024</a>）。GPT-6 Astra 每次只用文字给出一个目标，说明手移到哪个坐标、转到什么角度，再由普通程序换算：先用逆运动学算出各关节的角度，再补出中间路径，按每秒 25 步执行。<strong>VLA 从数据中学会怎样动，基模只决定动到哪里，怎样动交给几何计算</strong>。这样做很通用，但几何计算不懂接触和受力，这也是基模在精细操作上吃亏的一个原因。</p>
+<figure class="viz"><svg id="ga-ct" viewBox="0 0 720 342" role="img" aria-label="执行取出花瓶任务时的两种控制流程。上方 VLA：输入画面、指令和关节角度，直接输出未来 50 步的关节目标，每步 14 个数，无需几何换算，由关节控制器带动电机。下方通用基模：输入画面、指令和手的位置，思考后用文字输出一个手部目标，运动规划程序换算成关节角度并补成每秒 25 步的路径，再由关节控制器带动电机">
 <style>
 #ga-ct text{font-family:var(--sans);fill:var(--text)}
 #ga-ct .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -11545,70 +11546,70 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </style>
 <defs><marker id="ga-ct-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 
-<style>#ga-ct .h{font-size:14px;font-weight:700}#ga-ct .lb{font-size:12px;text-anchor:middle}#ga-ct .grp{font-size:11.5px;fill:var(--muted);text-anchor:middle}</style>
-<text class="h" x="5" y="14">VLA：先学会动作，再执行</text>
-<text class="s" x="715" y="14" style="text-anchor:end">快，但窄</text>
-<path class="ax" fill="none" d="M5.0 48V43H272.5V48"/>
-<text class="grp" x="138.75" y="37">执行前：采数据、训练</text>
-<path class="ax" fill="none" d="M300.0 48V43H715.0V48"/>
-<text class="grp" x="507.5" y="37">执行时：快速循环</text>
-<rect class="in" x="5.0" y="54" width="120" height="54" rx="6"/>
-<text class="t" x="65.0" y="77.0">人遥控示范</text>
-<text class="s" x="65.0" y="94.0">录下大量操作</text>
-<path class="a" d="M125.0 81H150.5" marker-end="url(#ga-ct-ah)"/>
-<rect class="o" x="152.5" y="54" width="120" height="54" rx="6"/>
-<text class="t" x="212.5" y="77.0">训练 VLA</text>
-<text class="s" x="212.5" y="94.0">学会这些动作</text>
-<path class="a" d="M272.5 81H298.0" marker-end="url(#ga-ct-ah)"/>
-<rect class="in" x="300.0" y="54" width="120" height="54" rx="6"/>
-<text class="t" x="360.0" y="77.0">看画面</text>
-<text class="s" x="360.0" y="94.0">“取出花瓶”</text>
-<path class="a" d="M420.0 81H445.5" marker-end="url(#ga-ct-ah)"/>
-<rect class="o" x="447.5" y="54" width="120" height="54" rx="6"/>
-<text class="t" x="507.5" y="77.0">VLA 输出动作</text>
-<text class="s" x="507.5" y="94.0">一串动作数值</text>
-<path class="a" d="M567.5 81H593.0" marker-end="url(#ga-ct-ah)"/>
-<rect class="g" x="595.0" y="54" width="120" height="54" rx="6"/>
-<text class="t" x="655.0" y="77.0">机械臂执行</text>
-<text class="s" x="655.0" y="94.0">连续、快速</text>
-<path class="fb" d="M639.0 108V128H360.0V111" marker-end="url(#ga-ct-ah)"/>
-<rect x="428.5" y="119" width="142" height="18" style="fill:var(--card)"/>
-<text class="lb" x="499.5" y="132">看新画面，继续输出动作</text>
-<path class="fb" d="M671.0 108V154H65.0V111" marker-end="url(#ga-ct-ah)"/>
-<rect x="255.0" y="145" width="226" height="18" style="fill:var(--card)"/>
-<text class="lb" x="368.0" y="158">换了任务或场景：常要重新采数据、训练</text>
-<text class="h" x="5" y="204">通用基模：听懂任务，边想边做</text>
-<text class="s" x="715" y="204" style="text-anchor:end">通用，但目前慢</text>
-<path class="ax" fill="none" d="M5.0 238V233H125.0V238"/>
-<text class="grp" x="65.0" y="227">直接下任务</text>
-<path class="ax" fill="none" d="M152.5 238V233H715.0V238"/>
-<text class="grp" x="433.75" y="227">执行时：想一步，走一步</text>
-<rect class="in" x="5.0" y="244" width="120" height="54" rx="6"/>
-<text class="t" x="65.0" y="267.0">用文字下任务</text>
-<text class="s" x="65.0" y="284.0">“取出花瓶”</text>
-<path class="a" d="M125.0 271H150.5" marker-end="url(#ga-ct-ah)"/>
-<rect class="b" x="152.5" y="244" width="120" height="54" rx="6"/>
-<text class="t" x="212.5" y="267.0">看画面，思考</text>
-<text class="s" x="212.5" y="284.0">“花瓶歪了”</text>
-<path class="a" d="M272.5 271H298.0" marker-end="url(#ga-ct-ah)"/>
-<rect class="b" x="300.0" y="244" width="120" height="54" rx="6"/>
-<text class="t" x="360.0" y="267.0">写出文本指令</text>
-<text class="s" x="360.0" y="284.0">“手移到这里”</text>
-<path class="a" d="M420.0 271H445.5" marker-end="url(#ga-ct-ah)"/>
-<rect class="in" x="447.5" y="244" width="120" height="54" rx="6"/>
-<text class="t" x="507.5" y="267.0">普通程序换算</text>
-<text class="s" x="507.5" y="284.0">算出关节动作</text>
-<path class="a" d="M567.5 271H593.0" marker-end="url(#ga-ct-ah)"/>
-<rect class="g" x="595.0" y="244" width="120" height="54" rx="6"/>
-<text class="t" x="655.0" y="267.0">机械臂走一步</text>
-<text class="s" x="655.0" y="284.0">然后停下</text>
-<path class="fb" d="M639.0 298V318H212.5V301" marker-end="url(#ga-ct-ah)"/>
-<rect x="366.8" y="309" width="118" height="18" style="fill:var(--card)"/>
-<text class="lb" x="425.75" y="322">看新画面，不对就改</text>
-<path class="fb" d="M671.0 298V344H65.0V301" marker-end="url(#ga-ct-ah)"/>
-<rect x="303.0" y="335" width="130" height="18" style="fill:var(--card)"/>
-<text class="lb" x="368.0" y="348">换了任务：改文字即可</text>
-</svg><figcaption>图 36.4　同一个任务的两种完整流程，关键看最外圈的虚线：换任务时，VLA 常要回到采数据，基模只需改文字。（花瓶任务取自 GPT-Ada 的演示，步骤文字为示意；下方流程根据 GPT-6 Astra 的论文绘制，GPT-Ada 是否相同尚未公开）</figcaption></figure>
+<style>#ga-ct .h{font-size:14px;font-weight:700}#ga-ct .lb{font-size:12px;text-anchor:middle}#ga-ct .m{font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:11.5px;text-anchor:start}</style>
+<text class="h" x="5" y="14">VLA：直接输出每一步怎么动</text>
+<text class="s" x="715" y="14" style="text-anchor:end">以 π0 双臂机器人为例</text>
+<rect class="in" x="5" y="26" width="100" height="92" rx="6"/>
+<text class="t" x="55.0" y="51.0">输入</text>
+<text class="s" x="55.0" y="68.0">相机画面</text>
+<text class="s" x="55.0" y="85.0">“取出花瓶”</text>
+<text class="s" x="55.0" y="102.0">各关节角度</text>
+<rect class="o" x="125" y="26" width="96" height="92" rx="6"/>
+<text class="t" x="173.0" y="59.5">VLA</text>
+<text class="s" x="173.0" y="76.5">直接生成</text>
+<text class="s" x="173.0" y="93.5">动作数值</text>
+<rect class="o" x="241" y="26" width="212" height="92" rx="6"/>
+<rect class="in" x="473" y="26" width="130" height="92" rx="6"/>
+<text class="t" x="538.0" y="59.5">无需几何换算</text>
+<text class="s" x="538.0" y="76.5">输出已是</text>
+<text class="s" x="538.0" y="93.5">关节角度</text>
+<rect class="g" x="623" y="26" width="92" height="92" rx="6"/>
+<text class="t" x="669.0" y="59.5">关节控制器</text>
+<text class="s" x="669.0" y="76.5">带动电机</text>
+<text class="s" x="669.0" y="93.5">连续执行</text>
+<text class="t" x="347.0" y="46">输出：未来 50 步的关节目标</text>
+<text class="m" x="255" y="68">第 1 步  [0.12, -0.40, …]</text>
+<text class="m" x="255" y="85">第 2 步  [0.13, -0.41, …]</text>
+<text class="s" x="347.0" y="106">共 50 步，每步 14 个数</text>
+<path class="a" d="M105 72.0H124" marker-end="url(#ga-ct-ah)"/>
+<path class="a" d="M221 72.0H240" marker-end="url(#ga-ct-ah)"/>
+<path class="a" d="M453 72.0H472" marker-end="url(#ga-ct-ah)"/>
+<path class="a" d="M603 72.0H622" marker-end="url(#ga-ct-ah)"/>
+<path class="fb" d="M669 118V140H55V121" marker-end="url(#ga-ct-ah)"/>
+<rect x="283.0" y="131" width="154" height="18" style="fill:var(--card)"/>
+<text class="lb" x="360" y="144">看新画面，输出下一段动作</text>
+<text class="h" x="5" y="192">通用基模：只说手要到哪里</text>
+<text class="s" x="715" y="192" style="text-anchor:end">以 GPT-6 Astra 为例</text>
+<rect class="in" x="5" y="204" width="100" height="92" rx="6"/>
+<text class="t" x="55.0" y="229.0">输入</text>
+<text class="s" x="55.0" y="246.0">相机画面</text>
+<text class="s" x="55.0" y="263.0">“取出花瓶”</text>
+<text class="s" x="55.0" y="280.0">手的位置</text>
+<rect class="b" x="125" y="204" width="96" height="92" rx="6"/>
+<text class="t" x="173.0" y="237.5">基模</text>
+<text class="s" x="173.0" y="254.5">先思考：</text>
+<text class="s" x="173.0" y="271.5">“花瓶歪了”</text>
+<rect class="b" x="241" y="204" width="212" height="92" rx="6"/>
+<rect class="in" x="473" y="204" width="130" height="92" rx="6"/>
+<text class="t" x="538.0" y="237.5">运动规划程序</text>
+<text class="s" x="538.0" y="254.5">手的位置→关节角度</text>
+<text class="s" x="538.0" y="271.5">补成每秒 25 步</text>
+<rect class="g" x="623" y="204" width="92" height="92" rx="6"/>
+<text class="t" x="669.0" y="237.5">关节控制器</text>
+<text class="s" x="669.0" y="254.5">带动电机</text>
+<text class="s" x="669.0" y="271.5">走完停下</text>
+<text class="t" x="347.0" y="224">输出：一个手部目标（文字）</text>
+<text class="m" x="255" y="246">left_z    = 0.92 米</text>
+<text class="m" x="255" y="263">left_roll = 0 度</text>
+<text class="s" x="347.0" y="284">只写要改变的位置、角度或夹爪</text>
+<path class="a" d="M105 250.0H124" marker-end="url(#ga-ct-ah)"/>
+<path class="a" d="M221 250.0H240" marker-end="url(#ga-ct-ah)"/>
+<path class="a" d="M453 250.0H472" marker-end="url(#ga-ct-ah)"/>
+<path class="a" d="M603 250.0H622" marker-end="url(#ga-ct-ah)"/>
+<path class="fb" d="M669 296V318H55V299" marker-end="url(#ga-ct-ah)"/>
+<rect x="253.0" y="309" width="214" height="18" style="fill:var(--card)"/>
+<text class="lb" x="360" y="322">看新画面，检查偏差，决定下一个目标</text>
+</svg><figcaption>图 36.4　执行同一个任务时，两种模型的输出和换算过程，关键看中间彩色的输出框：VLA 给出一整段关节动作，基模只给一个手部目标，中间步骤由程序补全。（有些 VLA 输出手部位移，也需要换算；下方根据 Zhang et al. 绘制，GPT-Ada 是否相同尚未公开；数值为示意）</figcaption></figure>
 <p><strong>VLA 的窄是数据问题，很难补齐。</strong>VLA 要泛化，就得用机器人把各种场景都采一遍，而真实世界的变化没有尽头。2025 年的 LIBERO-PRO 测试更换物体、位置、指令和环境后，主流 VLA 原本超过 90% 的成功率最低降到 0，指令改成乱码，动作也不变，说明模型记住了动作，却没有理解任务（<a href="https://arxiv.org/abs/2510.03827" target="_blank" rel="noopener">Zhou et al., 2025</a>）。基模已经从海量图文中学到物体、空间和因果的常识，要补的主要是怎样使用身体。GPT-6 Astra 没有为机器人任务微调，在 RoboDojo 的泛化和开放任务上就明显超过 40 个专用模型的最好成绩（图 36.5 左）。</p>
 <p>理解任务还带来现场纠错的能力。GPT-Ada 在真机上取花瓶时，发现花瓶歪了，就抬起空着的另一只手，用腕部相机从侧面看清，再把它扶正。弹琴时，它根据研究员的反馈调整，一个片段起初漏掉 12 个音，不到 20 分钟后已能全部弹对。</p>
 <figure class="viz"><svg id="ga-rb" viewBox="0 0 720 282" role="img" aria-label="左图：RoboDojo 五类任务的成功率，GPT-6 Astra 与 40 个公开专用模型中的最好成绩：开放任务 31.0% 对 4.4%，泛化 30.5% 对 17.0%，记忆 38.7% 对 47.4%，长流程 8.3% 对 32.3%，精细操作 4.0% 对 20.4%。右图：同一个 GPT-6 Astra 的得分随外围程序改进从 29.7 升到 50.3">
@@ -11753,6 +11754,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>OpenAI. <a href="https://github.com/openai/jillclimb" target="_blank" rel="noopener">jillclimb: a JavaScript hillclimb</a>. GitHub，2026.</li>
 <li>OpenAI. <a href="https://voyager-javascript.openai.chatgpt.site/" target="_blank" rel="noopener">jillclimb 的 prompt 记录</a>. 交互页面，2026.</li>
 <li>Zhang, W., Wang, K., Ouyang, Y., et al. <a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond</a>. arXiv:2609.24170, 2026.</li>
+<li>Black, K., Brown, N., Driess, D., et al. <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">π0: A Vision-Language-Action Flow Model for General Robot Control</a>. arXiv:2410.24164, 2024.</li>
 <li>Zhou, X., Xu, Y., Tie, G., et al. <a href="https://arxiv.org/abs/2510.03827" target="_blank" rel="noopener">LIBERO-PRO: Towards Robust and Fair Evaluation of Vision-Language-Action Models Beyond Memorization</a>. arXiv:2510.03827, 2025.</li>
 <li>Wang, Z., Dang, Y., Shi, X., et al. <a href="https://arxiv.org/abs/2611.16009" target="_blank" rel="noopener">JustRUA: A Controlled Study of GPT-6 Robot-Use Agents</a>. arXiv:2611.16009, 2026.</li>
 <li>De Luca, G. B., Silverstein, E., Torroba, G. <a href="https://arxiv.org/abs/2612.30255" target="_blank" rel="noopener">A Frontier de Sitter Model in M Theory</a>. arXiv:2612.30255, 2026.</li>
