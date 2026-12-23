@@ -1,5 +1,5 @@
 <h2 id="sec-vc">第 1 章 Visual Coding：用代码生成图像、3D 与视频</h2>
-<p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文先整理它们公开的做法和渲染工具，再根据公开了训练细节的论文推测训练方式。</p>
+<p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026b</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文先整理它们公开的做法和渲染工具，再根据公开了训练细节的论文推测训练方式。</p>
 
 <h3 id="s-vc-1">1.1 为什么写代码：把视觉生成并入通用模型</h3>
 <p>让模型写代码而不是输出像素，最重要的原因是<strong class="hl-o">通用性</strong>。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
@@ -158,7 +158,7 @@ w = cq.Workplane('XY')
 w.box(100, 100, 14).union(
     w.sketch().circle(40).circle(30, mode='s')
      .finalize().extrude(-10))</code></pre>
-<p>Claude 公开的 3D 细节主要在这个方向。Fable 5.2 根据简短的提示设计了三台电子设备，外壳由它写代码在 CAD 软件中建模，文章没有说明是哪一款。它检查的是几何而不是画面：写代码判断电路板能否装进外壳，发现音箱的电路板直接放入会让静音开关撞上后壁，需要倾斜约 25 度装入（<a href="https://www.anthropic.com/research/claude-electronics-design" target="_blank" rel="noopener">Anthropic 研究博客</a>）。在根据工程图纸和渲染图重建零件、装配体和电路板的 BenchCAD 2.1 上，它得 83.5 分，Opus 5.5 为 65.3 分（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026</a>）。</p>
+<p>Claude 公开的 3D 细节主要在这个方向。Fable 5.2 根据简短的提示设计了三台电子设备，外壳由它写代码在 CAD 软件中建模，文章没有说明是哪一款。它检查的是几何而不是画面：写代码判断电路板能否装进外壳，发现音箱的电路板直接放入会让静音开关撞上后壁，需要倾斜约 25 度装入（<a href="https://www.anthropic.com/research/claude-electronics-design" target="_blank" rel="noopener">Anthropic 研究博客</a>）。在根据工程图纸和渲染图重建零件、装配体和电路板的 BenchCAD 2.1 上，它得 83.5 分，Opus 5.5 为 65.3 分（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</p>
 <p>Claude 制作 3D 场景的过程则很少披露。可以确定的是，Blender 开发者提供了连接器，让 Claude 通过同一套 Python 接口读写打开的场景（<a href="https://academy.claude.com/tutorials/using-the-blender-connector-in-claude" target="_blank" rel="noopener">Claude Academy</a>）。Fable 5.2 能搭建可交互的 3D 世界，但 Anthropic 没有说明用了哪些渲染工具。</p>
 <h4 id="s-vc-3-4">1.4.4 局限主要在建模</h4>
 <p>渲染器已经能算出照片级的光照，差距更多出在场景本身。3DCodeBench（<a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">Gao et al., 2026</a>）让前沿模型为 212 类物体写 Blender 脚本。把报错返回给模型重试，可执行率从 0.702 升到 0.974；换成能自行运行和修改脚本的 coding agent，可执行率同样大幅提高，但在两种方式都成功的物体上，形状相似度几乎不变（图 1.7）。报错能告诉模型代码哪里不能运行，却不能告诉它鱼鳍的比例不对。</p>
@@ -278,7 +278,7 @@ for (let f = 0; f &lt; 90; f++) {
 <li>SenseNova Team. <a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">Has GPT-6-Astra Achieved Embodied Intelligence?</a> arXiv:2610.22471, 2026.</li>
 <li>Raistrick et al. <a href="https://arxiv.org/abs/2306.09310" target="_blank" rel="noopener">Infinite Photorealistic Worlds using Procedural Generation</a>. CVPR 2023.</li>
 <li>OpenAI. <a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">Designing delightful frontends with GPT-5.4</a>. 开发者博客，2026.</li>
-<li>Anthropic. <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Introducing Claude Fable 5.2 and Claude Mythos 5.2</a>. 2026.</li>
+<li>Anthropic. <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Introducing Claude Fable 5.2 and Claude Mythos 5.2</a>. 2026a.</li>
 <li>Anthropic. <a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Cloud sandbox reference</a>. Claude 平台文档，2026.</li>
 <li>Shihipar, T. <a href="https://thariqs.github.io/cc-video-editing-deck/" target="_blank" rel="noopener">How Fable edited its own launch video</a>. Claude Code 演示稿，2026.</li>
 <li>Anthropic. <a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Get started with Claude Motion</a>. Claude 帮助中心，2026.</li>
@@ -291,7 +291,7 @@ for (let f = 0; f &lt; 90; f++) {
 <li>OpenAI. <a href="https://github.com/openai/plugins/blob/main/plugins/build-web-apps/skills/frontend-app-builder/SKILL.md" target="_blank" rel="noopener">Frontend App Builder</a>. Codex skill，GitHub，2026.</li>
 <li>OpenAI. <a href="https://github.com/openai/skills/blob/main/skills/.system/imagegen/SKILL.md" target="_blank" rel="noopener">Image Generation Skill</a>. Codex skill，GitHub，2026.</li>
 <li>OpenAI. <a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">Using GPT-6.3</a>. API 文档，2026.</li>
-<li>Anthropic. <a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Claude Fable 5.2</a>. 官方页面，2026.</li>
+<li>Anthropic. <a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Claude Fable 5.2</a>. 官方页面，2026b.</li>
 <li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a>. 官方博客，2026.</li>
 <li>OpenAI. <a href="https://developers.openai.com/api/docs/guides/video-generation" target="_blank" rel="noopener">Video generation with Sora</a>. API 文档（已停止服务），2026.</li>
 <li>HeyGen. <a href="https://www.heygen.com/blog/generate-ai-videos-with-claude" target="_blank" rel="noopener">Generate AI videos straight from Claude with HeyGen’s MCP connector</a>. 官方博客，2026.</li>

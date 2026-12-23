@@ -5,7 +5,7 @@
  },
  "sec-11": {
   "date": "2026-12-20",
-  "fingerprint": "aa9a9226b1a0aef4"
+  "fingerprint": "6b014b7a7e23e37c"
  },
  "sec-12": {
   "date": "2026-12-20",
@@ -13,7 +13,7 @@
  },
  "sec-13": {
   "date": "2026-12-20",
-  "fingerprint": "8c1697a2ae0e00d5"
+  "fingerprint": "04c4e009161a7fe9"
  },
  "sec-14": {
   "date": "2026-12-20",
@@ -21,15 +21,15 @@
  },
  "sec-15": {
   "date": "2026-12-20",
-  "fingerprint": "25d8c16a294d749a"
+  "fingerprint": "325989e76adb5e26"
  },
  "sec-16": {
   "date": "2026-12-19",
-  "fingerprint": "298e6cd2c3452ef8"
+  "fingerprint": "c0e673e8455386f8"
  },
  "sec-18": {
   "date": "2026-12-18",
-  "fingerprint": "8d1964248d8d4cf9"
+  "fingerprint": "a8a751a43a1e19ad"
  },
  "sec-18a": {
   "date": "2026-12-14",
@@ -37,7 +37,7 @@
  },
  "sec-18b": {
   "date": "2026-12-14",
-  "fingerprint": "13cf7fce8b0f5afc"
+  "fingerprint": "099702b9fc46a85c"
  },
  "sec-19": {
   "date": "2026-12-14",
@@ -61,11 +61,11 @@
  },
  "sec-23": {
   "date": "2026-12-15",
-  "fingerprint": "54fe2671daef56dc"
+  "fingerprint": "e119e005048b7df5"
  },
  "sec-24": {
   "date": "2026-12-15",
-  "fingerprint": "4c77995aa9e39854"
+  "fingerprint": "c2d258ffbbe4d949"
  },
  "sec-25": {
   "date": "2026-12-15",
@@ -81,7 +81,7 @@
  },
  "sec-4": {
   "date": "2026-12-20",
-  "fingerprint": "355aa33dd7f5378c"
+  "fingerprint": "95d3a59e395a5135"
  },
  "sec-5": {
   "date": "2026-12-20",
@@ -101,7 +101,7 @@
  },
  "sec-9": {
   "date": "2026-12-20",
-  "fingerprint": "37511f1335586842"
+  "fingerprint": "74eb19290ebd3661"
  },
  "sec-ada": {
   "date": "2026-12-23",
@@ -129,11 +129,11 @@
  },
  "sec-ds-27": {
   "date": "2026-12-19",
-  "fingerprint": "13d1e2b29d0c9f62"
+  "fingerprint": "7e37dcb8044e2b31"
  },
  "sec-ds-28": {
   "date": "2026-12-19",
-  "fingerprint": "330c5a7b45446410"
+  "fingerprint": "4876cbbedef73713"
  },
  "sec-ds-29": {
   "date": "2026-12-19",
@@ -161,6 +161,6 @@
  },
  "sec-vc": {
   "date": "2026-12-21",
-  "fingerprint": "e875550ec28fcee6"
+  "fingerprint": "dea90378902ace93"
  }
 }

@@ -40,7 +40,7 @@
 <blockquote class="key insight"><p><strong>认知</strong>　MoE 的效果取决于专家之间是否真正分工，而不只取决于总参数与激活参数之比。细粒度切分和共享专家两个设计此后在 V2、V3、V4 中一直保留，变化的只是专家数量和均衡方式（第 1.2.3 节）。</p></blockquote>
 
 <h4>无辅助损失负载均衡：均衡不该和语言建模抢梯度</h4>
-<p><strong>问题。</strong> 路由存在自我强化：被选得多的专家训练得更好，因而被选得更多，最终少数专家承担几乎全部 token，即路由坍缩。传统做法是加一项辅助损失来惩罚负载不均。但这一项与语言建模损失共用梯度，系数很难取好。<a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">论文</a>（Wang et al., 2024）在 1B 模型上把系数分别取 $10^{-2}$、$10^{-3}$、$10^{-4}$、0：系数小时均衡差，甚至出现坍缩；系数大时均衡好，但困惑度变差，找不到两者兼顾的取值。V2 为此叠加了专家级、设备级、通信级三项辅助损失，还需要丢弃 token。</p>
+<p><strong>问题。</strong> 路由存在自我强化：被选得多的专家训练得更好，因而被选得更多，最终少数专家承担几乎全部 token，即路由坍缩。传统做法是加一项辅助损失来惩罚负载不均。但这一项与语言建模损失共用梯度，系数很难取好。<a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">论文</a>（Wang et al., 2024a）在 1B 模型上把系数分别取 $10^{-2}$、$10^{-3}$、$10^{-4}$、0：系数小时均衡差，甚至出现坍缩；系数大时均衡好，但困惑度变差，找不到两者兼顾的取值。V2 为此叠加了专家级、设备级、通信级三项辅助损失，还需要丢弃 token。</p>
 <p><strong>关键想法。</strong> 把均衡从损失函数移到专家的选择规则中。均衡的目的只是让每个专家分到数量相近的 token，因此可以直接调整“选哪些专家”，而不改动模型的输出和梯度。</p>
 <figure class="viz"><!-- FIG:ch36-bias --><figcaption>图 2.2　无辅助损失均衡的一个训练步（示意）。偏置 $b_i$ 只加在“选哪几个专家”这一步；门控权重仍用原始分数 $s_i$，所以偏置不进入前向输出，也不产生梯度。步末按本 batch 的负载更新偏置：过载的专家减小，欠载的增大。</figcaption></figure>
 <p><strong>怎么做。</strong> 每个专家有一个偏置 $b_i$。偏置只在选 top-K 时加到路由分数上，门控权重仍用原始分数计算，所以偏置既不影响输出，也不产生梯度（图 2.2）。每步结束后统计各专家分到的 token 数：过载专家的偏置减 $u$，欠载专家的偏置加 $u$，其中 $u=0.001$。偏置必须按<strong>上一步</strong>的负载更新。如果用当前序列的负载调整当前序列的路由，前面 token 的路由就会携带后面 token 的信息，破坏因果性。</p>
@@ -49,7 +49,7 @@
 <blockquote class="key insight"><p><strong>认知</strong>　当约束（均衡）与主目标（语言建模）冲突时，不一定要把约束写进损失。如果约束能通过选择规则实现，就可以让它完全不进入梯度。这篇论文的另一个启示与因果性有关：任何让当前 token 的计算依赖同批其他 token 的机制，都可能造成信息泄漏，其表现是损失好得反常。从 V3 起，所有主干都采用这种偏置均衡（第 1.3.1 节）。</p></blockquote>
 
 <h4>ESFT：既然专家分了工，微调只动相关的专家</h4>
-<p><strong>问题。</strong> 全参微调会遗忘通用能力，LoRA 在专门任务上又不够强。<a href="https://arxiv.org/abs/2407.01906" target="_blank" rel="noopener">ESFT</a>（Wang et al., EMNLP 2024）由此提出：若细粒度 MoE 的专家确实按领域分工，一个下游任务应只用到少数专家，微调时只需更新这些专家。</p>
+<p><strong>问题。</strong> 全参微调会遗忘通用能力，LoRA 在专门任务上又不够强。<a href="https://arxiv.org/abs/2407.01906" target="_blank" rel="noopener">ESFT</a>（Wang et al., EMNLP 2024b）由此提出：若细粒度 MoE 的专家确实按领域分工，一个下游任务应只用到少数专家，微调时只需更新这些专家。</p>
 <p><strong>证据与做法。</strong> 在 DeepSeek-V2-Lite 上，同一任务的两份独立样本各自的 top-6 专家几乎完全重合，不同任务之间则几乎不重叠，说明分工确实存在。ESFT 用少量任务样本统计每个专家的平均门控值或被选比例，在每层选出累计相关度超过阈值的少数专家，只训练这些专家，其余参数全部冻结。</p>
 <figure class="viz"><!-- FIG:ch37-esft --><figcaption>图 2.3　ESFT 与基线的任务能力和通用能力（数据：ESFT 论文表 1，DeepSeek-V2-Lite）。横轴是 8 项任务能力的平均，纵轴是 7 项通用能力的平均。越靠右上越好：ESFT 的任务能力接近全参微调，通用能力几乎不降。</figcaption></figure>
 <p>ESFT 的任务能力平均为 50.2（全参微调 51.0，LoRA 44.9），通用能力为 60.6（微调前 62.4，全参微调降到 58.8），见图 2.3。需要保存的参数从 28.6 GB 降到约 3 GB。如果把选中的专家换成同样数量的随机专家，翻译任务下降 13.5 到 20.4 分，说明选对专家是效果的关键。</p>
@@ -96,7 +96,7 @@
 
 <h4>Engram：Transformer 缺一个查表原语</h4>
 <p><strong>问题。</strong> 语言中有两类内容：一类需要多步组合推理，另一类是大量局部、静态的固定搭配，例如命名实体和惯用语。后者原本查表就能解决，但 Transformer 没有查表操作，只能用计算来模拟。例如，识别 “Diana, Princess of Wales” 这样的实体，要消耗前面好几层的注意力和 FFN 逐步拼出来，而这些层本可以用于推理。</p>
-<p><strong>关键想法。</strong> MoE 是“条件计算”，按输入决定计算哪一部分。<a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Engram</a>（Cheng et al., ACL 2026）提出与之互补的“条件记忆”，按局部上下文决定查哪一行。查表的代价是 $O(1)$，因此表可以做得很大。</p>
+<p><strong>关键想法。</strong> MoE 是“条件计算”，按输入决定计算哪一部分。<a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Engram</a>（Cheng et al., ACL 2026a）提出与之互补的“条件记忆”，按局部上下文决定查哪一行。查表的代价是 $O(1)$，因此表可以做得很大。</p>
 <figure class="viz"><!-- FIG:ch40-engram --><figcaption>图 2.6　Engram 模块（示意）。后缀 $N$-gram 经词表压缩和多头哈希，到嵌入表中查出向量；以当前隐状态为 query 算出门控，决定采纳多少；结果加回残差流。查表地址只取决于输入 token，可以在前向开始前预取。</figcaption></figure>
 <p><strong>怎么做（图 2.6）。</strong></p>
 <ul>
@@ -115,7 +115,7 @@
 
 <h4>Math-Shepherd：不靠人工标注的过程奖励</h4>
 <p><strong>问题。</strong> 结果奖励模型（ORM）只看最终答案，无法指出错在哪一步。过程奖励模型（PRM）能逐步打分（区别见第二部分第 7.4 节），但训练 PRM 需要人工逐步标注，成本高，OpenAI 的 PRM800K 就是这样标注的。</p>
-<p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd</a>（Wang et al., ACL 2024）把“这一步对不对”换成一个可以自动回答的问题：“从这一步出发，能否推出正确答案？”这与蒙特卡洛树搜索估计节点价值的思路相同。</p>
+<p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd</a>（Wang et al., ACL 2024c）把“这一步对不对”换成一个可以自动回答的问题：“从这一步出发，能否推出正确答案？”这与蒙特卡洛树搜索估计节点价值的思路相同。</p>
 <figure class="viz"><!-- FIG:ch41-mc --><figcaption>图 2.7　Math-Shepherd 给第 $i$ 步打标签（示意，$N=4$）。从第 $i$ 步之后让续写模型独立完成 $N$ 次，与标准答案比较。硬估计：只要有一次答对，这一步就标为好；软估计：标签取答对的比例（图中为 2/4）。</figcaption></figure>
 <p><strong>怎么做。</strong> 从解答的第 $i$ 步之后，让续写模型独立完成 $N$ 次，并与标准答案比较（图 2.7）。硬估计只要有一次答对，就把这一步标为好；软估计取答对的比例作为标签。与 160 个人工标注的步骤对照，硬估计的准确率为 86%。$N$ 并非越大越好：错误的步骤偶尔也能碰巧续写出正确答案，采样越多，这类假阳性也越多。</p>
 <p><strong>证据。</strong></p>
@@ -263,7 +263,7 @@
 <li><strong>并行草稿</strong>用一次前向给出所有位置，速度快，可以用深网络。但各位置是独立预测的。例如上下文允许“当然可以”和“没有问题”两种续写时，第 1 位可能选“当然”，第 2 位却按“问题”去猜，拼出“当然问题”。位置越靠后，结果越不连贯。</li>
 </ul>
 <p>此外还有一个系统问题：验证本身有成本。并发低时，多验证几个 token 几乎没有额外开销；并发高时，每个注定被拒绝的 token 都占用了本可服务其他请求的 batch 容量。</p>
-<p><strong>做法一：在并行草稿上补少量自回归。</strong> <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark</a>（Cheng et al., 2026）在并行骨干之后接一个很轻的串行头。主要计算由骨干一次完成，串行头只根据前一个已采样的 token 修正下一个位置的 logits，默认实现是一个秩为 256 的低秩转移偏置。串行头只增加 0.2%–1.3% 的草稿延迟，却让接受长度最多提升约 30%；2 层的 DSpark 全面超过 5 层的纯并行草稿。</p>
+<p><strong>做法一：在并行草稿上补少量自回归。</strong> <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark</a>（Cheng et al., 2026b）在并行骨干之后接一个很轻的串行头。主要计算由骨干一次完成，串行头只根据前一个已采样的 token 修正下一个位置的 logits，默认实现是一个秩为 256 的低秩转移偏置。串行头只增加 0.2%–1.3% 的草稿延迟，却让接受长度最多提升约 30%；2 层的 DSpark 全面超过 5 层的纯并行草稿。</p>
 <p><strong>做法二：按全局吞吐决定验证长度。</strong> 置信度头估计每个草稿 token 被接受的概率，并用温度缩放校准，校准误差从 3%–8% 降到约 1%。前 $k$ 个 token 全部被接受的概率等于各位置置信度的连乘。调度器据此为每个请求选择送去验证的 token 数，优化目标是整个 batch 的吞吐：轻载时每个请求验证 4–6 个，重载时验证长度平滑缩短（图 2.19）。</p>
 <figure class="viz"><!-- FIG:ch53-dspark --><figcaption>图 2.19　DSpark 的一轮（示意，草稿长度 4）。并行骨干一次前向给出各位置的基础 logits；串行头逐个位置加上依赖于前一个 token 的修正，采样出 E、F、G、H；置信度头估计每个位置被接受的概率，调度器据此只把前 2 个交给大模型验证。</figcaption></figure>
 <p><strong>证据。</strong> 在 V4 的真实流量上，相同吞吐下，单用户生成速度比 MTP-1 提升 60%–85%（Flash）和 57%–78%（Pro）。大模型保持不变，输出分布严格等于大模型自己生成的分布。V4.1-Flash 因此去掉了与主干一起预训练的 MTP，改为在预训练后单独训练 DSpark（第 1.6.10 节）。</p>
@@ -292,7 +292,7 @@
 
 <h4>DeepSeek-VL2：动态切图与 MoE</h4>
 <p><strong>问题。</strong> VL 的输入仍是固定的 1024 方图，长截图和宽表格会被压扁；7B 稠密模型的容量也构成上限。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2412.10302" target="_blank" rel="noopener">VL2</a>（Wu et al., 2024）改用单个 SigLIP-SO400M 编码器，并加入动态切图：从 $m\times n\le 9$ 的候选分辨率中选择填充最少的一个，切成若干 384×384 的块分别编码，另加一张缩略图提供全局信息。每块的 729 个特征经 2×2 像素重排压缩到 196 个 token（图 2.22）。语言模型换成 DeepSeekMoE，较大的两个版本还用 MLA 减小多图和长文档的 KV cache。</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2412.10302" target="_blank" rel="noopener">VL2</a>（Wu et al., 2024a）改用单个 SigLIP-SO400M 编码器，并加入动态切图：从 $m\times n\le 9$ 的候选分辨率中选择填充最少的一个，切成若干 384×384 的块分别编码，另加一张缩略图提供全局信息。每块的 729 个特征经 2×2 像素重排压缩到 196 个 token（图 2.22）。语言模型换成 DeepSeekMoE，较大的两个版本还用 MLA 减小多图和长文档的 KV cache。</p>
 <figure class="viz"><!-- FIG:ch58-tiling --><figcaption>图 2.22　DeepSeek-VL2 的动态切图（示意）。一张宽图被缩放到最接近的 m×n 个 384 块（这里 3×2），每块单独编码；另加一张整图缩略图提供全局信息。每块 729 个特征经 2×2 像素重排压到 196 个 token。</figcaption></figure>
 <p><strong>证据。</strong> VL2 以 4.5B 激活参数达到 DocVQA 93.3、OCRBench 811、MMBench 83.1，与 8.3B 激活的 Qwen2-VL-7B 相当，视觉定位更好（RefCOCO val 95.1 对 91.7）。OCRBench 从 VL 的 456 升到 811，主要得益于切图带来的高分辨率。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　视觉理解的瓶颈常常不在模型本身，而在图像转换成 token 的方式：分辨率、长宽比和 token 数需要一起设计。另一条经验是，多模态训练不应以牺牲语言能力为代价，纯文本数据要始终留在训练中。</p></blockquote>
@@ -301,7 +301,7 @@
 <p><strong>问题。</strong> “统一模型”希望同一个 Transformer 既能读图也能画图，如同它既能读文字也能写文字。此前的统一模型（Chameleon、Show-o 等）用同一个视觉编码器处理两种任务，理解能力明显落后于专门的理解模型。</p>
 
 <h4>Janus：两种任务要的表示正好相反</h4>
-<p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2410.13848" target="_blank" rel="noopener">Janus</a>（Wu et al., 2024）认为问题出在编码器：理解需要抽象语义（如“沙发上的一只猫”），生成需要具体细节（每个位置的颜色和纹理）。为重建图像而训练的 VQ tokenizer 语义不足，语义编码器又缺少细节，因此单个编码器难以兼顾两种任务。</p>
+<p><strong>关键想法。</strong> <a href="https://arxiv.org/abs/2410.13848" target="_blank" rel="noopener">Janus</a>（Wu et al., 2024b）认为问题出在编码器：理解需要抽象语义（如“沙发上的一只猫”），生成需要具体细节（每个位置的颜色和纹理）。为重建图像而训练的 VQ tokenizer 语义不足，语义编码器又缺少细节，因此单个编码器难以兼顾两种任务。</p>
 <p><strong>做法。</strong> Janus 在理解时用 SigLIP 编码图像；生成时用 VQ tokenizer 把图像切成离散 token，由模型逐个预测。两条路径共享中间的自回归 Transformer（图 2.23）。损失就是普通的交叉熵，不需要特殊的注意力掩码。</p>
 <figure class="viz"><!-- FIG:ch56-janus --><figcaption>图 2.23　Janus 的结构（示意）。理解时，图像经 SigLIP 编码；生成时，图像被 VQ tokenizer 切成离散 token，模型逐个预测。两条路径各有自己的适配器，共享中间的自回归 Transformer。</figcaption></figure>
 <p><strong>证据。</strong> 消融实验直接比较了是否拆分编码器：共用 VQ 编码时 MMBench 只有 29.0，共用语义编码时为 52.7，解耦后为 69.4，接近只做理解的模型（70.6）。这说明解耦后两种任务基本不再互相拖累。1.3B 模型的 GenEval 为 0.61，高于 SDXL 的 0.55，但计数（0.30）和位置关系（0.46）仍然较弱。</p>
@@ -363,12 +363,12 @@
 <h4>参考文献</h4>
 <ol type="1">
 <li>Dai et al. <a href="https://arxiv.org/abs/2401.06066" target="_blank" rel="noopener">DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models</a>. ACL 2024.</li>
-<li>Wang et al. <a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts</a>. 2024.</li>
-<li>Wang et al. <a href="https://arxiv.org/abs/2407.01906" target="_blank" rel="noopener">Let the Expert Stick to His Last: Expert-Specialized Fine-Tuning for Sparse Architectural Large Language Models</a>. EMNLP 2024.</li>
+<li>Wang et al. <a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts</a>. 2024a.</li>
+<li>Wang et al. <a href="https://arxiv.org/abs/2407.01906" target="_blank" rel="noopener">Let the Expert Stick to His Last: Expert-Specialized Fine-Tuning for Sparse Architectural Large Language Models</a>. EMNLP 2024b.</li>
 <li>Yuan et al. <a href="https://arxiv.org/abs/2502.11089" target="_blank" rel="noopener">Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention</a>. ACL 2025.</li>
 <li>Xie et al. <a href="https://arxiv.org/abs/2512.24880" target="_blank" rel="noopener">mHC: Manifold-Constrained Hyper-Connections</a>. 2025.</li>
-<li>Cheng et al. <a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a>. ACL 2026.</li>
-<li>Wang et al. <a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</a>. ACL 2024.</li>
+<li>Cheng et al. <a href="https://arxiv.org/abs/2601.07372" target="_blank" rel="noopener">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a>. ACL 2026a.</li>
+<li>Wang et al. <a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</a>. ACL 2024c.</li>
 <li>Shao et al. <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>. 2024.</li>
 <li>Liu et al. <a href="https://arxiv.org/abs/2504.02495" target="_blank" rel="noopener">Inference-Time Scaling for Generalist Reward Modeling</a>. 2025.</li>
 <li>Shao et al. <a href="https://arxiv.org/abs/2511.22570" target="_blank" rel="noopener">DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning</a>. 2025.</li>
@@ -380,11 +380,11 @@
 <li>Li et al. <a href="https://arxiv.org/abs/2502.07316" target="_blank" rel="noopener">CodeI/O: Condensing Reasoning Patterns via Code Input-Output Prediction</a>. ICML 2025.</li>
 <li>An et al. <a href="https://arxiv.org/abs/2408.14158" target="_blank" rel="noopener">Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning</a>. SC 2024.</li>
 <li>Wu et al. <a href="https://arxiv.org/abs/2602.21548" target="_blank" rel="noopener">DualPath: Breaking the Storage Bandwidth Bottleneck in Agentic LLM Inference</a>. 2026.</li>
-<li>Cheng et al. <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</a>. 2026.</li>
+<li>Cheng et al. <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</a>. 2026b.</li>
 <li>Huang et al. <a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale</a>. 2026.</li>
 <li>Lu et al. <a href="https://arxiv.org/abs/2403.05525" target="_blank" rel="noopener">DeepSeek-VL: Towards Real-World Vision-Language Understanding</a>. 2024.</li>
-<li>Wu et al. <a href="https://arxiv.org/abs/2412.10302" target="_blank" rel="noopener">DeepSeek-VL2: Mixture-of-Experts Vision-Language Models for Advanced Multimodal Understanding</a>. 2024.</li>
-<li>Wu et al. <a href="https://arxiv.org/abs/2410.13848" target="_blank" rel="noopener">Janus: Decoupling Visual Encoding for Unified Multimodal Understanding and Generation</a>. 2024.</li>
+<li>Wu et al. <a href="https://arxiv.org/abs/2412.10302" target="_blank" rel="noopener">DeepSeek-VL2: Mixture-of-Experts Vision-Language Models for Advanced Multimodal Understanding</a>. 2024a.</li>
+<li>Wu et al. <a href="https://arxiv.org/abs/2410.13848" target="_blank" rel="noopener">Janus: Decoupling Visual Encoding for Unified Multimodal Understanding and Generation</a>. 2024b.</li>
 <li>Ma et al. <a href="https://arxiv.org/abs/2411.07975" target="_blank" rel="noopener">JanusFlow: Harmonizing Autoregression and Rectified Flow for Unified Multimodal Understanding and Generation</a>. 2024.</li>
 <li>Chen et al. <a href="https://arxiv.org/abs/2501.17811" target="_blank" rel="noopener">Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling</a>. 2025.</li>
 <li>Wei et al. <a href="https://arxiv.org/abs/2510.18234" target="_blank" rel="noopener">DeepSeek-OCR: Contexts Optical Compression</a>. 2025.</li>
