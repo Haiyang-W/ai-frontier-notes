@@ -1,4 +1,4 @@
-<svg id="ga-ct" viewBox="0 0 720 372" role="img" aria-label="执行取出花瓶任务时的两种控制流程。上方 VLA 路线：大模型把任务拆成小任务，VLA 输出未来 50 步的关节目标，关节控制器带动电机；快循环回到 VLA，小任务完成后回到大模型。下方基模路线：基模看画面思考后用文字输出一个手部目标，运动规划程序换算成关节角度并补成每秒 25 步，再由关节控制器带动电机，走完看新画面">
+<svg id="ga-ct" viewBox="0 0 720 372" role="img" aria-label="执行取出花瓶任务时的两种控制流程。上方 VLA 路线：大模型把任务拆成小任务，VLA 输出未来 50 步的关节目标，关节控制器带动电机；快循环回到 VLA，小任务完成后回到大模型。下方基模路线：基模看画面思考后以 JSON 调用 move_eef 工具，给出一个手部目标，运动规划程序换算成关节角度并补成每秒 25 步，再由关节控制器带动电机，走完看新画面">
 <style>
 #ga-ct text{font-family:var(--sans);fill:var(--text)}
 #ga-ct .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -83,10 +83,11 @@
 <text class="t" x="669.0" y="265.5">关节控制器</text>
 <text class="s" x="669.0" y="282.5">带动电机</text>
 <text class="s" x="669.0" y="299.5">走完停下</text>
-<text class="t" x="347.0" y="252">输出：一个手部目标（文字）</text>
-<text class="m" x="255" y="274">left_z    = 0.92 米</text>
-<text class="m" x="255" y="291">left_roll = 0 度</text>
-<text class="s" x="347.0" y="312">只写要改变的位置、角度或夹爪</text>
+<text class="t" x="347.0" y="252">输出：一次工具调用（JSON）</text>
+<text class="m" x="253" y="269">move_eef({ "targets": {</text>
+<text class="m" x="281" y="284">"left_z": 0.92,</text>
+<text class="m" x="281" y="299">"left_roll_deg": 0 },</text>
+<text class="m" x="267" y="314">"note": "花瓶歪了，转正" })</text>
 <path class="a" d="M105 278.0H124" marker-end="url(#ga-ct-ah)"/>
 <path class="a" d="M221 278.0H240" marker-end="url(#ga-ct-ah)"/>
 <path class="a" d="M453 278.0H472" marker-end="url(#ga-ct-ah)"/>
