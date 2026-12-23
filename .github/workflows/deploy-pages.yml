@@ -34,6 +34,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # The deploy step fails if it looks for the artifact before GitHub has registered it.
+      - name: Wait for the artifact to be registered
+        run: sleep 10
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
