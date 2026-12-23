@@ -1,7 +1,7 @@
-<h2 id="sec-sglang">第 26 章 SGLang 原理与实现</h2>
+<h2 id="sec-sglang">第 11 章 SGLang 原理与实现</h2>
 <blockquote class="lead"><p><strong>本章回答</strong>：SGLang 和 vLLM 有哪些不同的设计？RadixAttention 和缓存感知调度怎样复用前缀？零开销调度怎样藏住 CPU 开销？大 MoE 模型怎样部署？RL 训练怎样使用它？</p>
 </blockquote>
-<p>SGLang 起源于一篇论文（<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">Zheng et al., 2024</a>），最初是一门编写多次调用 LLM 程序的前端语言加上它的运行时，现在主要作为推理引擎使用。本章以 2026 年 12 月发布的 v1.0 为准（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1" target="_blank" rel="noopener">SGLang 博客：v1.0</a>），只讲与 vLLM（第 25 章）不同的部分。</p>
+<p>SGLang 起源于一篇论文（<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">Zheng et al., 2024</a>），最初是一门编写多次调用 LLM 程序的前端语言加上它的运行时，现在主要作为推理引擎使用。本章以 2026 年 12 月发布的 v1.0 为准（<a href="https://www.lmsys.org/blog/2026-12-04-sglang-v1" target="_blank" rel="noopener">SGLang 博客：v1.0</a>），只讲与 vLLM（第 10 章）不同的部分。</p>
 <div class="table-wrap booktabs"><table>
 <caption>vLLM 与 SGLang 的核心区别（截至 2026 年 12 月）</caption>
 <colgroup>
@@ -10,7 +10,7 @@
 <col style="width: 42%" />
 </colgroup>
 <thead>
-<tr><th></th><th>vLLM（第 25 章）</th><th>SGLang</th></tr>
+<tr><th></th><th>vLLM（第 10 章）</th><th>SGLang</th></tr>
 </thead>
 <tbody>
 <tr><td>定位</td><td>通用推理引擎，模型与硬件覆盖最广</td><td>面向 Agent、大规模服务与 RL rollout</td></tr>
@@ -20,9 +20,9 @@
 <tr class="sep"><td>优先选择</td><td>通用服务；新模型、多硬件、量化的快速支持</td><td>Agent、多轮对话；大 MoE 的多节点部署</td></tr>
 </tbody>
 </table></div>
-<blockquote class="key"><p><strong>两者的功能已大体重合，性能差距随版本变化很快，选型应以自己负载的压测结果为准。</strong>SGLang 的长处常被概括为 KV cache 复用率高，这只对了一半。在单个实例内，两者都能复用前缀，区别只在粒度：vLLM 按 16 token 的块复用，对几千 token 的共享前缀影响很小。真正的差距来自两方面：一是 SGLang 围绕复用做的配套设计，包括调度、路由和分层缓存（第 26.3、26.5 节）；二是大 MoE 的多节点部署和 RL rollout 支持（第 26.5、26.6 节）。</p></blockquote>
-<h3 id="s-sgl-1">26.1 整体架构</h3>
-<p>SGLang 和 vLLM（第 25.1 节）的主要区别在调度器的位置。SGLang 没有单独的调度进程，每张卡的进程同时运行调度循环和模型：rank 0 接收请求，再广播给其他 rank。进程之间用 ZMQ 通信（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/entrypoints/engine.py" target="_blank" rel="noopener">源码：engine.py</a>）。</p>
+<blockquote class="key"><p><strong>两者的功能已大体重合，性能差距随版本变化很快，选型应以自己负载的压测结果为准。</strong>SGLang 的长处常被概括为 KV cache 复用率高，这只对了一半。在单个实例内，两者都能复用前缀，区别只在粒度：vLLM 按 16 token 的块复用，对几千 token 的共享前缀影响很小。真正的差距来自两方面：一是 SGLang 围绕复用做的配套设计，包括调度、路由和分层缓存（第 11.3、11.5 节）；二是大 MoE 的多节点部署和 RL rollout 支持（第 11.5、11.6 节）。</p></blockquote>
+<h3 id="s-sgl-1">11.1 整体架构</h3>
+<p>SGLang 和 vLLM（第 10.1 节）的主要区别在调度器的位置。SGLang 没有单独的调度进程，每张卡的进程同时运行调度循环和模型：rank 0 接收请求，再广播给其他 rank。进程之间用 ZMQ 通信（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/entrypoints/engine.py" target="_blank" rel="noopener">源码：engine.py</a>）。</p>
 <figure class="viz">
   <svg id="sgl-arch" viewBox="0 0 720 262" role="img" aria-label="SGLang 的进程结构，以 4 卡张量并行为例。主进程运行 HTTP 服务和 TokenizerManager，把分词后的 token 通过 ZMQ 发给 GPU 0 上的 Scheduler 进程；Scheduler 0 把请求广播给 GPU 1 到 3 上的 Scheduler 进程，每个 Scheduler 进程都有自己的调度循环和 ModelRunner。Scheduler 0 把输出 token 发给 DetokenizerManager，后者把文本送回主进程，流式返回给客户端。">
     <style>
@@ -51,7 +51,7 @@
   </svg>
   <figcaption>以 4 卡张量并行为例，共 6 个进程（本书按启动代码统计）。蓝色进程只用 CPU，负责分词和反分词；橙色进程各占一张 GPU。</figcaption>
 </figure>
-<h3 id="s-sgl-2">26.2 RadixAttention</h3>
+<h3 id="s-sgl-2">11.2 RadixAttention</h3>
 <p>SGLang 默认按单个 token 分配 KV 槽位（页大小为 1），所以前缀可以在任意位置共享；FlashMLA 等要求按页读取的后端会把页大小改为 32 到 128（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/mem_cache/memory_pool.py" target="_blank" rel="noopener">源码：memory_pool.py</a>）。已缓存的序列组成一棵基数树，每条边是一段 token。新请求从根开始沿树匹配，匹配到哪里就复用到哪里；匹配停在某条边中间时，就把这条边拆成两段。</p>
 <figure class="viz">
   <svg id="sgl-radix" viewBox="0 0 720 262" role="img" aria-label="三个请求共享同一段系统提示。左：请求 1（系统提示加问题 A）结束后，树里只有一条边。中：请求 2（系统提示加问题 B）到来，在系统提示的末尾把边拆开，系统提示成为公共节点，下面分出问题 A 和问题 B 与回答两个子节点。右：请求 3 是请求 2 的下一轮，沿树匹配到问题 B 与回答，只需新算追问 C；它正在运行，所以从根到追问 C 的路径都被锁定，引用计数为 1；问题 A 是没有被引用的叶子，可以淘汰。">
@@ -89,7 +89,7 @@
   <figcaption>本书构造的例子。请求 2 结束后，它的回答仍留在树里，所以请求 3 能复用整段对话。橙色是正在运行的请求锁定的路径，蓝色虚线框是没有被引用的叶子。</figcaption>
 </figure>
 <p>正在运行的请求会锁住从根到自己节点的整条路径。显存不够时，只按最近最少使用（LRU）的顺序淘汰没有被锁住的叶子，所以多个请求共用的前缀保留得最久。维护这棵树的开销不到运行时间的 0.3%。论文在 Agent、few-shot、多轮对话等负载上报告最高 6.4 倍的吞吐提升，但这是多项优化的合计，对比的也是 2024 年的 Guidance、vLLM 等系统（<a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener">Zheng et al., 2024</a>）。v1.0 把全注意力、滑动窗口和 Mamba 层的状态统一记在同一棵树上（<a href="https://lmsys.org/blog/2026-08-11-unified-radix-cache/" target="_blank" rel="noopener">SGLang 博客：Unified Radix Cache</a>）。</p>
-<h3 id="s-sgl-3">26.3 调度：先算谁、留多少</h3>
+<h3 id="s-sgl-3">11.3 调度：先算谁、留多少</h3>
 <p><strong>最长前缀优先。</strong> 按最长共享前缀优先（longest prefix match，LPM）排序，等价于对基数树做深度优先遍历。论文证明，缓存足够大时这种顺序的命中率最优：共享前缀的请求排在一起执行，前缀在被淘汰前就能被用上。</p>
 <figure class="viz">
   <svg id="sgl-lpm" viewBox="0 0 720 166" role="img" aria-label="六个请求，前缀分别为 A、B、C。先来先服务按到达顺序 A1、B1、A2、C1、B2、A3 执行；最长前缀优先把共享前缀的请求排在一起：A1、A2、A3、B1、B2、C1，前缀 A 只算一次，后两个请求直接命中缓存。">
@@ -127,7 +127,7 @@
   <figcaption>本书构造的例子：6 个请求，颜色表示前缀。按最长前缀优先排序后，共享前缀的请求排在一起执行。</figcaption>
 </figure>
 <p>v1.0 默认仍是先来先服务（<code>fcfs</code>），LPM 要用 <code>--schedule-policy lpm</code> 开启。等待队列超过 128 个请求时，LPM 退回先来先服务（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/managers/schedule_policies/planner.py" target="_blank" rel="noopener">源码：planner.py</a>）。同一批里有多个请求共享一段还没缓存的前缀时（例如同一道题采样 16 个回答），调度器先只放行一个，等这段前缀进树后，其余请求直接命中。</p>
-<p><strong>为输出预留显存。</strong> 放行新请求前，调度器为每个正在运行的请求预留 $\min(\text{剩余生成额度},\ 4096)\times r$ 个 token 的位置。$r$ 越小，放行的请求越多，decode 中途显存不够的风险也越大。一旦不够，调度器撤回已生成 token 最少的请求，等它下次被调度时重新 prefill，同时调高 $r$（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/managers/scheduler_components/new_token_ratio_tracker.py" target="_blank" rel="noopener">源码：new_token_ratio_tracker.py</a>）。vLLM 不做预留，KV 块用完时才抢占（第 25.4 节）。</p>
+<p><strong>为输出预留显存。</strong> 放行新请求前，调度器为每个正在运行的请求预留 $\min(\text{剩余生成额度},\ 4096)\times r$ 个 token 的位置。$r$ 越小，放行的请求越多，decode 中途显存不够的风险也越大。一旦不够，调度器撤回已生成 token 最少的请求，等它下次被调度时重新 prefill，同时调高 $r$（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/managers/scheduler_components/new_token_ratio_tracker.py" target="_blank" rel="noopener">源码：new_token_ratio_tracker.py</a>）。vLLM 不做预留，KV 块用完时才抢占（第 10.4 节）。</p>
 <figure class="viz">
   <svg id="sgl-ratio" viewBox="0 0 720 230" role="img" aria-label="预留比例 r 随调度步数的变化（示意）。r 从 0.7 开始，在 600 步内线性降到约 0.1 并保持；某一步 decode 显存不够，调度器撤回请求，把 r 调高，之后再次下降。">
     <style>
@@ -166,7 +166,7 @@
   <figcaption>示意图。初值 0.7、约 0.1 的下限和 600 步的下降期都是源码的默认值；撤回后 r 的取值由当前请求的生成进度算出，图中的数值是假设。</figcaption>
 </figure>
 <p>例如，200 个请求各剩 4096 个 token 的生成额度：$r=0.7$ 时要预留约 57 万个 token 的位置，$r \approx 0.1$ 时只需约 8 万个（本书估算）。$r$ 的初值是 0.7 乘以 <code>--schedule-conservativeness</code>，频繁撤回时调高这个参数。</p>
-<h3 id="s-sgl-4">26.4 零开销调度</h3>
+<h3 id="s-sgl-4">11.4 零开销调度</h3>
 <p>decode 的一步只有几毫秒。组批、更新基数树、处理输出这些 CPU 工作如果和 GPU 串行执行，GPU 就要停下来等；SGLang 团队测得，未经优化的引擎最多有一半时间花在这上面（<a href="https://lmsys.org/blog/2024-12-04-sglang-v0-4/" target="_blank" rel="noopener">SGLang 博客：v0.4</a>）。从 v0.4 起，CPU 提前一步工作：GPU 执行第 $N$ 步时，CPU 已在准备第 $N+1$ 步。</p>
 <figure class="viz">
   <svg id="sgl-overlap" viewBox="0 0 720 176" role="img" aria-label="重叠调度的时间线。GPU 连续执行第 N、N+1、N+2 步前向；CPU 在第 N 步执行期间就准备第 N+1 步，之后一边处理第 N 步的输出，一边准备第 N+2 步。第 N+1 步的输入 token 先用占位符，GPU 直接从第 N 步的输出缓冲区取值。">
@@ -199,9 +199,9 @@
   </svg>
   <figcaption>示意图，宽度不代表实际耗时。第 N+1 步的输入 token 在 CPU 组批时还没算出来，所以先用占位符代替，GPU 在第 N 步算完后直接从输出缓冲区取到真实的 token（<a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/managers/overlap_utils.py" target="_blank" rel="noopener">源码：overlap_utils.py</a>）。</figcaption>
 </figure>
-<p>这一功能默认开启，吞吐提高到上一版的 1.1 倍，小模型和张量并行度大时收益最明显。结构化输出是例外：要先用新 token 更新语法状态，才能算出下一步的掩码（第 5.3 节），所以这一步须先同步。2026 年 6 月起，默认的 speculative decoding 引擎（Spec V2）也改为重叠执行，在一张 B200 上运行 Qwen3-8B、并发 32 时吞吐提高约 33%（<a href="https://lmsys.org/blog/2026-06-15-next-generation-speculative-decoding-dflash-v2/" target="_blank" rel="noopener">SGLang 博客：Spec V2</a>）。CUDA Graph 的用法与 vLLM 相同：decode 录整张图，prefill 在注意力处断开分段录制（第 25.2 节）。</p>
+<p>这一功能默认开启，吞吐提高到上一版的 1.1 倍，小模型和张量并行度大时收益最明显。结构化输出是例外：要先用新 token 更新语法状态，才能算出下一步的掩码（第一部分第 5.3 节），所以这一步须先同步。2026 年 6 月起，默认的 speculative decoding 引擎（Spec V2）也改为重叠执行，在一张 B200 上运行 Qwen3-8B、并发 32 时吞吐提高约 33%（<a href="https://lmsys.org/blog/2026-06-15-next-generation-speculative-decoding-dflash-v2/" target="_blank" rel="noopener">SGLang 博客：Spec V2</a>）。CUDA Graph 的用法与 vLLM 相同：decode 录整张图，prefill 在注意力处断开分段录制（第 10.2 节）。</p>
 <blockquote class="key"><p><strong>SGLang 的几项核心设计都在避免重复的工作。</strong> RadixAttention 让共享前缀只算一次，LPM 让前缀在被淘汰前就被用上，重叠调度把 CPU 的工作藏进 GPU 的计算时间。所以前缀越多、每一步越短，收益越大。</p></blockquote>
-<h3 id="s-sgl-5">26.5 大规模部署</h3>
+<h3 id="s-sgl-5">11.5 大规模部署</h3>
 <p><strong>注意力数据并行。</strong> MLA 只有一个 KV 头，无法按头切分，张量并行时每张卡都要存一份完整的 KV。SGLang 让注意力部分改做数据并行：每张卡只存自己那批请求的 KV，进入 MoE 层前再 all-gather。KV 不再重复，batch 就能放大。在 8 张 H100 上，DeepSeek-Coder-V2 的 decode 吞吐提高到 v0.3 的 1.9 倍（<a href="https://lmsys.org/blog/2024-12-04-sglang-v0-4/" target="_blank" rel="noopener">SGLang 博客：v0.4</a>）。</p>
 <figure class="viz">
   <svg id="sgl-dp" viewBox="0 0 720 204" role="img" aria-label="MLA 只有一个 KV 头。左：张量并行时，4 张卡都要存请求 1 到 4 的完整 KV，显存只够 4 个请求。右：注意力数据并行时，每张卡只存自己那批请求的 KV，同样的显存能装下 16 个请求。">
@@ -268,7 +268,7 @@
   </svg>
   <figcaption>示意图，每个方块是一个请求的 KV。MoE 层前后的 all-gather 和分发未画出。</figcaption>
 </figure>
-<p><strong>大 EP 与 PD 分离。</strong> 2025 年 5 月，SGLang 在 H100 上复现了 DeepSeek 的部署方案（第 24.3 节），All-to-All 用 DeepEP，用双批重叠把通信藏在计算后面，用 EPLB 平衡各卡的专家负载（<a href="https://lmsys.org/blog/2025-05-05-large-scale-ep/" target="_blank" rel="noopener">SGLang 博客：Large-scale EP</a>）。DeepEP 的高吞吐和低延迟两种模式不能在同一实例里混用，这是必须把 prefill 和 decode 分开部署的原因之一。两个阶段分别测试的结果如下：</p>
+<p><strong>大 EP 与 PD 分离。</strong> 2025 年 5 月，SGLang 在 H100 上复现了 DeepSeek 的部署方案（第 9.3 节），All-to-All 用 DeepEP，用双批重叠把通信藏在计算后面，用 EPLB 平衡各卡的专家负载（<a href="https://lmsys.org/blog/2025-05-05-large-scale-ep/" target="_blank" rel="noopener">SGLang 博客：Large-scale EP</a>）。DeepEP 的高吞吐和低延迟两种模式不能在同一实例里混用，这是必须把 prefill 和 decode 分开部署的原因之一。两个阶段分别测试的结果如下：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr><th></th><th>Prefill</th><th>Decode</th></tr>
@@ -349,7 +349,7 @@
   </svg>
   <figcaption>示意图。v1.0 的默认路由策略是随机挑两个副本、选负载较轻的一个，缓存感知路由需要单独开启。</figcaption>
 </figure>
-<p><strong>分层 KV 缓存。</strong> HiCache 把基数树扩展到 GPU 显存、CPU 内存和外部存储三层，显存放不下的 KV 不必丢掉重算，适合第 22.8 节中历史很长、每轮新增很少的 Agent 负载。SGLang 博客报告，吞吐最多提高 6 倍，TTFT 最多降低 80%（<a href="https://lmsys.org/blog/2025-09-10-sglang-hicache" target="_blank" rel="noopener">SGLang 博客：HiCache</a>）。</p>
+<p><strong>分层 KV 缓存。</strong> HiCache 把基数树扩展到 GPU 显存、CPU 内存和外部存储三层，显存放不下的 KV 不必丢掉重算，适合第 7.8 节中历史很长、每轮新增很少的 Agent 负载。SGLang 博客报告，吞吐最多提高 6 倍，TTFT 最多降低 80%（<a href="https://lmsys.org/blog/2025-09-10-sglang-hicache" target="_blank" rel="noopener">SGLang 博客：HiCache</a>）。</p>
 <figure class="viz">
   <svg id="sgl-hicache" viewBox="0 0 720 198" role="img" aria-label="HiCache 的三层存储：GPU 显存（L1）、CPU 内存（L2）和 Mooncake、3FS 等外部存储（L3）。KV 从上层写入下层，需要时从下层预取回来；HiRadixTree 记录每段前缀的 KV 在哪一层。">
     <style>
@@ -383,8 +383,8 @@
   </svg>
   <figcaption>HiCache 的三层存储（示意）。树里记录每段前缀的 KV 在哪一层，命中下层时先把 KV 取回 GPU，再继续计算。</figcaption>
 </figure>
-<h3 id="s-sgl-6">26.6 用作 RL 的 rollout 引擎</h3>
-<p>共置部署时，推理引擎和训练引擎轮流使用同一组 GPU，每一轮都要让出显存、换上新权重（第 27.2、27.3 节）。</p>
+<h3 id="s-sgl-6">11.6 用作 RL 的 rollout 引擎</h3>
+<p>共置部署时，推理引擎和训练引擎轮流使用同一组 GPU，每一轮都要让出显存、换上新权重（第 12.2、12.3 节）。</p>
 <figure class="viz">
   <svg id="sgl-rl" viewBox="0 0 720 106" role="img" aria-label="共置部署中一轮 RL 的时间线：SGLang 生成 rollout；让出 KV 和权重占用的显存，进程不退出；训练引擎更新参数；SGLang 收回显存、换上新权重，CUDA Graph 不必重录。">
     <style>
@@ -427,8 +427,8 @@
 <tr><td><code>update_weights_from_disk</code></td><td>从 checkpoint 加载权重</td></tr>
 </tbody>
 </table></div>
-<p><strong>确定性推理。</strong> 同一个 prompt 放在不同的 batch 里，logits 会有细微差别，这是训推不一致的来源之一（第 27.5 节）。<code>--enable-deterministic-inference</code> 换用与 batch 无关的 kernel：在 H200 上运行 Qwen3-8B，平均慢 34.35%；用 slime 训练时，两次独立运行的曲线完全重合（<a href="https://lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener">SGLang 博客：Deterministic Inference</a>）。slime、Miles、AReaL、verl 等框架都用 SGLang 做 rollout，verl 的用法见第 35.5 节。</p>
-<h3 id="s-sgl-7">26.7 参数与调优</h3>
+<p><strong>确定性推理。</strong> 同一个 prompt 放在不同的 batch 里，logits 会有细微差别，这是训推不一致的来源之一（第 12.5 节）。<code>--enable-deterministic-inference</code> 换用与 batch 无关的 kernel：在 H200 上运行 Qwen3-8B，平均慢 34.35%；用 slime 训练时，两次独立运行的曲线完全重合（<a href="https://lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener">SGLang 博客：Deterministic Inference</a>）。slime、Miles、AReaL、verl 等框架都用 SGLang 做 rollout，verl 的用法见第六部分第 2.5 节。</p>
+<h3 id="s-sgl-7">11.7 参数与调优</h3>
 <div class="sourceCode"><pre class="sourceCode bash"><code class="sourceCode bash"><span class="co"># 4 卡 TP 部署一个推理模型，开启 LPM 调度和工具调用</span>
 <span class="ex">python</span> -m sglang.launch_server --model-path Qwen/Qwen3-32B <span class="dt">\</span>
   <span class="at">--tp-size</span> 4 <span class="at">--schedule-policy</span> lpm <span class="dt">\</span>

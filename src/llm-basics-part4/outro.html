@@ -21,12 +21,12 @@
 <div class="table-wrap"><table>
 <thead><tr><th>共识</th><th>证据</th><th>详见</th></tr></thead>
 <tbody>
-<tr><td><strong>更大、更稀疏的 MoE</strong></td><td>激活比例从 V3 的 5.5% 降到 K3 的 3.7%、M4 的 2.4%；专家数从 256 走向 384、512、896。K2 的稀疏度 scaling law：越稀疏越省，但收益递减，上限由基础设施决定</td><td>第 28.3、30.2、30.6 节</td></tr>
-<tr><td><strong>不再让每层都对全部历史做稠密注意力</strong></td><td>1M 上下文成了标配，五家都改了注意力，分成稀疏和线性混合两条路（图 四.4），最新的设计开始组合两者</td><td>第 28.6.1、30.4、32.5、33.4 节</td></tr>
-<tr><td><strong>稀疏注意力的形态趋同</strong></td><td>DSA、QSA、MSA 结构几乎相同：轻量索引器打分，选约 2048 个 token，索引器向主注意力蒸馏对齐</td><td>第 33.4 节</td></tr>
-<tr><td><strong>门控无处不在</strong></td><td>门控注意力消除注意力汇点、提高稳定性；KDA、门控 MLA 的输出门；sigmoid 门优于 SiLU</td><td>第 32.3、30.4 节</td></tr>
-<tr><td><strong>改造残差流、加查表记忆</strong></td><td>mHC、AttnRes、门控残差都让残差不再是简单相加；Engram 和 n-gram 嵌入把一部分参数变成查表。共同的吸引力：几乎不增加 FLOPs，参数可以放到加速器之外</td><td>第 29.3、30.6、32.5 节</td></tr>
-<tr><td><strong>Muon 取代 AdamW，并且按头正交化</strong></td><td>Kimi 最早大规模使用；GLM、DeepSeek、Qwen 跟进。GLM 的 Muon Split 和 K3 的按头 Muon 是同一个发现。稳定性问题的解法各不相同：QK-Clip、按头拆分、RMSNorm、门控残差</td><td>第 30.1、30.2、31.2、32.5 节</td></tr>
+<tr><td><strong>更大、更稀疏的 MoE</strong></td><td>激活比例从 V3 的 5.5% 降到 K3 的 3.7%、M4 的 2.4%；专家数从 256 走向 384、512、896。K2 的稀疏度 scaling law：越稀疏越省，但收益递减，上限由基础设施决定</td><td>第 1.3、3.2、3.6 节</td></tr>
+<tr><td><strong>不再让每层都对全部历史做稠密注意力</strong></td><td>1M 上下文成了标配，五家都改了注意力，分成稀疏和线性混合两条路（图 四.4），最新的设计开始组合两者</td><td>第 1.6.1、3.4、5.5、6.4 节</td></tr>
+<tr><td><strong>稀疏注意力的形态趋同</strong></td><td>DSA、QSA、MSA 结构几乎相同：轻量索引器打分，选约 2048 个 token，索引器向主注意力蒸馏对齐</td><td>第 6.4 节</td></tr>
+<tr><td><strong>门控无处不在</strong></td><td>门控注意力消除注意力汇点、提高稳定性；KDA、门控 MLA 的输出门；sigmoid 门优于 SiLU</td><td>第 5.3、3.4 节</td></tr>
+<tr><td><strong>改造残差流、加查表记忆</strong></td><td>mHC、AttnRes、门控残差都让残差不再是简单相加；Engram 和 n-gram 嵌入把一部分参数变成查表。共同的吸引力：几乎不增加 FLOPs，参数可以放到加速器之外</td><td>第 2.3、3.6、5.5 节</td></tr>
+<tr><td><strong>Muon 取代 AdamW，并且按头正交化</strong></td><td>Kimi 最早大规模使用；GLM、DeepSeek、Qwen 跟进。GLM 的 Muon Split 和 K3 的按头 Muon 是同一个发现。稳定性问题的解法各不相同：QK-Clip、按头拆分、RMSNorm、门控残差</td><td>第 3.1、3.2、4.2、5.5 节</td></tr>
 </tbody>
 </table></div>
 <figure class="viz"><!-- FIG:labs-routes --><figcaption>图 四.4　各家最新旗舰的注意力组合（示意）。左列是负责从全部历史中精确选取信息的层，右列是负责以低成本覆盖全文的层；GLM-5.2 和 MiniMax M4 所有注意力层都是同一种稀疏注意力。</figcaption></figure>
@@ -35,15 +35,15 @@
 <div class="table-wrap"><table>
 <thead><tr><th>共识</th><th>证据</th><th>详见</th></tr></thead>
 <tbody>
-<tr><td><strong>推理能力靠结果奖励的大规模 RL 激发</strong></td><td>R1 与 k1.5 同周独立得出，不需要 MCTS、价值模型、过程奖励；之后各家沿用</td><td>第 28.4、30.1 节</td></tr>
-<tr><td><strong>先训专家，再合并</strong></td><td>GLM-4.5 专家迭代、DeepSeek-V4 在线蒸馏、GLM-5.2 两天合并十多个专家、K3 与 M4 的多教师在线蒸馏</td><td>第 31.1、28.6.4、15.5 节</td></tr>
-<tr><td><strong>小模型用蒸馏，不单独做 RL</strong></td><td>Qwen3 用 1/10 的算力蒸馏出比 RL 更好的小模型，与 R1 的结论一致</td><td>第 32.2、28.4.4 节</td></tr>
-<tr><td><strong>推理强度用档位控制</strong></td><td>Qwen3 把思考与不思考合一，后来拆开；之后各家改用 low / high / max 档位</td><td>第 32.2 节</td></tr>
-<tr><td><strong>训练端和推理端必须算出同样的概率</strong></td><td>M1 的 FP32 输出头、V3.2 的保持路由、GSPO、GLM-5 的 token 网关与确定性 top-k、K3 的 FP32 注意力输出</td><td>第 31.2 节</td></tr>
-<tr><td><strong>Agent RL 必须异步，环境规模决定上限</strong></td><td>GLM 的 slime、MiniMax 的 Forge、Kimi K3 的 5100 万个沙箱、DeepSeek 的 DSec；“底座不变、只改后训练”的版本仍有大幅提升</td><td>第 31.2、33.3、29.10 节</td></tr>
-<tr><td><strong>保留思考历史，学会管理上下文</strong></td><td>GLM-5 的保留思考、M2 的交错思考、Qwen4 默认 preserve_thinking；V3.2、K2 Thinking、Forge 都把“忘掉什么”当作要学的能力</td><td>第 31.3、33.3 节</td></tr>
-<tr><td><strong>量化进入训练</strong></td><td>K2 Thinking 的 INT4、K3 的 MXFP4、GLM-5 在 SFT 中做 INT4 量化感知训练、V4 的 FP4 专家</td><td>第 30.3、28.6 节</td></tr>
-<tr><td><strong>主动管控网络攻防能力</strong></td><td>GLM-5.3 攻防能力“提升得比预期快”，K3.1 从训练数据中删去攻防内容，M4 公开版削弱攻防能力</td><td>第 33.5 节</td></tr>
+<tr><td><strong>推理能力靠结果奖励的大规模 RL 激发</strong></td><td>R1 与 k1.5 同周独立得出，不需要 MCTS、价值模型、过程奖励；之后各家沿用</td><td>第 1.4、3.1 节</td></tr>
+<tr><td><strong>先训专家，再合并</strong></td><td>GLM-4.5 专家迭代、DeepSeek-V4 在线蒸馏、GLM-5.2 两天合并十多个专家、K3 与 M4 的多教师在线蒸馏</td><td>第 4.1、1.6.4 节、第二部分第 8.5 节</td></tr>
+<tr><td><strong>小模型用蒸馏，不单独做 RL</strong></td><td>Qwen3 用 1/10 的算力蒸馏出比 RL 更好的小模型，与 R1 的结论一致</td><td>第 5.2、1.4.4 节</td></tr>
+<tr><td><strong>推理强度用档位控制</strong></td><td>Qwen3 把思考与不思考合一，后来拆开；之后各家改用 low / high / max 档位</td><td>第 5.2 节</td></tr>
+<tr><td><strong>训练端和推理端必须算出同样的概率</strong></td><td>M1 的 FP32 输出头、V3.2 的保持路由、GSPO、GLM-5 的 token 网关与确定性 top-k、K3 的 FP32 注意力输出</td><td>第 4.2 节</td></tr>
+<tr><td><strong>Agent RL 必须异步，环境规模决定上限</strong></td><td>GLM 的 slime、MiniMax 的 Forge、Kimi K3 的 5100 万个沙箱、DeepSeek 的 DSec；“底座不变、只改后训练”的版本仍有大幅提升</td><td>第 4.2、6.3、2.10 节</td></tr>
+<tr><td><strong>保留思考历史，学会管理上下文</strong></td><td>GLM-5 的保留思考、M2 的交错思考、Qwen4 默认 preserve_thinking；V3.2、K2 Thinking、Forge 都把“忘掉什么”当作要学的能力</td><td>第 4.3、6.3 节</td></tr>
+<tr><td><strong>量化进入训练</strong></td><td>K2 Thinking 的 INT4、K3 的 MXFP4、GLM-5 在 SFT 中做 INT4 量化感知训练、V4 的 FP4 专家</td><td>第 3.3、1.6 节</td></tr>
+<tr><td><strong>主动管控网络攻防能力</strong></td><td>GLM-5.3 攻防能力“提升得比预期快”，K3.1 从训练数据中删去攻防内容，M4 公开版削弱攻防能力</td><td>第 6.5 节</td></tr>
 </tbody>
 </table></div>
 
@@ -57,7 +57,7 @@
 <tr><td>跨层共享稀疏索引</td><td>DeepSeek-V4.1 的 CSA2 与 GLM-5.2 的 IndexShare 采用；Qwen3.8 的消融显示它低于基线，改用池化降低索引成本</td></tr>
 <tr><td>RL 算法</td><td>多数沿用 GRPO 类的组内比较；Qwen 改为序列级的 GSPO；MiniMax 用 CISPO；GLM-5.2 为长程任务改回带价值模型的 PPO</td></tr>
 <tr><td>架构自研还是借用</td><td>DeepSeek、Kimi、Qwen、MiniMax 自研注意力；GLM 直到 5.3-Flash 都以采用已验证的方案为主</td></tr>
-<tr><td>硬件</td><td>GLM-5 适配 7 个国产平台；MiniMax M4 在华为 950DT 上部署；DeepSeek 的报告围绕 NVIDIA 硬件写软硬件协同设计（第 28.3 节）</td></tr>
+<tr><td>硬件</td><td>GLM-5 适配 7 个国产平台；MiniMax M4 在华为 950DT 上部署；DeepSeek 的报告围绕 NVIDIA 硬件写软硬件协同设计（第 1.3 节）</td></tr>
 </tbody>
 </table></div>
 
@@ -74,7 +74,7 @@
 </ul></blockquote>
 <blockquote class="key"><p><strong>小结</strong></p>
 <p>两年里，五家走向了相近的架构：超稀疏 MoE、不再每层都做稠密注意力、门控、加宽的残差流和查表记忆、按头正交化的 Muon，以及 1M 上下文。后训练也收敛到“领域专家 + 在线蒸馏合并 + 大规模异步 Agent RL”，各家都在解决训练端与推理端的数值一致性问题。分歧集中在三处：大部分层用线性注意力还是稀疏注意力、RL 算法，以及硬件路线。比起单个模型分数，这些共识和分歧更能说明技术走向。</p></blockquote>
-<p>第四部分到此结束。DeepSeek 的两章逐篇细读，其余四家只梳理了脉络。需要深入某个机制时，可以回到前三部分的原理章节，以及第 28、29 章对应的 DeepSeek 报告与论文。</p>
+<p>第四部分到此结束。DeepSeek 的两章逐篇细读，其余四家只梳理了脉络。需要深入某个机制时，可以回到前三部分的原理章节，以及本部分第 1、2 章对应的 DeepSeek 报告与论文。</p>
 
 <h4>参考文献</h4>
-<p>结语的数据均来自第 28–33 章引用的技术报告、官方博客和模型卡，不再重复列出。</p>
+<p>结语的数据均来自第 1–6 章引用的技术报告、官方博客和模型卡，不再重复列出。</p>

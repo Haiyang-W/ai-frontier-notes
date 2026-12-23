@@ -8,6 +8,8 @@
 // replaces the PARTN blocks in index.html: content, sidebar TOC and knowledge
 // map. It also updates the part / chapter counts in the page header, then runs
 // scripts/chapter_meta.py to restamp chapter dates and reading times.
+// Chapters are numbered from 1 within each part; a reference to another part names it
+// (第三部分第 2 章), one without a part name stays in the current part (WRITING_SOP.md §1.5).
 // Safe to run repeatedly.
 //
 // Usage: node scripts/build_parts.mjs [path/to/katex]   (default: require('katex'))
@@ -27,49 +29,49 @@ const PARTS = [
     key: 'PART4', no: '四', dir: 'src/llm-basics-part4', id: 'part-4',
     title: '第四部分 · 技术报告解读', short: '技术报告解读', toc: '第四部分 · 技术报告解读',
     tocShort: {
-      28: 'DeepSeek 技术报告', 29: 'DeepSeek 论文', 30: 'Kimi 技术报告', 31: 'GLM 技术报告',
-      32: 'Qwen 技术报告', 33: 'MiniMax 技术报告',
+      1: 'DeepSeek 技术报告', 2: 'DeepSeek 论文', 3: 'Kimi 技术报告', 4: 'GLM 技术报告',
+      5: 'Qwen 技术报告', 6: 'MiniMax 技术报告',
     },
     // Every chapter gets an expandable sub-list of its sections in the sidebar, with these short labels.
     subToc: {
-      28: {
-        '28.1': 'DeepSeek LLM', '28.2': 'DeepSeek-V2', '28.3': 'DeepSeek-V3', '28.4': 'DeepSeek-R1',
-        '28.5': 'DeepSeek-V3.1 与 V3.2', '28.6': 'DeepSeek-V4 与 V4.1',
+      1: {
+        '1.1': 'DeepSeek LLM', '1.2': 'DeepSeek-V2', '1.3': 'DeepSeek-V3', '1.4': 'DeepSeek-R1',
+        '1.5': 'DeepSeek-V3.1 与 V3.2', '1.6': 'DeepSeek-V4 与 V4.1',
       },
-      29: {
-        '29.1': 'MoE 与负载均衡', '29.2': 'NSA 稀疏注意力', '29.3': 'mHC 与 Engram', '29.4': 'Math-Shepherd 与 GRPO',
-        '29.5': 'GRM 与 Math-V2', '29.6': 'Prover 三代', '29.7': 'Coder 与 CodeI/O', '29.8': 'Fire-Flyer 集群',
-        '29.9': 'DualPath 与 DSpark', '29.10': 'DSec 沙箱', '29.11': 'DeepSeek-VL 与 VL2', '29.12': 'Janus 系列',
-        '29.13': 'DeepSeek-OCR 与 OCR 2', '29.14': '总结：背后的认知',
+      2: {
+        '2.1': 'MoE 与负载均衡', '2.2': 'NSA 稀疏注意力', '2.3': 'mHC 与 Engram', '2.4': 'Math-Shepherd 与 GRPO',
+        '2.5': 'GRM 与 Math-V2', '2.6': 'Prover 三代', '2.7': 'Coder 与 CodeI/O', '2.8': 'Fire-Flyer 集群',
+        '2.9': 'DualPath 与 DSpark', '2.10': 'DSec 沙箱', '2.11': 'DeepSeek-VL 与 VL2', '2.12': 'Janus 系列',
+        '2.13': 'DeepSeek-OCR 与 OCR 2', '2.14': '总结：背后的认知',
       },
-      30: {
-        '30.1': 'k1.5 与 Moonlight', '30.2': 'K2：MuonClip', '30.3': 'K2 Thinking', '30.4': 'Kimi Linear',
-        '30.5': 'K2.5', '30.6': 'K3 与 K3.1',
+      3: {
+        '3.1': 'k1.5 与 Moonlight', '3.2': 'K2：MuonClip', '3.3': 'K2 Thinking', '3.4': 'Kimi Linear',
+        '3.5': 'K2.5', '3.6': 'K3 与 K3.1',
       },
-      31: { '31.1': 'GLM-4.5', '31.2': 'GLM-5', '31.3': 'GLM-5.1 到 5.3' },
-      32: { '32.1': 'Qwen2 与 Qwen2.5', '32.2': 'Qwen3', '32.3': 'Qwen3-Next', '32.4': 'Qwen3.5', '32.5': 'Qwen3.8 与 Qwen4' },
-      33: { '33.1': 'MiniMax-01 与 M1', '33.2': 'M2', '33.3': 'M2.1 到 M2.7', '33.4': 'M3：MSA', '33.5': 'M4' },
+      4: { '4.1': 'GLM-4.5', '4.2': 'GLM-5', '4.3': 'GLM-5.1 到 5.3' },
+      5: { '5.1': 'Qwen2 与 Qwen2.5', '5.2': 'Qwen3', '5.3': 'Qwen3-Next', '5.4': 'Qwen3.5', '5.5': 'Qwen3.8 与 Qwen4' },
+      6: { '6.1': 'MiniMax-01 与 M1', '6.2': 'M2', '6.3': 'M2.1 到 M2.7', '6.4': 'M3：MSA', '6.5': 'M4' },
     },
     outroToc: '结语：横向对比',
     contentAnchor: ['<h2 id="sec-31">', 'before'],
-    tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 27 章 RL 训练系统"><span class="tn">27</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
-    kmapAnchor: ['<li><a href="#sec-26"><b>27</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
+    tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 12 章 RL 训练系统"><span class="tn">12</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
+    kmapAnchor: ['<li><a href="#sec-26"><b>12</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
   },
   {
     key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
     title: '第五部分 · 前沿技术', short: '前沿技术', toc: '第五部分 · 前沿技术',
-    tocShort: { 34: 'Visual Coding', 35: 'Skydive', 36: 'GPT-Ada 与 Voyager' },
+    tocShort: { 1: 'Visual Coding', 2: 'Skydive', 3: 'GPT-Ada 与 Voyager' },
     subToc: {
-      34: {
-        '34.1': '为什么写代码', '34.2': '建模与渲染', '34.3': '图像', '34.4': '3D', '34.5': '视频',
-        '34.6': '训练路线', '34.7': '局限与趋势',
+      1: {
+        '1.1': '为什么写代码', '1.2': '建模与渲染', '1.3': '图像', '1.4': '3D', '1.5': '视频',
+        '1.6': '训练路线', '1.7': '局限与趋势',
       },
-      35: {
-        '35.1': '能做什么', '35.2': '以前为什么慢', '35.3': '为什么快', '35.4': '表现与局限',
-        '35.5': '与 Claude 对比', '35.6': '核心启发',
+      2: {
+        '2.1': '能做什么', '2.2': '以前为什么慢', '2.3': '为什么快', '2.4': '表现与局限',
+        '2.5': '与 Claude 对比', '2.6': '核心启发',
       },
-      36: {
-        '36.1': 'Voyager 想做什么', '36.2': '加速数字研发', '36.3': '提升具身能力', '36.4': 'OpenAI 的方向',
+      3: {
+        '3.1': 'Voyager 想做什么', '3.2': '加速数字研发', '3.3': '提升具身能力', '3.4': 'OpenAI 的方向',
       },
     },
     contentAnchor: ['<!-- PART4:END -->\n', 'after'],
@@ -79,19 +81,19 @@ const PARTS = [
   {
     key: 'PART6', no: '六', dir: 'src/llm-basics-part6', id: 'part-6',
     title: '第六部分 · 代码仓解读', short: '代码仓解读', toc: '第六部分 · 代码仓解读',
-    tocShort: { 37: 'Megatron-LM', 38: 'verl', 39: 'uni-agent' },
+    tocShort: { 1: 'Megatron-LM', 2: 'verl', 3: 'uni-agent' },
     subToc: {
-      37: {
-        '37.1': '仓库地图与调用链', '37.2': '用 spec 搭模型', '37.3': '张量并行与序列并行', '37.4': '进程组',
-        '37.5': '流水线调度', '37.6': '数据并行与分布式优化器', '37.7': 'MoE 层', '37.8': '给 RL 用',
+      1: {
+        '1.1': '仓库地图与调用链', '1.2': '用 spec 搭模型', '1.3': '张量并行与序列并行', '1.4': '进程组',
+        '1.5': '流水线调度', '1.6': '数据并行与分布式优化器', '1.7': 'MoE 层', '1.8': '给 RL 用',
       },
-      38: {
-        '38.1': '定位与演进', '38.2': '单控制器', '38.3': '一个训练步', '38.4': '训练引擎抽象',
-        '38.5': 'Rollout 与 Agent Loop', '38.6': '三种训练模式', '38.7': '权重同步',
+      2: {
+        '2.1': '定位与演进', '2.2': '单控制器', '2.3': '一个训练步', '2.4': '训练引擎抽象',
+        '2.5': 'Rollout 与 Agent Loop', '2.6': '三种训练模式', '2.7': '权重同步',
       },
-      39: {
-        '39.1': '问题与整体结构', '39.2': 'Task Runner', '39.3': 'Gateway', '39.4': 'Framework',
-        '39.5': '长程 rollout 的优化', '39.6': '公开的结果',
+      3: {
+        '3.1': '问题与整体结构', '3.2': 'Task Runner', '3.3': 'Gateway', '3.4': 'Framework',
+        '3.5': '长程 rollout 的优化', '3.6': '公开的结果',
       },
     },
     outroToc: '结语：三层的分工',
