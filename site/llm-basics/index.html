@@ -11209,12 +11209,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-ada">第 36 章 GPT-Ada 与 Voyager：最强的模型先用来做研发<a class="anchor" href="#sec-ada" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 23 分钟</p>
-<p>2026 年 12 月 21 日，OpenAI 公布了目前能力最强的模型之一 GPT-Ada，却没有把它放进 ChatGPT，只通过名为 Voyager 的合作计划提供给受邀机构（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。它设计出能在仿真中启动 Linux 的 CPU，两天内写出一个 JavaScript 引擎，还能操作机器人弹琴。这些成果有多可靠，OpenAI 又为什么先交给少数人用？</p>
-<p>先分清两个名字。<strong>Voyager 是计划，GPT-Ada 是通过它开放的第一个模型</strong>，后面还会有别的模型加入。Voyager 的字面意思是“远航者”，美国的旅行者号探测器用的也是这个词。OpenAI 没有解释这个名字，只说明 Ada 取自 19 世纪数学家 Ada Lovelace。从内容看，Voyager 可以理解为一项探索前沿能力的计划；GPT-Ada 则是其中第一个交给外部使用的模型，但只限通过审核的受邀企业，普通用户和开发者目前用不到。</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 22 分钟</p>
+<p>2026 年 12 月 21 日，OpenAI 公布了目前能力最强的模型之一 GPT-Ada，却没有把它放进 ChatGPT，只通过名为 Voyager 的合作计划提供给受邀机构（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。它设计出能在仿真中启动 Linux 的 CPU，两天内写出一个 JavaScript 引擎，还能操作机器人弹琴。它究竟强在哪里，成果有多可靠，OpenAI 又为什么只交给少数人用？</p>
+<p>先分清两个名字。<strong>Voyager 是计划，GPT-Ada 是通过它开放的第一个模型</strong>，目前只限通过审核的受邀企业使用，后面还会有别的模型加入。Voyager 的字面意思是“远航者”，美国的旅行者号探测器用的也是这个词，从内容看，可以理解为一项探索前沿能力的计划。Ada 则取自 19 世纪数学家 Ada Lovelace。读成绩时也要把两者分开：公告展示的成果并非都来自 GPT-Ada，有几项出自未公开名称的“候选模型”，下文会逐项注明。</p>
+<p>普通用户和开发者能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>：设计 CPU 的吞吐是参考设计的 5.0 倍，Astra 是 2.1 倍；仿真家务的成功率是 60.8%，Astra 是 40.4%。预测等任务则只略好一点，并非每个方面都高出一代。GPT-Ada 的架构、规模和训练方法都没有公开，OpenAI 也没有说明它与 Astra 是否出自同一个基础模型。</p>
 <p>为什么不直接公开？防止滥用是官方理由，但 GPT-6.3 Astra 的网络安全风险同样达到最高等级，却已经公开，所以这很可能不是全部原因。更根本的原因推测是，<strong>模型开始直接产出研发成果，按 token 公开售卖会低估它的价值</strong>：一套能大幅降低算力成本的 kernel，远比生成它的 token 值钱。限量提供，OpenAI 可以按问题的价值谈价格，减少模型被蒸馏的机会以延长领先，还能先接触到最难的真实问题，用来改进下一代模型。代价是，最强的智力可能不再是人人都能买到的服务，而是由少数公司决定分给谁的资源。</p>
-<p>计划和模型不是一回事，读成绩时也要分开看。公告展示的成果并非都来自 GPT-Ada，有几项出自未公开名称的“候选模型”，下文会逐项注明。GPT-Ada 的架构、规模和训练方法都没有公开。</p>
-<p>普通用户能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026f</a>），付费用户和 API 开发者都可以使用。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>：设计 CPU 的吞吐是参考设计的 5.0 倍，Astra 是 2.1 倍；仿真家务的成功率是 60.8%，Astra 是 40.4%。预测等任务则只略好一点，并非每个方面都高出一代。两者是否出自同一个基础模型，OpenAI 没有说明。</p>
 
 <h3 id="s-ada-1">36.1 Voyager 想做什么：用最强的模型换最难的问题<a class="anchor" href="#s-ada-1" aria-label="链接到本节">#</a></h3>
 <p>Voyager 改变的是发布顺序：以前新模型做好后面向所有人开放，现在最强的能力先交给少数有难题的机构，再把其中一部分放进公开模型。首批伙伴包括 AMD、Epic Games、Shopify、Higgsfield 和 Diode Computers。合作有两种方式：伙伴直接使用模型，或者由 OpenAI 的研究员代做实验，使用的可以是仍在开发的模型。</p>
