@@ -1,0 +1,62 @@
+<svg id="ga-map" viewBox="0 0 720 262" role="img" aria-label="Voyager 合作计划包含 GPT-Ada 和其他未公开的候选模型，用于改进自身基础设施、进入物理世界、交付专业成果三个方向，合作中得到的经验再用于改进后续模型">
+<style>
+#ga-map text{font-family:var(--sans);fill:var(--text)}
+#ga-map .t{font-size:13px;font-weight:600;text-anchor:middle}
+#ga-map .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#ga-map .l{font-size:12.5px;text-anchor:end}
+#ga-map .k{font-size:11.5px;fill:var(--muted);text-anchor:end}
+#ga-map .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#ga-map .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#ga-map .bl{fill:none;stroke:#2f74c6;stroke-width:2.2;stroke-linejoin:round}
+#ga-map .bd{fill:#2f74c6}
+#ga-map .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#ga-map .yl{fill:none;stroke:#c29300;stroke-width:2.2;stroke-linejoin:round}
+#ga-map .yd{fill:#c29300}
+#ga-map .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#ga-map .ol{fill:none;stroke:#e06a17;stroke-width:2.2;stroke-linejoin:round}
+#ga-map .od{fill:#e06a17}
+#ga-map .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#ga-map .gl{fill:none;stroke:#279160;stroke-width:2.2;stroke-linejoin:round}
+#ga-map .gd{fill:#279160}
+#ga-map .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#ga-map .pl{fill:none;stroke:#7a52c2;stroke-width:2.2;stroke-linejoin:round}
+#ga-map .pd{fill:#7a52c2}
+#ga-map .gr{stroke:var(--line);stroke-width:1}
+#ga-map .ax{stroke:var(--muted);stroke-width:1;opacity:.6}
+#ga-map .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#ga-map .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#ga-map .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="ga-map-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<rect class="in" x="10" y="14" width="178" height="196" rx="6"/>
+<text class="t" x="99" y="38">Voyager：合作计划</text>
+<rect class="o" x="24" y="54" width="150" height="64" rx="6"/>
+<text class="t" x="99.0" y="82.0">GPT-Ada</text>
+<text class="s" x="99.0" y="99.0">第一个开放的模型</text>
+<rect class="in" x="24" y="130" width="150" height="64" rx="6"/>
+<text class="t" x="99.0" y="158.0">其他候选模型</text>
+<text class="s" x="99.0" y="175.0">未公开名称</text>
+<rect class="b" x="248" y="14" width="236" height="60" rx="6"/>
+<text class="t" x="366.0" y="40.0">改进自己的基础设施</text>
+<text class="s" x="366.0" y="57.0">GPU kernel、芯片、JS 引擎</text>
+<path class="a" d="M188 112C216 112 216 44 246 44" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M484 44C512 44 512 112 540 112" marker-end="url(#ga-map-ah)"/>
+<rect class="g" x="248" y="82" width="236" height="60" rx="6"/>
+<text class="t" x="366.0" y="108.0">进入物理世界</text>
+<text class="s" x="366.0" y="125.0">机器人、汽车、电路板</text>
+<path class="a" d="M188 112C216 112 216 112 246 112" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M484 112C512 112 512 112 540 112" marker-end="url(#ga-map-ah)"/>
+<rect class="p" x="248" y="150" width="236" height="60" rx="6"/>
+<text class="t" x="366.0" y="176.0">交付专业成果</text>
+<text class="s" x="366.0" y="193.0">游戏、物理研究、预测</text>
+<path class="a" d="M188 112C216 112 216 180 246 180" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M484 180C512 180 512 112 540 112" marker-end="url(#ga-map-ah)"/>
+<rect class="y" x="542" y="54" width="168" height="116" rx="6"/>
+<text class="t" x="626.0" y="91.0">OpenAI 得到</text>
+<text class="s" x="626.0" y="108.0">真实难题和使用反馈</text>
+<text class="s" x="626.0" y="125.0">更低的算力成本</text>
+<text class="s" x="626.0" y="142.0">收入</text>
+<path class="fb" d="M626 170V238H99V212" marker-end="url(#ga-map-ah)"/>
+<text class="s" x="362" y="254">用于改进后续模型，部分能力进入公开模型</text>
+</svg>

@@ -1,0 +1,100 @@
+<svg id="ga-kn" viewBox="0 0 720 312" role="img" aria-label="每 1 美元生成的 token 数随生成速度的变化：GPT-Ada 优化后的 GB300 高于公开的 GB300 方案，并在约 300 token 每秒以上超过公开的 Vera Rubin 方案">
+<style>
+#ga-kn text{font-family:var(--sans);fill:var(--text)}
+#ga-kn .t{font-size:13px;font-weight:600;text-anchor:middle}
+#ga-kn .s{font-size:11.5px;fill:var(--muted);text-anchor:middle}
+#ga-kn .l{font-size:12.5px;text-anchor:end}
+#ga-kn .k{font-size:11.5px;fill:var(--muted);text-anchor:end}
+#ga-kn .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#ga-kn .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#ga-kn .bl{fill:none;stroke:#2f74c6;stroke-width:2.2;stroke-linejoin:round}
+#ga-kn .bd{fill:#2f74c6}
+#ga-kn .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#ga-kn .yl{fill:none;stroke:#c29300;stroke-width:2.2;stroke-linejoin:round}
+#ga-kn .yd{fill:#c29300}
+#ga-kn .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#ga-kn .ol{fill:none;stroke:#e06a17;stroke-width:2.2;stroke-linejoin:round}
+#ga-kn .od{fill:#e06a17}
+#ga-kn .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#ga-kn .gl{fill:none;stroke:#279160;stroke-width:2.2;stroke-linejoin:round}
+#ga-kn .gd{fill:#279160}
+#ga-kn .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#ga-kn .pl{fill:none;stroke:#7a52c2;stroke-width:2.2;stroke-linejoin:round}
+#ga-kn .pd{fill:#7a52c2}
+#ga-kn .gr{stroke:var(--line);stroke-width:1}
+#ga-kn .ax{stroke:var(--muted);stroke-width:1;opacity:.6}
+#ga-kn .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#ga-kn .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+#ga-kn .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="ga-kn-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<line class="gr" x1="64" x2="598" y1="252.0" y2="252.0"/>
+<text class="k" x="56" y="256.0">2M</text>
+<line class="gr" x1="64" x2="598" y1="207.4" y2="207.4"/>
+<text class="k" x="56" y="211.43071902873177">5M</text>
+<line class="gr" x1="64" x2="598" y1="173.7" y2="173.7"/>
+<text class="k" x="56" y="177.7153595143659">10M</text>
+<line class="gr" x1="64" x2="598" y1="140.0" y2="140.0"/>
+<text class="k" x="56" y="144.0">20M</text>
+<line class="gr" x1="64" x2="598" y1="95.4" y2="95.4"/>
+<text class="k" x="56" y="99.4307190287318">50M</text>
+<line class="gr" x1="64" x2="598" y1="61.7" y2="61.7"/>
+<text class="k" x="56" y="65.7153595143659">100M</text>
+<line class="gr" x1="64" x2="598" y1="28.0" y2="28.0"/>
+<text class="k" x="56" y="32.0">200M</text>
+<text class="s" x="102.0" y="272">100</text>
+<text class="s" x="178.0" y="272">200</text>
+<text class="s" x="254.0" y="272">300</text>
+<text class="s" x="330.0" y="272">400</text>
+<text class="s" x="406.0" y="272">500</text>
+<text class="s" x="482.0" y="272">600</text>
+<text class="s" x="558.0" y="272">700</text>
+<text class="s" x="331" y="294">P90 生成速度（每个用户每秒 token 数）</text>
+<text class="s" x="64" y="14" style="text-anchor:start">每 1 美元生成的 token 数（对数坐标，估算）</text>
+<polyline class="bl" stroke-dasharray="6 4" points="74.4,66.8 101.1,84.7 119.3,97.9 202.3,133.6 307.5,170.0 478.4,233.9"/>
+<circle class="bd" cx="74.4" cy="66.8" r="2.8"/>
+<circle class="bd" cx="101.1" cy="84.7" r="2.8"/>
+<circle class="bd" cx="119.3" cy="97.9" r="2.8"/>
+<circle class="bd" cx="202.3" cy="133.6" r="2.8"/>
+<circle class="bd" cx="307.5" cy="170.0" r="2.8"/>
+<circle class="bd" cx="478.4" cy="233.9" r="2.8"/>
+<polyline class="pl" stroke-dasharray="6 4" points="117.9,34.5 150.3,44.1 207.1,60.2 231.0,78.6 319.6,150.6 455.4,173.7 576.7,229.1"/>
+<circle class="pd" cx="117.9" cy="34.5" r="2.8"/>
+<circle class="pd" cx="150.3" cy="44.1" r="2.8"/>
+<circle class="pd" cx="207.1" cy="60.2" r="2.8"/>
+<circle class="pd" cx="231.0" cy="78.6" r="2.8"/>
+<circle class="pd" cx="319.6" cy="150.6" r="2.8"/>
+<circle class="pd" cx="455.4" cy="173.7" r="2.8"/>
+<circle class="pd" cx="576.7" cy="229.1" r="2.8"/>
+<polyline class="gl" points="84.0,75.8 123.1,84.7 139.2,95.1 180.1,114.7 231.4,143.7 327.6,171.6 460.3,180.3"/>
+<circle class="gd" cx="84.0" cy="75.8" r="2.8"/>
+<circle class="gd" cx="123.1" cy="84.7" r="2.8"/>
+<circle class="gd" cx="139.2" cy="95.1" r="2.8"/>
+<circle class="gd" cx="180.1" cy="114.7" r="2.8"/>
+<circle class="gd" cx="231.4" cy="143.7" r="2.8"/>
+<circle class="gd" cx="327.6" cy="171.6" r="2.8"/>
+<circle class="gd" cx="460.3" cy="180.3" r="2.8"/>
+<polyline class="bl" points="100.2,40.8 126.8,46.9 156.9,52.1 180.3,67.1 237.3,87.0 263.6,91.8 322.9,118.5 432.4,132.6 593.2,152.4"/>
+<circle class="bd" cx="100.2" cy="40.8" r="2.8"/>
+<circle class="bd" cx="126.8" cy="46.9" r="2.8"/>
+<circle class="bd" cx="156.9" cy="52.1" r="2.8"/>
+<circle class="bd" cx="180.3" cy="67.1" r="2.8"/>
+<circle class="bd" cx="237.3" cy="87.0" r="2.8"/>
+<circle class="bd" cx="263.6" cy="91.8" r="2.8"/>
+<circle class="bd" cx="322.9" cy="118.5" r="2.8"/>
+<circle class="bd" cx="432.4" cy="132.6" r="2.8"/>
+<circle class="bd" cx="593.2" cy="152.4" r="2.8"/>
+<line class="bl" x1="612" x2="634" y1="40" y2="40"/>
+<text class="t" x="640" y="41" style="text-anchor:start">GB300</text>
+<text class="s" x="640" y="57" style="text-anchor:start">GPT-Ada 优化</text>
+<line class="gl" x1="612" x2="634" y1="86" y2="86"/>
+<text class="t" x="640" y="87" style="text-anchor:start">MI355X</text>
+<text class="s" x="640" y="103" style="text-anchor:start">GPT-Ada 优化</text>
+<line class="pl" stroke-dasharray="6 4" x1="612" x2="634" y1="132" y2="132"/>
+<text class="t" x="640" y="133" style="text-anchor:start">Vera Rubin</text>
+<text class="s" x="640" y="149" style="text-anchor:start">公开方案</text>
+<line class="bl" stroke-dasharray="6 4" x1="612" x2="634" y1="178" y2="178"/>
+<text class="t" x="640" y="179" style="text-anchor:start">GB300</text>
+<text class="s" x="640" y="195" style="text-anchor:start">公开方案</text>
+</svg>
