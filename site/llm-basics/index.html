@@ -66,13 +66,16 @@ main{min-width:0;padding:0 48px 120px}
 article{max-width:800px;margin:0 auto}
 
 /* Hero */
-.hero{max-width:800px;margin:0 auto;padding:28px 0 36px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.hero{max-width:800px;margin:0 auto;text-align:center;padding:28px 0 36px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .hero .banner{display:block;width:100%;height:auto;margin:14px 0 24px;mix-blend-mode:multiply}
 [data-theme="dark"] .hero .banner{mix-blend-mode:normal;border-radius:12px;filter:brightness(.9)}
 .hero .kicker{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;letter-spacing:.06em}
 .hero h1{font-family:var(--serif);font-size:44px;line-height:1.25;margin:0 0 14px;letter-spacing:.01em}
-.hero p.sub{font-size:18px;color:var(--muted);margin:0 0 22px;line-height:1.7}.hero p.sub a{white-space:nowrap}
-.hero .meta{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--muted)}
+.hero .motto{display:flex;align-items:center;gap:24px;margin:16px 0 28px;font-family:var(--serif);font-size:22px;line-height:1.6;letter-spacing:.05em}
+.hero .motto::before,.hero .motto::after{content:"";flex:1;height:1px;background:var(--muted);opacity:.35}
+.hero .motto em{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;letter-spacing:0}
+.hero .motto .nb{display:inline-block}
+.hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:14px;color:var(--muted)}
 .hero .meta b{color:var(--text)}
 .hero .meta span{background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:4px 12px}
 
@@ -224,6 +227,7 @@ td.grp{vertical-align:middle;font-weight:600}
 .stats>ul>li:last-child>strong{color:var(--accent)}
 .three>ul{grid-template-columns:repeat(3,1fr)}
 @media(max-width:900px){.three>ul{grid-template-columns:1fr}}
+@media(max-width:640px){.hero .motto{justify-content:center;font-size:20px}.hero .motto::before,.hero .motto::after{display:none}}
 @media(max-width:640px){.stats>ul{grid-template-columns:1fr}.shift-row{grid-template-columns:40px repeat(4,1fr);gap:6px}}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0}
 
@@ -417,7 +421,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
       <span class="kicker">学习笔记</span>
       <img class="banner" src="img/banner.webp" width="1600" height="533" fetchpriority="high" alt="攀登 AGI：山脚摆着翻开的书和一摞书，背书包的学习者抱着书，沿山路走向插着 AGI 路牌的山顶">
       <h1>LLM 基础</h1>
-      <p class="sub">AI for Good，让我们一起和 AI 变得更强。前三部分打基础：<a href="#part-1"><b>模型与架构</b></a>讲 LLM 的结构与原理，<a href="#part-2"><b>数据与训练</b></a>讲从预训练到强化学习的流程，<a href="#part-3"><b>Infra</b></a> 讲如何支撑大规模训练与推理。后三部分看实践：<a href="#part-4"><b>技术报告</b></a>拆解 DeepSeek、Kimi、Qwen 等模型的设计，<a href="#part-5"><b>前沿热点</b></a>跟进 visual coding 等新方向，<a href="#part-6"><b>代码仓</b></a>细读 Megatron-LM、verl 等开源实现。</p>
+      <p class="motto"><span><em>AI for Good</em>，<span class="nb">让我们一起和 AI 变得更强。</span></span></p>
       <div class="meta"><span><b>6</b> 个部分</span><span><b>39</b> 章</span><span>更新于 2026-12-23</span></div>
     </header>
     <article id="content">
