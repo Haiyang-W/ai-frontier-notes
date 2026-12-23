@@ -11209,7 +11209,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-ada">第 36 章 GPT-Ada 与 Voyager：最强的模型先用来做研发<a class="anchor" href="#sec-ada" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 23 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 24 分钟</p>
 <p>2026 年 12 月 21 日，OpenAI 公布了目前能力最强的模型之一 GPT-Ada，却没有把它放进 ChatGPT，只通过名为 Voyager 的合作计划提供给受邀机构（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。它设计出能在仿真中启动 Linux 的 CPU，两天内写出一个 JavaScript 引擎，还能操作机器人弹琴。它究竟强在哪里，成果有多可靠，OpenAI 又为什么只交给少数人用？</p>
 <p>先分清两个名字。<strong>Voyager 是计划，GPT-Ada 是通过它开放的第一个模型</strong>，目前只限通过审核的受邀企业使用，后面还会有别的模型加入。Voyager 的字面意思是“远航者”，美国的旅行者号探测器用的也是这个词，从内容看，可以理解为一项探索前沿能力的计划。Ada 则取自 19 世纪数学家 Ada Lovelace。读成绩时也要把两者分开：公告展示的成果并非都来自 GPT-Ada，有几项出自未公开名称的“候选模型”，下文会逐项注明。</p>
 <p>普通用户和开发者能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>，预测等任务则只略好一点，并非每个方面都高出一代（具体幅度见第 36.1 节）。GPT-Ada 的架构、规模和训练方法都没有公开，OpenAI 也没有说明它与 Astra 是否出自同一个基础模型。</p>
@@ -11282,7 +11282,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>GPT-Ada 能用来换这些难题，是因为它在几类任务上确实有明显突破：</p>
 <ul>
 <li><strong>芯片设计</strong>：从零设计 64 位 CPU，合格设计的平均吞吐是参考设计的 5.0 倍，GPT-6.3 Astra 是 2.1 倍。</li>
-<li><strong>GPU kernel</strong>：在同样的 GB300 上，生成速度低于 400 token/s 时，每 1 美元生成的 token 约为最好公开方案的 3 倍。</li>
+<li><strong>GPU kernel</strong>：同样用 GB300、每个用户的生成速度也相同时，每 1 美元生成的 token 约为最好公开方案的 3 倍，速度要求更高时优势更大。</li>
 <li><strong>机器人</strong>：仿真家务的完整成功率从 GPT-6.3 Astra 的 40.4% 升到 60.8%。</li>
 <li><strong>电路板布局</strong>：高难度测试从 GPT-6.3 Astra 的 33.1 分升到 62.6 分，接近翻倍。</li>
 <li><strong>数学</strong>：68 道 Erdős 未解问题解出 25 道，此前的纪录是 GPT-6.2 Astra 的 7 道。</li>
@@ -11298,6 +11298,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h4 id="s-ada-2-1">36.2.1 GPU kernel：改软件，收益接近换一代硬件<a class="anchor" href="#s-ada-2-1" aria-label="链接到本节">#</a></h4>
 <p>kernel 是在 GPU 上执行的底层程序（见第 17 章）。同一块 GPU，kernel 写得好，每秒就能生成更多 token。OpenAI 先用自己的服务验证：一组 GPT-Ada agent 把 GPT-6.3 Astra 在 Codex 中的吞吐提高了 30% 以上，延迟基本不变。</p>
 <p>更有说服力的是对外部模型的测试。对象是月之暗面的 Kimi K3.1-Pro，对手是公开方案中效率最高的实现。工程师只给了 GPU 权限和一句简单的要求：在保持模型质量的前提下加速现有代码。随后由模型协调多个 agent 并行做实验，改写 kernel，并调整它们在多张 GPU 之间的调度。</p>
+<p>比较成本要先固定速度。同一块 GPU 同时服务的用户越多，每个 token 越便宜，但每个用户等得越久；反过来，想让每个用户更快，就要少服务几个人，成本随之上升。所以图 36.2 的横轴是每个用户得到的速度，纵轴是在这个速度下 1 美元能生成多少 token。优化的效果，是让整条曲线上移。</p>
 <figure class="viz"><svg id="ga-kn" viewBox="0 0 720 312" role="img" aria-label="每 1 美元生成的 token 数随生成速度的变化：GPT-Ada 优化后的 GB300 高于公开的 GB300 方案，并在约 300 token 每秒以上超过公开的 Vera Rubin 方案">
 <style>
 #ga-kn text{font-family:var(--sans);fill:var(--text)}
@@ -11398,7 +11399,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="t" x="640" y="179" style="text-anchor:start">GB300</text>
 <text class="s" x="640" y="195" style="text-anchor:start">公开方案</text>
 </svg><figcaption>图 36.2　越靠上越省钱。看两处：蓝色实线与蓝色虚线的间距是同一硬件上的软件收益；蓝色实线在约 300 token/s 之后高于紫色虚线，即上一代硬件加新软件超过了新一代硬件的公开方案。（根据 OpenAI 公告的图表数据重绘）</figcaption></figure>
-<p>在 GB300 上，按相邻数据点线性插值，每 1 美元生成的 token 数在 400 token/s 以下约为公开方案的 2.7 到 3.4 倍，速度更高时差距更大。OpenAI 说 1 亿美元的硬件账单最低可降到 2800 万美元，对应它在约 156 token/s 处标注的 3.6 倍，略高于插值结果，计算口径没有说明。在每秒 300 token 以上，优化后的 GB300 甚至超过了下一代 Vera Rubin 的公开方案。</p>
+<p>按相邻数据点线性插值，GB300 在每个用户约 100 到 400 token/s 时，1 美元生成的 token 是公开方案的 2.4 到 3.4 倍；要求更快时，差距还会拉大。OpenAI 说 1 亿美元的硬件账单最低可降到 2800 万美元，对应它在约 156 token/s 处标注的 3.6 倍，略高于插值结果，计算口径没有说明。在每秒 300 token 以上，优化后的 GB300 甚至超过了下一代 Vera Rubin 的公开方案。</p>
 <p>这组结果的意义在于，<strong>为某个模型和某种硬件专门写 kernel，过去要靠稀缺的专家，现在可以用算力来换</strong>。硬件厂商依靠成熟软件建立的优势，也可能因此变小。限制同样明显：测试只覆盖一个模型，具体用了哪些优化没有公开；OpenAI 称结果经 SemiAnalysis 验证，但验证方式不详。</p>
 
 <h4 id="s-ada-2-2">36.2.2 RISC-V CPU：验证器决定能放手多久<a class="anchor" href="#s-ada-2-2" aria-label="链接到本节">#</a></h4>
