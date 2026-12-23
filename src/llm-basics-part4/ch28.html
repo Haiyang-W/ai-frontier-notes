@@ -74,7 +74,7 @@
 <ul>
 <li><strong>稀疏不一定掉点。</strong> 从头稀疏训练的模型在短文本上也不比全注意力差。论文的解释是稀疏迫使模型过滤噪声；这是合理的推测，论文没有专门验证。</li>
 <li><strong>理论 FLOPs 减少不代表实际变快。</strong> 判断一种稀疏方法，要看它在真实硬件上省掉了什么：省的是计算还是访存，是 prefill 还是 decode，在 GQA 下是否真的少读了数据。</li>
-<li><strong>主干没有照搬 NSA，但沿用了它的设计维度。</strong> V3.2 的 DSA 改为逐 token 选择，由独立的闪电索引器打分，在稠密模型上续训引入（第 1.5.1–1.5.2 节）。V4 把“压缩后全看”和“压缩后再选”拆成 HCA、CSA 两种层（第 1.6.1 节）。V4.1 的 CSA2 改回从头稀疏训练（第 1.6.9 节），符合 NSA 的“原生可训练”主张。</li>
+<li><strong>主干没有照搬 NSA，但沿用了它的设计维度。</strong> V3.2 的 DSA 改为逐 token 选择，由独立的闪电索引器打分，在稠密模型上续训引入（第 1.5.2–1.5.3 节）。V4 把“压缩后全看”和“压缩后再选”拆成 HCA、CSA 两种层（第 1.6.1 节）。V4.1 的 CSA2 改回从头稀疏训练（第 1.6.9 节），符合 NSA 的“原生可训练”主张。</li>
 </ul>
 
 <h3 id="s-ds-28-3">2.3 mHC 与 Engram：两个与 FLOPs 无关的扩展维度</h3>
@@ -146,7 +146,7 @@
 </ul>
 
 <h3 id="s-ds-28-5">2.5 GRM 与 DeepSeekMath-V2：让验证也能靠计算变准</h3>
-<p>R1 为了避免 reward hacking，只使用规则奖励（第 1.4.3 节）。规则可靠，但只适用于有标准答案的任务。还有两类任务无法用规则评判：写作、对话等没有标准答案的任务，以及证明题这类有对错、却没有可比对的最终答案的任务。下面两篇论文的思路一致：把评判也做成一个推理过程，多花计算就能评得更准。</p>
+<p>R1 为了避免 reward hacking，只使用规则奖励（第 1.4.1 节）。规则可靠，但只适用于有标准答案的任务。还有两类任务无法用规则评判：写作、对话等没有标准答案的任务，以及证明题这类有对错、却没有可比对的最终答案的任务。下面两篇论文的思路一致：把评判也做成一个推理过程，多花计算就能评得更准。</p>
 
 <h4>DeepSeek-GRM：奖励模型也要推理时扩展</h4>
 <p><strong>问题。</strong> 通用奖励模型需满足两点：能为任何任务打分；推理计算越多，打分越准确。常用的标量奖励模型只输出一个数，多次采样结果几乎相同，无法从额外计算获益；成对比较的模型又不能直接给单个回答打分。</p>
@@ -270,7 +270,7 @@
 <blockquote class="key insight"><p><strong>认知</strong>　DSpark 的两个设计都在寻找够用即可的程度：草稿不必完全自回归，一个低秩偏置就能补上相邻 token 之间的依赖；验证长度不必固定，可以由系统负载决定。投机解码因此也是调度问题：对单个请求最优的设置，在高并发下可能浪费整个 batch 的容量。</p></blockquote>
 
 <h3 id="s-ds-28-10">2.10 DSec：Agent 训练的执行环境</h3>
-<p><strong>问题。</strong> Agent RL 的 rollout 除了 GPU 推理，还需要真实的执行环境：模型要求修改某个文件、运行某个测试时，需要有沙箱去执行。<a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DSec</a>（DeepSeek-AI, 2026）是 V3.2 以来 Agent 训练所用的沙箱平台，单个生产单元约有 160 个 CPU 节点，每天运行约 300 万个沙箱，峰值并发约 38 万。论文首先指出，沙箱的瓶颈不在 CPU：约 90% 的沙箱平均 CPU 用量不超过申请量的 5%，寿命中位数却有 15–17 分钟，p99 超过 3 小时。沙箱的大部分时间都在等待模型生成下一步，期间文件、进程和内存必须一直保留。轨迹越长、模型思考越久，同时在线的环境就越多。</p>
+<p><strong>问题。</strong> Agent RL 的 rollout 除了 GPU 推理，还需要真实的执行环境：模型要求修改某个文件、运行某个测试时，需要有沙箱去执行。<a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DSec</a>（Huang et al., 2026）是 V3.2 以来 Agent 训练所用的沙箱平台，单个生产单元约有 160 个 CPU 节点，每天运行约 300 万个沙箱，峰值并发约 38 万。论文首先指出，沙箱的瓶颈不在 CPU：约 90% 的沙箱平均 CPU 用量不超过申请量的 5%，寿命中位数却有 15–17 分钟，p99 超过 3 小时。沙箱的大部分时间都在等待模型生成下一步，期间文件、进程和内存必须一直保留。轨迹越长、模型思考越久，同时在线的环境就越多。</p>
 <p><strong>关键想法。</strong> DSec 把优化目标从“更快地创建环境”改为“更便宜地保留状态”。围绕这个目标，它依次处理环境的准备、运行和恢复，最后处理一个预料之外的问题：奖励是否可信。</p>
 <figure class="viz"><!-- FIG:ch54-layers --><figcaption>图 2.20　DSec 的分层环境（示意）。基础系统、任务工作区和工具包各自独立发布，创建沙箱时用 overlayfs 叠成一个目录树，私有可写层接收沙箱内的修改。只读层存成 EROFS 镜像放在 3FS 上，按需成块读取。</figcaption></figure>
 <ul>
@@ -329,7 +329,7 @@
 
 <h4>DeepSeek-OCR 2：让编码器决定阅读顺序</h4>
 <p><strong>问题。</strong> DeepEncoder 按从左上到右下的固定顺序输出图块，但多栏排版、表格和图文混排的正确阅读顺序往往不是这样。顺序错了，解码器就要在 token 之间来回查找，容易漏读或重复。</p>
-<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">OCR 2</a>（DeepSeek-AI, 2026）把 CLIP 换成语言模型结构的编码器（Qwen2-0.5B）。视觉 token 之间使用双向注意力，以整合全图信息；其后接同样数量的可学习查询，每个查询能看到全部视觉 token 和排在自己前面的查询（图 2.28）。只有查询的输出会交给解码器。由于查询是因果的，第 $k$ 个查询可以根据已经读过的内容决定接下来读哪里，相当于编码器先按语义顺序读一遍。</p>
+<p><strong>做法。</strong> <a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">OCR 2</a>（Wei et al., 2026）把 CLIP 换成语言模型结构的编码器（Qwen2-0.5B）。视觉 token 之间使用双向注意力，以整合全图信息；其后接同样数量的可学习查询，每个查询能看到全部视觉 token 和排在自己前面的查询（图 2.28）。只有查询的输出会交给解码器。由于查询是因果的，第 $k$ 个查询可以根据已经读过的内容决定接下来读哪里，相当于编码器先按语义顺序读一遍。</p>
 <figure class="viz"><!-- FIG:ch61-mask --><figcaption>图 2.28　DeepEncoder V2 的注意力掩码（示意，4 个视觉 token + 4 个查询）。视觉 token 之间互相可见（双向）；查询能看到全部视觉 token 和排在自己前面的查询（因果）。查询的输出按顺序送给解码器，相当于编码器先“按语义顺序读一遍”。</figcaption></figure>
 <p><strong>证据。</strong> OmniDocBench v1.5 总分从 87.36 升到 91.09，阅读顺序编辑距离从 0.085 降到 0.057，线上重复输出率从 6.25% 降到 4.17%。但书籍和报纸两类的文字识别反而略差（报纸 0.131 → 0.139）。论文将其归因于 token 上限对文字密集的报纸不够，以及训练数据较少。同一张表上，PaddleOCR-VL 总分 92.86，仍更高。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　视觉 token 除了数量，还有顺序问题。按光栅顺序排列二维信息是从 ViT 沿袭下来的习惯，未必适合语言模型阅读。从 VL 到 OCR 2，多模态这条线越来越多地借用语言模型的结构，到 OCR 2，连视觉编码器也变成了语言模型。</p></blockquote>
@@ -381,12 +381,12 @@
 <li>An et al. <a href="https://arxiv.org/abs/2408.14158" target="_blank" rel="noopener">Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning</a>. SC 2024.</li>
 <li>Wu et al. <a href="https://arxiv.org/abs/2602.21548" target="_blank" rel="noopener">DualPath: Breaking the Storage Bandwidth Bottleneck in Agentic LLM Inference</a>. 2026.</li>
 <li>Cheng et al. <a href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener">DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</a>. 2026.</li>
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DeepSeek Elastic Compute (DSec)</a>. 2026.</li>
+<li>Huang et al. <a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale</a>. 2026.</li>
 <li>Lu et al. <a href="https://arxiv.org/abs/2403.05525" target="_blank" rel="noopener">DeepSeek-VL: Towards Real-World Vision-Language Understanding</a>. 2024.</li>
 <li>Wu et al. <a href="https://arxiv.org/abs/2412.10302" target="_blank" rel="noopener">DeepSeek-VL2: Mixture-of-Experts Vision-Language Models for Advanced Multimodal Understanding</a>. 2024.</li>
 <li>Wu et al. <a href="https://arxiv.org/abs/2410.13848" target="_blank" rel="noopener">Janus: Decoupling Visual Encoding for Unified Multimodal Understanding and Generation</a>. 2024.</li>
 <li>Ma et al. <a href="https://arxiv.org/abs/2411.07975" target="_blank" rel="noopener">JanusFlow: Harmonizing Autoregression and Rectified Flow for Unified Multimodal Understanding and Generation</a>. 2024.</li>
 <li>Chen et al. <a href="https://arxiv.org/abs/2501.17811" target="_blank" rel="noopener">Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling</a>. 2025.</li>
 <li>Wei et al. <a href="https://arxiv.org/abs/2510.18234" target="_blank" rel="noopener">DeepSeek-OCR: Contexts Optical Compression</a>. 2025.</li>
-<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">DeepSeek-OCR 2: Visual Causal Flow</a>. 2026.</li>
+<li>Wei et al. <a href="https://arxiv.org/abs/2601.20552" target="_blank" rel="noopener">DeepSeek-OCR 2: Visual Causal Flow</a>. 2026.</li>
 </ol>

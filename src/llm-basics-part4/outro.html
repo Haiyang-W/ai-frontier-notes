@@ -36,7 +36,7 @@
 <thead><tr><th>共识</th><th>证据</th><th>详见</th></tr></thead>
 <tbody>
 <tr><td><strong>推理能力靠结果奖励的大规模 RL 激发</strong></td><td>R1 与 k1.5 同周独立得出，不需要 MCTS、价值模型、过程奖励；之后各家沿用</td><td>第 1.4、3.1 节</td></tr>
-<tr><td><strong>先训专家，再合并</strong></td><td>GLM-4.5 专家迭代、DeepSeek-V4 在线蒸馏、GLM-5.2 两天合并十多个专家、K3 与 M4 的多教师在线蒸馏</td><td>第 4.1、1.6.4 节、第二部分第 8.5 节</td></tr>
+<tr><td><strong>先训专家，再合并</strong></td><td>GLM-4.5 专家迭代、DeepSeek-V4 在线蒸馏、GLM-5.2 两天合并十多个专家、K3 与 M4 的多教师在线蒸馏</td><td>第 4.1、1.6.4 节、第二部分第 8.4 节</td></tr>
 <tr><td><strong>小模型用蒸馏，不单独做 RL</strong></td><td>Qwen3 用 1/10 的算力蒸馏出比 RL 更好的小模型，与 R1 的结论一致</td><td>第 5.2、1.4.4 节</td></tr>
 <tr><td><strong>推理强度用档位控制</strong></td><td>Qwen3 把思考与不思考合一，后来拆开；之后各家改用 low / high / max 档位</td><td>第 5.2 节</td></tr>
 <tr><td><strong>训练端和推理端必须算出同样的概率</strong></td><td>M1 的 FP32 输出头、V3.2 的保持路由、GSPO、GLM-5 的 token 网关与确定性 top-k、K3 的 FP32 注意力输出</td><td>第 4.2 节</td></tr>

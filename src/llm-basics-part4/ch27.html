@@ -15,7 +15,7 @@
 <p>本章按时间顺序解读 DeepSeek 的六代主干技术报告，每份报告一节。每一代都从上一代留下的问题出发（图 1.1）：先用小规模实验把 scaling law 做扎实，再用 MoE 和 MLA 降低训练与推理成本，用 FP8 和 DualPipe 训练出 671B 的 V3，用强化学习激发推理，最后用稀疏和压缩注意力把上下文推到百万 token。前面章节讲过的通用机制只简要交代，篇幅留给 DeepSeek 首创的设计，以及它们各自解决了什么取舍。每节末尾的认知框写这份报告改变了我们对哪个问题的理解。</p>
 <figure class="viz"><!-- FIG:ds-roadmap --><figcaption>图 1.1　DeepSeek 主干六代的问题链。每一行是一代模型：它要解决的问题、关键做法，以及留给下一代的问题。</figcaption></figure>
 <h3 id="s-ds-27-1">1.1 DeepSeek LLM：从 scaling law 定超参数</h3>
-<p>2023 年底，开源模型大多沿用 LLaMA 的架构和固定尺寸，而 scaling law 研究还有两个缺口：Kaplan et al. (2020) 和 Chinchilla（Hoffmann et al., 2022）对“算力增加时模型和数据各该放大多少”结论相差很大，两者也都没有系统讨论学习率和 batch 怎样随规模变化。</p>
+<p>2023 年底，开源模型大多沿用 LLaMA 的架构和固定尺寸，而 scaling law 研究还有两个缺口：<a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Kaplan et al. (2020)</a> 和 Chinchilla（<a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Hoffmann et al., 2022</a>）对“算力增加时模型和数据各该放大多少”结论相差很大，两者也都没有系统讨论学习率和 batch 怎样随规模变化。</p>
 <p>DeepSeek 的第一个基座模型 <a href="https://arxiv.org/abs/2401.02954" target="_blank" rel="noopener">DeepSeek LLM</a>（arXiv 2401.02954，2024 年 1 月）从这两个缺口入手。它的架构基本沿用 LLaMA，主要篇幅花在 scaling 实验上：先在小算力上拟合规律，再按规律训练 7B 和 67B 两个稠密模型。先拟合、再放大，这种工作方式贯穿了 DeepSeek 之后的所有报告。</p>
 
 <h4 id="s-ds-27-1-1">1.1.1 数据、tokenizer 与架构</h4>
@@ -123,7 +123,7 @@ $$\mathbf h'_t = \mathbf u_t + \sum_{i=1}^{N_s}\mathrm{FFN}^{(s)}_i(\mathbf u_t)
 </table></div>
 
 <h4 id="s-ds-27-3-1">1.3.1 无辅助损失负载均衡</h4>
-<p>V2 靠三项辅助损失维持专家负载均衡，但这里有一个两难：系数大了，均衡项的梯度会干扰语言建模；系数小了，专家并行时总有几张卡在空等。V3 的解法是把均衡从损失里拿出来，放进选专家的规则里。这一方法最早由 Wang et al. (2024) 提出（第 2.1 节），负载均衡的一般做法见第一部分第 3.2 节。</p>
+<p>V2 靠三项辅助损失维持专家负载均衡，但这里有一个两难：系数大了，均衡项的梯度会干扰语言建模；系数小了，专家并行时总有几张卡在空等。V3 的解法是把均衡从损失里拿出来，放进选专家的规则里。这一方法最早由 <a href="https://arxiv.org/abs/2408.15664" target="_blank" rel="noopener">Wang et al. (2024)</a> 提出（第 2.1 节），负载均衡的一般做法见第一部分第 3.2 节。</p>
 <p>每个路由专家有一个偏置 $b_i$，只在挑 top-K 专家时加到亲和度上，算门控值时不用：</p>
 $$g'_{i,t} = \begin{cases} s_{i,t}, & s_{i,t}+b_i \in \mathrm{Topk}(\{s_{j,t}+b_j\}_{j=1}^{N_r}, K_r)\\ 0, & \text{否则}\end{cases}$$
 <p>其中 $s_{i,t}$ 是 token $t$ 对专家 $i$ 的 sigmoid 亲和度，$N_r$ 是路由专家数，$K_r$ 是每个 token 激活的专家数，$g'_{i,t}$ 归一化后作为门控值。每步训练后，V3 统计整个 batch 上各专家的负载，过载专家的 $b_i$ 减小 $\gamma$，欠载的增大 $\gamma$；前 14.3T token 取 $\gamma=0.001$，最后 500B token 取 0。偏置不参与反向传播，主损失的梯度因此不受干扰。V3 另外保留一项权重仅为 0.0001 的序列级辅助损失，只用来防止单条序列内出现极端不均衡。</p>
@@ -131,7 +131,7 @@ $$g'_{i,t} = \begin{cases} s_{i,t}, & s_{i,t}+b_i \in \mathrm{Topk}(\{s_{j,t}+b_
 <figure class="viz paper"><a href="img/ch28/28-3-expert-load.png" target="_blank" rel="noopener"><img src="img/ch28/28-3-expert-load.png" alt="16B 辅助损失模型与无辅助损失模型在 Pile 三个领域上第 9 层和第 18 层的专家负载热力图" style="width:720px"></a><figcaption>图 1.8　16B 的辅助损失基线（Aux-Loss-Based）与无辅助损失模型（Aux-Loss-Free）在 Pile 测试集三个领域上的专家负载，颜色表示实际负载相对均衡负载的倍数。无辅助损失模型中，Github 和 DM Mathematics 各有几个专家明显偏热，专家按领域分工更清楚。（图片来源：DeepSeek-AI, 2024，Figure 9）</figcaption></figure>
 
 <h4 id="s-ds-27-3-2">1.3.2 多 token 预测（MTP）</h4>
-<p>只预测下一个 token 时，每个位置只提供一个训练信号。多 token 预测（multi-token prediction，MTP）让每个位置再多预测几个后续 token，使训练信号更密集，也可能促使模型提前规划表示。Gloeckle et al. (2024) 用多个并行的输出头独立预测后续 token；V3 改用串联的模块，每一级都保持完整的因果链（图 1.9）。</p>
+<p>只预测下一个 token 时，每个位置只提供一个训练信号。多 token 预测（multi-token prediction，MTP）让每个位置再多预测几个后续 token，使训练信号更密集，也可能促使模型提前规划表示。<a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Gloeckle et al. (2024)</a> 用多个并行的输出头独立预测后续 token；V3 改用串联的模块，每一级都保持完整的因果链（图 1.9）。</p>
 <p>第 $k$ 级 MTP 模块把上一级在位置 $i$ 的表示与第 $i+k$ 个 token 的嵌入拼接，投影回 $d$ 维，再经过一层 Transformer：</p>
 $$\mathbf h'^{\,k}_i = M_k\big[\mathrm{RMSNorm}(\mathbf h^{k-1}_i);\ \mathrm{RMSNorm}(\mathrm{Emb}(t_{i+k}))\big],\qquad \mathbf h^k_{1:T-k} = \mathrm{TRM}_k(\mathbf h'^{\,k}_{1:T-k})$$
 <p>$M_k$ 是投影矩阵，$\mathrm{TRM}_k$ 是这一级的 Transformer 块；$\mathbf h^k_i$ 再经输出头预测 $t_{i+k+1}$。嵌入层和输出头都与主模型共享。各级交叉熵的平均值乘以权重 $\lambda$ 后加到主损失上。V3 只用一级（$D=1$），$\lambda$ 在前 10T token 取 0.3，之后取 0.1。</p>
@@ -168,7 +168,7 @@ $$\mathbf h'^{\,k}_i = M_k\big[\mathrm{RMSNorm}(\mathbf h^{k-1}_i);\ \mathrm{RMS
 <p>论文推算了 decode 速度的上限。假设每张卡只放一个专家、一次处理 32 个 token，分发用 FP8（1 字节），汇总用 BF16（2 字节），隐藏维度约 7K，每个 token 发往 8 个路由专家和 1 个共享专家。在 50 GB/s 的 IB 上，一层两次 All-to-All 的耗时为</p>
 $$\frac{(1+2)\times32\times9\times7000\ \text{B}}{50\ \text{GB/s}} = 120.96\ \mu\text s$$
 <p>采用双 micro-batch 重叠、且计算完全被通信掩盖时，每层约 241.92 μs，61 层合计 14.76 ms，即每个 token 的输出间隔（TPOT）下限约 14.76 ms，最多约 67 token/s。换成 GB200 NVL72（单向 900 GB/s），同一公式给出约 0.82 ms，即约 1200 token/s。这只是理论值，没有计入小 batch 下 GPU 效率的下降。我认为这组算例最有价值的地方是把约束摆得很清楚：大 EP 的 MoE 推理，速度上限由互联带宽决定。</p>
-<p>论文的落点是对硬件的建议（V3 报告末尾已有两页），几乎每条都对应上文的某项软件补救。用 20 个 SM 做通信转发，对应把通信卸载到专门的协处理器，并统一 NVLink（scale-up）和 IB（scale-out）的访问方式。每 128 个元素把部分和搬到 CUDA Core，对应在 Tensor Core 内部提高 FP8 累加精度，并原生支持分块缩放；NVIDIA Blackwell 已宣布支持更细粒度的微缩放格式（Rouhani et al., 2023），方向与此一致。反向中把 1×128 的块反量化、转置再量化，对应支持矩阵乘前直接按转置读取。论文还试验过对数格式 LogFMT 来压缩汇总阶段的通信，在约 7B 稠密模型的模拟中，8 位时优于 E4M3 和 E5M2；但与 All-to-All 融合后开销达 50%–100%，最终没有采用，转而建议硬件原生支持压缩和解压。这些建议也是 DeepSeek 后来的推理系统论文（第 2.9 节）和 V4 训练选择的背景。</p>
+<p>论文的落点是对硬件的建议（V3 报告末尾已有两页），几乎每条都对应上文的某项软件补救。用 20 个 SM 做通信转发，对应把通信卸载到专门的协处理器，并统一 NVLink（scale-up）和 IB（scale-out）的访问方式。每 128 个元素把部分和搬到 CUDA Core，对应在 Tensor Core 内部提高 FP8 累加精度，并原生支持分块缩放；NVIDIA Blackwell 已宣布支持更细粒度的微缩放格式（<a href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener">Rouhani et al., 2023</a>），方向与此一致。反向中把 1×128 的块反量化、转置再量化，对应支持矩阵乘前直接按转置读取。论文还试验过对数格式 LogFMT 来压缩汇总阶段的通信，在约 7B 稠密模型的模拟中，8 位时优于 E4M3 和 E5M2；但与 All-to-All 融合后开销达 50%–100%，最终没有采用，转而建议硬件原生支持压缩和解压。这些建议也是 DeepSeek 后来的推理系统论文（第 2.9 节）和 V4 训练选择的背景。</p>
 
 <blockquote class="key insight"><p><strong>认知</strong>　V3 的几乎每个选择都能追溯到 H800 的跨节点带宽：节点受限路由和两跳转发压低 IB 流量，DualPipe 把剩下的通信藏进计算，FP8 同时减少计算量、显存和分发的通信量。在受限的硬件上，模型结构和系统设计需要一起决定；离开这个约束，其中一些设计未必最优，例如 Kimi K2 就因显存原因放弃了 DualPipe（第 3.2 节）。另一个可以迁移的结论是，约束不一定要写进损失：负载均衡可以放进选专家的规则，不必与语言建模争夺梯度。</p></blockquote>
 <p>V3 的后训练已经使用 R1 生成的推理数据，但报告对 R1 本身的来历只用一句话带过。下一节介绍 R1：从同一个 V3-Base 出发，只用规则奖励做大规模 RL，推理能力能提升到什么程度。</p>
@@ -182,7 +182,7 @@ $$\frac{(1+2)\times32\times9\times7000\ \text{B}}{50\ \text{GB/s}} = 120.96\ \mu
 <p>训练共 10400 步，每步 32 道题；由于策略会逐渐远离初始模型，参考模型每 400 步换成最新的策略。AIME 2024 的 pass@1 从 15.6% 升到 77.9%，16 次采样多数投票（cons@16）达到 86.7%，超过人类参赛者的平均水平（图 1.13）。奖励里没有任何鼓励变长的项，平均回答长度却持续增长，模型开始在推理中途停下、用 “wait” 回头检查，报告称之为 “aha moment”（对这一现象的不同解读见第二部分第 7.9 节）。</p>
 <figure class="viz paper"><a href="img/ch28/28-4-r1zero-curves.png" target="_blank" rel="noopener"><img src="img/ch28/28-4-r1zero-curves.png" alt="R1-Zero 训练过程中 AIME 准确率与平均回答长度随训练步数的变化" style="width:720px"></a><figcaption>图 1.13　R1-Zero 训练中的 AIME 2024 准确率（左）与训练集上的平均回答长度（右）。两者同步上升；绿色虚线是人类参赛者的平均分；第 8.2K 步放宽生成上限后，长度明显跳升。（图片来源：DeepSeek-AI, 2025，Figure 1）</figcaption></figure>
 <p>曲线在第 8.2K 步有一次跳升，这时生成长度上限从 32768 放宽到 65536 token。报告没有分析原因；一种合理的解释是，旧上限会截断需要更长思考的回答，使它们被判为错误。v1 报告的 R1-Zero AIME pass@1 是 71.0%（第二部分第 7.9 节引用此数），v2 改为 77.9%，并补充说明了这次上限调整。</p>
-<p>整个项目的 RL 算力并不大。R1-Zero 用 512 张 H800 训练约 198 小时（101K GPU 小时），连同 SFT 数据构造和 R1 共 147K GPU 小时，按每 GPU 小时 2 美元计约 29.4 万美元，约为 V3 训练（2788K GPU 小时）的 5%（本书估算），不含前期在 A100 上用约 30B 模型做的验证。RL 一步的时间由最长的回答决定，rollout 因此复用 V3 的 MTP 模块做自投机解码，让长尾样本更快结束（见第 1.3 节、第三部分第 12.4 节）。</p>
+<p>整个项目的 RL 算力并不大。R1-Zero 用 512 张 H800 训练约 198 小时（101K GPU 小时），连同 SFT 数据构造和 R1 共 147K GPU 小时，按每 GPU 小时 2 美元计约 29.4 万美元，约为 V3 训练（2788K GPU 小时）的 5%（本书估算），不含前期在 A100 上用约 30B 模型做的验证。RL 一步的时间由最长的回答决定，rollout 因此复用 V3 的 MTP 模块做自投机解码，让长尾样本更快结束（见第 1.3.2 节、第三部分第 12.4 节）。</p>
 
 <h4 id="s-ds-27-4-2">1.4.2 R1 的四阶段流程：每一步的得失</h4>
 <p>R1-Zero 的思维链可读性差，常常中英文混杂，写作和开放问答也弱。R1 用四个阶段处理这些问题（图 1.14）。冷启动 SFT 用数千条长思维链微调 V3-Base，得到 Dev1。这些数据从 R1-Zero 的输出中筛出答案正确、格式可读的样本，由人工改写成第一人称、先理解题意再推理和验证的风格，再让模型仿照示例批量改写并经人工核验。推理 RL 在 Dev1 上继续用规则奖励训练，得到 Dev2。随后用 Dev2 拒绝采样出约 60 万条推理数据，加上约 20 万条非推理数据（主要复用 V3 的 SFT 数据，另加代码工程数据），从 V3-Base 重新 SFT 得到 Dev3。最后的全场景 RL 同时使用规则奖励和偏好奖励，得到 R1。</p>
@@ -389,9 +389,9 @@ $$r^{\mathrm{len}}_{b,j}=-\min\!\Big(C_{\max},\,k(b)\,\frac{\ell_{b,j}}{L_{\math
 <li>Peng et al. <a href="https://arxiv.org/abs/2310.18313" target="_blank" rel="noopener">FP8-LM: Training FP8 Large Language Models</a>. 2023.</li>
 <li>DeepSeek-AI. <a href="https://www.nature.com/articles/s41586-025-09422-z" target="_blank" rel="noopener">DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning</a>. Nature, 2025.</li>
 <li>Schulman et al. <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener">Proximal Policy Optimization Algorithms</a>. 2017.</li>
-<li>Schulman et al. <a href="https://arxiv.org/abs/1506.02438" target="_blank" rel="noopener">High-Dimensional Continuous Control Using Generalized Advantage Estimation</a>. 2015.</li>
+<li>Schulman et al. <a href="https://arxiv.org/abs/1506.02438" target="_blank" rel="noopener">High-Dimensional Continuous Control Using Generalized Advantage Estimation</a>. ICLR 2016.</li>
 <li>Lightman et al. <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">Let's Verify Step by Step</a>. ICLR 2024.</li>
-<li>Gao et al. <a href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener">Scaling Laws for Reward Model Overoptimization</a>. 2022.</li>
+<li>Gao et al. <a href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener">Scaling Laws for Reward Model Overoptimization</a>. ICML 2023.</li>
 <li>DeepSeek-AI. <a href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener">DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models</a>. 2025.</li>
 <li>DeepSeek-AI. <a href="https://github.com/deepseek-ai/DeepSeek-V3.2-Exp" target="_blank" rel="noopener">DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention</a>. 2025.</li>
 <li>DeepSeek-AI. <a href="https://huggingface.co/deepseek-ai/DeepSeek-V3.1" target="_blank" rel="noopener">DeepSeek-V3.1 模型卡</a>；<a href="https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Terminus" target="_blank" rel="noopener">DeepSeek-V3.1-Terminus 模型卡</a>. 2025.</li>
