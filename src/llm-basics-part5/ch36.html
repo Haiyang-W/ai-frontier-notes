@@ -33,6 +33,8 @@
 <h3 id="s-ada-3">36.3 第二条线：进入物理世界</h3>
 <p>过去几年，具身的主流路线是视觉-语言-动作模型（VLA）：在视觉语言模型上加入动作输出，再用机器人数据训练。GPT-Ada 是一个通用模型，却在 BEHAVIOR-1K 的 100 项仿真家务上做到 60.8% 的完整成功率，超过 2026 年挑战赛第一名的 48.2%。这很可能预示了具身的走向：<strong class="hl-o">通用基模会逐步吸收 VLA，现在的慢很可能是暂时的，通用才是根本优势</strong>。</p>
 <p><strong>两条路线的取舍：VLA 用通用性换速度，基模用速度换通用性。</strong>VLA 是为机器人特化的模型，规模较小，直接输出固定格式的动作，所以反应快、容易部署，但能力也被限制在训练过的机器人和任务附近。基模输出的是文本和代码，每一步都要先思考，所以慢；但文本和代码几乎可以描述任何任务、调用任何工具。同一个 GPT-6 Astra，换一套接口就能从控制双臂转为控制人形机器人，中间不需要 VLA（图 36.4；<a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">Zhang et al., 2026</a>）。</p>
+<p><strong>Skydive 的出现，让“慢”不再像是基模的硬伤。</strong>它原本用来操作电脑（<a href="#sec-cu">第 35 章</a>）。同样是 GPT-6.1 Terra，改成连续看画面、边看边做，并重建推理系统后，响应时间就缩短到原来的 1/17。发布后几天内，开发者就用它实时控制机器人。Tutor Intelligence 把相机画面和控制按钮放进一个网页，20 分钟搭好；Skydive 没有为此重新训练，第一次尝试就用约 66 秒把积木放进了盒子（<a href="https://fortune.com/2026/12/16/physical-intelligence-unveils-a-new-robot-brain-as-openais-skydive-fuels-talk-of-a-chatgpt-moment-for-robotics/" target="_blank" rel="noopener">Fortune, 2026</a>；<a href="https://eu.36kr.com/en/p/4116051510461958" target="_blank" rel="noopener">36Kr, 2026</a>）。</p>
+<p>这件事的意义在于，<strong class="hl-o">模型不换，只改使用方式和系统，就能快一个数量级；慢很可能是工程问题，可以一步步解决，通用性却很难靠工程补出来</strong>。基模收拢具身的路线因此更加可信。当然，这些还只是开发者发布的演示，上例中机械手每次只移动 4 厘米，离快速、精细的操作还有距离。</p>
 <p>实际使用时，VLA 上面常接一个大模型做规划，把任务拆成“先抓住花瓶”这样的小任务。但大模型只决定做什么，具体怎么动仍由 VLA 决定，所以遇到没见过的物体和动作，瓶颈很可能还在 VLA。基模路线则把两层合成一层，由同一个模型边看边决定。</p>
 <p>两者的输出也不同。以 π0 为例，VLA 一次给出未来 50 步的动作，每步直接写明各个关节转到什么角度，关节控制器照着执行即可（<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">Black et al., 2024</a>）。在研究者搭建的接口里，GPT-6 Astra 每次调用一次 <code>move_eef</code>，写明手移到哪个坐标、转到什么角度，不变的部分可以省略。普通程序再做换算：先用逆运动学算出各关节的角度，再补出中间路径，按每秒 25 步执行。<strong>VLA 从数据中学会怎样动，基模只决定动到哪里，怎样动交给几何计算</strong>。这样做很通用，但几何计算不懂接触和受力，基模在精细操作上因此吃亏。</p>
 <figure class="viz"><!-- FIG:ch36-control --><figcaption>图 36.4　两条路线的执行流程，关键看橙色部分：VLA 路线的动作由 VLA 生成，基模路线没有这一层，基模只给一个手部目标，中间步骤由程序补全。（上方为示意，简单任务也可以不接大模型，有些 VLA 输出手部位移，也需要换算；下方的调用取自 JustRUA 清单 2，note 有删节，模型实际返回的是 JSON）</figcaption></figure>
@@ -40,14 +42,14 @@
 <p><strong>VLA 的窄是数据问题，很难补齐。</strong>VLA 要泛化，就得用机器人把各种场景都采一遍，而真实世界的变化没有尽头。2025 年的 LIBERO-PRO 测试更换物体、位置、指令和环境后，主流 VLA 原本超过 90% 的成功率最低降到 0，指令改成乱码，动作也不变，说明模型记住了动作，却没有理解任务（<a href="https://arxiv.org/abs/2510.03827" target="_blank" rel="noopener">Zhou et al., 2025</a>）。基模已经从海量图文中学到物体、空间和因果的常识，要补的主要是怎样使用身体。GPT-6 Astra 没有为机器人任务微调，在 RoboDojo 的泛化和开放任务上就明显超过 40 个专用模型的最好成绩（图 36.5 左）。</p>
 <p>理解任务还带来现场纠错的能力。GPT-Ada 在真机上取花瓶时，发现花瓶歪了，就抬起空着的另一只手，用腕部相机从侧面看清，再把它扶正。弹琴时，它根据研究员的反馈调整，一个片段起初漏掉 12 个音，不到 20 分钟后已能全部弹对。</p>
 <figure class="viz"><!-- FIG:ch36-robot --><figcaption>图 36.5　RoboDojo 仿真测试。左：基模在开放任务和泛化上领先，在长流程和精细操作上落后。专用模型各项取 40 个模型中的最高值；基模多得到一段任务说明，两者的输入不完全相同。右：最后一步同时取消了决策次数上限。（左图数据来自 Zhang et al. 表 5，右图来自 JustRUA 表 1，两者的题目范围不同）</figcaption></figure>
-<p><strong>基模的慢是工程问题，正在缩小。</strong>GPT-Ada 取一次花瓶用了约 73 分钟（含网络中断），GPT-6 Astra 的精细操作也还落后。但这些短板有多条路可以补：</p>
+<p><strong>除了实时化，还有几条路可以补上短板。</strong>GPT-Ada 取一次花瓶用了约 73 分钟（含网络中断），GPT-6 Astra 的精细操作也还落后。目前至少有三种改进办法：</p>
 <ul>
 <li><strong>推理变快</strong>：第 36.2 节的 kernel 优化让同样的硬件产出约 3 倍的 token，机器人每一步的思考也会随之变快或变便宜。</li>
 <li><strong>外围程序变好</strong>：JustRUA 不改模型，只让它每次少走一点、补上深度信息、用代码计算坐标，得分就从 29.7 升到 50.3，精细操作接近当时最强的 VLA（<a href="https://arxiv.org/abs/2611.16009" target="_blank" rel="noopener">Wang et al., 2026</a>）。</li>
 <li><strong>想一次，执行很多次</strong>：在仿真弹琴实验中，GPT-6 Astra 不再逐步思考，而是写出一段控制程序，由程序每 0.05 秒输出一次动作，模型只负责根据试弹结果修改。慢的模型可以写出快的程序。</li>
 </ul>
 <p>所以，两种短板的性质不同：<strong>窄要靠采不完的数据去补，慢可以靠算力、软件和蒸馏去补</strong>。自然语言处理已经走过类似的路，翻译、分类等专用模型大多被通用大模型吸收，小模型只在看重成本和延迟的地方保留下来。基模变强，机器人能力也跟着提升：在同一套接口下，GPT-5.5 的成功率只有 0.9%，GPT-6 Astra 达到 22.5%。</p>
-<p><strong>目前也有反面证据：一旦按真实时间计时，专用模型仍然更强。</strong>RUABench 在仿真中让环境不等模型思考。GPT-6.3 Astra 用低推理强度参加测试，环境暂停等待时，它在双臂夹爪任务上领先；按真实时间运行时，成功率降到 0。此时在双方都参加测试的三种机器人上，得分最高的都是专用模型。不过专用模型事先用这些任务的示范数据训练过，换成没见过的任务，即使环境暂停等待，成功率也是 0。目前还没有一条路线能同时做到快和通用。</p>
+<p><strong>目前也有反面证据：一旦按真实时间计时，专用模型仍然更强。</strong>RUABench 在仿真中让环境不等模型思考，但没有测试 Skydive。GPT-6.3 Astra 用低推理强度参加测试，环境暂停等待时，它在双臂夹爪任务上领先；按真实时间运行时，成功率降到 0。此时在双方都参加测试的三种机器人上，得分最高的都是专用模型。不过专用模型事先用这些任务的示范数据训练过，换成没见过的任务，即使环境暂停等待，成功率也是 0。目前还没有一条路线能同时做到快和通用。</p>
 <p>VLA 被吸收后，真机数据和快速控制仍有价值，只是用途变了：前者用来训练和评测基模，后者可能变成基模编写的程序，或蒸馏出的端侧小模型。最大的不确定性是触觉和力控，这类信息很难用文字和图像表达，GPT-6 Astra 目前也弱在需要精确接触的任务上。目前专用模型在持续工作上也仍然领先：据 The Rundown 转述，Physical Intelligence 自测，π1 能完成熟练操作员需要 6 分 53 秒的任务，GPT-6.2 Astra 只有 32 秒（<a href="https://www.therundown.ai/news/physical-intelligence-pi1-robot-model" target="_blank" rel="noopener">The Rundown, 2026</a>）。如果基模连续几代都补不上这些能力，专用模型就会长期存在。</p>
 <p>工程设计也属于这条线，反馈来自仿真或规则检查。除了第 36.1 节提到的电路板布局，马自达还用 Voyager 的候选模型（不是 GPT-Ada）把 CX-5 的仿真风阻降低了 9.3%（<a href="https://openai.com/index/mazda-openai-automotive-design-astra/" target="_blank" rel="noopener">OpenAI, 2026g</a>）。</p>
 
@@ -102,6 +104,8 @@
 <li>OpenAI. <a href="https://github.com/openai/jillclimb" target="_blank" rel="noopener">jillclimb: a JavaScript hillclimb</a>. GitHub，2026.</li>
 <li>OpenAI. <a href="https://voyager-javascript.openai.chatgpt.site/" target="_blank" rel="noopener">jillclimb 的 prompt 记录</a>. 交互页面，2026.</li>
 <li>Zhang, W., Wang, K., Ouyang, Y., et al. <a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond</a>. arXiv:2609.24170, 2026.</li>
+<li>Fortune. <a href="https://fortune.com/2026/12/16/physical-intelligence-unveils-a-new-robot-brain-as-openais-skydive-fuels-talk-of-a-chatgpt-moment-for-robotics/" target="_blank" rel="noopener">Physical Intelligence unveils a new robot brain as OpenAI’s Skydive fuels talk of a ‘ChatGPT moment’ for robotics</a>. 2026.</li>
+<li>36Kr. <a href="https://eu.36kr.com/en/p/4116051510461958" target="_blank" rel="noopener">OpenAI Skydive has propelled embodied intelligence to unprecedented heights overnight</a>. 2026.</li>
 <li>Black, K., Brown, N., Driess, D., et al. <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">π0: A Vision-Language-Action Flow Model for General Robot Control</a>. arXiv:2410.24164, 2024.</li>
 <li>Zhou, X., Xu, Y., Tie, G., et al. <a href="https://arxiv.org/abs/2510.03827" target="_blank" rel="noopener">LIBERO-PRO: Towards Robust and Fair Evaluation of Vision-Language-Action Models Beyond Memorization</a>. arXiv:2510.03827, 2025.</li>
 <li>RUABench Team. <a href="https://arxiv.org/abs/2612.25287" target="_blank" rel="noopener">RUABench: A Real-Time Dynamic Manipulation Benchmark for Robot-Use Agents</a>. arXiv:2612.25287, 2026.</li>
