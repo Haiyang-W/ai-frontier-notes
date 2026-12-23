@@ -1,4 +1,4 @@
-<svg id="ga-map" viewBox="0 0 720 262" role="img" aria-label="Voyager 合作计划包含 GPT-Ada 和其他未公开的候选模型，用于改进自身基础设施、进入物理世界、交付专业成果三个方向，合作中得到的经验再用于改进后续模型">
+<svg id="ga-map" viewBox="0 0 720 262" role="img" aria-label="Voyager 合作计划包含 GPT-Ada 和其他未公开的候选模型，用于加速数字世界的研发、进入物理世界两个方向，合作中得到的经验再用于改进后续模型">
 <style>
 #ga-map text{font-family:var(--sans);fill:var(--text)}
 #ga-map .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -37,21 +37,16 @@
 <rect class="in" x="24" y="130" width="150" height="64" rx="6"/>
 <text class="t" x="99.0" y="158.0">其他候选模型</text>
 <text class="s" x="99.0" y="175.0">未公开名称</text>
-<rect class="b" x="248" y="14" width="236" height="60" rx="6"/>
-<text class="t" x="366.0" y="40.0">加速数字世界的研发</text>
-<text class="s" x="366.0" y="57.0">GPU kernel、芯片、JS 引擎</text>
-<path class="a" d="M188 112C216 112 216 44 246 44" marker-end="url(#ga-map-ah)"/>
-<path class="a" d="M484 44C512 44 512 112 540 112" marker-end="url(#ga-map-ah)"/>
-<rect class="g" x="248" y="82" width="236" height="60" rx="6"/>
-<text class="t" x="366.0" y="108.0">进入物理世界</text>
-<text class="s" x="366.0" y="125.0">机器人、电路板</text>
-<path class="a" d="M188 112C216 112 216 112 246 112" marker-end="url(#ga-map-ah)"/>
-<path class="a" d="M484 112C512 112 512 112 540 112" marker-end="url(#ga-map-ah)"/>
-<rect class="p" x="248" y="150" width="236" height="60" rx="6"/>
-<text class="t" x="366.0" y="176.0">交付专业成果</text>
-<text class="s" x="366.0" y="193.0">游戏、物理研究、预测</text>
-<path class="a" d="M188 112C216 112 216 180 246 180" marker-end="url(#ga-map-ah)"/>
-<path class="a" d="M484 180C512 180 512 112 540 112" marker-end="url(#ga-map-ah)"/>
+<rect class="b" x="248" y="24" width="236" height="76" rx="6"/>
+<text class="t" x="366.0" y="58.0">加速数字世界的研发</text>
+<text class="s" x="366.0" y="76.0">GPU kernel、芯片、JS 引擎</text>
+<path class="a" d="M188 112C216 112 216 62 246 62" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M484 62C512 62 512 112 540 112" marker-end="url(#ga-map-ah)"/>
+<rect class="g" x="248" y="124" width="236" height="76" rx="6"/>
+<text class="t" x="366.0" y="158.0">进入物理世界</text>
+<text class="s" x="366.0" y="176.0">机器人、电路板</text>
+<path class="a" d="M188 112C216 112 216 162 246 162" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M484 162C512 162 512 112 540 112" marker-end="url(#ga-map-ah)"/>
 <rect class="y" x="542" y="54" width="168" height="116" rx="6"/>
 <text class="t" x="626.0" y="91.0">OpenAI 得到</text>
 <text class="s" x="626.0" y="108.0">真实难题和使用反馈</text>
