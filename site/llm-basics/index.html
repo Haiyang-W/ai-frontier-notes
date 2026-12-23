@@ -259,7 +259,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
     <ul id="toc">
 <li class="toc-ch toc-top"><a href="#news">News</a></li>
 <li class="toc-ch toc-top"><a href="#sec-1">知识地图</a></li>
-<li class="toc-part"><a href="#part-1">第一部分 · 模型基础</a><ul>
+<li class="toc-part"><a href="#part-1">第一部分 · 模型与架构基础</a><ul>
 <li class="toc-ch"><a href="#sec-2" title="第 1 章 Tokenizer：文本怎么变成数字"><span class="tn">1</span><span class="tt">Tokenizer：文本变数字</span></a></li>
 <li class="toc-ch"><a href="#sec-3" title="第 2 章 Transformer 结构"><span class="tn">2</span><span class="tt">Transformer 结构</span></a></li>
 <li class="toc-ch"><a href="#sec-4" title="第 3 章 MoE：混合专家"><span class="tn">3</span><span class="tt">MoE：混合专家</span></a></li>
@@ -268,7 +268,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-ch"><a href="#sec-8" title="第 6 章 Scaling 与能力"><span class="tn">6</span><span class="tt">Scaling 与能力</span></a></li>
 <li class="toc-ch"><a href="#sec-5" title="第 7 章 模型谱系：从 BERT 到 DeepSeek"><span class="tn">7</span><span class="tt">模型谱系</span></a></li>
 </ul></li>
-<li class="toc-part"><a href="#part-2">第二部分 · 训练基础</a><ul>
+<li class="toc-part"><a href="#part-2">第二部分 · 数据与训练基础</a><ul>
 <li class="toc-ch"><a href="#sec-9" title="第 1 章 训练流程总览（Overview）"><span class="tn">1</span><span class="tt">训练流程总览（Overview）</span></a></li>
 <li class="toc-ch"><a href="#sec-10" title="第 2 章 预训练数据"><span class="tn">2</span><span class="tt">预训练数据</span></a></li>
 <li class="toc-ch"><a href="#sec-11" title="第 3 章 预训练配方：规模、超参数与优化器"><span class="tn">3</span><span class="tt">预训练配方</span></a></li>
@@ -430,7 +430,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul>
 <h2 id="sec-1">知识地图<a class="anchor" href="#sec-1" aria-label="链接到本节">#</a></h2>
 <div class="kmap">
-<section class="kpart"><a class="khead" href="#part-1"><span class="kno">第一部分</span>模型基础</a><ul>
+<section class="kpart"><a class="khead" href="#part-1"><span class="kno">第一部分</span>模型与架构基础</a><ul>
 <li><a href="#sec-2"><b>1</b>Tokenizer：文本怎么变成数字</a></li>
 <li><a href="#sec-3"><b>2</b>Transformer 结构</a></li>
 <li><a href="#sec-4"><b>3</b>MoE：混合专家</a></li>
@@ -439,7 +439,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li><a href="#sec-8"><b>6</b>Scaling 与能力</a></li>
 <li><a href="#sec-5"><b>7</b>模型谱系：从 BERT 到 DeepSeek</a></li>
 </ul></section>
-<section class="kpart"><a class="khead" href="#part-2"><span class="kno">第二部分</span>训练基础</a><ul>
+<section class="kpart"><a class="khead" href="#part-2"><span class="kno">第二部分</span>数据与训练基础</a><ul>
 <li><a href="#sec-9"><b>1</b>训练流程总览（Overview）</a></li>
 <li><a href="#sec-10"><b>2</b>预训练数据</a></li>
 <li><a href="#sec-11"><b>3</b>预训练配方：规模、超参数与优化器</a></li>
@@ -491,7 +491,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <!-- PART6-KMAP:END -->
 
 </div>
-<h1 id="part-1" class="part-title"><span>第一部分 · 模型基础</span></h1>
+<h1 id="part-1" class="part-title"><span>第一部分 · 模型与架构基础</span></h1>
 <h2 id="sec-2">第 1 章 Tokenizer：文本怎么变成数字<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h2>
 <p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 9 分钟</p>
 <p>语言模型的输入是整数序列：tokenizer 把文本切成 token，每个 token 在词表中有一个 id，模型的第一层按 id 从 embedding 矩阵中取出一行向量。</p>
@@ -2218,7 +2218,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <hr />
-<h1 id="part-2" class="part-title"><span>第二部分 · 训练基础</span></h1>
+<h1 id="part-2" class="part-title"><span>第二部分 · 数据与训练基础</span></h1>
 <h2 id="sec-9">第 1 章 训练流程总览（Overview）<a class="anchor" href="#sec-9" aria-label="链接到本节">#</a></h2>
 <p class="ch-meta">更新于 <time datetime="2026-12-20">2026-12-20</time> · 约 9 分钟</p>
 <p>从原始文本到发布的模型，要经过数据处理、预训练、mid-training 和后训练几个阶段，而各家报告对这些阶段的划分和叫法并不统一。读懂一份报告，先要弄清每个阶段用什么数据、监督从哪里来、产物交给谁。下文以 DeepSeek-V4（<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）为例：V4-Pro 总参数 1.6T、每个 token 激活 49B，V4-Flash 总参数 284B、激活 13B，两者都支持 100 万 token 的上下文。</p>
