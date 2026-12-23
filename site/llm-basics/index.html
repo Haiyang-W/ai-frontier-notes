@@ -11209,7 +11209,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-ada">第 36 章 GPT-Ada 与 Voyager：最强的模型先用来做研发<a class="anchor" href="#sec-ada" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 20 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-22">2026-12-22</time> · 约 21 分钟</p>
 <p>2026 年 12 月 21 日，OpenAI 公布了目前能力最强的模型之一 GPT-Ada，却没有把它放进 ChatGPT，只通过名为 Voyager 的合作计划提供给受邀机构（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。它设计出能在仿真中启动 Linux 的 CPU，两天内写出一个 JavaScript 引擎，还能操作机器人弹琴。它究竟强在哪里，成果有多可靠，OpenAI 又为什么只交给少数人用？</p>
 <p>先分清两个名字。<strong>Voyager 是计划，GPT-Ada 是通过它开放的第一个模型</strong>，目前只限通过审核的受邀企业使用，后面还会有别的模型加入。Voyager 的字面意思是“远航者”，美国的旅行者号探测器用的也是这个词，从内容看，可以理解为一项探索前沿能力的计划。Ada 则取自 19 世纪数学家 Ada Lovelace。读成绩时也要把两者分开：公告展示的成果并非都来自 GPT-Ada，有几项出自未公开名称的“候选模型”，下文会逐项注明。</p>
 <p>普通用户和开发者能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>，预测等任务则只略好一点，并非每个方面都高出一代（具体幅度见第 36.1 节）。GPT-Ada 的架构、规模和训练方法都没有公开，OpenAI 也没有说明它与 Astra 是否出自同一个基础模型。</p>
@@ -11512,15 +11512,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>证据仍有边界：kernel 只公开了一个外部模型的结果，OpenAI 称经 SemiAnalysis 验证，但方式不详；CPU 的吞吐是仿真估算，没有公布流片结果；JavaScript 引擎的最终版本用到了多个模型。</p>
 
 <h3 id="s-ada-3">36.3 第二条线：进入物理世界<a class="anchor" href="#s-ada-3" aria-label="链接到本节">#</a></h3>
-<p>过去几年，具身的主流路线是视觉-语言-动作模型（VLA）：在视觉语言模型上加入动作输出，再用机器人数据训练。GPT-Ada 的冲击在于，它是一个通用模型，在 BEHAVIOR-1K 的 100 项仿真家务上却做到了 60.8% 的完整成功率，超过 2026 年挑战赛第一名的 48.2%。具身会不会就此收归基模，要看 VLA 卡在哪里，基模又补上了什么。</p>
-<p><strong>VLA 的局限：容易记住动作，却没有理解任务。</strong>动作数据要靠机器人一条条采集，远少于互联网上的图文，模型离开训练场景就容易失效。LIBERO-PRO 在 2025 年测试了当时的主流 VLA，更换物体、位置、指令和环境后，原本超过 90% 的成功率最低降到 0，指令改成乱码，动作也不变（<a href="https://arxiv.org/abs/2510.03827" target="_blank" rel="noopener">Zhou et al., 2025</a>）。此外，实时控制限制了模型的大小，直接接入动作模块还会损害模型原有知识的迁移（<a href="https://arxiv.org/abs/2505.23705" target="_blank" rel="noopener">Driess et al., 2025</a>）。</p>
-<p><strong>基模补上的首先是泛化，但不只是泛化：</strong></p>
-<ul>
-<li><strong>泛化</strong>：GPT-6 Astra 没有为机器人任务微调，在 RoboDojo 的泛化和开放任务上，成功率是 30.5% 和 31.0%，40 个公开专用模型的最好成绩是 17.0% 和 4.4%（<a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">Zhang et al., 2026</a>）。</li>
-<li><strong>现场纠错</strong>：GPT-Ada 取花瓶时发现它歪了，就抬起另一只手，用腕部相机从侧面看清，再扶正。弹琴时，它根据研究员的反馈先在仿真里试动作，再到真机上弹，一个片段起初漏掉 12 个音，不到 20 分钟后已能全部弹对。</li>
-<li><strong>随基模一起进步</strong>：在同一套接口下，GPT-5.5 的成功率只有 0.9%，GPT-6 Astra 达到 22.5%。VLA 的进步受限于机器人数据，基模则可以借助通用能力的提升。</li>
-</ul>
-<p>控制方式也随之改变。GPT-6 Astra 直接决定手移到哪里，再由普通的运动规划程序换算成关节动作，中间不需要 VLA（图 36.4）。遇到弹琴这类连续快速的动作，它会改为编写控制程序。GPT-Ada 是否也这样做，OpenAI 没有公开。</p>
+<p>过去几年，具身的主流路线是视觉-语言-动作模型（VLA）：在视觉语言模型上加入动作输出，再用机器人数据训练。GPT-Ada 是一个通用模型，却在 BEHAVIOR-1K 的 100 项仿真家务上做到 60.8% 的完整成功率，超过 2026 年挑战赛第一名的 48.2%。这很可能预示了具身的走向：<strong class="hl-o">通用基模会逐步吸收 VLA，现在的慢是暂时的，通用才是根本优势</strong>。</p>
+<p><strong>两条路线的取舍：VLA 用通用性换速度，基模用速度换通用性。</strong>VLA 是为机器人特化的模型，规模较小，直接输出固定格式的动作，所以反应快、容易部署，但能力也被限制在训练过的机器人和任务附近。基模输出的是文本和代码，每一步都要先思考，所以慢；但文本和代码几乎可以描述任何任务、调用任何工具。同一个 GPT-6 Astra，换一套接口就能从控制双臂转为控制人形机器人，中间不需要 VLA（图 36.4；<a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">Zhang et al., 2026</a>）。</p>
 <figure class="viz"><svg id="ga-ct" viewBox="0 0 720 268" role="img" aria-label="两种控制方式：上方由语言模型规划子目标，VLA 策略模型输出高频动作；下方由通用模型直接给出目标位置，再由不含学习模型的运动规划换算成关节指令，执行后的画面回到模型">
 <style>
 #ga-ct text{font-family:var(--sans);fill:var(--text)}
@@ -11586,9 +11579,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <path class="a" d="M540 173H584" marker-end="url(#ga-ct-ah)"/>
 <path class="fb" d="M648 202V238H70V204" marker-end="url(#ga-ct-ah)"/>
 <text class="s" x="359" y="256">新画面和实际到达的位置，用来纠正下一步</text>
-</svg><figcaption>图 36.4　差别在第三格：上方是需要机器人数据训练的模型，下方是不含学习的普通程序。下方的虚线是纠错的关键，每走一步都重新看一次。（下方根据 GPT-6 Astra 的两篇论文绘制）</figcaption></figure>
-<p><strong>基模没有解决的是动作执行。</strong>在精细操作和长流程任务上，GPT-6 Astra 明显落后于专用模型（图 36.5 左），真机测试还因为动作不合理、损坏设备而提前中止。GPT-Ada 取一次花瓶也用了约 73 分钟（含网络中断）。</p>
-<p>其中一部分差距来自外围程序：JustRUA 不改模型，只让它每次少走一点、补上深度信息、用代码计算坐标，得分就从 29.7 升到 50.3，精细操作也接近当时最强的 VLA（<a href="https://arxiv.org/abs/2611.16009" target="_blank" rel="noopener">Wang et al., 2026</a>）。但在持续工作上，专用模型仍然领先：据 The Rundown 转述，Physical Intelligence 自测，π1 能完成熟练操作员需要 6 分 53 秒的任务，GPT-6.2 Astra 只有 32 秒（<a href="https://www.therundown.ai/news/physical-intelligence-pi1-robot-model" target="_blank" rel="noopener">The Rundown, 2026</a>）。</p>
+</svg><figcaption>图 36.4　差别在第三格：上方是需要机器人数据训练的模型，下方是不含学习的普通程序。下方的虚线是纠错的关键，每走一步都重新看一次。（下方根据 GPT-6 Astra 的两篇论文绘制，GPT-Ada 是否相同尚未公开）</figcaption></figure>
+<p><strong>VLA 的窄是数据问题，很难补齐。</strong>VLA 要泛化，就得用机器人把各种场景都采一遍，而真实世界的变化没有尽头。2025 年的 LIBERO-PRO 测试更换物体、位置、指令和环境后，主流 VLA 原本超过 90% 的成功率最低降到 0，指令改成乱码，动作也不变，说明模型记住了动作，却没有理解任务（<a href="https://arxiv.org/abs/2510.03827" target="_blank" rel="noopener">Zhou et al., 2025</a>）。基模已经从海量图文中学到物体、空间和因果的常识，要补的主要是怎样使用身体。GPT-6 Astra 没有为机器人任务微调，在 RoboDojo 的泛化和开放任务上就明显超过 40 个专用模型的最好成绩（图 36.5 左）。</p>
+<p>理解任务还带来现场纠错的能力。GPT-Ada 在真机上取花瓶时，发现花瓶歪了，就抬起空着的另一只手，用腕部相机从侧面看清，再把它扶正。弹琴时，它根据研究员的反馈调整，一个片段起初漏掉 12 个音，不到 20 分钟后已能全部弹对。</p>
 <figure class="viz"><svg id="ga-rb" viewBox="0 0 720 282" role="img" aria-label="左图：RoboDojo 五类任务的成功率，GPT-6 Astra 与 40 个公开专用模型中的最好成绩：开放任务 31.0% 对 4.4%，泛化 30.5% 对 17.0%，记忆 38.7% 对 47.4%，长流程 8.3% 对 32.3%，精细操作 4.0% 对 20.4%。右图：同一个 GPT-6 Astra 的得分随外围程序改进从 29.7 升到 50.3">
 <style>
 #ga-rb text{font-family:var(--sans);fill:var(--text)}
@@ -11670,7 +11663,14 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <rect class="o" x="180" y="262" width="13" height="13" rx="2"/>
 <text class="s" x="199" y="273" style="text-anchor:start">专用模型的最好成绩</text>
 </svg><figcaption>图 36.5　RoboDojo 仿真测试。左：基模在开放任务和泛化上领先，在长流程和精细操作上落后。专用模型各项取 40 个模型中的最高值；基模多得到一段任务说明，两者的输入不完全相同。右：最后一步同时取消了决策次数上限。（左图数据来自 Zhang et al. 表 5，右图来自 JustRUA 表 1，两者的题目范围不同）</figcaption></figure>
-<p>因此，<strong class="hl-o">具身的“大脑”很可能会收归基模，“小脑”仍需要专门训练</strong>。理解任务、应对陌生物体和纠错由基模负责，快速、精细和长时间重复的动作由专用模型负责。VLA 很可能不会消失，而是从独立的机器人大脑，变成基模可以调用的一种动作技能。</p>
+<p><strong>基模的慢是工程问题，正在缩小。</strong>GPT-Ada 取一次花瓶用了约 73 分钟（含网络中断），GPT-6 Astra 的精细操作也还落后。但这些短板有多条路可以补：</p>
+<ul>
+<li><strong>推理变快</strong>：第 36.2 节的 kernel 优化让同样的硬件产出约 3 倍的 token，机器人每一步的思考也会随之变快或变便宜。</li>
+<li><strong>外围程序变好</strong>：JustRUA 不改模型，只让它每次少走一点、补上深度信息、用代码计算坐标，得分就从 29.7 升到 50.3，精细操作接近当时最强的 VLA（<a href="https://arxiv.org/abs/2611.16009" target="_blank" rel="noopener">Wang et al., 2026</a>）。</li>
+<li><strong>想一次，执行很多次</strong>：在仿真弹琴实验中，GPT-6 Astra 不再逐步思考，而是写出一段控制程序，由程序每 0.05 秒输出一次动作，模型只负责根据试弹结果修改。慢的模型可以写出快的程序。</li>
+</ul>
+<p>所以，两种短板的性质不同：<strong>窄要靠采不完的数据去补，慢可以靠算力、软件和蒸馏去补</strong>。自然语言处理已经走过类似的路，翻译、分类等专用模型大多被通用大模型吸收，小模型只在看重成本和延迟的地方保留下来。基模变强，机器人能力也跟着提升：在同一套接口下，GPT-5.5 的成功率只有 0.9%，GPT-6 Astra 达到 22.5%。</p>
+<p>VLA 被吸收后，真机数据和快速控制仍有价值，只是用途变了：前者用来训练和评测基模，后者可能变成基模编写的程序，或蒸馏出的端侧小模型。最大的不确定性是触觉和力控，这类信息很难用文字和图像表达，GPT-6 Astra 目前也弱在需要精确接触的任务上。目前专用模型在持续工作上也仍然领先：据 The Rundown 转述，Physical Intelligence 自测，π1 能完成熟练操作员需要 6 分 53 秒的任务，GPT-6.2 Astra 只有 32 秒（<a href="https://www.therundown.ai/news/physical-intelligence-pi1-robot-model" target="_blank" rel="noopener">The Rundown, 2026</a>）。如果基模连续几代都补不上这些能力，专用模型就会长期存在。</p>
 <p>工程设计也属于这条线，反馈来自仿真或规则检查。除了第 36.1 节提到的电路板布局，马自达还用 Voyager 的候选模型（不是 GPT-Ada）把 CX-5 的仿真风阻降低了 9.3%（<a href="https://openai.com/index/mazda-openai-automotive-design-astra/" target="_blank" rel="noopener">OpenAI, 2026g</a>）。</p>
 
 <h3 id="s-ada-4">36.4 第三条线：交付专业成果<a class="anchor" href="#s-ada-4" aria-label="链接到本节">#</a></h3>
@@ -11709,7 +11709,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>做机器人，先检查外围程序。</strong>缩短每次动作、补充深度、保留历史，都不需要重新训练模型。确认这些环节没有问题之后，再判断是否需要更多机器人数据。</li>
 <li><strong>把人的时间留给目标和冲突。</strong>jillclimb 开工前花 7.5 小时定规则，后面才能少干预。长任务还要定期检查方向，并把权限变更交给任务发起人以外的人审核。</li>
 </ol>
-<p>对公司来说，有两点值得提前考虑。第一，最强的能力可能先以合作的形式出现，公开榜单上的模型未必代表实验室的真实水平，依赖单一供应商的风险也会上升。第二，具身公司只靠“能听懂指令、能泛化”会越来越难拉开差距，更稳固的优势很可能在高频控制、长时间可靠运行、真机数据和安全认证上。</p>
+<p>对公司来说，有两点值得提前考虑。第一，最强的能力可能先以合作的形式出现，公开榜单上的模型未必代表实验室的真实水平，依赖单一供应商的风险也会上升。第二，具身公司只靠“能听懂指令、能泛化”会越来越难拉开差距，更稳固的优势很可能在真机数据、硬件、长时间可靠运行和安全认证上。</p>
 <blockquote class="key"><p><strong>一项工作能放手给 AI 多久，既取决于模型有多强，也取决于错误多快能被发现。</strong>代码和芯片仿真能很快暴露错误，所以进展最快；机器人反馈慢、代价高，所以仍在早期。为自己的领域建立又快又可靠的验证，很可能比等待下一个更强的模型更值得先做。</p></blockquote>
 
 <h4>参考文献</h4>
@@ -11725,7 +11725,6 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>OpenAI. <a href="https://voyager-javascript.openai.chatgpt.site/" target="_blank" rel="noopener">jillclimb 的 prompt 记录</a>. 交互页面，2026.</li>
 <li>Zhang, W., Wang, K., Ouyang, Y., et al. <a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond</a>. arXiv:2609.24170, 2026.</li>
 <li>Zhou, X., Xu, Y., Tie, G., et al. <a href="https://arxiv.org/abs/2510.03827" target="_blank" rel="noopener">LIBERO-PRO: Towards Robust and Fair Evaluation of Vision-Language-Action Models Beyond Memorization</a>. arXiv:2510.03827, 2025.</li>
-<li>Driess, D., Springenberg, J. T., Ichter, B., et al. <a href="https://arxiv.org/abs/2505.23705" target="_blank" rel="noopener">Knowledge Insulating Vision-Language-Action Models: Train Fast, Run Fast, Generalize Better</a>. arXiv:2505.23705, 2025.</li>
 <li>Wang, Z., Dang, Y., Shi, X., et al. <a href="https://arxiv.org/abs/2611.16009" target="_blank" rel="noopener">JustRUA: A Controlled Study of GPT-6 Robot-Use Agents</a>. arXiv:2611.16009, 2026.</li>
 <li>De Luca, G. B., Silverstein, E., Torroba, G. <a href="https://arxiv.org/abs/2612.30255" target="_blank" rel="noopener">A Frontier de Sitter Model in M Theory</a>. arXiv:2612.30255, 2026.</li>
 <li>The Rundown. <a href="https://www.therundown.ai/news/physical-intelligence-pi1-robot-model" target="_blank" rel="noopener">Physical Intelligence unveils π1 for longer robot jobs</a>. 2026.</li>
