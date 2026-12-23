@@ -1,4 +1,4 @@
-<svg id="ga-rb" viewBox="0 0 720 282" role="img" aria-label="左图：RoboDojo 五类任务的成功率，GPT-6 Astra 与 40 个公开专用模型中的最好成绩：开放任务 31.0% 对 4.4%，泛化 30.5% 对 17.0%，记忆 38.7% 对 47.4%，长流程 8.3% 对 32.3%，精细操作 4.0% 对 20.4%。右图：同一个 GPT-6 Astra 的得分随外围程序改进从 29.7 升到 50.3">
+<svg id="ga-rb" viewBox="0 0 720 274" role="img" aria-label="RoboDojo 五类任务的成功率，GPT-6 Astra 与 40 个公开专用模型中的最好成绩：开放任务 31.0% 对 4.4%，泛化 30.5% 对 17.0%，记忆 38.7% 对 47.4%，长流程 8.3% 对 32.3%，精细操作 4.0% 对 20.4%。前两类基模领先，后三类专用模型领先">
 <style>
 #ga-rb text{font-family:var(--sans);fill:var(--text)}
 #ga-rb .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -29,53 +29,37 @@
 </style>
 <defs><marker id="ga-rb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 
-<text class="t" x="10" y="16" style="text-anchor:start">五类任务的成功率</text>
-<text class="l" x="68" y="51">开放任务</text>
-<rect class="b" x="76" y="30" width="136.4" height="15" rx="2.5"/>
-<text class="s" x="218.4" y="42" style="text-anchor:start">31.0%</text>
-<rect class="o" x="76" y="47" width="19.4" height="15" rx="2.5"/>
-<text class="s" x="101.36" y="59" style="text-anchor:start">4.4%</text>
-<text class="l" x="68" y="95">泛化</text>
-<rect class="b" x="76" y="74" width="134.2" height="15" rx="2.5"/>
-<text class="s" x="216.20000000000002" y="86" style="text-anchor:start">30.5%</text>
-<rect class="o" x="76" y="91" width="74.8" height="15" rx="2.5"/>
-<text class="s" x="156.8" y="103" style="text-anchor:start">17.0%</text>
-<text class="l" x="68" y="139">记忆</text>
-<rect class="b" x="76" y="118" width="170.3" height="15" rx="2.5"/>
-<text class="s" x="252.28000000000003" y="130" style="text-anchor:start">38.7%</text>
-<rect class="o" x="76" y="135" width="208.6" height="15" rx="2.5"/>
-<text class="s" x="290.56" y="147" style="text-anchor:start">47.4%</text>
-<text class="l" x="68" y="183">长流程</text>
-<rect class="b" x="76" y="162" width="36.5" height="15" rx="2.5"/>
-<text class="s" x="118.52000000000001" y="174" style="text-anchor:start">8.3%</text>
-<rect class="o" x="76" y="179" width="142.1" height="15" rx="2.5"/>
-<text class="s" x="224.12" y="191" style="text-anchor:start">32.3%</text>
-<text class="l" x="68" y="227">精细操作</text>
-<rect class="b" x="76" y="206" width="17.6" height="15" rx="2.5"/>
-<text class="s" x="99.6" y="218" style="text-anchor:start">4.0%</text>
-<rect class="o" x="76" y="223" width="89.8" height="15" rx="2.5"/>
-<text class="s" x="171.76" y="235" style="text-anchor:start">20.4%</text>
-<text class="t" x="368" y="16" style="text-anchor:start">模型不变，只改外围程序的得分</text>
-<text class="l" x="480" y="49">原始程序</text>
-<rect class="in" x="488" y="32" width="109.9" height="24" rx="3"/>
-<text class="s" x="603.89" y="49" style="text-anchor:start">29.7</text>
-<text class="l" x="480" y="85">保留全部历史</text>
-<rect class="b" x="488" y="68" width="128.4" height="24" rx="3"/>
-<text class="s" x="622.39" y="85" style="text-anchor:start">34.7</text>
-<text class="l" x="480" y="121">每次只走一小段</text>
-<rect class="b" x="488" y="104" width="140.6" height="24" rx="3"/>
-<text class="s" x="634.6" y="121" style="text-anchor:start">38.0</text>
-<text class="l" x="480" y="157">加入夹爪读数</text>
-<rect class="b" x="488" y="140" width="147.3" height="24" rx="3"/>
-<text class="s" x="641.26" y="157" style="text-anchor:start">39.8</text>
-<text class="l" x="480" y="193">加入预测深度</text>
-<rect class="b" x="488" y="176" width="156.9" height="24" rx="3"/>
-<text class="s" x="650.88" y="193" style="text-anchor:start">42.4</text>
-<text class="l" x="480" y="229">用代码算坐标</text>
-<rect class="b" x="488" y="212" width="186.1" height="24" rx="3"/>
-<text class="s" x="680.11" y="229" style="text-anchor:start">50.3</text>
-<rect class="b" x="76" y="262" width="13" height="13" rx="2"/>
-<text class="s" x="95" y="273" style="text-anchor:start">GPT-6 Astra</text>
-<rect class="o" x="180" y="262" width="13" height="13" rx="2"/>
-<text class="s" x="199" y="273" style="text-anchor:start">专用模型的最好成绩</text>
+<rect class="b" x="110" y="4" width="13" height="13" rx="2"/>
+<text class="s" x="129" y="15" style="text-anchor:start">GPT-6 Astra</text>
+<rect class="o" x="214" y="4" width="13" height="13" rx="2"/>
+<text class="s" x="233" y="15" style="text-anchor:start">专用模型的最好成绩</text>
+<text class="l" x="100" y="55">开放任务</text>
+<rect class="b" x="110" y="34" width="279.0" height="15" rx="2.5"/>
+<text class="s" x="396.0" y="46" style="text-anchor:start">31.0%</text>
+<rect class="o" x="110" y="51" width="39.6" height="15" rx="2.5"/>
+<text class="s" x="156.6" y="63" style="text-anchor:start">4.4%</text>
+<text class="l" x="100" y="103">泛化</text>
+<rect class="b" x="110" y="82" width="274.5" height="15" rx="2.5"/>
+<text class="s" x="391.5" y="94" style="text-anchor:start">30.5%</text>
+<rect class="o" x="110" y="99" width="153.0" height="15" rx="2.5"/>
+<text class="s" x="270.0" y="111" style="text-anchor:start">17.0%</text>
+<text class="l" x="100" y="151">记忆</text>
+<rect class="b" x="110" y="130" width="348.3" height="15" rx="2.5"/>
+<text class="s" x="465.3" y="142" style="text-anchor:start">38.7%</text>
+<rect class="o" x="110" y="147" width="426.6" height="15" rx="2.5"/>
+<text class="s" x="543.5999999999999" y="159" style="text-anchor:start">47.4%</text>
+<text class="l" x="100" y="199">长流程</text>
+<rect class="b" x="110" y="178" width="74.7" height="15" rx="2.5"/>
+<text class="s" x="191.7" y="190" style="text-anchor:start">8.3%</text>
+<rect class="o" x="110" y="195" width="290.7" height="15" rx="2.5"/>
+<text class="s" x="407.7" y="207" style="text-anchor:start">32.3%</text>
+<text class="l" x="100" y="247">精细操作</text>
+<rect class="b" x="110" y="226" width="36.0" height="15" rx="2.5"/>
+<text class="s" x="153.0" y="238" style="text-anchor:start">4.0%</text>
+<rect class="o" x="110" y="243" width="183.6" height="15" rx="2.5"/>
+<text class="s" x="300.6" y="255" style="text-anchor:start">20.4%</text>
+<path class="ax" fill="none" style="fill:none" d="M604 34h8V114h-8"/>
+<text class="t" x="622" y="78.5" style="text-anchor:start">基模领先</text>
+<path class="ax" fill="none" style="fill:none" d="M604 130h8V258h-8"/>
+<text class="t" x="622" y="198.5" style="text-anchor:start">专用模型领先</text>
 </svg>

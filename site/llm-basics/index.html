@@ -11613,8 +11613,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </svg><figcaption>图 36.4　两条路线的执行流程，关键看橙色部分：VLA 路线的动作由 VLA 生成，基模路线没有这一层。（上方为示意，简单任务也可以不接大模型；下方的调用取自 JustRUA 清单 2，note 有删节，模型实际返回的是 JSON）</figcaption></figure>
 <p>VLA 路线分两层：大模型拆任务，VLA 直接输出接下来每一步各个关节的角度（图中以 π0 为例，<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">Black et al., 2024</a>）。基模路线只有一层：GPT-6 Astra 调用工具，写明手要移到哪里，再由普通程序换算成关节角度。</p>
 <p><strong>两条路线的取舍：VLA 用通用性换速度，基模用速度换通用性。</strong>VLA 是为机器人特化的模型，规模较小，直接输出固定格式的动作，所以反应快、容易部署，但能力也被限制在训练过的机器人和任务附近。基模输出的是文本和代码，每一步都要先思考，所以慢；但文本和代码几乎可以描述任何任务、调用任何工具。同一个 GPT-6 Astra，换一套接口就能从控制双臂转为控制人形机器人，中间不需要 VLA（<a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">Zhang et al., 2026</a>）。</p>
-<p><strong class="hl-o">VLA 窄的根源，是定制的动作空间脱离了语言和代码这一通用的动作范式。</strong>语言+代码构成了与数字世界和物理世界交互的通用规则。基模沿用这套规则，控制机器人与写程序、操作电脑用的是同一种表达，海量的图文、代码和 Agent 训练都能帮上忙。VLA 则为机器人单独定义了一套动作数值，主要靠机器人数据来学。这些数值又和具体的关节绑定，所以不只是换场景，换一种机器人本体，甚至只是关节参数不同，都容易失灵，很难泛化。所以，<strong class="hl-o">基模变强，机器人能力往往跟着变强；VLA 另起炉灶，换了更强的底座通常也要重新训练动作，很难直接享受主流大模型社区的成果。</strong>同一套接口下，GPT-5.5 的成功率只有 0.9%，GPT-6 Astra 达到 22.5%，在泛化和开放任务上明显超过 40 个专用模型的最好成绩（图 36.5 左）。基模对任务的理解也能直接用上：GPT-Ada 取花瓶时发现花瓶歪了，会换个角度看清，再把它扶正；弹琴时根据反馈调整，不到 20 分钟就把起初漏掉的 12 个音全部弹对。</p>
-<figure class="viz"><svg id="ga-rb" viewBox="0 0 720 282" role="img" aria-label="左图：RoboDojo 五类任务的成功率，GPT-6 Astra 与 40 个公开专用模型中的最好成绩：开放任务 31.0% 对 4.4%，泛化 30.5% 对 17.0%，记忆 38.7% 对 47.4%，长流程 8.3% 对 32.3%，精细操作 4.0% 对 20.4%。右图：同一个 GPT-6 Astra 的得分随外围程序改进从 29.7 升到 50.3">
+<p><strong class="hl-o">VLA 窄的根源，是定制的动作空间脱离了语言和代码这一通用的动作范式。</strong>语言+代码构成了与数字世界和物理世界交互的通用规则。基模沿用这套规则，控制机器人与写程序、操作电脑用的是同一种表达，海量的图文、代码和 Agent 训练都能帮上忙。VLA 则为机器人单独定义了一套动作数值，主要靠机器人数据来学。这些数值又和具体的关节绑定，所以不只是换场景，换一种机器人本体，甚至只是关节参数不同，都容易失灵，很难泛化。所以，<strong class="hl-o">基模变强，机器人能力往往跟着变强；VLA 另起炉灶，换了更强的底座通常也要重新训练动作，很难直接享受主流大模型社区的成果。</strong>同一套接口下，GPT-5.5 的成功率只有 0.9%，GPT-6 Astra 达到 22.5%，在泛化和开放任务上明显超过 40 个专用模型的最好成绩（图 36.5）。基模对任务的理解也能直接用上：GPT-Ada 取花瓶时发现花瓶歪了，会换个角度看清，再把它扶正；弹琴时根据反馈调整，不到 20 分钟就把起初漏掉的 12 个音全部弹对。</p>
+<figure class="viz"><svg id="ga-rb" viewBox="0 0 720 274" role="img" aria-label="RoboDojo 五类任务的成功率，GPT-6 Astra 与 40 个公开专用模型中的最好成绩：开放任务 31.0% 对 4.4%，泛化 30.5% 对 17.0%，记忆 38.7% 对 47.4%，长流程 8.3% 对 32.3%，精细操作 4.0% 对 20.4%。前两类基模领先，后三类专用模型领先">
 <style>
 #ga-rb text{font-family:var(--sans);fill:var(--text)}
 #ga-rb .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -11645,58 +11645,42 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </style>
 <defs><marker id="ga-rb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 
-<text class="t" x="10" y="16" style="text-anchor:start">五类任务的成功率</text>
-<text class="l" x="68" y="51">开放任务</text>
-<rect class="b" x="76" y="30" width="136.4" height="15" rx="2.5"/>
-<text class="s" x="218.4" y="42" style="text-anchor:start">31.0%</text>
-<rect class="o" x="76" y="47" width="19.4" height="15" rx="2.5"/>
-<text class="s" x="101.36" y="59" style="text-anchor:start">4.4%</text>
-<text class="l" x="68" y="95">泛化</text>
-<rect class="b" x="76" y="74" width="134.2" height="15" rx="2.5"/>
-<text class="s" x="216.20000000000002" y="86" style="text-anchor:start">30.5%</text>
-<rect class="o" x="76" y="91" width="74.8" height="15" rx="2.5"/>
-<text class="s" x="156.8" y="103" style="text-anchor:start">17.0%</text>
-<text class="l" x="68" y="139">记忆</text>
-<rect class="b" x="76" y="118" width="170.3" height="15" rx="2.5"/>
-<text class="s" x="252.28000000000003" y="130" style="text-anchor:start">38.7%</text>
-<rect class="o" x="76" y="135" width="208.6" height="15" rx="2.5"/>
-<text class="s" x="290.56" y="147" style="text-anchor:start">47.4%</text>
-<text class="l" x="68" y="183">长流程</text>
-<rect class="b" x="76" y="162" width="36.5" height="15" rx="2.5"/>
-<text class="s" x="118.52000000000001" y="174" style="text-anchor:start">8.3%</text>
-<rect class="o" x="76" y="179" width="142.1" height="15" rx="2.5"/>
-<text class="s" x="224.12" y="191" style="text-anchor:start">32.3%</text>
-<text class="l" x="68" y="227">精细操作</text>
-<rect class="b" x="76" y="206" width="17.6" height="15" rx="2.5"/>
-<text class="s" x="99.6" y="218" style="text-anchor:start">4.0%</text>
-<rect class="o" x="76" y="223" width="89.8" height="15" rx="2.5"/>
-<text class="s" x="171.76" y="235" style="text-anchor:start">20.4%</text>
-<text class="t" x="368" y="16" style="text-anchor:start">模型不变，只改外围程序的得分</text>
-<text class="l" x="480" y="49">原始程序</text>
-<rect class="in" x="488" y="32" width="109.9" height="24" rx="3"/>
-<text class="s" x="603.89" y="49" style="text-anchor:start">29.7</text>
-<text class="l" x="480" y="85">保留全部历史</text>
-<rect class="b" x="488" y="68" width="128.4" height="24" rx="3"/>
-<text class="s" x="622.39" y="85" style="text-anchor:start">34.7</text>
-<text class="l" x="480" y="121">每次只走一小段</text>
-<rect class="b" x="488" y="104" width="140.6" height="24" rx="3"/>
-<text class="s" x="634.6" y="121" style="text-anchor:start">38.0</text>
-<text class="l" x="480" y="157">加入夹爪读数</text>
-<rect class="b" x="488" y="140" width="147.3" height="24" rx="3"/>
-<text class="s" x="641.26" y="157" style="text-anchor:start">39.8</text>
-<text class="l" x="480" y="193">加入预测深度</text>
-<rect class="b" x="488" y="176" width="156.9" height="24" rx="3"/>
-<text class="s" x="650.88" y="193" style="text-anchor:start">42.4</text>
-<text class="l" x="480" y="229">用代码算坐标</text>
-<rect class="b" x="488" y="212" width="186.1" height="24" rx="3"/>
-<text class="s" x="680.11" y="229" style="text-anchor:start">50.3</text>
-<rect class="b" x="76" y="262" width="13" height="13" rx="2"/>
-<text class="s" x="95" y="273" style="text-anchor:start">GPT-6 Astra</text>
-<rect class="o" x="180" y="262" width="13" height="13" rx="2"/>
-<text class="s" x="199" y="273" style="text-anchor:start">专用模型的最好成绩</text>
-</svg><figcaption>图 36.5　RoboDojo 仿真测试。左：基模在开放任务和泛化上领先，在长流程和精细操作上落后。专用模型各项取 40 个模型中的最高值；基模多得到一段任务说明，两者的输入不完全相同。右：最后一步同时取消了决策次数上限。（左图数据来自 Zhang et al. 表 5，右图来自 JustRUA 表 1，两者的题目范围不同）</figcaption></figure>
+<rect class="b" x="110" y="4" width="13" height="13" rx="2"/>
+<text class="s" x="129" y="15" style="text-anchor:start">GPT-6 Astra</text>
+<rect class="o" x="214" y="4" width="13" height="13" rx="2"/>
+<text class="s" x="233" y="15" style="text-anchor:start">专用模型的最好成绩</text>
+<text class="l" x="100" y="55">开放任务</text>
+<rect class="b" x="110" y="34" width="279.0" height="15" rx="2.5"/>
+<text class="s" x="396.0" y="46" style="text-anchor:start">31.0%</text>
+<rect class="o" x="110" y="51" width="39.6" height="15" rx="2.5"/>
+<text class="s" x="156.6" y="63" style="text-anchor:start">4.4%</text>
+<text class="l" x="100" y="103">泛化</text>
+<rect class="b" x="110" y="82" width="274.5" height="15" rx="2.5"/>
+<text class="s" x="391.5" y="94" style="text-anchor:start">30.5%</text>
+<rect class="o" x="110" y="99" width="153.0" height="15" rx="2.5"/>
+<text class="s" x="270.0" y="111" style="text-anchor:start">17.0%</text>
+<text class="l" x="100" y="151">记忆</text>
+<rect class="b" x="110" y="130" width="348.3" height="15" rx="2.5"/>
+<text class="s" x="465.3" y="142" style="text-anchor:start">38.7%</text>
+<rect class="o" x="110" y="147" width="426.6" height="15" rx="2.5"/>
+<text class="s" x="543.5999999999999" y="159" style="text-anchor:start">47.4%</text>
+<text class="l" x="100" y="199">长流程</text>
+<rect class="b" x="110" y="178" width="74.7" height="15" rx="2.5"/>
+<text class="s" x="191.7" y="190" style="text-anchor:start">8.3%</text>
+<rect class="o" x="110" y="195" width="290.7" height="15" rx="2.5"/>
+<text class="s" x="407.7" y="207" style="text-anchor:start">32.3%</text>
+<text class="l" x="100" y="247">精细操作</text>
+<rect class="b" x="110" y="226" width="36.0" height="15" rx="2.5"/>
+<text class="s" x="153.0" y="238" style="text-anchor:start">4.0%</text>
+<rect class="o" x="110" y="243" width="183.6" height="15" rx="2.5"/>
+<text class="s" x="300.6" y="255" style="text-anchor:start">20.4%</text>
+<path class="ax" fill="none" style="fill:none" d="M604 34h8V114h-8"/>
+<text class="t" x="622" y="78.5" style="text-anchor:start">基模领先</text>
+<path class="ax" fill="none" style="fill:none" d="M604 130h8V258h-8"/>
+<text class="t" x="622" y="198.5" style="text-anchor:start">专用模型领先</text>
+</svg><figcaption>图 36.5　RoboDojo 仿真测试中五类任务的成功率：基模在开放任务和泛化上领先，在记忆、长流程和精细操作上落后。（专用模型各项取 40 个模型中的最高值；基模多得到一段任务说明，两者的输入不完全相同。数据来自 Zhang et al. 表 5）</figcaption></figure>
 <p><strong>基模的慢能补，因为它很可能主要是工程问题。</strong>Astra 控制机器人，本质上是在做 RUA（Robot-Use Agent，操作机器人的 Agent）。它和操作电脑是同一个循环：看画面，决定下一步，调用工具，再看结果，只是把鼠标换成了机械臂（<a href="https://arxiv.org/abs/2611.16009" target="_blank" rel="noopener">Wang et al., 2026</a>）。所以，电脑操作上的提速方法也能用到机器人上。Skydive（<a href="#sec-cu">第 35 章</a>）就是例子：同样是 GPT-6.1 Terra，改成边看边做，并重建推理系统后，响应时间缩短到原来的 1/17。</p>
-<p>Skydive 发布后几天内，开发者就让它控制真机包装礼盒、写白板、擦桌子（<a href="https://eu.36kr.com/en/p/4116051510461958" target="_blank" rel="noopener">36Kr, 2026</a>），但还不稳定：在环境不等它的仿真抓取中，6 次只成功 2 次（<a href="https://github.com/Roboparty/skydive-RUA" target="_blank" rel="noopener">RoboParty, 2026</a>）。提速也不只这一条路。Fast-RUA 训练模型少写推理，每次调用工具不到 1 秒（<a href="https://arxiv.org/abs/2612.06021" target="_blank" rel="noopener">Fast-RUA, 2026</a>）；在仿真弹琴实验中，GPT-6 Astra 把动作写成程序，由程序每 0.05 秒执行一次。准确率同样能靠外围程序提高：JustRUA 不改模型，得分就从 29.7 升到 50.3（图 36.5 右）。</p>
+<p>Skydive 发布后几天内，开发者就让它控制真机包装礼盒、写白板、擦桌子（<a href="https://eu.36kr.com/en/p/4116051510461958" target="_blank" rel="noopener">36Kr, 2026</a>），但还不稳定：在环境不等它的仿真抓取中，6 次只成功 2 次（<a href="https://github.com/Roboparty/skydive-RUA" target="_blank" rel="noopener">RoboParty, 2026</a>）。提速也不只这一条路。Fast-RUA 训练模型少写推理，每次调用工具不到 1 秒（<a href="https://arxiv.org/abs/2612.06021" target="_blank" rel="noopener">Fast-RUA, 2026</a>）；在仿真弹琴实验中，GPT-6 Astra 把动作写成程序，由程序每 0.05 秒执行一次。准确率同样能靠外围程序提高：JustRUA 不改模型，只让它记住全部历史、每次少走一点、用代码计算坐标等，得分就从 29.7 升到 50.3。</p>
 <p>所以，<strong class="hl-o">VLA 的窄来自定制的动作空间，只加数据很难根治；基模的慢主要是工程问题，可以靠算力、软件和蒸馏去补</strong>。自然语言处理已经走过类似的路：翻译、分类等专用模型大多被通用大模型吸收，小模型只在看重成本和延迟的地方保留下来。</p>
 <p><strong>基模现在还缺两样：实时反应，以及触觉和力控。</strong>在 RUABench 仿真中，环境不等模型思考时，低推理强度的 GPT-6.3 Astra 在双臂夹爪任务上成功率降到 0，得分最高的是专用模型；但专用模型换成没训练过的任务，成功率也是 0（<a href="https://arxiv.org/abs/2612.25287" target="_blank" rel="noopener">RUABench Team, 2026</a>）。触觉和受力很难用文字和图像表达，GPT-6 Astra 也弱在需要精确接触的任务上。因此 VLA 不会立刻消失，更可能从主角变成基模调用的工具，或蒸馏出的端侧小模型。如果基模连续几代都补不上这两项，专用模型就会长期存在。</p>
 <h3 id="s-ada-4">36.4 第三条线：交付专业成果<a class="anchor" href="#s-ada-4" aria-label="链接到本节">#</a></h3>
