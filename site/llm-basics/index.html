@@ -11215,8 +11215,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 
 <h3 id="s-ada-1">36.1 Voyager 想做什么：用最强的模型打通全栈研发<a class="anchor" href="#s-ada-1" aria-label="链接到本节">#</a></h3>
 <p><strong>Voyager 想打通研发的全栈，从数字世界一直做到物理世界。</strong>过去，AI 主要在电脑里帮忙，例如写代码、跑仿真、提出假设，真正动手做实验、造样机还得靠人。补上具身能力后，模型就能走进物理世界，自己动手验证想法，以后很可能也包括生物、化学的湿实验（在实验室里操作试剂和样本）。OpenAI 在公告中也说，Voyager 的模型很快会帮助科学家从头到尾设计并完成实验（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。到那时，从提出想法到动手验证，整个研发循环都能由模型参与。</p>
-<p>目前，Voyager 只向少数有难题的机构开放，首批包括 AMD、Epic Games 和 Shopify 等。它们可以直接使用模型，也可以请 OpenAI 的研究员代做实验。本章重点看其中两个方向（图 36.1）。</p>
-<figure class="viz"><svg id="ga-map" viewBox="0 0 720 262" role="img" aria-label="Voyager 合作计划包含 GPT-Ada 和其他未公开的候选模型，用于加速数字世界的研发、进入物理世界两个方向，合作中得到的经验再用于改进后续模型">
+<p>目前，Voyager 只向少数有难题的机构开放，首批包括 AMD、Epic Games 和 Shopify 等。它们可以直接使用模型，也可以请 OpenAI 的研究员代做实验。本章重点看两条线：一条加速数字世界的研发，另一条提升具身能力，为以后加速物理世界的研发打基础（图 36.1）。</p>
+<figure class="viz"><svg id="ga-map" viewBox="0 -16 720 234" role="img" aria-label="Voyager 现在做两件事：加速数字世界的研发，以及提升具身能力。具身能力为未来加速物理世界的研发打下基础，数字和物理两部分合起来就是全栈研发">
 <style>
 #ga-map text{font-family:var(--sans);fill:var(--text)}
 #ga-map .t{font-size:13px;font-weight:600;text-anchor:middle}
@@ -11244,6 +11244,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 #ga-map .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
 #ga-map .fb{stroke:var(--text);stroke-opacity:.55;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
 #ga-map .ah{fill:var(--text);fill-opacity:.65}
+#ga-map .dsh{stroke-dasharray:5 4}
+#ga-map .hd{font-size:12px;fill:var(--muted);text-anchor:middle}
 </style>
 <defs><marker id="ga-map-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 
@@ -11255,24 +11257,28 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <rect class="in" x="24" y="130" width="150" height="64" rx="6"/>
 <text class="t" x="99.0" y="158.0">其他候选模型</text>
 <text class="s" x="99.0" y="175.0">未公开名称</text>
-<rect class="b" x="248" y="24" width="236" height="76" rx="6"/>
-<text class="t" x="366.0" y="58.0">加速数字世界的研发</text>
-<text class="s" x="366.0" y="76.0">GPU kernel、芯片、JS 引擎</text>
-<path class="a" d="M188 112C216 112 216 62 246 62" marker-end="url(#ga-map-ah)"/>
-<path class="a" d="M484 62C512 62 512 112 540 112" marker-end="url(#ga-map-ah)"/>
-<rect class="g" x="248" y="124" width="236" height="76" rx="6"/>
-<text class="t" x="366.0" y="158.0">进入物理世界</text>
-<text class="s" x="366.0" y="176.0">机器人、电路板</text>
-<path class="a" d="M188 112C216 112 216 162 246 162" marker-end="url(#ga-map-ah)"/>
-<path class="a" d="M484 162C512 162 512 112 540 112" marker-end="url(#ga-map-ah)"/>
-<rect class="y" x="542" y="54" width="168" height="116" rx="6"/>
-<text class="t" x="626.0" y="91.0">OpenAI 得到</text>
-<text class="s" x="626.0" y="108.0">真实难题和使用反馈</text>
-<text class="s" x="626.0" y="125.0">更低的算力成本</text>
-<text class="s" x="626.0" y="142.0">收入</text>
-<path class="fb" d="M626 170V238H99V212" marker-end="url(#ga-map-ah)"/>
-<text class="s" x="362" y="254">用于改进后续模型，部分能力进入公开模型</text>
-</svg><figcaption>图 36.1　Voyager 与 GPT-Ada 的关系，以及本章重点讲的两个方向。虚线是 OpenAI 说明的回流方式。</figcaption></figure>
+<text class="hd" x="339" y="0">现在</text>
+<text class="hd" x="612" y="0">未来</text>
+<rect class="b" x="238" y="14" width="202" height="80" rx="6"/>
+<text class="t" x="339.0" y="49">加速数字世界的研发</text>
+<text class="s" x="339.0" y="67">GPU kernel、芯片、JS 引擎</text>
+<rect class="g" x="238" y="130" width="202" height="80" rx="6"/>
+<text class="t" x="339.0" y="165">提升具身能力</text>
+<text class="s" x="339.0" y="183">让模型学会操作机器人</text>
+<rect class="y dsh" x="514" y="14" width="196" height="80" rx="6"/>
+<text class="t" x="612.0" y="49">全栈研发</text>
+<text class="s" x="612.0" y="67">从提出想法到动手验证</text>
+<rect class="g dsh" x="514" y="130" width="196" height="80" rx="6"/>
+<text class="t" x="612.0" y="156">加速物理世界的研发</text>
+<text class="s" x="612.0" y="174">造样机、做实验</text>
+<text class="s" x="612.0" y="192">很可能包括湿实验</text>
+<path class="a" d="M188 112C214 112 210 54 236 54" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M188 112C214 112 210 170 236 170" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M440 54H512" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M440 170H512" marker-end="url(#ga-map-ah)"/>
+<path class="a" d="M612 130V96" marker-end="url(#ga-map-ah)"/>
+<text class="s" x="475" y="162">打下基础</text>
+</svg><figcaption>图 36.1　Voyager 怎样从数字世界走向物理世界：现在提升具身能力，是为以后加速物理世界的研发打基础。（虚线框是尚未实现的方向，根据 OpenAI 公告推测）</figcaption></figure>
 <p>GPT-Ada 能承担这些研发任务，是因为它在几类任务上确实有明显突破：</p>
 <ul>
 <li><strong>芯片设计</strong>：从零设计 64 位 CPU，合格设计的平均吞吐是参考设计的 5.0 倍，GPT-6.3 Astra 是 2.1 倍。</li>
