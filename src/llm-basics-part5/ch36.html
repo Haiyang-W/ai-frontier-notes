@@ -1,7 +1,7 @@
 <h2 id="sec-ada">第 36 章 GPT-Ada 与 Voyager：加速科技研发，从数字到物理世界</h2>
 <p>2026 年 12 月 21 日，OpenAI 公布了目前能力最强的模型之一 GPT-Ada，却没有把它放进 ChatGPT，只通过名为 Voyager 的合作计划提供给受邀机构（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。它设计出能在仿真中启动 Linux 的 CPU，两天内写出一个 JavaScript 引擎，还能操作机器人弹琴。它究竟强在哪里，成果有多可靠，OpenAI 又为什么只交给少数人用？</p>
 <p>先分清两个名字。<strong>Voyager 是计划，GPT-Ada 是通过它开放的第一个模型</strong>，目前只限通过审核的受邀企业使用，后面还会有别的模型加入。Voyager 的字面意思是“远航者”，美国的旅行者号探测器用的也是这个词，从内容看，可以理解为一项探索前沿能力的计划。Ada 则取自 19 世纪数学家 Ada Lovelace。读成绩时也要把两者分开：公告展示的成果并非都来自 GPT-Ada，有几项出自未公开名称的“候选模型”。</p>
-<p>普通用户和开发者能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026d</a>）。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>，数学等任务则只略好一点，并非每个方面都高出一代（具体幅度见第 36.1 节）。GPT-Ada 的架构、规模和训练方法都没有公开，OpenAI 也没有说明它与 Astra 是否出自同一个基础模型。</p>
+<p>普通用户和开发者能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026c</a>）。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>，数学等任务则只略好一点，并非每个方面都高出一代（具体幅度见第 36.1 节）。GPT-Ada 的架构、规模和训练方法都没有公开，OpenAI 也没有说明它与 Astra 是否出自同一个基础模型。</p>
 <p>为什么不直接公开？防止滥用是官方理由（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026b</a>），但 GPT-6.3 Astra 的网络安全风险同样达到最高等级，却已经公开，所以这很可能不是全部原因。更根本的原因推测是，<strong>模型开始直接产出研发成果，只按 token 公开售卖会低估它的价值</strong>：一套能大幅降低算力成本的 kernel，远比生成它的 token 值钱。限量提供，OpenAI 可以按问题的价值谈价格，减少模型被蒸馏的机会以延长领先，还能先接触到最难的真实问题，用来改进下一代模型。<strong class="hl-o">代价是，最强的智力可能不再是人人都能买到的服务，而是由少数公司决定分给谁的资源。</strong></p>
 
 <h3 id="s-ada-1">36.1 Voyager 想做什么：用最强的模型打通全栈研发</h3>
@@ -42,37 +42,17 @@
 <p>所以，<strong class="hl-o">VLA 的窄来自定制的动作空间，只加数据很难根治；基模的慢主要是工程问题，可以靠算力、软件和蒸馏去补</strong>。自然语言处理已经走过类似的路：翻译、分类等专用模型大多被通用大模型吸收，小模型只在看重成本和延迟的地方保留下来。</p>
 <p><strong>基模现在还缺两样：实时反应，以及触觉和力控。</strong>在 RUABench 仿真中，环境不等模型思考时，低推理强度的 GPT-6.3 Astra 在双臂夹爪任务上成功率降到 0，得分最高的是专用模型；但专用模型换成没训练过的任务，成功率也是 0（<a href="https://arxiv.org/abs/2612.25287" target="_blank" rel="noopener">RUABench Team, 2026</a>）。触觉和受力很难用文字和图像表达，GPT-6 Astra 也弱在需要精确接触的任务上。因此 VLA 不会立刻消失，更可能从主角变成基模调用的工具，或用在需要快速部署的场景。</p>
 <p>这两项也决定了具身的结局。如果基模连续几代都补不上，专用模型就会长期存在；如果补上了，具身就会被收拢进基模，和写代码、操作电脑一样，成为它的一项能力。真到那一步，<strong class="hl-o">语言基模很可能就是智能的“版本答案”</strong>：先用语言和代码练出通用的智能，再接上不同的工具和身体，而不必为每个领域另造一个模型。</p>
-<h3 id="s-ada-4">36.4 OpenAI 往哪里走</h3>
-<p>把两条线放在一起，OpenAI 的方向很可能是<strong>从提供通用助手，转向直接参与研发</strong>。以下判断根据公开材料推测，依据和反面证据一并列出。</p>
-<div class="table-wrap"><table>
-<thead><tr><th>可能的方向</th><th>依据</th><th>尚未证明的部分</th></tr></thead>
-<tbody>
-<tr><td class="nw">模型改进自己的算力</td><td>Astra 的吞吐已由 GPT-Ada 提高 30% 以上；下一代模型正在学习为 MI455X 和 Vera Rubin 写 kernel；OpenAI 也有自研推理芯片（<a href="https://openai.com/index/advancing-chip-design-with-our-models/" target="_blank" rel="noopener">OpenAI, 2026c</a>）</td><td>降低成本不等于能自主研发模型</td></tr>
-<tr><td class="nw">从数字走向物理</td><td>邀请制造和使用机器人的机构合作，提供实时机器人 API，并用模型改进自己的机器人</td><td>真机的可靠性、速度和安全</td></tr>
-<tr><td class="nw">参与完整的科研</td><td>称 Voyager 模型“很快”能帮助科学家从头到尾设计并完成实验</td><td>已公开的物理案例仍依赖专家引导（<a href="https://arxiv.org/abs/2612.30255" target="_blank" rel="noopener">De Luca et al., 2026</a>）</td></tr>
-<tr><td class="nw">按问题合作</td><td>准入取决于要解决的问题，价格可以逐案商谈，还可能收入分成</td><td>条款未公开，长期模式不明</td></tr>
-</tbody>
-</table></div>
-<p>第一个方向最关键，因为它可能形成循环：模型降低算力成本，省下的算力用来训练更强的模型，更强的模型再继续优化。OpenAI 的 Noam Brown 认为，模型做 AI 研究的能力，大致相当于今年年初大模型做数学的水平，并且可能沿着相似的轨迹进步（<a href="https://techcrunch.com/2026/12/21/openai-wants-partners-for-gpt-ada-a-powerful-unreleased-ai-model/" target="_blank" rel="noopener">TechCrunch, 2026</a>）。</p>
-<p>但这个循环还没有闭合。系统卡判断 GPT-Ada 不能独立预训练前沿模型。在模拟 OpenAI 日常研究的评测中，它得 0.58，高于 GPT-6.2 Astra 的 0.48，仍会缺少基本的研究判断。有一项任务，两个部分分开布置都能完成，要求连续做完却失败了。<strong>目前 AI 擅长的是把目标明确的问题推到很远，决定该做什么、判断结果是否可信，仍主要靠人。</strong></p>
-
-<h3 id="s-ada-5">36.5 借鉴：先让结果可以验证，再放大规模</h3>
-<p>对研发者来说，这些案例最值得借鉴的不是某个分数，而是工作的组织方式。</p>
-<ol>
-<li><strong>先做验证器，再增加 agent。</strong>CPU 有 Spike，JavaScript 引擎有 9.9 万项测试，agent 才能放心并行。没有可靠的验证，增加 agent 只会更快地产生无法确认的结果。缺失、超时和跳过都应算作失败。</li>
-<li><strong>按验证成本挑选训练任务。</strong>kernel、芯片和代码能自动打分，结果又有实际价值，很适合做强化学习环境（奖励的来源见第 14.4 节）。这也可能是这些领域进步更快的原因，但 GPT-Ada 的训练任务没有公开。</li>
-<li><strong>做机器人，先检查外围程序。</strong>缩短每次动作、补充深度、保留历史，都不需要重新训练模型。确认这些环节没有问题之后，再判断是否需要更多机器人数据。</li>
-<li><strong>把人的时间留给目标和冲突。</strong>jillclimb 开工前花 7.5 小时定规则，后面才能少干预。长任务还要定期检查方向，以免逐渐偏离目标。</li>
-</ol>
-<p>对公司来说，有两点值得提前考虑。第一，最强的能力可能先以合作的形式出现，公开榜单上的模型未必代表实验室的真实水平，依赖单一供应商的风险也会上升。第二，具身公司只靠“能听懂指令、能泛化”会越来越难拉开差距，更稳固的优势很可能在真机数据、硬件、长时间可靠运行和安全认证上。</p>
-<blockquote class="key"><p><strong>一项工作能放手给 AI 多久，既取决于模型有多强，也取决于错误多快能被发现。</strong>代码和芯片仿真能很快暴露错误，所以进展最快；机器人反馈慢、代价高，所以仍在早期。为自己的领域建立又快又可靠的验证，很可能比等待下一个更强的模型更值得先做。</p></blockquote>
+<h3 id="s-ada-4">36.4 小结：错误多快能被发现，研发就能加速多快</h3>
+<p>两条线的进度差很多，原因很可能在验证。代码、kernel 和芯片仿真可以由程序自动判断对错，模型能不停地试错，所以数字世界先突破；物理实验要搭设备、等结果，还可能损坏东西，所以慢得多。<strong class="hl-o">补上具身能力，更深一层的意义是让模型自己动手验证，物理世界的研发才可能像写代码一样快速迭代。</strong></p>
+<p><strong>数字世界已经出现自我加速的苗头。</strong>GPT-Ada 把 GPT-6.3 Astra 在 Codex 中的吞吐提高了 30% 以上（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。省下的算力可以用来训练更强的模型，更强的模型又能继续优化算力。不过循环还没有闭合：系统卡认为，GPT-Ada 还不能自主预训练前沿模型，有时仍缺少基本的研究判断（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026b</a>）。</p>
+<p><strong>物理世界还在早期。</strong>系统卡里有一项模拟湿实验，要求模型独立完成相当于数周的实验工作。GPT-Ada 平均得 57.9 分，反而低于 GPT-6.2 Astra 的 74.5 分，主要因为它没有按预期的实验路线走；而且模拟中还没有算上样本污染和仪器故障。</p>
+<p>这对研发者的启发很直接：<strong>先把验证做得又快又可靠，再增加 agent。</strong>没有可靠的验证，agent 越多，无法确认的结果也越多。对具身公司来说，通用能力以后很可能由基模提供，更稳固的优势在硬件、真机数据和长时间可靠运行。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
 <li>OpenAI. <a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">Introducing OpenAI Voyager</a>. 官方博客，2026a.</li>
 <li>OpenAI. <a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">Addendum to GPT-6.3 Astra System Card: GPT-Ada</a>. 系统卡，2026b.</li>
-<li>OpenAI. <a href="https://openai.com/index/advancing-chip-design-with-our-models/" target="_blank" rel="noopener">Advancing chip design with our models</a>. 官方博客，2026c.</li>
-<li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">Introducing GPT-6.3 Astra</a>. 官方博客，2026d.</li>
+<li>OpenAI. <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">Introducing GPT-6.3 Astra</a>. 官方博客，2026c.</li>
 <li>OpenAI. <a href="https://github.com/openai/jillclimb" target="_blank" rel="noopener">jillclimb: a JavaScript hillclimb</a>. GitHub，2026.</li>
 <li>OpenAI. <a href="https://voyager-javascript.openai.chatgpt.site/" target="_blank" rel="noopener">jillclimb 的 prompt 记录</a>. 交互页面，2026.</li>
 <li>Zhang, W., Wang, K., Ouyang, Y., et al. <a href="https://arxiv.org/abs/2609.24170" target="_blank" rel="noopener">An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond</a>. arXiv:2609.24170, 2026.</li>
@@ -82,7 +62,6 @@
 <li>Black, K., Brown, N., Driess, D., et al. <a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">π0: A Vision-Language-Action Flow Model for General Robot Control</a>. arXiv:2410.24164, 2024.</li>
 <li>RUABench Team. <a href="https://arxiv.org/abs/2612.25287" target="_blank" rel="noopener">RUABench: A Real-Time Dynamic Manipulation Benchmark for Robot-Use Agents</a>. arXiv:2612.25287, 2026.</li>
 <li>Wang, Z., Dang, Y., Shi, X., et al. <a href="https://arxiv.org/abs/2611.16009" target="_blank" rel="noopener">JustRUA: A Controlled Study of GPT-6 Robot-Use Agents</a>. arXiv:2611.16009, 2026.</li>
-<li>De Luca, G. B., Silverstein, E., Torroba, G. <a href="https://arxiv.org/abs/2612.30255" target="_blank" rel="noopener">A Frontier de Sitter Model in M Theory</a>. arXiv:2612.30255, 2026.</li>
 <li>TechCrunch. <a href="https://techcrunch.com/2026/12/21/openai-wants-partners-for-gpt-ada-a-powerful-unreleased-ai-model/" target="_blank" rel="noopener">OpenAI wants partners for GPT-Ada, a powerful unreleased AI model</a>. 2026.</li>
 <li>Epoch AI. <a href="https://epoch.ai/models/gpt-ada" target="_blank" rel="noopener">GPT-Ada</a>. 模型评测页，2026.</li>
 <li>Tech Times. <a href="https://www.techtimes.com/articles/332845/20261222/openai-voyager-opens-gpt-ada-model-select-firms-may-take-share-their-revenue.htm" target="_blank" rel="noopener">OpenAI Voyager Opens GPT-Ada Model to Select Firms and May Take Share of Their Revenue</a>. 2026.</li>
