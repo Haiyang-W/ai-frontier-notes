@@ -6,16 +6,13 @@
 <div class="table-wrap"><table>
 <thead><tr><th></th><th>GPT-6.3 Astra</th><th>GPT-Ada</th></tr></thead>
 <tbody>
-<tr><td class="nw">定位</td><td>公开的旗舰模型</td><td>Voyager 中的受限预览</td></tr>
-<tr><td class="nw">谁能用</td><td>ChatGPT 和 Codex 的 Plus、Pro、企业及教育版用户，API 开发者</td><td>通过审核的受邀企业，可经 Codex、API 或合作平台使用</td></tr>
-<tr><td class="nw">API 价格（每百万 token）</td><td>输入 \$8，输出 \$40</td><td>未公开</td></tr>
+<tr><td class="nw">谁能用</td><td>付费用户和 API 开发者</td><td>通过审核的受邀企业</td></tr>
 <tr><td class="nw">设计 CPU（相对参考设计的吞吐）</td><td>2.1 倍</td><td>5.0 倍</td></tr>
-<tr><td class="nw">机器人家务（BEHAVIOR-1K 成功率）</td><td>40.4%</td><td>60.8%</td></tr>
-<tr><td class="nw">编写 kernel（系统卡内部评测）</td><td>90.0%</td><td>95.2%</td></tr>
+<tr><td class="nw">机器人家务（仿真成功率）</td><td>40.4%</td><td>60.8%</td></tr>
 <tr><td class="nw">预测（误差比人群共识低）</td><td>6.6%</td><td>7.8%</td></tr>
 </tbody>
 </table></div>
-<p>差距并不均匀：<strong>设计 CPU 和操作机器人领先很多，预测只略好一点</strong>。kernel 评测的差距也不大，但两者都已接近满分，未必能反映实际工作中的差别。所以 GPT-Ada 更像是在长时间研发和物理任务上明显变强，而不是每个方面都高出一代。两者是否出自同一个基础模型，OpenAI 没有说明。</p>
+<p>差距并不均匀：<strong>设计 CPU 和操作机器人领先很多，预测只略好一点</strong>。GPT-Ada 更像是在长时间研发和物理任务上明显变强，而不是每个方面都高出一代。两者是否出自同一个基础模型，OpenAI 没有说明。</p>
 
 <h3 id="s-ada-1">36.1 Voyager 想做什么：用最强的模型换最难的问题</h3>
 <p>Voyager 改变的是发布顺序：以前新模型做好后面向所有人开放，现在最强的能力先交给少数有难题的机构，再把其中一部分放进公开模型。首批伙伴包括 AMD、Epic Games、Shopify、Higgsfield 和 Diode Computers。合作有两种方式：伙伴直接使用模型，或者由 OpenAI 的研究员代做实验，使用的可以是仍在开发的模型。</p>
