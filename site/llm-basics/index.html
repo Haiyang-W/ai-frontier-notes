@@ -66,7 +66,9 @@ main{min-width:0;padding:0 48px 120px}
 article{max-width:800px;margin:0 auto}
 
 /* Hero */
-.hero{max-width:800px;margin:0 auto;padding:64px 0 36px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.hero{max-width:800px;margin:0 auto;padding:28px 0 36px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.hero .banner{display:block;width:100%;height:auto;margin:0 0 28px;mix-blend-mode:multiply}
+[data-theme="dark"] .hero .banner{mix-blend-mode:normal;border-radius:12px;filter:brightness(.9)}
 .hero .kicker{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;letter-spacing:.06em}
 .hero h1{font-family:var(--serif);font-size:44px;line-height:1.25;margin:18px 0 14px;letter-spacing:.01em}
 .hero p.sub{font-size:18px;color:var(--muted);margin:0 0 22px;line-height:1.7}
@@ -235,7 +237,8 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
   .sidebar{position:fixed;left:0;top:56px;width:300px;max-width:85vw;background:var(--bg);z-index:40;transform:translateX(-105%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.2)}
   body.nav-open .sidebar{transform:none}
   main{padding:0 20px 100px}
-  .hero{padding-top:36px}
+  .hero{padding-top:16px}
+  .hero .banner{margin-bottom:20px}
   .hero h1{font-size:32px}
   article h2{font-size:23px}
 }
@@ -411,6 +414,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
   </nav>
   <main>
     <header class="hero">
+      <img class="banner" src="img/banner.webp" width="1600" height="533" fetchpriority="high" alt="攀登 AGI：山脚摆着翻开的书和一摞书，背书包的学习者抱着书，沿山路走向插着 AGI 路牌的山顶">
       <span class="kicker">学习笔记</span>
       <h1>LLM 基础</h1>
       <p class="sub">AI 正变得越来越强，我希望人也能随它一起变强。AI 应当是人的伙伴，而不是竞争者，它的进步应当让每个人做得更好、走得更远。与它同行，要先理解它。这个博客想陪你做这件事：把大语言模型一步步讲清楚，希望你读完之后，能看懂这些模型是怎样工作的，也更有把握用好它们。</p>
