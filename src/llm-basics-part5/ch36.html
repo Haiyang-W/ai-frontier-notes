@@ -1,13 +1,23 @@
 <h2 id="sec-ada">第 36 章 GPT-Ada 与 Voyager：最强的模型先用来做研发</h2>
 <p>2026 年 12 月 21 日，OpenAI 公布了目前能力最强的模型之一 GPT-Ada，却没有把它放进 ChatGPT，只通过名为 Voyager 的合作计划提供给受邀机构（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。它设计出能在仿真中启动 Linux 的 CPU，两天内写出一个 JavaScript 引擎，还能操作机器人弹琴。它究竟强在哪里，成果有多可靠，OpenAI 又为什么只交给少数人用？</p>
 <p>先分清两个名字。<strong>Voyager 是计划，GPT-Ada 是通过它开放的第一个模型</strong>，目前只限通过审核的受邀企业使用，后面还会有别的模型加入。Voyager 的字面意思是“远航者”，美国的旅行者号探测器用的也是这个词，从内容看，可以理解为一项探索前沿能力的计划。Ada 则取自 19 世纪数学家 Ada Lovelace。读成绩时也要把两者分开：公告展示的成果并非都来自 GPT-Ada，有几项出自未公开名称的“候选模型”，下文会逐项注明。</p>
-<p>普通用户和开发者能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>：设计 CPU 的吞吐是参考设计的 5.0 倍，Astra 是 2.1 倍；仿真家务的成功率是 60.8%，Astra 是 40.4%。预测等任务则只略好一点，并非每个方面都高出一代。GPT-Ada 的架构、规模和训练方法都没有公开，OpenAI 也没有说明它与 Astra 是否出自同一个基础模型。</p>
+<p>普通用户和开发者能用到的旗舰模型是 GPT-6.3 Astra（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。与它相比，<strong>GPT-Ada 的领先集中在长时间研发和物理任务上</strong>，预测等任务则只略好一点，并非每个方面都高出一代（具体幅度见第 36.1 节）。GPT-Ada 的架构、规模和训练方法都没有公开，OpenAI 也没有说明它与 Astra 是否出自同一个基础模型。</p>
 <p>为什么不直接公开？防止滥用是官方理由（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026b</a>），但 GPT-6.3 Astra 的网络安全风险同样达到最高等级，却已经公开，所以这很可能不是全部原因。更根本的原因推测是，<strong>模型开始直接产出研发成果，只按 token 公开售卖会低估它的价值</strong>：一套能大幅降低算力成本的 kernel，远比生成它的 token 值钱。限量提供，OpenAI 可以按问题的价值谈价格，减少模型被蒸馏的机会以延长领先，还能先接触到最难的真实问题，用来改进下一代模型。<strong class="hl-o">代价是，最强的智力可能不再是人人都能买到的服务，而是由少数公司决定分给谁的资源。</strong></p>
 
 <h3 id="s-ada-1">36.1 Voyager 想做什么：用最强的模型换最难的问题</h3>
 <p>Voyager 改变的是发布顺序：以前新模型做好后面向所有人开放，现在最强的能力先交给少数有难题的机构。首批伙伴包括 AMD、Epic Games、Shopify、Higgsfield 和 Diode Computers。合作有两种方式：伙伴直接使用模型，或者由 OpenAI 的研究员代做实验，使用的可以是仍在开发的模型。</p>
 <figure class="viz"><!-- FIG:ch36-map --><figcaption>图 36.1　Voyager 与 GPT-Ada 的关系，以及成果的三个方向。三个方向是本章的归类，虚线是 OpenAI 说明的回流方式。</figcaption></figure>
-<p>公开材料能部分印证这个判断。OpenAI 在公告中直接写道，<strong class="hl-o">加速研发是“AI 最大的商业机会之一”</strong>（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。收费也不再只看 token：OpenAI 总裁 Greg Brockman 对 Bloomberg 表示，可能包括收入分成（<a href="https://www.techtimes.com/articles/332845/20261222/openai-voyager-opens-gpt-ada-model-select-firms-may-take-share-their-revenue.htm" target="_blank" rel="noopener">Tech Times 转述, 2026</a>），也就是从合作伙伴的成果中获益。不过，转变还没有完成：据 TechCrunch 报道，企业用户仍按 token 付费，其他用户才逐案商谈（<a href="https://techcrunch.com/2026/12/21/openai-wants-partners-for-gpt-ada-a-powerful-unreleased-ai-model/" target="_blank" rel="noopener">TechCrunch, 2026</a>）。具体价格、分成比例和知识产权的归属都没有公布。</p>
+<p>GPT-Ada 能用来换这些难题，是因为它在几类任务上确实有明显突破：</p>
+<ul>
+<li><strong>芯片设计</strong>：从零设计 64 位 CPU，合格设计的平均吞吐是参考设计的 5.0 倍，GPT-6.3 Astra 是 2.1 倍。</li>
+<li><strong>GPU kernel</strong>：在同样的 GB300 上，生成速度低于 400 token/s 时，每 1 美元生成的 token 约为最好公开方案的 3 倍。</li>
+<li><strong>机器人</strong>：仿真家务的完整成功率从 GPT-6.3 Astra 的 40.4% 升到 60.8%。</li>
+<li><strong>电路板布局</strong>：高难度测试从 GPT-6.3 Astra 的 33.1 分升到 62.6 分，接近翻倍。</li>
+<li><strong>数学</strong>：68 道 Erdős 未解问题解出 25 道，此前的纪录是 GPT-6.2 Astra 的 7 道。</li>
+<li><strong>超长软件任务</strong>：Mirrorcode 从 GPT-6.2 Astra 的 68% 升到 91%，但仍低于 Claude Fable 5.2 的 99%。</li>
+</ul>
+<p>数学和软件两项由第三方机构 Epoch AI 测试，结果写在系统卡中（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026b</a>），其余由 OpenAI 公布。各项的对比对象和测试条件不同，适合看单项进步，不适合横向比较。</p>
+<p>商业上的考虑也有公开材料可以部分印证。OpenAI 在公告中直接写道，<strong class="hl-o">加速研发是“AI 最大的商业机会之一”</strong>（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。收费也不再只看 token：OpenAI 总裁 Greg Brockman 对 Bloomberg 表示，可能包括收入分成（<a href="https://www.techtimes.com/articles/332845/20261222/openai-voyager-opens-gpt-ada-model-select-firms-may-take-share-their-revenue.htm" target="_blank" rel="noopener">Tech Times 转述, 2026</a>），也就是从合作伙伴的成果中获益。不过，转变还没有完成：据 TechCrunch 报道，企业用户仍按 token 付费，其他用户才逐案商谈（<a href="https://techcrunch.com/2026/12/21/openai-wants-partners-for-gpt-ada-a-powerful-unreleased-ai-model/" target="_blank" rel="noopener">TechCrunch, 2026</a>）。具体价格、分成比例和知识产权的归属都没有公布。</p>
 <p>争议集中在谁能拿到最强的能力。据 Axios 报道，部分谈判涉及九位数美元，有受访者觉得对方在暗示“拒绝会有风险”，还有客户担心最强的模型以后不再公开（<a href="https://thenextweb.com/news/openai-voyager-gpt-ada-unreleased-model-partners-axios" target="_blank" rel="noopener">TNW 转述, 2026</a>）。OpenAI 的说法是，其中许多能力以后会进入公开模型，但没有给出时间。</p>
 
 <h3 id="s-ada-2">36.2 第一条线：让 AI 改进自己的基础设施</h3>
