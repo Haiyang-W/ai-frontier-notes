@@ -59,7 +59,7 @@ const PARTS = [
   },
   {
     key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
-    title: '第五部分 · 前沿技术', short: '前沿技术', toc: '第五部分 · 前沿技术',
+    title: '第五部分 · 前沿热点解读', short: '前沿热点解读', toc: '第五部分 · 前沿热点解读',
     tocShort: { 1: 'Visual Coding', 2: 'Skydive', 3: 'GPT-Ada 与 Voyager' },
     subToc: {
       1: {

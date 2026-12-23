@@ -349,7 +349,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul></li>
 <!-- PART4-TOC:END -->
 <!-- PART5-TOC:BEGIN -->
-<li class="toc-part"><a href="#part-5" title="第五部分 · 前沿技术">第五部分 · 前沿技术</a><ul>
+<li class="toc-part"><a href="#part-5" title="第五部分 · 前沿热点解读">第五部分 · 前沿热点解读</a><ul>
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-vc" title="第 1 章 Visual Coding：用代码生成图像、3D 与视频"><span class="tn">1</span><span class="tt">Visual Coding</span></a><ul class="toc-sub">
 <li class="toc-sec"><a href="#s-vc-1" title="1.1 为什么写代码：把视觉生成并入通用模型"><span class="tn">1.1</span><span class="tt">为什么写代码</span></a></li>
 <li class="toc-sec"><a href="#s-vc-render" title="1.2 建模与渲染：从场景到画面"><span class="tn">1.2</span><span class="tt">建模与渲染</span></a></li>
@@ -417,7 +417,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
       <span class="kicker">学习笔记</span>
       <img class="banner" src="img/banner.webp" width="1600" height="533" fetchpriority="high" alt="攀登 AGI：山脚摆着翻开的书和一摞书，背书包的学习者抱着书，沿山路走向插着 AGI 路牌的山顶">
       <h1>LLM 基础</h1>
-      <p class="sub">AI for Good，让我们一起和 AI 变得更强。前三部分讲基础：<b>模型</b>的结构与原理，<b>训练</b>从预训练到强化学习的流程，以及支撑训练与推理的 <b>Infra</b>；后三部分看实践：解读 DeepSeek、Kimi、Qwen 等模型的<b>技术报告</b>，跟进 visual coding 等<b>前沿技术</b>，细读 Megatron-LM、verl 等<b>代码仓</b>。</p>
+      <p class="sub">AI for Good，让我们一起和 AI 变得更强。前三部分讲基础：<b>模型</b>的结构与原理，<b>训练</b>从预训练到强化学习的流程，以及支撑训练与推理的 <b>Infra</b>；后三部分看实践：解读 DeepSeek、Kimi、Qwen 等模型的<b>技术报告</b>，跟进 visual coding 等<b>前沿热点</b>，细读 Megatron-LM、verl 等<b>代码仓</b>。</p>
       <div class="meta"><span><b>6</b> 个部分</span><span><b>39</b> 章</span><span>更新于 2026-12-23</span></div>
     </header>
     <article id="content">
@@ -475,7 +475,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul></section>
 <!-- PART4-KMAP:END -->
 <!-- PART5-KMAP:BEGIN -->
-<section class="kpart"><a class="khead" href="#part-5"><span class="kno">第五部分</span>前沿技术</a><ul>
+<section class="kpart"><a class="khead" href="#part-5"><span class="kno">第五部分</span>前沿热点解读</a><ul>
 <li><a href="#sec-vc"><b>1</b>Visual Coding：用代码生成图像、3D 与视频</a></li>
 <li><a href="#sec-cu"><b>2</b>Skydive：边看、边听、边操作电脑</a></li>
 <li><a href="#sec-ada"><b>3</b>GPT-Ada 与 Voyager：加速科技研发，从数字到物理世界</a></li>
@@ -10463,7 +10463,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <hr />
 <!-- PART4:END -->
 <!-- PART5:BEGIN -->
-<h1 id="part-5" class="part-title"><span>第五部分 · 前沿技术</span></h1>
+<h1 id="part-5" class="part-title"><span>第五部分 · 前沿热点解读</span></h1>
 <p>前四部分的内容大多已有公认的做法，这一部分跟进仍在快速变化的方向。每章一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各章的更新日期见章标题下方。</p>
 <h2 id="sec-vc">第 1 章 Visual Coding：用代码生成图像、3D 与视频<a class="anchor" href="#sec-vc" aria-label="链接到本节">#</a></h2>
 <p class="ch-meta">更新于 <time datetime="2026-12-21">2026-12-21</time> · 约 38 分钟</p>
@@ -11715,7 +11715,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="part-6" class="part-title"><span>第六部分 · 代码仓解读</span></h1>
 <blockquote class="lead"><p><strong>第六部分回答</strong>：前面讲的并行训练、RL 系统和 Agent 训练，在开源代码里是怎样实现的？一个仓库的核心抽象是什么，要读懂它应该从哪个文件、哪个函数入手？</p>
 </blockquote>
-<p>前五部分讲原理、技术报告和前沿技术。本部分换一种读法：直接读常用的开源代码仓。读代码的收获和读论文不同：论文告诉你做了什么，代码告诉你边界划在哪里，哪些东西被藏在接口后面，哪些细节决定了性能。本部分先解读三个仓库，它们恰好构成大模型 RL 训练的三层（图 六.1）：</p>
+<p>前五部分讲原理、技术报告和前沿热点。本部分换一种读法：直接读常用的开源代码仓。读代码的收获和读论文不同：论文告诉你做了什么，代码告诉你边界划在哪里，哪些东西被藏在接口后面，哪些细节决定了性能。本部分先解读三个仓库，它们恰好构成大模型 RL 训练的三层（图 六.1）：</p>
 <figure class="viz"><svg viewBox="0 0 720 300" role="img" aria-label="三个仓库的分层：uni-agent 负责 Agent 与环境，verl 负责 RL 编排，Megatron 等负责训练计算，vLLM 等负责生成"><rect x="20.0" y="20.0" width="680.0" height="70.0" rx="8" style="fill:var(--s3);fill-opacity:.14;stroke:var(--s3);stroke-width:1.4"/><text class="lab" x="36.0" y="42.0" text-anchor="start">Agent 与环境层</text><text class="lab2" x="36.0" y="62.0" text-anchor="start">uni-agent</text><rect x="170.0" y="32.0" width="120.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="230.0" y="52.0" text-anchor="middle">Task / Agent</text><text class="lab2" x="230.0" y="69.0" text-anchor="middle">沙箱、工具、打分</text><rect x="310.0" y="32.0" width="120.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="370.0" y="52.0" text-anchor="middle">Gateway</text><text class="lab2" x="370.0" y="69.0" text-anchor="middle">API ↔ token 轨迹</text><rect x="450.0" y="32.0" width="120.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="510.0" y="52.0" text-anchor="middle">Framework</text><text class="lab2" x="510.0" y="69.0" text-anchor="middle">并发、容错、打包</text><text class="lab2" x="590.0" y="52.0" text-anchor="start">产出：带奖励的</text><text class="lab2" x="590.0" y="68.0" text-anchor="start">token 级轨迹</text><rect x="20.0" y="115.0" width="680.0" height="70.0" rx="8" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.4"/><text class="lab" x="36.0" y="137.0" text-anchor="start">RL 编排层</text><text class="lab2" x="36.0" y="157.0" text-anchor="start">verl</text><rect x="170.0" y="127.0" width="120.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="230.0" y="147.0" text-anchor="middle">单控制器</text><text class="lab2" x="230.0" y="164.0" text-anchor="middle">PPO 主循环</text><rect x="310.0" y="127.0" width="120.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="370.0" y="147.0" text-anchor="middle">TransferQueue</text><text class="lab2" x="370.0" y="164.0" text-anchor="middle">样本缓冲</text><rect x="450.0" y="127.0" width="120.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="510.0" y="147.0" text-anchor="middle">同步 / 异步</text><text class="lab2" x="510.0" y="164.0" text-anchor="middle">调度与权重同步</text><text class="lab2" x="590.0" y="147.0" text-anchor="start">产出：每一步</text><text class="lab2" x="590.0" y="163.0" text-anchor="start">该算什么、在哪算</text><rect x="20.0" y="210.0" width="330.0" height="70.0" rx="8" style="fill:var(--s2);fill-opacity:.12;stroke:var(--s2);stroke-width:1.4"/><text class="lab" x="36.0" y="232.0" text-anchor="start">训练计算</text><text class="lab2" x="36.0" y="252.0" text-anchor="start">Megatron / FSDP …</text><rect x="170.0" y="222.0" width="165.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="252.5" y="242.0" text-anchor="middle">前向、反向、更新</text><text class="lab2" x="252.5" y="259.0" text-anchor="middle">TP / PP / DP / EP / CP</text><rect x="370.0" y="210.0" width="330.0" height="70.0" rx="8" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/><text class="lab" x="386.0" y="232.0" text-anchor="start">生成</text><text class="lab2" x="386.0" y="252.0" text-anchor="start">vLLM / SGLang …</text><rect x="520.0" y="222.0" width="165.0" height="46.0" rx="8" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/><text class="lab2" x="602.5" y="242.0" text-anchor="middle">rollout 推理服务</text><text class="lab2" x="602.5" y="259.0" text-anchor="middle">KV cache、前缀复用</text><line x1="360.0" y1="90.0" x2="360.0" y2="105.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M360.0,113.0 L364.0,105.0 L356.0,105.0 Z" style="fill:var(--muted)"/><line x1="185.0" y1="185.0" x2="185.0" y2="200.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M185.0,208.0 L189.0,200.0 L181.0,200.0 Z" style="fill:var(--muted)"/><line x1="535.0" y1="185.0" x2="535.0" y2="200.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M535.0,208.0 L539.0,200.0 L531.0,200.0 Z" style="fill:var(--muted)"/><line x1="352.0" y1="245.0" x2="360.0" y2="245.0" style="stroke:var(--muted);stroke-width:1.5"/><path d="M368.0,245.0 L360.0,241.0 L360.0,249.0 Z" style="fill:var(--muted)"/></svg><figcaption>图 六.1　三个仓库的分层。uni-agent 把任意 Agent 程序的运行结果变成带奖励的 token 轨迹；verl 决定 RL 的每一步该算什么、在哪组卡上算；Megatron 等训练引擎负责把一次前向反向切到多卡上，vLLM 等推理引擎负责生成。</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>章</th><th>仓库</th><th>核心抽象</th><th>一句话</th></tr></thead>
