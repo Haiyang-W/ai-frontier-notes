@@ -1,4 +1,4 @@
-<svg id="rsi-df" viewBox="0 0 720 264" role="img" aria-label="左：discovery loop 由 AI 执行，每一轮依次提出、验证、归因，再决定下一步试什么。右：用在科学上是 AI for Science，得到新材料、新药；用在工程上是 AI for Tech，得到更好的工程设计；用在 AI 上是 AI for AI，即 RSI，得到更好的 AI，它再回来执行下一轮">
+<svg id="rsi-df" viewBox="0 0 720 264" role="img" aria-label="左：discovery loop 由 AI 执行，每一轮依次提出、验证、归因，再决定下一步试什么。右：用在科学上是 AI for Science，得到新材料、新药；用在工程上是 AI for Tech，得到更好的工程设计；用在 AI 研发上就是 RSI，得到更会做研发的 AI，它再回来执行下一轮">
 <style>
 #rsi-df text{font-family:var(--sans);fill:var(--text)}
 #rsi-df .h{font-size:14px;font-weight:700}
@@ -60,11 +60,11 @@
 <path class="a" d="M326 78L390 104" marker-end="url(#rsi-df-ah)"/>
 <path class="a" d="M532 104H558" marker-end="url(#rsi-df-ah)"/>
 <rect class="o" x="392" y="136" width="140" height="40" rx="6"/>
-<text class="t" x="462.0" y="160.5">AI for AI，即 RSI</text>
+<text class="t" x="462.0" y="160.5">AI 研发，即 RSI</text>
 <rect class="o" x="560" y="136" width="155" height="40" rx="6"/>
-<text class="t" x="637.5" y="160.5">更好的 AI</text>
+<text class="t" x="637.5" y="160.5">更会做研发的 AI</text>
 <path class="a" d="M326 78L390 156" marker-end="url(#rsi-df-ah)"/>
 <path class="a" d="M532 156H558" marker-end="url(#rsi-df-ah)"/>
 <path class="a" d="M637 176V240H164V216" marker-end="url(#rsi-df-ah)"/>
-<text class="l" x="420" y="232" style="text-anchor:middle;font-weight:600">更好的 AI 来执行下一轮：这就是“递归”</text>
+<text class="l" x="420" y="232" style="text-anchor:middle;font-weight:600">由它来执行下一轮：这就是“递归”</text>
 </svg>
