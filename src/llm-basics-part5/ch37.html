@@ -10,12 +10,12 @@
 $$r=\frac{\lambda}{\beta}$$
 <p>$\lambda$ 表示研发人力增加时产出跟着增加多少，$\beta$ 表示水平提高后，继续改进会变难多少。$r\gt 1$ 时，新增的研发能力盖过难度的上升，进展越来越快，也就是常说的“智能爆炸”；$r=1$ 时匀速；$r\lt 1$ 时逐渐变慢。</p>
 <figure class="viz"><!-- FIG:ch37-r --><figcaption>图 4.1　左：AI 参与研发的循环。右：同样的循环，$r$ 不同，结果完全不同。（曲线为示意，$r$ 取 1.4、1 和 0.6）</figcaption></figure>
-<p>用历史数据估计，AI 研究三个子领域的 $r$ 中心值在 1.2 到 1.9 之间。如果一直保持这个水平，又没有别的瓶颈，进展速度大约一年半就能提高到现在的 10 倍（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）。不过，这个推算假设 <strong>AI 研发已经完全自动化，算力也不构成限制</strong>。现实中有四类阻力（第 4.6 节用最新数据逐项检查）：</p>
+<p>用历史数据估计，AI 研究三个子领域的 $r$ 中心值在 1.2 到 1.9 之间。如果一直保持这个水平，又没有别的瓶颈，进展速度大约一年半就能提高到现在的 10 倍（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）。不过，这是理想情况，前提是 <strong>AI 研发已经完全自动化</strong>，而今天的关键环节仍要靠人。即使做到了完全自动化，还有四个瓶颈：</p>
 <ul>
-<li><strong>收益递减</strong>：越往后越难，研究员多了还会重复劳动，$r$ 主要衡量这一项。</li>
-<li><strong>算力与数据不足</strong>：想法要靠实验验证，算力不够，AI 研究员再多也只能排队。</li>
-<li><strong>部分任务难以自动化</strong>：只要有一步仍靠人，整体速度就会受它限制。</li>
-<li><strong>训练本身耗时</strong>：一次前沿训练可能要 3 个月以上，训完才知道效果。</li>
+<li><strong>算力</strong>：AI 研究员可以复制，GPU 不能。方案再多，也要排队等卡做实验。</li>
+<li><strong>数据</strong>：2028 年之后，互联网数据的增长可能跟不上需求，人也很难给超过自己的 AI 做示范。合成数据能否接上，还不确定。</li>
+<li><strong>时间</strong>：一次前沿训练可能要 3 个月以上，增加研究员也无法把它压缩到几分钟。</li>
+<li><strong>收益递减</strong>：$r$ 不会一直大于 1，碰到计算和物理极限后，终究会降到 1 以下。问题是在那之前还能走多远。</li>
 </ul>
 
 <h3 id="s-rsi-2">4.2 怎么做：两个循环，四种载体</h3>
@@ -135,15 +135,16 @@ $$r=\frac{\lambda}{\beta}$$
 <p>有多少来自 AI？Anthropic 的判断分两段：2025 年刚开始加速时，主要靠其他因素；到 2026 年底，很大程度上由 AI 推动，整体可能已经快了一倍以上，但不确定性很大。外部机构 METR 审阅了 Anthropic 8 月的风险报告，认为截至 7 月 15 日的模型就有可能已经带来 2 倍加速，不过双方多数研究员倾向于还没有达到（<a href="https://metr.org/blog/2026-11-05-rd-section-anthropic-risk-report-august-2026-review/" target="_blank" rel="noopener">METR, 2026</a>）。</p>
 <p>这些证据有共同的弱点：指数由公司自己测量，许多细节没有公开；归因主要依靠访谈和估算；算力、人员也在同时增加。<strong>可以比较有把握地说进展变快了，AI 贡献的具体份额还说不准。</strong></p>
 
-<h4 id="s-rsi-6-2">4.6.2 四类阻力，逐项对照</h4>
-<p>进展变快，还不能说明 $r\gt 1$。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。回到第 4.1 节的四类阻力：</p>
+<h4 id="s-rsi-6-2">4.6.2 一个前提和四个瓶颈，逐项对照</h4>
+<p>进展变快，还不能说明 $r\gt 1$。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。对照第 4.1 节的前提和四个瓶颈：</p>
 <div class="table-wrap"><table>
-<thead><tr><th>阻力</th><th>目前的证据</th><th>判断</th></tr></thead>
+<thead><tr><th></th><th>目前的证据</th><th>判断</th></tr></thead>
 <tbody>
-<tr><td class="nw">收益递减</td><td>MetaRSI 的收益逐轮减少，Harness 更新对强模型的帮助较小；前沿模型的整体指数尚未变慢</td><td>小循环明显，大循环看不出</td></tr>
-<tr><td class="nw">算力与数据</td><td>小规模结论不一定能放大，大规模实验省不掉</td><td>很可能限制大循环，但缺少公开数据</td></tr>
-<tr><td class="nw">难以自动化的任务</td><td>定方向、搭环境和验收仍靠人</td><td>目前最明显的瓶颈</td></tr>
-<tr><td class="nw">训练耗时</td><td>一次前沿训练可能要 3 个月以上</td><td>限制每代间隔，后训练可以缓解一部分</td></tr>
+<tr><td class="nw">前提：完全自动化</td><td>定方向、搭环境和验收仍靠人</td><td>还没有达到，是目前最明显的限制</td></tr>
+<tr><td class="nw">算力</td><td>小规模有效的方法不一定能放大，大规模实验省不掉</td><td>很可能限制大循环，但缺少公开数据</td></tr>
+<tr><td class="nw">数据</td><td>AI 造数据的公开成果集中在代码、数学和模拟环境</td><td>能自动判分的领域有进展，其他不明</td></tr>
+<tr><td class="nw">时间</td><td>一次前沿训练可能要 3 个月以上</td><td>限制每代间隔，后训练可以缓解一部分</td></tr>
+<tr><td class="nw">收益递减</td><td>MetaRSI 收益逐轮减少；前沿模型指数未变慢</td><td>小循环内已经出现，大循环还看不出</td></tr>
 </tbody>
 </table></div>
 <p>速度也不全由技术决定。Anthropic 把下一次大规模预训练推迟了至少六周，主要为了加强权重安全、推进对齐研究（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）；OpenAI 说，公布这些数据不代表打算追求完全的 RSI（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
