@@ -1,0 +1,60 @@
+<svg id="rsi-r" viewBox="0 0 720 262" role="img" aria-label="左：AI 参与研发的循环，更强的模型带来更多 AI 研发人力，产出更好的算法和数据，再得到更强的模型。右：研究投入的回报 r 决定进展快慢，r 大于 1 时越来越快，等于 1 时匀速，小于 1 时逐渐变慢">
+<style>
+#rsi-r text{font-family:var(--sans);fill:var(--text)}
+#rsi-r .h{font-size:14px;font-weight:700}
+#rsi-r .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-r .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-r .l{font-size:12.5px}
+#rsi-r .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-r .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-r .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-r .bd{fill:#2f74c6}
+#rsi-r .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-r .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-r .yd{fill:#c29300}
+#rsi-r .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-r .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-r .od{fill:#e06a17}
+#rsi-r .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-r .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-r .gd{fill:#279160}
+#rsi-r .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-r .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-r .pd{fill:#7a52c2}
+#rsi-r .gr{stroke:var(--line);stroke-width:1}
+#rsi-r .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-r .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-r .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-r-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="5" y="16" style="text-anchor:start;">循环：AI 参与研发</text>
+<rect class="b" x="95" y="32" width="140" height="52" rx="6"/>
+<text class="t" x="165.0" y="54.0">更强的模型</text>
+<text class="s" x="165.0" y="71.0">更快、更会做研发</text>
+<rect class="g" x="185" y="152" width="132" height="52" rx="6"/>
+<text class="t" x="251.0" y="174.0">更多 AI 研发人力</text>
+<text class="s" x="251.0" y="191.0">写代码、跑实验</text>
+<rect class="o" x="10" y="152" width="132" height="52" rx="6"/>
+<text class="t" x="76.0" y="174.0">更好的算法与数据</text>
+<text class="s" x="76.0" y="191.0">用来训练下一代</text>
+<path class="a" d="M218 84L250 150" marker-end="url(#rsi-r-ah)"/>
+<path class="a" d="M185 178H144" marker-end="url(#rsi-r-ah)"/>
+<path class="a" d="M76 152L110 86" marker-end="url(#rsi-r-ah)"/>
+<text class="s" x="164" y="232" style="text-anchor:middle;">阻力：越往后，新改进越难找到</text>
+<text class="h" x="385" y="16" style="text-anchor:start;">结果：由 r 决定</text>
+<path class="ax" d="M395 34V218H660"/>
+<path class="ol" d="M395.0 218.0L401.2 215.8L407.5 213.5L413.8 211.2L420.0 208.8L426.2 206.4L432.5 204.0L438.8 201.4L445.0 198.8L451.2 196.2L457.5 193.5L463.8 190.7L470.0 187.8L476.2 184.9L482.5 181.9L488.8 178.8L495.0 175.6L501.2 172.3L507.5 169.0L513.8 165.5L520.0 161.9L526.2 158.1L532.5 154.3L538.8 150.3L545.0 146.1L551.2 141.8L557.5 137.4L563.8 132.7L570.0 127.8L576.2 122.7L582.5 117.3L588.8 111.7L595.0 105.7L601.2 99.5L607.5 92.8L613.8 85.7L620.0 78.1L626.2 70.0L632.5 61.2L638.8 51.6L645.0 41.2"/>
+<text class="l" x="653" y="45.16052567082116" style="text-anchor:start;">r &gt; 1</text>
+<path class="bl" d="M395.0 218.0L401.2 215.8L407.5 213.6L413.8 211.4L420.0 209.2L426.2 207.0L432.5 204.8L438.8 202.6L445.0 200.4L451.2 198.2L457.5 196.0L463.8 193.8L470.0 191.6L476.2 189.4L482.5 187.2L488.8 185.0L495.0 182.8L501.2 180.6L507.5 178.4L513.8 176.2L520.0 174.0L526.2 171.9L532.5 169.7L538.8 167.5L545.0 165.3L551.2 163.1L557.5 160.9L563.8 158.7L570.0 156.5L576.2 154.3L582.5 152.1L588.8 149.9L595.0 147.7L601.2 145.5L607.5 143.3L613.8 141.1L620.0 138.9L626.2 136.7L632.5 134.5L638.8 132.3L645.0 130.1"/>
+<text class="l" x="653" y="134.09876543209876" style="text-anchor:start;">r = 1</text>
+<path class="gl" d="M395.0 218.0L401.2 215.8L407.5 213.7L413.8 211.6L420.0 209.5L426.2 207.5L432.5 205.5L438.8 203.6L445.0 201.7L451.2 199.8L457.5 198.0L463.8 196.2L470.0 194.4L476.2 192.6L482.5 190.9L488.8 189.2L495.0 187.5L501.2 185.8L507.5 184.2L513.8 182.6L520.0 181.0L526.2 179.5L532.5 177.9L538.8 176.4L545.0 174.9L551.2 173.4L557.5 172.0L563.8 170.6L570.0 169.1L576.2 167.7L582.5 166.4L588.8 165.0L595.0 163.6L601.2 162.3L607.5 161.0L613.8 159.7L620.0 158.4L626.2 157.1L632.5 155.9L638.8 154.6L645.0 153.4"/>
+<text class="l" x="653" y="157.4160331156931" style="text-anchor:start;">r &lt; 1</text>
+<text class="s" x="528" y="238" style="text-anchor:middle;">时间</text>
+<text class="s" transform="translate(384 126) rotate(-90)">AI 软件水平（对数）</text>
+<text class="l" x="410" y="54" style="text-anchor:start;">越来越快</text>
+<path class="ol" d="M470 50H492"/>
+<text class="l" x="410" y="74" style="text-anchor:start;">匀速</text>
+<path class="bl" d="M470 70H492"/>
+<text class="l" x="410" y="94" style="text-anchor:start;">逐渐变慢</text>
+<path class="gl" d="M470 90H492"/>
+</svg>

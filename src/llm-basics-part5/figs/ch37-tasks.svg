@@ -1,0 +1,55 @@
+<svg id="rsi-tk" viewBox="0 0 720 204" role="img" aria-label="OpenAI 内部各类研发任务中，agent 无需人干预的成功率：监控训练任务 79%，回答技术问题 72%，启动训练任务 35%，搭评测、RL 和 agent 环境 29%，写推理与服务代码 25%">
+<style>
+#rsi-tk text{font-family:var(--sans);fill:var(--text)}
+#rsi-tk .h{font-size:14px;font-weight:700}
+#rsi-tk .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-tk .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-tk .l{font-size:12.5px}
+#rsi-tk .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-tk .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-tk .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tk .bd{fill:#2f74c6}
+#rsi-tk .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-tk .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tk .yd{fill:#c29300}
+#rsi-tk .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-tk .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tk .od{fill:#e06a17}
+#rsi-tk .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-tk .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tk .gd{fill:#279160}
+#rsi-tk .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-tk .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tk .pd{fill:#7a52c2}
+#rsi-tk .gr{stroke:var(--line);stroke-width:1}
+#rsi-tk .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-tk .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-tk .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-tk-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<line class="gr" x1="190.0" x2="190.0" y1="6" y2="172"/>
+<text class="s" x="190.0" y="190" style="text-anchor:middle;">0%</text>
+<line class="gr" x1="307.5" x2="307.5" y1="6" y2="172"/>
+<text class="s" x="307.5" y="190" style="text-anchor:middle;">25%</text>
+<line class="gr" x1="425.0" x2="425.0" y1="6" y2="172"/>
+<text class="s" x="425.0" y="190" style="text-anchor:middle;">50%</text>
+<line class="gr" x1="542.5" x2="542.5" y1="6" y2="172"/>
+<text class="s" x="542.5" y="190" style="text-anchor:middle;">75%</text>
+<line class="gr" x1="660.0" x2="660.0" y1="6" y2="172"/>
+<text class="s" x="660.0" y="190" style="text-anchor:middle;">100%</text>
+<text class="l" x="180" y="28" style="text-anchor:end;">监控训练任务</text>
+<rect class="b" x="190" y="12" width="371.3" height="22" rx="3" style="fill-opacity:.55"/>
+<text class="l" x="569.3" y="28" style="text-anchor:start;font-weight:600">79%</text>
+<text class="l" x="180" y="60" style="text-anchor:end;">回答技术问题</text>
+<rect class="b" x="190" y="44" width="338.4" height="22" rx="3" style="fill-opacity:.55"/>
+<text class="l" x="536.4" y="60" style="text-anchor:start;font-weight:600">72%</text>
+<text class="l" x="180" y="92" style="text-anchor:end;">启动训练任务</text>
+<rect class="b" x="190" y="76" width="164.5" height="22" rx="3" style="fill-opacity:.55"/>
+<text class="l" x="362.5" y="92" style="text-anchor:start;font-weight:600">35%</text>
+<text class="l" x="180" y="124" style="text-anchor:end;">搭评测、RL 和 agent 环境</text>
+<rect class="b" x="190" y="108" width="136.3" height="22" rx="3" style="fill-opacity:.55"/>
+<text class="l" x="334.3" y="124" style="text-anchor:start;font-weight:600">29%</text>
+<text class="l" x="180" y="156" style="text-anchor:end;">写推理与服务代码</text>
+<rect class="b" x="190" y="140" width="117.5" height="22" rx="3" style="fill-opacity:.55"/>
+<text class="l" x="315.5" y="156" style="text-anchor:start;font-weight:600">25%</text>
+</svg>

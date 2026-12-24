@@ -1,0 +1,71 @@
+<svg id="rsi-lp" viewBox="0 0 720 300" role="img" aria-label="小循环在权重不变时改 harness 和搜索策略，几小时到几天一轮；大循环改算法、训练代码、数据和环境，训练出新模型，约数月一代。小循环给大循环提供更能干的研发 agent，大循环给小循环提供更强的模型">
+<style>
+#rsi-lp text{font-family:var(--sans);fill:var(--text)}
+#rsi-lp .h{font-size:14px;font-weight:700}
+#rsi-lp .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-lp .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-lp .l{font-size:12.5px}
+#rsi-lp .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-lp .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-lp .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-lp .bd{fill:#2f74c6}
+#rsi-lp .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-lp .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-lp .yd{fill:#c29300}
+#rsi-lp .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-lp .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-lp .od{fill:#e06a17}
+#rsi-lp .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-lp .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-lp .gd{fill:#279160}
+#rsi-lp .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-lp .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-lp .pd{fill:#7a52c2}
+#rsi-lp .gr{stroke:var(--line);stroke-width:1}
+#rsi-lp .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-lp .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-lp .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-lp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="5" y="28" width="282" height="230" rx="10" class="b" style="fill-opacity:.05"/>
+<rect x="433" y="28" width="282" height="230" rx="10" class="o" style="fill-opacity:.05"/>
+<text class="h" x="5" y="17" style="text-anchor:start;">小循环：权重不变，改 agent</text>
+<text class="h" x="433" y="17" style="text-anchor:start;">大循环：迭代模型自身</text>
+<rect class="b" x="19" y="44" width="120" height="58" rx="6"/>
+<text class="t" x="79.0" y="69.0">harness</text>
+<text class="s" x="79.0" y="86.0">工具、记忆、流程</text>
+<rect class="b" x="153" y="44" width="120" height="58" rx="6"/>
+<text class="t" x="213.0" y="69.0">搜索策略</text>
+<text class="s" x="213.0" y="86.0">下一步试什么</text>
+<rect class="in" x="153" y="170" width="120" height="52" rx="6"/>
+<text class="t" x="213.0" y="200.5">在任务上评测</text>
+<rect class="in" x="19" y="170" width="120" height="52" rx="6"/>
+<text class="t" x="79.0" y="200.5">留下更好的版本</text>
+<path class="a" d="M213 102V168" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M153 196H141" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M79 170V104" marker-end="url(#rsi-lp-ah)"/>
+<text class="s" x="146" y="140" style="text-anchor:middle;">改代码</text>
+<text class="l" x="146" y="246" style="text-anchor:middle;font-weight:600">一轮几小时到几天</text>
+<rect class="o" x="447" y="44" width="120" height="58" rx="6"/>
+<text class="t" x="507.0" y="69.0">算法</text>
+<text class="s" x="507.0" y="86.0">含训练代码、kernel</text>
+<rect class="o" x="581" y="44" width="120" height="58" rx="6"/>
+<text class="t" x="641.0" y="69.0">数据</text>
+<text class="s" x="641.0" y="86.0">含环境、奖励</text>
+<rect class="in" x="581" y="170" width="120" height="52" rx="6"/>
+<text class="t" x="641.0" y="200.5">训练并评测</text>
+<rect class="in" x="447" y="170" width="120" height="52" rx="6"/>
+<text class="t" x="507.0" y="200.5">新一代模型</text>
+<path class="a" d="M641 102V168" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M581 196H569" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M507 170V104" marker-end="url(#rsi-lp-ah)"/>
+<text class="s" x="574" y="140" style="text-anchor:middle;">改权重</text>
+<text class="l" x="574" y="246" style="text-anchor:middle;font-weight:600">前沿模型一代约数月</text>
+<path class="a" d="M289 92H430" marker-end="url(#rsi-lp-ah)"/>
+<text class="l" x="360" y="66" style="text-anchor:middle;">更能干的</text>
+<text class="l" x="360" y="83" style="text-anchor:middle;">研发 agent</text>
+<path class="a" d="M431 196H290" marker-end="url(#rsi-lp-ah)"/>
+<text class="l" x="360" y="216" style="text-anchor:middle;">更强的模型</text>
+<text class="l" x="360" y="233" style="text-anchor:middle;">抬高上限</text>
+<text class="l" x="360" y="286" style="text-anchor:middle;font-weight:600">两个循环互相推动，且一轮比一轮快，才是会加速的 RSI</text>
+</svg>

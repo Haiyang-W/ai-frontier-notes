@@ -1,0 +1,74 @@
+<svg id="rsi-ai" viewBox="0 0 720 254" role="img" aria-label="AIDE 的方案树示例。根节点下有三份初稿，得分 0.71、报错、0.78；报错的初稿修好后得 0.74；0.78 的方案继续改进得到 0.81 和 0.79，0.81 再改进得到 0.84。右侧是每轮的四个步骤">
+<style>
+#rsi-ai text{font-family:var(--sans);fill:var(--text)}
+#rsi-ai .h{font-size:14px;font-weight:700}
+#rsi-ai .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-ai .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-ai .l{font-size:12.5px}
+#rsi-ai .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-ai .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-ai .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-ai .bd{fill:#2f74c6}
+#rsi-ai .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-ai .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-ai .yd{fill:#c29300}
+#rsi-ai .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-ai .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-ai .od{fill:#e06a17}
+#rsi-ai .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-ai .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-ai .gd{fill:#279160}
+#rsi-ai .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-ai .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-ai .pd{fill:#7a52c2}
+#rsi-ai .gr{stroke:var(--line);stroke-width:1}
+#rsi-ai .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-ai .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-ai .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-ai-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="5" y="16" style="text-anchor:start;">方案树：每个节点是一份能运行的代码</text>
+<text class="h" x="452" y="16" style="text-anchor:start;">每一轮做四件事</text>
+<path class="a" d="M180.6 54.0L81.2 95.2" marker-end="url(#rsi-ai-ah)"/>
+<path class="a" d="M190.4 64.7L180.6 83.6" marker-end="url(#rsi-ai-ah)"/>
+<path class="a" d="M217.7 57.4L270.7 91.5" marker-end="url(#rsi-ai-ah)"/>
+<path class="a" d="M170.0 125.0L170.0 145.0" marker-end="url(#rsi-ai-ah)"/>
+<path class="a" d="M278.9 121.8L262.2 148.5" marker-end="url(#rsi-ai-ah)"/>
+<path class="a" d="M302.1 121.2L321.8 149.2" marker-end="url(#rsi-ai-ah)"/>
+<path class="a" d="M250.0 189.0L250.0 205.0" marker-end="url(#rsi-ai-ah)"/>
+<circle class="in" cx="200" cy="46" r="21"/>
+<text class="l" x="200" y="50.5" style="text-anchor:middle;font-weight:600">起点</text>
+<circle class="b" cx="60" cy="104" r="21"/>
+<text class="l" x="60" y="108.5" style="text-anchor:middle;font-weight:600">0.71</text>
+<circle class="y" cx="170" cy="104" r="21"/>
+<text class="l" x="170" y="108.5" style="text-anchor:middle;font-weight:600">报错</text>
+<circle class="b" cx="290" cy="104" r="21"/>
+<text class="l" x="290" y="108.5" style="text-anchor:middle;font-weight:600">0.78</text>
+<circle class="g" cx="170" cy="168" r="21"/>
+<text class="l" x="170" y="172.5" style="text-anchor:middle;font-weight:600">0.74</text>
+<circle class="g" cx="250" cy="168" r="21"/>
+<text class="l" x="250" y="172.5" style="text-anchor:middle;font-weight:600">0.81</text>
+<circle class="g" cx="335" cy="168" r="21"/>
+<text class="l" x="335" y="172.5" style="text-anchor:middle;font-weight:600">0.79</text>
+<circle class="o" cx="250" cy="228" r="21"/>
+<text class="l" x="250" y="232.5" style="text-anchor:middle;font-weight:600">0.84</text>
+<text class="s" x="20" y="140" style="text-anchor:start;">①起草三份</text>
+<text class="s" x="140" y="172" style="text-anchor:end;">②修错</text>
+<text class="s" x="366" y="172" style="text-anchor:start;">③改进最好的</text>
+<text class="l" x="282" y="232" style="text-anchor:start;">目前最好</text>
+<rect class="p" x="452" y="32" width="263" height="40" rx="6"/>
+<text class="l" x="472" y="57" style="text-anchor:start;font-weight:700">选</text>
+<text class="l" x="500" y="57" style="text-anchor:start;">按策略挑一个节点</text>
+<path class="a" d="M583 72V85" marker-end="url(#rsi-ai-ah)"/>
+<rect class="b" x="452" y="86" width="263" height="40" rx="6"/>
+<text class="l" x="472" y="111" style="text-anchor:start;font-weight:700">改</text>
+<text class="l" x="500" y="111" style="text-anchor:start;">让模型起草、修错或改进</text>
+<path class="a" d="M583 126V139" marker-end="url(#rsi-ai-ah)"/>
+<rect class="g" x="452" y="140" width="263" height="40" rx="6"/>
+<text class="l" x="472" y="165" style="text-anchor:start;font-weight:700">评</text>
+<text class="l" x="500" y="165" style="text-anchor:start;">运行代码，得到分数</text>
+<path class="a" d="M583 180V193" marker-end="url(#rsi-ai-ah)"/>
+<rect class="in" x="452" y="194" width="263" height="40" rx="6"/>
+<text class="l" x="472" y="219" style="text-anchor:start;font-weight:700">记</text>
+<text class="l" x="500" y="219" style="text-anchor:start;">分数和要点写回树里</text>
+</svg>

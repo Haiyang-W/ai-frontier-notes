@@ -60,7 +60,7 @@ const PARTS = [
   {
     key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
     title: '第五部分 · 前沿热点解读', short: '前沿热点解读', toc: '第五部分 · 前沿热点解读',
-    tocShort: { 1: 'Visual Coding', 2: 'Skydive', 3: 'GPT-Ada 与 Voyager' },
+    tocShort: { 1: 'Visual Coding', 2: 'Skydive', 3: 'GPT-Ada 与 Voyager', 4: 'RSI 递归自我改进' },
     subToc: {
       1: {
         '1.1': '为什么写代码', '1.2': '建模与渲染', '1.3': '图像', '1.4': '3D', '1.5': '视频',
@@ -72,6 +72,10 @@ const PARTS = [
       },
       3: {
         '3.1': 'Voyager 想做什么', '3.2': '加速数字研发', '3.3': '提升具身能力', '3.4': 'OpenAI 的方向',
+      },
+      4: {
+        '4.1': '什么是 RSI', '4.2': '两个循环，四种载体', '4.3': '共同框架 AIDE', '4.4': '小循环：改 agent',
+        '4.5': '大循环：改模型', '4.6': '离加速还有多远',
       },
     },
     contentAnchor: ['<!-- PART4:END -->\n', 'after'],
