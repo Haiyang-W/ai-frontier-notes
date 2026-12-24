@@ -11724,7 +11724,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-23">2026-12-23</time> · 约 28 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-23">2026-12-23</time> · 约 27 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -11795,15 +11795,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="l" x="410" y="94" style="text-anchor:start;">逐渐变慢</text>
 <path class="gl" d="M470 90H492"/>
 </svg><figcaption>图 4.1　左：AI 参与研发的循环。右：同样的循环，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 不同，结果完全不同。（曲线为示意，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 取 1.4、1 和 0.6）</figcaption></figure>
-<p>用历史数据估计，AI 研究三个子领域的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 中心值在 1.2 到 1.9 之间。如果一直保持这个水平，又没有别的瓶颈，进展速度大约一年半就能提高到现在的 10 倍（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）。不过，这个推算有两个前提：<strong>AI 研发已经完全自动化，算力也不构成限制</strong>。前一个今天还不成立，后一个也有争议。</p>
-<p>同一篇论文列出了四类可能拖慢循环的阻力：</p>
+<p>用历史数据估计，AI 研究三个子领域的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 中心值在 1.2 到 1.9 之间。如果一直保持这个水平，又没有别的瓶颈，进展速度大约一年半就能提高到现在的 10 倍（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）。不过，这个推算假设 <strong>AI 研发已经完全自动化，算力也不构成限制</strong>。现实中有四类阻力（第 4.6 节用最新数据逐项检查）：</p>
 <ul>
-<li><strong>收益递减</strong>：除了越往后越难，研究员（包括 AI）多了还会重复劳动，有些研究也很难拆开并行。<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 主要衡量的就是这一项。</li>
-<li><strong>算力与数据不足</strong>：想法要靠实验验证。如果模型变大，实验也得同比例放大，AI 研究员再多也只能排队等算力；如果小实验就能推断大模型的效果，限制会小得多。数据方面，按目前趋势，互联网数据在 2028 年之后就跟不上现在的进展速度，需要靠合成数据和能自动验证的反馈来补。</li>
-<li><strong>部分任务难以自动化</strong>：只要有一步仍靠人，整体速度就会受它限制。例如实验快了 10 倍，选题和验收却没有变快，瓶颈就会转移到人身上。</li>
-<li><strong>训练本身耗时</strong>：一次前沿训练可能要 3 个月以上，想法再多，也要等模型训完才知道效果。在同一个模型上反复做后训练，可以缓解一部分。</li>
+<li><strong>收益递减</strong>：越往后越难，研究员多了还会重复劳动，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 主要衡量这一项。</li>
+<li><strong>算力与数据不足</strong>：想法要靠实验验证，算力不够，AI 研究员再多也只能排队。</li>
+<li><strong>部分任务难以自动化</strong>：只要有一步仍靠人，整体速度就会受它限制。</li>
+<li><strong>训练本身耗时</strong>：一次前沿训练可能要 3 个月以上，训完才知道效果。</li>
 </ul>
-<p>这四类阻力目前各有多大，第 4.6 节会用最新数据逐项检查。</p>
 
 <h3 id="s-rsi-2">4.2 怎么做：两个循环，四种载体<a class="anchor" href="#s-rsi-2" aria-label="链接到本节">#</a></h3>
 <p><strong>AI 改进自己有四种载体：harness、搜索策略、算法和数据。按权重变不变，它们可以分成两个循环</strong>（图 4.2）。harness 是包在模型外面的程序，负责工具、记忆和工作流程；搜索策略决定下一步试什么。改这两样不用重新训练，属于小循环。算法和数据要通过训练才能变成模型的能力，属于大循环。</p>
