@@ -380,7 +380,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-rsi" title="第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型"><span class="tn">4</span><span class="tt">RSI 递归自我改进</span></a><ul class="toc-sub">
 <li class="toc-sec"><a href="#s-rsi-1" title="4.1 什么是 RSI，为什么要做"><span class="tn">4.1</span><span class="tt">什么是 RSI</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-2" title="4.2 怎么做：两个循环，四种载体"><span class="tn">4.2</span><span class="tt">两个循环，四种载体</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-3" title="4.3 共同框架：AIDE"><span class="tn">4.3</span><span class="tt">共同框架 AIDE</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-3" title="4.3 共同框架：AIDE（AI-Driven Exploration）"><span class="tn">4.3</span><span class="tt">共同框架 AIDE</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4" title="4.4 小循环：权重不变，改进 agent"><span class="tn">4.4</span><span class="tt">小循环：改 agent</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：迭代模型自身"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-6" title="4.6 离加速还有多远"><span class="tn">4.6</span><span class="tt">离加速还有多远</span></a></li>
@@ -11880,8 +11880,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>kernel 和训练代码本身不改变权重，但它们服务于训练，决定同样的算力能跑多少实验，因此归入大循环。</p>
 <p>两个循环互相推动。小循环让研发 agent 更能干，大循环里的实验就做得更快；大循环训练出更强的模型，换进同一套 harness，小循环的上限也随之提高。<strong class="hl-o">单独一个循环都难以持续加速：只转小循环，很快会碰到模型能力的上限；只转大循环，速度又受制于人和训练时间。</strong>这是本章的推断，目前还没有论文完整测过两个循环合在一起的效果。</p>
 
-<h3 id="s-rsi-3">4.3 共同框架：AIDE<a class="anchor" href="#s-rsi-3" aria-label="链接到本节">#</a></h3>
-<p><strong>四种载体改的东西不同，做法却很像：提出一个改动，跑一次评测，再根据结果决定下一步。</strong>AIDE（<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>）是这套做法较早、也较清楚的版本。它原本用来自动做机器学习竞赛，把写代码变成了在一棵方案树上搜索（图 4.3）。</p>
+<h3 id="s-rsi-3">4.3 共同框架：AIDE（AI-Driven Exploration）<a class="anchor" href="#s-rsi-3" aria-label="链接到本节">#</a></h3>
+<p><strong>四种载体改的东西不同，做法却很像：提出一个改动，跑一次评测，再根据结果决定下一步。</strong>AIDE 意为“AI 驱动的探索”（<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>），是这套做法较早、也较清楚的版本。它原本用来自动做机器学习竞赛，把写代码变成了在一棵方案树上搜索（图 4.3）。</p>
 <figure class="viz"><svg id="rsi-ai" viewBox="0 0 720 254" role="img" aria-label="AIDE 的方案树示例。根节点下有三份初稿，得分 0.71、报错、0.78；报错的初稿修好后得 0.74；0.78 的方案继续改进得到 0.81 和 0.79，0.81 再改进得到 0.84。右侧是每轮的四个步骤">
 <style>
 #rsi-ai text{font-family:var(--sans);fill:var(--text)}

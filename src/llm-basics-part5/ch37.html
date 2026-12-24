@@ -25,8 +25,8 @@ $$r=\frac{\lambda}{\beta}$$
 <p>kernel 和训练代码本身不改变权重，但它们服务于训练，决定同样的算力能跑多少实验，因此归入大循环。</p>
 <p>两个循环互相推动。小循环让研发 agent 更能干，大循环里的实验就做得更快；大循环训练出更强的模型，换进同一套 harness，小循环的上限也随之提高。<strong class="hl-o">单独一个循环都难以持续加速：只转小循环，很快会碰到模型能力的上限；只转大循环，速度又受制于人和训练时间。</strong>这是本章的推断，目前还没有论文完整测过两个循环合在一起的效果。</p>
 
-<h3 id="s-rsi-3">4.3 共同框架：AIDE</h3>
-<p><strong>四种载体改的东西不同，做法却很像：提出一个改动，跑一次评测，再根据结果决定下一步。</strong>AIDE（<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>）是这套做法较早、也较清楚的版本。它原本用来自动做机器学习竞赛，把写代码变成了在一棵方案树上搜索（图 4.3）。</p>
+<h3 id="s-rsi-3">4.3 共同框架：AIDE（AI-Driven Exploration）</h3>
+<p><strong>四种载体改的东西不同，做法却很像：提出一个改动，跑一次评测，再根据结果决定下一步。</strong>AIDE 意为“AI 驱动的探索”（<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>），是这套做法较早、也较清楚的版本。它原本用来自动做机器学习竞赛，把写代码变成了在一棵方案树上搜索（图 4.3）。</p>
 <figure class="viz"><!-- FIG:ch37-aide --><figcaption>图 4.3　AIDE 的方案树。分数为示意，越高越好。</figcaption></figure>
 <p>AIDE 的策略是写死的：先起草几份不同的初稿；有报错就先修，但限制修的次数；其余时候改进目前得分最高的方案。每次只改一处，这样分数变化能归因到具体改动。历史也不全部塞进提示词，只提取分数、超参数和报错要点，避免上下文越来越长。</p>
 <p>这套外部流程的作用很大。在 MLE-bench Lite 上，同样用 o1-preview，加上 AIDE 后拿到奖牌的比例从 7.6% 升到 36.4%（<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>）。模型没有变，变的只是尝试的组织方式。</p>
