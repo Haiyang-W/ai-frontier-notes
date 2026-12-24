@@ -14,12 +14,12 @@ $$r=\frac{\lambda}{\beta}$$
 <p><strong>AI 改进自己有四种载体：harness、搜索策略、算法和数据。按权重变不变，它们可以分成两个循环</strong>（图 4.2）。harness 是包在模型外面的程序，负责工具、记忆和工作流程；搜索策略决定下一步试什么。改这两样不用重新训练，属于小循环。算法和数据要通过训练才能变成模型的能力，属于大循环。</p>
 <figure class="viz"><!-- FIG:ch37-loops --><figcaption>图 4.2　小循环快，但受当前模型限制；大循环慢，但能抬高上限。</figcaption></figure>
 <div class="table-wrap"><table>
-<thead><tr><th>循环</th><th>载体</th><th>改什么</th><th>优点</th><th>限制</th></tr></thead>
+<thead><tr><th>循环</th><th>载体</th><th>改什么</th><th>优点</th></tr></thead>
 <tbody>
-<tr><td class="nw" rowspan="2">小循环</td><td class="nw">harness</td><td>工具、记忆、提示词、流程</td><td>几小时到几天一轮，改动看得懂、能撤回</td><td>受当前模型的能力限制</td></tr>
-<tr><td class="nw">搜索策略</td><td>从哪个方案出发，何时换方向</td><td>同样的预算能找到更好的方案</td><td>依赖可靠的评分</td></tr>
-<tr><td class="nw" rowspan="2">大循环</td><td class="nw">算法</td><td>模型结构、训练方法、训练代码、kernel</td><td>能力进入权重，或省下算力</td><td>实验贵，小规模有效不代表大规模有效</td></tr>
-<tr><td class="nw">数据</td><td>训练数据、RL 环境、奖励</td><td>直接决定模型学会什么</td><td>好坏要等训练后才知道</td></tr>
+<tr><td class="nw" rowspan="2">小循环</td><td class="nw">harness</td><td>工具、记忆、提示词、流程</td><td>几小时到几天一轮，改动看得懂、能撤回</td></tr>
+<tr><td class="nw">搜索策略</td><td>从哪个方案出发，何时换方向</td><td>同样的预算能找到更好的方案</td></tr>
+<tr><td class="nw" rowspan="2">大循环</td><td class="nw">算法</td><td>模型结构、训练方法、训练代码、kernel</td><td>能力进入权重，或省下算力</td></tr>
+<tr><td class="nw">数据</td><td>训练数据、RL 环境、奖励</td><td>直接决定模型学会什么</td></tr>
 </tbody>
 </table></div>
 <p>kernel 和训练代码本身不改变权重，但它们服务于训练，决定同样的算力能跑多少实验，因此归入大循环。</p>
