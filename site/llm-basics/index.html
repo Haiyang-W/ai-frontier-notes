@@ -379,11 +379,11 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </ul></li>
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-rsi" title="第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型"><span class="tn">4</span><span class="tt">RSI 递归自我改进</span></a><ul class="toc-sub">
 <li class="toc-sec"><a href="#s-rsi-1" title="4.1 什么是 RSI，为什么要做"><span class="tn">4.1</span><span class="tt">什么是 RSI</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-2" title="4.2 怎么做：两个循环，三种载体"><span class="tn">4.2</span><span class="tt">两个循环，三种载体</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-3" title="4.3 共同框架：discovery loop，以 AIDE 为例"><span class="tn">4.3</span><span class="tt">共同框架与 AIDE</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-2" title="4.2 改什么：两个循环，三种载体"><span class="tn">4.2</span><span class="tt">两个循环，三种载体</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-3" title="4.3 怎么改：discovery loop，以 AIDE 为例"><span class="tn">4.3</span><span class="tt">discovery loop 与 AIDE</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4" title="4.4 小循环：harness 从人写到 agent 自己改"><span class="tn">4.4</span><span class="tt">小循环：改 harness</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：迭代模型自身"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 搜索策略：改进“怎么改进”"><span class="tn">4.6</span><span class="tt">搜索策略</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 改进 loop 本身：归因、搜索、验证"><span class="tn">4.6</span><span class="tt">改进 loop 本身</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-6" title="4.7 离加速还有多远"><span class="tn">4.7</span><span class="tt">离加速还有多远</span></a></li>
 </ul></li>
 </ul></li>
@@ -11725,15 +11725,87 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 26 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 27 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
-<p><strong>递归自我改进（Recursive Self-Improvement，RSI）指 AI 参与改进 AI，改进后的 AI 再去做下一轮改进。</strong>这个设想至少可以追溯到 Good（<a href="https://doi.org/10.1016/S0065-2458(08)60418-0" target="_blank" rel="noopener">Good, 1965</a>）。今天两家公司的定义宽窄不同：OpenAI 指 AI 加速未来 AI 系统研发的过程（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）；Anthropic 指 AI 能完全自主地设计和开发自己的后继者，并说明目前还没有做到（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。前者是正在发生的过程，后者是终点。</p>
-<p>按宽的定义，只要 AI 参与了研发就算 RSI，但这里面有两种不同的改进。<strong>一阶改进是产品变好了</strong>，例如一个 agent 原来得 70 分，改完得 75 分。<strong>二阶改进是改进的能力变强了</strong>，例如同样花一周，这一轮能提高 5 分，下一轮能提高 8 分（数字均为假设）。只有一阶改进时，AI 会越来越好，但进步的速度不会变快；有了二阶改进，下一轮才可能比这一轮进步更多，这才是加速。因此，判断 RSI 是否带来加速，关键看二阶改进。</p>
+<p><strong>递归自我改进（Recursive Self-Improvement，RSI）就是 AI for AI：AI 用 discovery loop 改进 AI，改进后的 AI 再来执行下一轮。</strong>discovery loop（发现循环）是 AI 解决开放问题的通用做法，每一轮有三步：<strong>归因</strong>，找出问题在哪；<strong>搜索</strong>，决定往哪个方向试；<strong>验证</strong>，确认是否真的变好。它用在科学上是 AI for Science，用在工程上是 AI for Tech，用在 AI 自己身上就是 RSI（图 4.1）。</p>
+<figure class="viz"><svg id="rsi-df" viewBox="0 0 720 264" role="img" aria-label="左：discovery loop 由 AI 执行，每一轮依次归因、搜索、验证，没达标就再来一轮。右：用在科学上是 AI for Science，得到新材料、新药；用在工程上是 AI for Tech，得到更好的工程设计；用在 AI 上是 AI for AI，即 RSI，得到更好的 AI，它再回来执行下一轮">
+<style>
+#rsi-df text{font-family:var(--sans);fill:var(--text)}
+#rsi-df .h{font-size:14px;font-weight:700}
+#rsi-df .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-df .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-df .l{font-size:12.5px}
+#rsi-df .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-df .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-df .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .bd{fill:#2f74c6}
+#rsi-df .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-df .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .yd{fill:#c29300}
+#rsi-df .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-df .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .od{fill:#e06a17}
+#rsi-df .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-df .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .gd{fill:#279160}
+#rsi-df .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-df .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .pd{fill:#7a52c2}
+#rsi-df .gr{stroke:var(--line);stroke-width:1}
+#rsi-df .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-df .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-df .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-df-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="5" y="16" style="text-anchor:start;">discovery loop</text>
+<text class="h" x="392" y="16" style="text-anchor:start;">用在哪里，得到什么</text>
+<rect x="5" y="26" width="319" height="104" rx="10" class="b" style="fill-opacity:.05"/>
+<rect class="b" x="14" y="36" width="84" height="50" rx="6"/>
+<text class="t" x="56.0" y="57.0">归因</text>
+<text class="s" x="56.0" y="74.0">问题在哪</text>
+<rect class="b" x="122" y="36" width="84" height="50" rx="6"/>
+<text class="t" x="164.0" y="57.0">搜索</text>
+<text class="s" x="164.0" y="74.0">往哪试</text>
+<rect class="b" x="230" y="36" width="84" height="50" rx="6"/>
+<text class="t" x="272.0" y="57.0">验证</text>
+<text class="s" x="272.0" y="74.0">真的变好了吗</text>
+<path class="a" d="M98 61H120" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M206 61H228" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M272 86V102H56V88" marker-end="url(#rsi-df-ah)"/>
+<text class="s" x="164" y="120" style="text-anchor:middle;">没达标，再来一轮</text>
+<rect class="o" x="74" y="174" width="180" height="40" rx="6"/>
+<text class="t" x="164.0" y="198.5">执行 loop 的 AI</text>
+<path class="a" d="M164 174V132" marker-end="url(#rsi-df-ah)"/>
+<text class="s" x="176" y="157" style="text-anchor:start;">执行</text>
+<rect class="in" x="392" y="32" width="140" height="40" rx="6"/>
+<text class="t" x="462.0" y="56.5">AI for Science</text>
+<rect class="in" x="560" y="32" width="155" height="40" rx="6"/>
+<text class="t" x="637.5" y="56.5">新材料、新药</text>
+<path class="a" d="M326 78L390 52" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M532 52H558" marker-end="url(#rsi-df-ah)"/>
+<rect class="in" x="392" y="84" width="140" height="40" rx="6"/>
+<text class="t" x="462.0" y="108.5">AI for Tech</text>
+<rect class="in" x="560" y="84" width="155" height="40" rx="6"/>
+<text class="t" x="637.5" y="108.5">更好的工程设计</text>
+<path class="a" d="M326 78L390 104" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M532 104H558" marker-end="url(#rsi-df-ah)"/>
+<rect class="o" x="392" y="136" width="140" height="40" rx="6"/>
+<text class="t" x="462.0" y="160.5">AI for AI，即 RSI</text>
+<rect class="o" x="560" y="136" width="155" height="40" rx="6"/>
+<text class="t" x="637.5" y="160.5">更好的 AI</text>
+<path class="a" d="M326 78L390 156" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M532 156H558" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M637 176V240H164V216" marker-end="url(#rsi-df-ah)"/>
+<text class="l" x="420" y="232" style="text-anchor:middle;font-weight:600">更好的 AI 来执行下一轮：这就是“递归”</text>
+</svg><figcaption>图 4.1　同一个 loop 用在不同对象上。只有 AI for AI 的成果，会直接回来执行下一轮。</figcaption></figure>
+<p><strong>RSI 的特殊之处，在于成果就是执行 loop 的 AI。</strong>找到一种新材料，AI 自己没有变；做出更好的 AI，下一轮就由它来归因、搜索和验证，“递归”就在这里。不过，某项能力提高了，不代表 AI 更会改进 AI。以写代码为例，代码能力变强，做实验会更快，但归因和验证未必跟着变好。</p>
+<p>这个设想至少可以追溯到 Good（<a href="https://doi.org/10.1016/S0065-2458(08)60418-0" target="_blank" rel="noopener">Good, 1965</a>）。今天两家公司的定义宽窄不同：OpenAI 指 AI 加速未来 AI 系统研发的过程（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）；Anthropic 指 AI 能完全自主地设计和开发自己的后继者，并说明目前还没有做到（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。前者是正在发生的过程，后者是终点，本章采用前一种。</p>
+<p>按这个较宽的定义，只要 AI 参与了研发就算 RSI，但这里面有两种不同的改进。<strong>一阶改进是产品变好了</strong>，例如一个 agent 原来得 70 分，改完得 75 分。<strong>二阶改进是改进的能力变强了</strong>，也就是下一轮的归因更准、搜索更省、验证更可靠，例如同样花一周，这一轮能提高 5 分，下一轮能提高 8 分（数字均为假设）。只有一阶改进时，AI 会越来越好，但进步的速度不会变快；有了二阶改进，下一轮才可能比这一轮进步更多，这才是加速。因此，判断 RSI 是否带来加速，关键看二阶改进。</p>
 <p><strong>业界对 RSI 最根本的期望，是让研发不再受限于人。</strong>优秀的研究员数量有限，培养也慢；如果 AI 能做研究，算力就可以直接换成研发能力。OpenAI 的目标是在 2028 年 3 月前做出自动化 AI 研究员（<a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。在此之上还有两层期望：一是<strong>进步推动进步</strong>，每一代 AI 都帮忙更快地做出下一代；二是<strong>带动其他科学</strong>，例如 Amodei 设想，足够强的 AI 能把生物学 50 到 100 年的进展压缩到 5 到 10 年（<a href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener">Amodei, 2024</a>）。</p>
 <p>不过，两家公司都不主张完全放手：OpenAI 强调在人的监督下进行，Amodei 则认为，完全不靠人的 RSI 危险且不明智（<a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2" target="_blank" rel="noopener">Amodei, 2026</a>）。</p>
-<p>这些期望能否实现，取决于研发的投入产出。更强的模型能提供更多、更好的研发人力，再做出更强的模型，形成循环（图 4.1 左）。阻力是容易找到的改进会先被找完，越往后越难。两股力量谁占上风，可以用研究投入的回报 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 衡量（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）：</p>
+<p>这些期望能否实现，取决于研发的投入产出。更强的模型能提供更多、更好的研发人力，再做出更强的模型，形成循环（图 4.2 左）。阻力是容易找到的改进会先被找完，越往后越难。两股力量谁占上风，可以用研究投入的回报 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 衡量（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）：</p>
 <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2519em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">λ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
 <p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> 表示研发人力增加时产出跟着增加多少，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span> 表示水平提高后，继续改进会变难多少。<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时，新增的研发能力盖过难度的上升，进展越来越快，也就是常说的“智能爆炸”；<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时匀速；<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时逐渐变慢。</p>
 <figure class="viz"><svg id="rsi-r" viewBox="0 0 720 262" role="img" aria-label="左：AI 参与研发的循环，更强的模型带来更多 AI 研发人力，产出更好的算法和数据，再得到更强的模型。右：研究投入的回报 r 决定进展快慢，r 大于 1 时越来越快，等于 1 时匀速，小于 1 时逐渐变慢">
@@ -11795,7 +11867,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <path class="bl" d="M470 70H492"/>
 <text class="l" x="410" y="94" style="text-anchor:start;">逐渐变慢</text>
 <path class="gl" d="M470 90H492"/>
-</svg><figcaption>图 4.1　左：AI 参与研发的循环。右：同样的循环，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 不同，结果完全不同。（曲线为示意，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 取 1.4、1 和 0.6）</figcaption></figure>
+</svg><figcaption>图 4.2　左：AI 参与研发的循环。右：同样的循环，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 不同，结果完全不同。（曲线为示意，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 取 1.4、1 和 0.6）</figcaption></figure>
 <p>用历史数据估计，AI 研究三个子领域的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 中心值在 1.2 到 1.9 之间。如果一直保持这个水平，又没有别的瓶颈，进展速度大约一年半就能提高到现在的 10 倍（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）。不过，这是理想情况，前提是 <strong>AI 研发已经完全自动化</strong>，而今天的关键环节仍要靠人。即使做到了完全自动化，还有四个瓶颈：</p>
 <ul>
 <li><strong>算力</strong>：AI 研究员可以复制，GPU 不能。方案再多，也要排队等卡做实验。</li>
@@ -11804,9 +11876,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>收益递减</strong>：<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 不会一直大于 1，碰到计算和物理极限后，终究会降到 1 以下。问题是在那之前还能走多远。</li>
 </ul>
 
-<h3 id="s-rsi-2">4.2 怎么做：两个循环，三种载体<a class="anchor" href="#s-rsi-2" aria-label="链接到本节">#</a></h3>
-<p><strong>AI 改进自己，改的是三种载体：harness、模型和数据；怎么改，由上层的搜索策略决定</strong>（图 4.2）。harness 是包在模型外面的程序，改它不用重新训练，属于小循环；改模型和数据则要经过训练，属于大循环。</p>
-<figure class="viz"><svg id="rsi-lp" viewBox="0 0 720 372" role="img" aria-label="搜索策略在上层，决定从哪个方案出发、下一步试什么、何时停下，同时作用于两个循环。小循环在权重不变时改 harness，几小时到几天一轮；大循环改模型和数据，训练出新一代模型，约数月一代。小循环给大循环提供更能干的研发 agent，大循环给小循环提供更强的模型">
+<h3 id="s-rsi-2">4.2 改什么：两个循环，三种载体<a class="anchor" href="#s-rsi-2" aria-label="链接到本节">#</a></h3>
+<p><strong>AI 改进自己，改的是三种载体：harness、模型和数据</strong>（图 4.3）。harness 是包在模型外面的程序，改它不用重新训练，属于小循环；改模型和数据则要经过训练，属于大循环。两者都按 discovery loop 运转，区别在于改什么、多久转一圈。</p>
+<figure class="viz"><svg id="rsi-lp" viewBox="0 0 720 372" role="img" aria-label="两个循环的每一轮都要归因、搜索和验证。小循环在权重不变时改 harness，几小时到几天一轮；大循环改模型和数据，训练出新一代模型，约数月一代。小循环给大循环提供更能干的研发 agent，大循环给小循环提供更强的模型">
 <style>
 #rsi-lp text{font-family:var(--sans);fill:var(--text)}
 #rsi-lp .h{font-size:14px;font-weight:700}
@@ -11836,8 +11908,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </style>
 <defs><marker id="rsi-lp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="p" x="190" y="6" width="340" height="52" rx="6"/>
-<text class="t" x="360.0" y="28.0">搜索策略：决定怎么改</text>
-<text class="s" x="360.0" y="45.0">从哪个方案出发、下一步试什么、何时停</text>
+<text class="t" x="360.0" y="28.0">每一轮：归因 → 搜索 → 验证</text>
+<text class="s" x="360.0" y="45.0">问题在哪、往哪试、是否真的变好</text>
 <rect x="5" y="100" width="282" height="230" rx="10" class="b" style="fill-opacity:.05"/>
 <rect x="433" y="100" width="282" height="230" rx="10" class="o" style="fill-opacity:.05"/>
 <text class="h" x="5" y="89" style="text-anchor:start;">小循环：权重不变，改 agent</text>
@@ -11878,21 +11950,20 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="l" x="360" y="288" style="text-anchor:middle;">更强的模型</text>
 <text class="l" x="360" y="305" style="text-anchor:middle;">抬高上限</text>
 <text class="l" x="360" y="358" style="text-anchor:middle;font-weight:600">两个循环互相推动，且一轮比一轮快，才是会加速的 RSI</text>
-</svg><figcaption>图 4.2　小循环快，但受当前模型限制；大循环慢，但能抬高上限。两者都要靠搜索策略安排尝试。</figcaption></figure>
+</svg><figcaption>图 4.3　小循环快，但受当前模型限制；大循环慢，但能抬高上限。两者每一轮都要归因、搜索和验证。</figcaption></figure>
 <div class="table-wrap"><table>
-<thead><tr><th>层次</th><th>对象</th><th>改什么</th><th>优点</th></tr></thead>
+<thead><tr><th>循环</th><th>载体</th><th>改什么</th><th>优点</th></tr></thead>
 <tbody>
 <tr><td class="nw">小循环</td><td class="nw">harness</td><td>工具、记忆、提示词、流程</td><td>几小时到几天一轮，改动看得懂、能撤回</td></tr>
 <tr><td class="nw" rowspan="2">大循环</td><td class="nw">模型</td><td>结构、训练方法、训练代码、kernel</td><td>能力进入权重，或省下算力</td></tr>
 <tr><td class="nw">数据</td><td>训练数据、RL 环境、奖励</td><td>直接决定模型学会什么</td></tr>
-<tr><td class="nw">循环之上</td><td class="nw">搜索策略</td><td>从哪个方案出发，何时换方向、何时停</td><td>同样的预算能找到更好的方案</td></tr>
 </tbody>
 </table></div>
-<p><strong>改载体，先得到的是一个更好的 AI；改搜索策略，改的是以后每一轮怎么改进，直接指向二阶改进。</strong>更好的载体用回研发，也可能让下一轮更快，但这需要另外检验。</p>
+<p><strong>改进任何一种载体，直接得到的是更好的 AI，这是一阶改进；如果它让下一轮的归因、搜索或验证做得更好，才是二阶改进。</strong></p>
 <p>两个循环互相推动：小循环给大循环提供更能干的研发 agent，大循环用更强的模型抬高小循环的上限。<strong class="hl-o">单独一个循环都难以持续加速：只转小循环，很快会碰到模型能力的上限；只转大循环，速度又受制于人和训练时间。</strong>这是本章的推断，目前还没有论文完整测过两个循环合在一起的效果。</p>
 
-<h3 id="s-rsi-3">4.3 共同框架：discovery loop，以 AIDE 为例<a class="anchor" href="#s-rsi-3" aria-label="链接到本节">#</a></h3>
-<p><strong>三种载体改的东西不同，做法却很像：提出一个改动，跑一次评测，再根据结果决定下一步。</strong>这种反复尝试叫 discovery loop（发现循环），它不限定具体怎么搜。AIDE（AI-Driven Exploration，AI 驱动的探索；<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>）是其中较早、也较清楚的一种实现。它原本用来自动做机器学习竞赛，把写代码变成了在一棵方案树上搜索（图 4.3）。</p>
+<h3 id="s-rsi-3">4.3 怎么改：discovery loop，以 AIDE 为例<a class="anchor" href="#s-rsi-3" aria-label="链接到本节">#</a></h3>
+<p><strong>三种载体改的东西不同，每一轮做的事却一样：归因、搜索、验证。</strong>AIDE（AI-Driven Exploration，AI 驱动的探索；<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>）是较早、也较清楚的一种实现。它原本用来自动做机器学习竞赛，把写代码变成了在一棵方案树上搜索（图 4.4）。</p>
 <figure class="viz"><svg id="rsi-ai" viewBox="0 0 720 254" role="img" aria-label="AIDE 的方案树示例。根节点下有三份初稿，得分 0.71、报错、0.78；报错的初稿修好后得 0.74；0.78 的方案继续改进得到 0.81 和 0.79，0.81 再改进得到 0.84。右侧是每轮的四个步骤">
 <style>
 #rsi-ai text{font-family:var(--sans);fill:var(--text)}
@@ -11966,29 +12037,33 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <rect class="in" x="452" y="194" width="263" height="40" rx="6"/>
 <text class="l" x="472" y="219" style="text-anchor:start;font-weight:700">记</text>
 <text class="l" x="500" y="219" style="text-anchor:start;">分数和要点写回树里</text>
-</svg><figcaption>图 4.3　AIDE 的方案树。分数为示意，越高越好。</figcaption></figure>
-<p>AIDE 的策略是写死的：先起草几份不同的初稿；有报错就先修，但限制修的次数；其余时候改进目前得分最高的方案。每次只改一处，这样分数变化能归因到具体改动。历史也不全部塞进提示词，只提取分数、超参数和报错要点，避免上下文越来越长。</p>
+</svg><figcaption>图 4.4　AIDE 的方案树。分数为示意，越高越好。</figcaption></figure>
+<ul>
+<li><strong>归因</strong>：每次只改一处，分数变化就能对应到具体改动；历史只留分数、超参数和报错要点。</li>
+<li><strong>搜索</strong>：规则是写死的。先起草几份不同的初稿；有报错就先修，但限制次数；其余时候改进目前得分最高的方案。</li>
+<li><strong>验证</strong>：运行代码，用分数决定去留。</li>
+</ul>
 <p>这套外部流程的作用很大。在 MLE-bench Lite 上，同样用 o1-preview，加上 AIDE 后拿到奖牌的比例从 7.6% 升到 36.4%（<a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener">Jiang et al., 2025</a>）。模型没有变，变的只是尝试的组织方式。</p>
 <p>换一种候选，同样的循环就能用于三种载体：</p>
 <div class="table-wrap"><table>
-<thead><tr><th>载体</th><th>一个候选是什么</th><th>怎么评分</th><th>代表工作</th></tr></thead>
+<thead><tr><th>载体</th><th>一个候选是什么</th><th>怎么验证</th><th>代表工作</th></tr></thead>
 <tbody>
 <tr><td class="nw">harness</td><td>一份 agent 代码</td><td>让这个 agent 做一批任务</td><td>AIDE²、Harness²</td></tr>
 <tr><td class="nw">模型</td><td>一份 kernel 或训练脚本</td><td>测运行时间，或训练后的得分</td><td>AlphaEvolve</td></tr>
 <tr><td class="nw">数据</td><td>一套造数据的方法</td><td>用它训练，再测模型</td><td>RSIBench-Data</td></tr>
 </tbody>
 </table></div>
-<p>涉及训练的评分更贵、更慢，这很可能是公开工作集中在小循环的原因之一。搜法也可以换，例如 AlphaEvolve 用进化搜索。AIDE 总是改进最高分，容易困在局部最优，怎样搜得更好见第 4.6 节。</p>
+<p>涉及训练的验证更贵、更慢，这很可能是公开工作集中在小循环的原因之一。搜法也可以换，例如 AlphaEvolve 用进化搜索。AIDE 总是改进最高分，容易困在局部最优，怎样把三步做得更好，见第 4.6 节。</p>
 
 <h3 id="s-rsi-4">4.4 小循环：harness 从人写到 agent 自己改<a class="anchor" href="#s-rsi-4" aria-label="链接到本节">#</a></h3>
 <p><strong>从公开信息看，两家公司的 harness 主要由人设计，还要随模型更新。</strong>OpenAI 的一个团队用约 5 个月做出一个内部产品，约 100 万行代码全部由 Codex 写成，工程师主要负责给 agent 准备文档、日志和自动检查（<a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI, 2026c</a>）。Anthropic 则发现，harness 的每个部件都假设模型有某件事做不好，模型变强后，假设可能就过时了：为 Sonnet 4.5 设计的上下文重置，换成 Opus 4.5 后就可以去掉（<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Anthropic, 2026c</a>）。论文要回答的是，这种调整能不能也交给 AI。</p>
-<p><strong>AIDE²：部署前集中改，得到一个更好的通用 agent。</strong>它在 AIDE 外面再套一层 AIDE（图 4.4）：内层 agent 解题，外层 agent 改内层的代码（<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。运行 8 天，提出 99 个改动，只留下 7 个。最终版本在 4 个没有参与选择的基准上都超过起点，并达到或超过人工调好的版本，例如 MLE-Bench 平均百分位从 0.678 升到 0.722，人工版本是 0.708。</p>
-<figure class="viz paper"><a href="img/p5ch4/4-aide2-loops.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-loops.png" alt="AIDE² 的两层循环：外层是一棵由 agent 组成的树，内层让候选 agent 在多个研发任务上搜索，任务代码是最底层的节点" style="width:660px"></a><figcaption>图 4.4　AIDE² 的外层和内层都不改权重，因此按本章的分法同属小循环。（图片来源：Srikanth et al., 2026，Figure 1）</figcaption></figure>
+<p><strong>AIDE²：部署前集中改，得到一个更好的通用 agent。</strong>它在 AIDE 外面再套一层 AIDE（图 4.5）：内层 agent 解题，外层 agent 改内层的代码（<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。运行 8 天，提出 99 个改动，只留下 7 个。最终版本在 4 个没有参与选择的基准上都超过起点，并达到或超过人工调好的版本，例如 MLE-Bench 平均百分位从 0.678 升到 0.722，人工版本是 0.708。</p>
+<figure class="viz paper"><a href="img/p5ch4/4-aide2-loops.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-loops.png" alt="AIDE² 的两层循环：外层是一棵由 agent 组成的树，内层让候选 agent 在多个研发任务上搜索，任务代码是最底层的节点" style="width:660px"></a><figcaption>图 4.5　AIDE² 的外层和内层都不改权重，因此按本章的分法同属小循环。（图片来源：Srikanth et al., 2026，Figure 1）</figcaption></figure>
 <p><strong>Harness²：每做一道题改一次，再把经验留下来。</strong>真实任务往往没有标准答案，无法按分数筛选。Harness²（<a href="https://arxiv.org/abs/2610.14224" target="_blank" rel="noopener">Xu et al., 2026</a>）先试做一遍，再提出通用和针对领域的两类修改，对照试跑结果后合成最终的 harness，并把经验写入经验库，供后面的题使用。在 WorkBuddy-Bench 上，Gemini 3.5 Flash 每题修改一轮，就从 72.4 分升到 77.5 分，代价是每道题都要多跑几遍。</p>
 <p><strong class="hl-o">对已经很强的模型，小循环的收益会明显变小。</strong>Lin et al.（<a href="https://arxiv.org/abs/2605.30621" target="_blank" rel="noopener">2026</a>）发现，中等能力的模型往往受益最多：在 SWE-bench Verified 上，Qwen3-235B 最多提升 19.3 个百分点，Opus 4.6 只有 2.6 个。论文认为，强模型本来就能做对大部分题，留给 harness 的空间不多。要继续提升，就得换更难的任务，或者回到大循环。</p>
 
 <h3 id="s-rsi-5">4.5 大循环：迭代模型自身<a class="anchor" href="#s-rsi-5" aria-label="链接到本节">#</a></h3>
-<p>小循环的上限由模型决定，要抬高上限，就得训练下一代模型。这个过程大致分四步：提出想法，改算法和训练代码，造数据和环境，跑实验并验收。<strong>AI 在四步中的进展很不均匀，目标明确、能自动打分的部分最快。</strong></p>
+<p>小循环的上限由模型决定，要抬高上限，就得训练下一代模型。这个过程大致分四步：提出想法，改算法和训练代码，造数据和环境，跑实验并验收。第一步对应归因和搜索，最后一步对应验证，中间两步是动手实现。<strong>AI 在四步中的进展很不均匀，目标明确、能自动打分的部分最快。</strong></p>
 
 <h4 id="s-rsi-5-1">4.5.1 提出想法：能给出局部建议，方向仍由人定<a class="anchor" href="#s-rsi-5-1" aria-label="链接到本节">#</a></h4>
 <p>OpenAI 请核心研究员列出对新模型最重要的想法，再追问来源。GPT-6 Astra 的关键想法全部来自人；到了 GPT-6.2 Astra，预训练的部分想法是与 Codex 讨论出来的，其中一位研究员认为关键洞见来自 Codex（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。每个领域只问了一到四人，但变化的方向值得注意。</p>
@@ -12017,7 +12092,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>三条路线都离不开可靠的判分，所以集中在代码、数学和模拟环境。写作、长期规划这类难以自动判分的能力，怎样靠 AI 造数据来提升，目前未见有说服力的公开结果。</p>
 
 <h4 id="s-rsi-5-4">4.5.4 跑实验与验收：执行越来越快，检查跟不上<a class="anchor" href="#s-rsi-5-4" aria-label="链接到本节">#</a></h4>
-<p>执行实验的能力提升很快。从 3 月到 10 月，OpenAI 的 agent 独立完成 2 到 4 小时研究任务的成功率从 23% 升到 46%，4 到 8 小时的从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。不同任务相差很大（图 4.5），而较弱的几项多是训练新模型绕不开的工作。</p>
+<p>执行实验的能力提升很快。从 3 月到 10 月，OpenAI 的 agent 独立完成 2 到 4 小时研究任务的成功率从 23% 升到 46%，4 到 8 小时的从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。不同任务相差很大（图 4.6），而较弱的几项多是训练新模型绕不开的工作。</p>
 <figure class="viz"><svg id="rsi-tk" viewBox="0 0 720 204" role="img" aria-label="OpenAI 内部各类研发任务中，agent 无需人干预的成功率：监控训练任务 79%，回答技术问题 72%，启动训练任务 35%，搭评测、RL 和 agent 环境 29%，写推理与服务代码 25%">
 <style>
 #rsi-tk text{font-family:var(--sans);fill:var(--text)}
@@ -12072,7 +12147,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="l" x="180" y="156" style="text-anchor:end;">写推理与服务代码</text>
 <rect class="b" x="190" y="140" width="117.5" height="22" rx="3" style="fill-opacity:.55"/>
 <text class="l" x="315.5" y="156" style="text-anchor:start;font-weight:600">25%</text>
-</svg><figcaption>图 4.5　OpenAI 内部部分研发任务中，agent 无需人干预的成功率。（根据 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的估计值绘制）</figcaption></figure>
+</svg><figcaption>图 4.6　OpenAI 内部部分研发任务中，agent 无需人干预的成功率。（根据 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的估计值绘制）</figcaption></figure>
 <p>完整的后训练也能做一部分。PostTrainBench 给 agent 10 小时和一张 H100，让它自己训练一个基础模型。2026 年 3 月最好的 agent 平均 23.2 分，官方指令模型是 51.1 分（<a href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener">Rank et al., 2026</a>）。到 12 月，在 OpenAI 简化的版本里，GPT-Ada 已经能补上基础模型与官方模型之间 84.35% 的差距（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。两个版本的任务、时限和计分都不同，不能直接相减。</p>
 <p><strong>更难的是确认结果可信。</strong>难处有三个：</p>
 <ul>
@@ -12083,13 +12158,14 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>四步合起来看，大循环已经能转，但还没有自动闭合。Anthropic 说，直到最近几个月，才开始有 AI 从想法、实现到验证全程自主完成、并且够格用于生产的改进，这类贡献在总进展中占比仍然不大（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。</p>
 <blockquote class="key"><p><strong>大循环的瓶颈正在从“做实验”转向“判断哪些实验值得做、哪些结果可信”。</strong>实验越便宜，候选改动就越多，需要人判断和检查的也越多。如果这两步的速度不变，执行再快，整体也快不了多少。</p></blockquote>
 
-<h3 id="s-rsi-4-2">4.6 搜索策略：改进“怎么改进”<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
-<p><strong>前两节改的是载体，怎么搜大多由人定好；把搜索策略也交给 AI 改，才更接近 RSI 中的“递归”。</strong>搜索策略通常也是一段代码，可以写在 harness 里，但作用高一层：harness 决定一次任务怎么做，搜索策略决定一连串尝试怎么安排。</p>
-<p><strong>第一步，由人定策略。</strong>常见的失败是所有尝试挤在同一个方向上。在第 4.5.4 节的弱监督强研究中，9 个 Claude 如果拿到相同的提示，很快会集中到少数想法；由人给每个 agent 分配一个粗略的方向，恢复的性能差距就从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</p>
-<p><strong>第二步，让 AI 改策略。</strong>AIDE² 的外层把内层的搜法也改了：起点版本几乎把预算都用来改同一份初稿，最终版本维护五种风格的策略，在得分高的和试得少的之间权衡（图 4.6）。</p>
-<figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.6　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p>Dream-RSI 要解决的是评价太贵：判断一套策略好不好，本来要跑完一整轮搜索。它让新策略在历史搜索树上回放，直接读取当时的结果，选出好的再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在 VGG16 和 LayerNorm 两个 kernel 任务上，要达到相近的性能，固定策略的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案。</p>
-<p><strong>第三步，检验改进器是否真的变强。</strong>改进器指负责提出改动的那部分程序，搜索策略是其中的关键。检验时，要让新旧改进器从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
+<h3 id="s-rsi-4-2">4.6 改进 loop 本身：归因、搜索、验证<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
+<p><strong>前两节用 loop 去改载体，loop 本身大多由人定好。AI 如果能把这三步也做得更好，下一轮就会更强，这正是二阶改进。</strong></p>
+<p><strong>归因：AI 会提高分数，但较少追问原因。</strong>第 4.5.1 节的 FantasticML 已经看到这一点。MetaRSI 尝试让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。验证越贵，归因越值钱：小循环试一次便宜，可以靠多试；大循环训一次要几个月，更需要先想清楚问题在哪。这是本章的推断。</p>
+<p><strong>搜索：从人定策略，到 AI 自己改策略。</strong>常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 拿到相同提示时就是这样，由人给每个 agent 分配一个粗略的方向后，恢复的性能差距从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则由外层 agent 改掉了内层的搜法：起点版本几乎把预算都用来改同一份初稿，最终版本维护五种风格的策略，在得分高的和试得少的之间权衡（图 4.7）。</p>
+<figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.7　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
+<p>判断一套搜索策略好不好，本来要跑完一整轮搜索，非常贵。Dream-RSI 让新策略在历史搜索树上回放，直接读取当时的结果，选出好的再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在 VGG16 和 LayerNorm 两个 kernel 任务上，要达到相近的性能，固定策略的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案。</p>
+<p><strong>验证：三步的底线，目前还离不开人。</strong>没有可靠的验证，归因和搜索做得再好，也不知道是否真的变好。第 4.5.4 节的钻空子和小规模结论不能放大，都是这一步的问题。上面这些工作也大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
+<p><strong>三步合起来，改进器变强了吗？</strong>改进器指执行 loop 的那部分程序。检验时，要让新旧改进器从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>工作</th><th>旧改进器</th><th>新改进器</th><th>能说明什么</th></tr></thead>
 <tbody>
@@ -12150,7 +12226,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <rect class="b" x="575" y="106.7" width="90" height="83.3" rx="3" style="fill-opacity:0.65"/>
 <text class="l" x="620" y="99.66666666666667" style="text-anchor:middle;font-weight:600">约 22 分</text>
 <text class="s" x="620" y="209" style="text-anchor:middle;">2026 年</text>
-</svg><figcaption>图 4.7　两家的年涨幅都变为原来的两倍以上。两个指数使用的基准不同，分数不能互相比较。（根据 <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a> 与 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的数值绘制）</figcaption></figure>
+</svg><figcaption>图 4.8　两家的年涨幅都变为原来的两倍以上。两个指数使用的基准不同，分数不能互相比较。（根据 <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a> 与 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的数值绘制）</figcaption></figure>
 <p>有多少来自 AI？Anthropic 的判断分两段：2025 年刚开始加速时，主要靠其他因素；到 2026 年底，很大程度上由 AI 推动，整体可能已经快了一倍以上，但不确定性很大。外部机构 METR 审阅了 Anthropic 8 月的风险报告，认为截至 7 月 15 日的模型就有可能已经带来 2 倍加速，不过双方多数研究员倾向于还没有达到（<a href="https://metr.org/blog/2026-11-05-rd-section-anthropic-risk-report-august-2026-review/" target="_blank" rel="noopener">METR, 2026</a>）。</p>
 <p>这些证据有共同的弱点：指数由公司自己测量，许多细节没有公开；归因主要依靠访谈和估算；算力、人员也在同时增加。<strong>可以比较有把握地说进展变快了，AI 贡献的具体份额还说不准。</strong></p>
 

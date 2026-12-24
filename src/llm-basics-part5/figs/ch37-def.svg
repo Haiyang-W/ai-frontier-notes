@@ -1,0 +1,70 @@
+<svg id="rsi-df" viewBox="0 0 720 264" role="img" aria-label="左：discovery loop 由 AI 执行，每一轮依次归因、搜索、验证，没达标就再来一轮。右：用在科学上是 AI for Science，得到新材料、新药；用在工程上是 AI for Tech，得到更好的工程设计；用在 AI 上是 AI for AI，即 RSI，得到更好的 AI，它再回来执行下一轮">
+<style>
+#rsi-df text{font-family:var(--sans);fill:var(--text)}
+#rsi-df .h{font-size:14px;font-weight:700}
+#rsi-df .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-df .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-df .l{font-size:12.5px}
+#rsi-df .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-df .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-df .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .bd{fill:#2f74c6}
+#rsi-df .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-df .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .yd{fill:#c29300}
+#rsi-df .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-df .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .od{fill:#e06a17}
+#rsi-df .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-df .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .gd{fill:#279160}
+#rsi-df .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-df .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-df .pd{fill:#7a52c2}
+#rsi-df .gr{stroke:var(--line);stroke-width:1}
+#rsi-df .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-df .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-df .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-df-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="5" y="16" style="text-anchor:start;">discovery loop</text>
+<text class="h" x="392" y="16" style="text-anchor:start;">用在哪里，得到什么</text>
+<rect x="5" y="26" width="319" height="104" rx="10" class="b" style="fill-opacity:.05"/>
+<rect class="b" x="14" y="36" width="84" height="50" rx="6"/>
+<text class="t" x="56.0" y="57.0">归因</text>
+<text class="s" x="56.0" y="74.0">问题在哪</text>
+<rect class="b" x="122" y="36" width="84" height="50" rx="6"/>
+<text class="t" x="164.0" y="57.0">搜索</text>
+<text class="s" x="164.0" y="74.0">往哪试</text>
+<rect class="b" x="230" y="36" width="84" height="50" rx="6"/>
+<text class="t" x="272.0" y="57.0">验证</text>
+<text class="s" x="272.0" y="74.0">真的变好了吗</text>
+<path class="a" d="M98 61H120" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M206 61H228" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M272 86V102H56V88" marker-end="url(#rsi-df-ah)"/>
+<text class="s" x="164" y="120" style="text-anchor:middle;">没达标，再来一轮</text>
+<rect class="o" x="74" y="174" width="180" height="40" rx="6"/>
+<text class="t" x="164.0" y="198.5">执行 loop 的 AI</text>
+<path class="a" d="M164 174V132" marker-end="url(#rsi-df-ah)"/>
+<text class="s" x="176" y="157" style="text-anchor:start;">执行</text>
+<rect class="in" x="392" y="32" width="140" height="40" rx="6"/>
+<text class="t" x="462.0" y="56.5">AI for Science</text>
+<rect class="in" x="560" y="32" width="155" height="40" rx="6"/>
+<text class="t" x="637.5" y="56.5">新材料、新药</text>
+<path class="a" d="M326 78L390 52" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M532 52H558" marker-end="url(#rsi-df-ah)"/>
+<rect class="in" x="392" y="84" width="140" height="40" rx="6"/>
+<text class="t" x="462.0" y="108.5">AI for Tech</text>
+<rect class="in" x="560" y="84" width="155" height="40" rx="6"/>
+<text class="t" x="637.5" y="108.5">更好的工程设计</text>
+<path class="a" d="M326 78L390 104" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M532 104H558" marker-end="url(#rsi-df-ah)"/>
+<rect class="o" x="392" y="136" width="140" height="40" rx="6"/>
+<text class="t" x="462.0" y="160.5">AI for AI，即 RSI</text>
+<rect class="o" x="560" y="136" width="155" height="40" rx="6"/>
+<text class="t" x="637.5" y="160.5">更好的 AI</text>
+<path class="a" d="M326 78L390 156" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M532 156H558" marker-end="url(#rsi-df-ah)"/>
+<path class="a" d="M637 176V240H164V216" marker-end="url(#rsi-df-ah)"/>
+<text class="l" x="420" y="232" style="text-anchor:middle;font-weight:600">更好的 AI 来执行下一轮：这就是“递归”</text>
+</svg>
