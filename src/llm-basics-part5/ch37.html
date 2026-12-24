@@ -2,7 +2,7 @@
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做</h3>
-<p><strong>面对没有现成答案的问题，AI 常用的办法是反复尝试，本章把这个过程叫作 discovery loop（发现循环）。</strong>每一轮有三步：<strong>提出</strong>一个方案；做实验<strong>验证</strong>；分析结果、找出原因，也就是<strong>归因</strong>，据此决定下一步试什么。循环一直转到达标或预算用完，找新材料、做工程设计都可以用它。</p>
+<p><strong>discovery loop（发现循环）指 AI 通过反复尝试来寻找答案，每一轮分三步：提出、验证、归因。</strong>先提出一个方案，再用实验验证效果，然后找出效果好或坏的原因，据此提出下一个方案，直到达标或预算用完。</p>
 <p><strong>把这个循环用在 AI 自己身上，就是递归自我改进（Recursive Self-Improvement，RSI），也就是 AI for AI：AI 改进 AI，改进后的 AI 再来做下一轮改进</strong>（图 4.1）。</p>
 <figure class="viz"><!-- FIG:ch37-def --><figcaption>图 4.1　同一个 loop 用在不同对象上。只有 AI for AI 的成果，会直接回来执行下一轮。</figcaption></figure>
 <p><strong>RSI 的特殊之处，在于成果就是执行 loop 的 AI。</strong>找到一种新材料，AI 自己没有变；做出更好的 AI，下一轮就由它来提出、验证和归因，“递归”就在这里。不过，某项能力提高了，不代表 AI 更会改进 AI。以写代码为例，代码能力变强，做实验会更快，但验证和归因未必跟着变好。</p>
