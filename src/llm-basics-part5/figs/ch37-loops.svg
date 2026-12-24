@@ -1,4 +1,4 @@
-<svg id="rsi-lp" viewBox="0 0 720 300" role="img" aria-label="小循环在权重不变时改 harness 和搜索策略，几小时到几天一轮；大循环改算法、训练代码、数据和环境，训练出新模型，约数月一代。小循环给大循环提供更能干的研发 agent，大循环给小循环提供更强的模型">
+<svg id="rsi-lp" viewBox="0 0 720 372" role="img" aria-label="搜索策略在上层，决定从哪个方案出发、下一步试什么、何时停下，同时作用于两个循环。小循环在权重不变时改 harness，几小时到几天一轮；大循环改模型和数据，训练出新一代模型，约数月一代。小循环给大循环提供更能干的研发 agent，大循环给小循环提供更强的模型">
 <style>
 #rsi-lp text{font-family:var(--sans);fill:var(--text)}
 #rsi-lp .h{font-size:14px;font-weight:700}
@@ -27,45 +27,47 @@
 #rsi-lp .ah{fill:var(--text);fill-opacity:.65}
 </style>
 <defs><marker id="rsi-lp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
-<rect x="5" y="28" width="282" height="230" rx="10" class="b" style="fill-opacity:.05"/>
-<rect x="433" y="28" width="282" height="230" rx="10" class="o" style="fill-opacity:.05"/>
-<text class="h" x="5" y="17" style="text-anchor:start;">小循环：权重不变，改 agent</text>
-<text class="h" x="433" y="17" style="text-anchor:start;">大循环：迭代模型自身</text>
-<rect class="b" x="19" y="44" width="120" height="58" rx="6"/>
-<text class="t" x="79.0" y="69.0">harness</text>
-<text class="s" x="79.0" y="86.0">工具、记忆、流程</text>
-<rect class="b" x="153" y="44" width="120" height="58" rx="6"/>
-<text class="t" x="213.0" y="69.0">搜索策略</text>
-<text class="s" x="213.0" y="86.0">下一步试什么</text>
-<rect class="in" x="153" y="170" width="120" height="52" rx="6"/>
-<text class="t" x="213.0" y="200.5">在任务上评测</text>
-<rect class="in" x="19" y="170" width="120" height="52" rx="6"/>
-<text class="t" x="79.0" y="200.5">留下更好的版本</text>
-<path class="a" d="M213 102V168" marker-end="url(#rsi-lp-ah)"/>
-<path class="a" d="M153 196H141" marker-end="url(#rsi-lp-ah)"/>
-<path class="a" d="M79 170V104" marker-end="url(#rsi-lp-ah)"/>
-<text class="s" x="146" y="140" style="text-anchor:middle;">改代码</text>
-<text class="l" x="146" y="246" style="text-anchor:middle;font-weight:600">一轮几小时到几天</text>
-<rect class="o" x="447" y="44" width="120" height="58" rx="6"/>
-<text class="t" x="507.0" y="69.0">算法</text>
-<text class="s" x="507.0" y="86.0">含训练代码、kernel</text>
-<rect class="o" x="581" y="44" width="120" height="58" rx="6"/>
-<text class="t" x="641.0" y="69.0">数据</text>
-<text class="s" x="641.0" y="86.0">含环境、奖励</text>
-<rect class="in" x="581" y="170" width="120" height="52" rx="6"/>
-<text class="t" x="641.0" y="200.5">训练并评测</text>
-<rect class="in" x="447" y="170" width="120" height="52" rx="6"/>
-<text class="t" x="507.0" y="200.5">新一代模型</text>
-<path class="a" d="M641 102V168" marker-end="url(#rsi-lp-ah)"/>
-<path class="a" d="M581 196H569" marker-end="url(#rsi-lp-ah)"/>
-<path class="a" d="M507 170V104" marker-end="url(#rsi-lp-ah)"/>
-<text class="s" x="574" y="140" style="text-anchor:middle;">改权重</text>
-<text class="l" x="574" y="246" style="text-anchor:middle;font-weight:600">前沿模型一代约数月</text>
-<path class="a" d="M289 92H430" marker-end="url(#rsi-lp-ah)"/>
-<text class="l" x="360" y="66" style="text-anchor:middle;">更能干的</text>
-<text class="l" x="360" y="83" style="text-anchor:middle;">研发 agent</text>
-<path class="a" d="M431 196H290" marker-end="url(#rsi-lp-ah)"/>
-<text class="l" x="360" y="216" style="text-anchor:middle;">更强的模型</text>
-<text class="l" x="360" y="233" style="text-anchor:middle;">抬高上限</text>
-<text class="l" x="360" y="286" style="text-anchor:middle;font-weight:600">两个循环互相推动，且一轮比一轮快，才是会加速的 RSI</text>
+<rect class="p" x="190" y="6" width="340" height="52" rx="6"/>
+<text class="t" x="360.0" y="28.0">搜索策略：决定怎么改</text>
+<text class="s" x="360.0" y="45.0">从哪个方案出发、下一步试什么、何时停</text>
+<rect x="5" y="100" width="282" height="230" rx="10" class="b" style="fill-opacity:.05"/>
+<rect x="433" y="100" width="282" height="230" rx="10" class="o" style="fill-opacity:.05"/>
+<text class="h" x="5" y="89" style="text-anchor:start;">小循环：权重不变，改 agent</text>
+<text class="h" x="715" y="89" style="text-anchor:end;">大循环：迭代模型自身</text>
+<path class="a" d="M235 58V98" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M485 58V98" marker-end="url(#rsi-lp-ah)"/>
+<rect class="b" x="76" y="116" width="140" height="58" rx="6"/>
+<text class="t" x="146.0" y="141.0">harness</text>
+<text class="s" x="146.0" y="158.0">工具、记忆、流程</text>
+<rect class="in" x="153" y="242" width="120" height="52" rx="6"/>
+<text class="t" x="213.0" y="272.5">在任务上评测</text>
+<rect class="in" x="19" y="242" width="120" height="52" rx="6"/>
+<text class="t" x="79.0" y="272.5">留下更好的版本</text>
+<path class="a" d="M178 174L211 240" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M153 268H141" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M81 242L114 176" marker-end="url(#rsi-lp-ah)"/>
+<text class="s" x="146" y="212" style="text-anchor:middle;">改代码</text>
+<text class="l" x="146" y="318" style="text-anchor:middle;font-weight:600">一轮几小时到几天</text>
+<rect class="o" x="447" y="116" width="120" height="58" rx="6"/>
+<text class="t" x="507.0" y="141.0">模型</text>
+<text class="s" x="507.0" y="158.0">结构、训练方法</text>
+<rect class="o" x="581" y="116" width="120" height="58" rx="6"/>
+<text class="t" x="641.0" y="141.0">数据</text>
+<text class="s" x="641.0" y="158.0">含环境、奖励</text>
+<rect class="in" x="581" y="242" width="120" height="52" rx="6"/>
+<text class="t" x="641.0" y="272.5">训练并评测</text>
+<rect class="in" x="447" y="242" width="120" height="52" rx="6"/>
+<text class="t" x="507.0" y="272.5">新一代模型</text>
+<path class="a" d="M641 174V240" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M581 268H569" marker-end="url(#rsi-lp-ah)"/>
+<path class="a" d="M507 242V176" marker-end="url(#rsi-lp-ah)"/>
+<text class="s" x="574" y="212" style="text-anchor:middle;">改权重</text>
+<text class="l" x="574" y="318" style="text-anchor:middle;font-weight:600">前沿模型一代约数月</text>
+<path class="a" d="M289 164H430" marker-end="url(#rsi-lp-ah)"/>
+<text class="l" x="360" y="138" style="text-anchor:middle;">更能干的</text>
+<text class="l" x="360" y="155" style="text-anchor:middle;">研发 agent</text>
+<path class="a" d="M431 268H290" marker-end="url(#rsi-lp-ah)"/>
+<text class="l" x="360" y="288" style="text-anchor:middle;">更强的模型</text>
+<text class="l" x="360" y="305" style="text-anchor:middle;">抬高上限</text>
+<text class="l" x="360" y="358" style="text-anchor:middle;font-weight:600">两个循环互相推动，且一轮比一轮快，才是会加速的 RSI</text>
 </svg>
