@@ -145,7 +145,8 @@ tr:last-child td{border-bottom:none}
 .mermaid-wrap{background:#fff}.mermaid-wrap svg{width:var(--nw,100%);max-width:100%!important;height:auto;min-width:min(var(--nw,100%),640px)}
 .kmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:20px 0 8px}
 .kpart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
-.kpart.hot{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card));box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.kpart.hot{position:relative;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--accent) 5%,var(--card)),var(--card) 96px)}
+.kpart.hot::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent);opacity:.75}
 .kpart .khead{display:block;font-weight:700;color:var(--text);font-size:15.5px;margin-bottom:8px;line-height:1.4}
 .kpart .kno{display:block;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em;margin-bottom:2px}
 .kpart ul{list-style:none;padding:0;margin:0}
