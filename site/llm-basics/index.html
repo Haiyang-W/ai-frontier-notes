@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 28 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 29 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12077,8 +12077,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h3 id="s-rsi-5">4.5 大循环：AI 开始改进模型和数据，瓶颈在验证<a class="anchor" href="#s-rsi-5" aria-label="链接到本节">#</a></h3>
 <p>小循环的上限由模型决定，要抬高上限，就得改模型和数据。<strong>总的趋势是，AI 从帮人执行走向自己寻找改进，越容易自动打分的地方走得越快。</strong>因此，模型这条线目前走在数据前面。</p>
 
-<h4 id="s-rsi-5-1">4.5.1 模型：从加速代码走向改进算法<a class="anchor" href="#s-rsi-5-1" aria-label="链接到本节">#</a></h4>
-<p><strong>趋势：先加速代码，再改进算法。</strong>代码快不快、对不对，很快就能测出来，所以 AI 最先在算子和训练代码上见效。从 GPT-6 Astra 到 GPT-Ada，OpenAI 的小模型训练测试中，AI 省下的训练时间从 7.7% 升到 94.6%，超过了人类最好成绩 72.4%（图 4.6）。算法也开始有进展：FantasticML 收集了 48 个机器学习前沿问题，包括优化器和模型结构，其中 45 个至少有一个模型超过人类已有的最好方法（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。</p>
+<h4 id="s-rsi-5-1">4.5.1 模型：从算得更快走向学得更好<a class="anchor" href="#s-rsi-5-1" aria-label="链接到本节">#</a></h4>
+<p><strong>趋势：从算得更快，走向学得更好。</strong>AI 对模型的改进可以分成三层，越往后越难验证，AI 也大致按这个顺序取得进展：</p>
+<ul>
+<li><strong>算子</strong>：计算结果不变，只求跑得更快。从 GPT-6 Astra 到 GPT-Ada，OpenAI 算子测试的得分从 66.7% 升到 95.2%（图 4.6）。</li>
+<li><strong>训练代码</strong>：调整训练流程和超参数，用更短的时间训到同样的效果。同样这几代模型，在小模型训练测试中省下的时间从 7.7% 升到 94.6%，超过了人类最好成绩 72.4%。</li>
+<li><strong>算法</strong>：改优化器、模型结构这类方法本身，让模型学得更好。FantasticML 收集了 48 个机器学习前沿问题，其中 45 个至少有一个模型超过人类已有的最好方法（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。</li>
+</ul>
 <figure class="viz"><svg id="rsi-tr" viewBox="0 0 720 232" role="img" aria-label="OpenAI 四代模型在三项研发测试上的成绩。算子测试从 66.7% 升到 95.2%；训练代码测试从 7.7% 升到 94.6%；后训练测试依次为 77.0%、74.8%、73.2%、84.4%">
 <style>
 #rsi-tr text{font-family:var(--sans);fill:var(--text)}
@@ -12161,15 +12166,15 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="s" x="686" y="197" style="text-anchor:middle;">Ada</text>
 <text class="s" x="360" y="222" style="text-anchor:middle;">横轴为历代模型：GPT-6 Astra、GPT-6.2 Astra、GPT-6.3 Astra、GPT-Ada</text>
 </svg><figcaption>图 4.6　算子和训练代码都升到 95% 左右，后训练的进步没有这么稳定。三项指标不同，只能各看各的走势。（根据 <a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a> 的数值绘制）</figcaption></figure>
-<p><strong>现状：代码改进已用于生产，算法改进还停在小规模。</strong>AlphaEvolve 用 Gemini 优化训练 Gemini 所用的一个 kernel，速度平均提高 23%，总训练时间缩短 1%（<a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">Novikov et al., 2025</a>）；GPT-Ada 优化推理 kernel 后，GPT-6.3 Astra 在 Codex 中的吞吐提高了 30% 以上（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>；更多细节见第 3 章）。这类任务由人给定目标和评分方法，AI 自己找出改进，已经接近第 4.1 节的第二档。算法则不同：FantasticML 的优化器实验最大只到约 20 亿参数，AI 的方法也多是现有技术的组合。生产中有多少算法改进来自 AI，两家没有公布。</p>
+<p><strong>现状：算子改进已用于生产，后两层的公开成果还停在小规模。</strong>AlphaEvolve 用 Gemini 优化训练 Gemini 所用的一个 kernel，速度平均提高 23%，总训练时间缩短 1%（<a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">Novikov et al., 2025</a>）；GPT-Ada 优化推理 kernel 后，GPT-6.3 Astra 在 Codex 中的吞吐提高了 30% 以上（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>；更多细节见第 3 章）。这类任务由人给定目标和评分方法，AI 自己找出改进，已经接近第 4.1 节的第二档。训练代码的测试只训练一个小模型；算法方面，FantasticML 的优化器实验最大只到约 20 亿参数，AI 的方法也多是现有技术的组合。生产中有多少算法改进来自 AI，两家没有公布。</p>
 <p>23% 的加速只换来 1% 的总时间，是因为一个环节再快，总时间也只能按它的占比缩短，这就是 Amdahl 定律。<strong class="hl-o">评价 AI 对研发的贡献，要看整个流程快了多少，单个环节的倍数往往会高估。</strong></p>
 
 <h4 id="s-rsi-5-2">4.5.2 数据：从生成数据走向研究数据<a class="anchor" href="#s-rsi-5-2" aria-label="链接到本节">#</a></h4>
 <p><strong>趋势：从多造数据，到先弄清模型缺什么数据。</strong>Absolute Zero 让同一个模型既出题又解题，用代码执行判断对错，Qwen2.5-Coder-7B 的数学平均成绩从 23.9 分升到 39.1 分（<a href="https://arxiv.org/abs/2505.03335" target="_blank" rel="noopener">Zhao et al., 2025</a>）。EnvHarness 先看模型在哪里失败，再据此改造环境，ALFWorld 同分布任务的成功率从 81.4% 升到 87.9%（<a href="https://arxiv.org/abs/2608.19880" target="_blank" rel="noopener">Huang et al., 2026</a>）。RSIBench-Data 则让 agent 做完整的数据研究：提出数据方案，看训练结果，再修改方案（<a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">Meng et al., 2026</a>）。</p>
-<p><strong>现状：AI 是好帮手，还不能独立做数据研究。</strong>OpenAI 的研究员已经用 agent 筛查大量样本、诊断问题，但 agent 独立搭建评测和 RL 环境的成功率只有 29%，也有研究员反映，它反复生成的数据大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。在 RSIBench-Data 中，58.33% 的设置里 agent 能超过自己第一次的有效结果；但过了最高分还继续改的，78.26% 最后反而更低。AI 对训练数据的整体贡献有多大，两家公司几乎没有披露。</p>
+<p><strong>现状：AI 是好帮手，还不能独立做数据研究。</strong>OpenAI 的研究员已经用 agent 筛查大量样本、诊断问题，但 agent 独立搭建评测和 RL 环境的成功率只有 29%，也有研究员反映，它反复生成的数据大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。需要 agent 自己挑选数据和训练方法的后训练测试，历代进步也不如算子稳定（图 4.6）。在 RSIBench-Data 中，58.33% 的设置里 agent 能超过自己第一次的有效结果；但过了最高分还继续改的，78.26% 最后反而更低。AI 对训练数据的整体贡献有多大，两家公司几乎没有披露。</p>
 
 <h4 id="s-rsi-5-3">4.5.3 困难：验证又贵又难<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
-<p><strong>两条线的困难，主要都在验证。</strong>代码跑一次就知道快不快，算法和数据却要训完模型才知道好不好，这很可能是两者走得较慢的主要原因。具体有三点：</p>
+<p><strong>两条线的困难，主要都在验证。</strong>算子跑一次就知道快不快，算法和数据却要训完模型才知道好不好，这很可能是两者走得较慢的主要原因。具体有三点：</p>
 <ul>
 <li><strong>小规模有效，不代表能放大</strong>：Anthropic 让 9 个 Claude 研究怎样用弱模型监督强模型，恢复了 97% 的性能差距，两位研究员花 7 天只做到 23%。可是把其中一个表现靠前的方法搬到 Claude Sonnet 4 的生产训练中，只提高 0.5 分，在噪声范围内（<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</li>
 <li><strong>很多能力难以自动判分</strong>：上面的数据工作集中在代码、数学和模拟环境。写作、长期规划这类能力，目前未见有说服力的公开结果。</li>
