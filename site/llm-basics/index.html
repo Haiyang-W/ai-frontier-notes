@@ -12279,11 +12279,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>怎么构建？一是从外部语料注入。</strong><strong class="hl-o">科研论文本身就记录了研究者的判断：现状如何，问题出在哪，下一步怎么做。一个子问题下的一系列论文，就好比 discovery loop 里的一系列搜索：每篇是一次尝试，后一篇从前一篇的不足出发。</strong>以 RNN 到 Transformer 为例：固定长度的向量装不下长句，于是引入注意力；RNN 只能逐词计算、难以并行，于是去掉 RNN，只留注意力。<strong class="hl-o">把这些论文按时间串起来，每一步都整理成“现状和问题 → 下一步方案”，就是可以用来做 SFT 或 RL 的数据。</strong></p>
 <p><strong>PESTO 做了初步尝试，但还偏向单步问答。</strong>它把约 1 万篇 AI 论文按已有工作、不足、方法、实验等拆开，用一部分出题，用相连的后续部分整理答案，共约 34 万道题（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）。论文中的例子（有删减）：</p>
 <div class="table-wrap"><table>
-<thead><tr><th>组成</th><th>来自论文哪里</th><th>内容</th></tr></thead>
+<thead><tr><th>组成</th><th>怎么来的</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td class="nw">输入：问题</td><td class="nw">方法部分</td><td>一个图推理模型用两个函数分别计算 query 和 value，并使用近似的注意力。该做哪些实验，检验它的效果和各部件的作用？</td></tr>
-<tr><td class="nw">输出：参考答案</td><td class="nw">实验部分</td><td>和基线对比；分别去掉 query 函数和 value 函数；对比近似注意力和精确注意力；测试推理路径缺失时的表现。</td></tr>
-<tr><td class="nw">评分标准</td><td class="nw">由参考答案生成</td><td>共 10 条，例如“是否提出分别去掉这两个函数”“是否和精确注意力对比”。</td></tr>
+<tr><td class="nw">输入：问题</td><td class="nw">由 AI 根据方法部分总结</td><td>一个图推理模型用两个函数分别计算 query 和 value，并使用近似的注意力。该做哪些实验，检验它的效果和各部件的作用？</td></tr>
+<tr><td class="nw">输出：参考答案</td><td class="nw">由 AI 根据实验部分合成</td><td>和基线对比；分别去掉 query 函数和 value 函数；对比近似注意力和精确注意力；测试推理路径缺失时的表现。</td></tr>
+<tr><td class="nw">评分标准</td><td class="nw">由 AI 根据参考答案生成</td><td>共 10 条，例如“是否提出分别去掉这两个函数”“是否和精确注意力对比”。</td></tr>
 </tbody>
 </table></div>
 <p>做 SFT 时，模型学着写出参考答案；做 RL 时，模型自己作答，由另一个模型按标准打分。<strong>它的初步之处在于：</strong>每道题只取自一篇论文，没有把同一子问题的论文串起来；每次只答一步，模型也看不到自己的方案做出来效果如何。</p>
