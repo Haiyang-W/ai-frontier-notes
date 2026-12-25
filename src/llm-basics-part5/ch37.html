@@ -62,7 +62,10 @@ $$r=\frac{\lambda}{\beta}$$
 <tr><td class="nw">数据</td><td>一套造数据的方法</td><td>用它训练，再测模型</td><td>RSIBench-Data</td></tr>
 </tbody>
 </table></div>
-<p>涉及训练的验证更贵、更慢，这很可能是公开工作集中在小循环的原因之一。提出方案的办法也可以换，例如 AlphaEvolve 用进化搜索。AIDE 总是改进最高分，容易困在局部最优，怎样改进搜法和归因，见第 4.6 节。</p>
+<p>涉及训练的验证更贵、更慢，这很可能是公开工作集中在小循环的原因之一。提出方案的办法也可以换，例如 AlphaEvolve 用进化搜索。</p>
+<p><strong>AIDE 的搜索规则由人写死，后来的一些工作开始让规则可适应、可学习。</strong>写死的规则不会随进展调整：AIDE 总是改进最高分，容易困在局部最优，停滞了也不会换做法。<strong>可适应</strong>是指规则事先定好，但会按已有得分动态分配预算，例如 AIDE² 的最终版本会在多种策略之间切换（第 4.6 节）。<strong>可学习</strong>则更进一步，规则本身也会被改写，代表工作是 Dream-RSI（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。</p>
+<p>Dream-RSI 把搜索规则写成一段代码，由它决定开哪些分支、并行多少、何时停止，模型和评分程序都不变。学习规则的难点在于反馈太贵：评价一个方案只要跑一次，评价一套规则却要跑完一整轮搜索。它的办法是把历史搜索树当作模拟器：AI 改写规则后，让新规则在旧树上回放，直接读取当时的结果；得分最高的规则用于下一轮真实搜索，新的搜索记录再加入模拟器。在 VGG16 和 LayerNorm 两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。</p>
+<p><strong class="hl-o">学到的规则会随进展调整投入，这正是 AIDE 那类规则所缺少的。</strong>在 ConvDiv 任务上，性能还在上升时，它把每轮尝试从 110 次减到 50 次；进展变慢后，又回升到 90 次左右。不过，回放只能覆盖历史上试过的方案，没走过的方向好不好，仍要靠真实搜索来判断。</p>
 
 <h3 id="s-rsi-4">4.4 小循环：harness 从人写到 agent 自己改</h3>
 <p><strong>从公开信息看，两家公司的 harness 主要由人设计，还要随模型更新。</strong>OpenAI 的一个团队用约 5 个月做出一个内部产品，约 100 万行代码全部由 Codex 写成，工程师主要负责给 agent 准备文档、日志和自动检查（<a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI, 2026c</a>）。Anthropic 则发现，harness 的每个部件都假设模型有某件事做不好，模型变强后，假设可能就过时了：为 Sonnet 4.5 设计的上下文重置，换成 Opus 4.5 后就可以去掉（<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Anthropic, 2026c</a>）。论文要回答的是，这种调整能不能也交给 AI。</p>
@@ -111,7 +114,7 @@ $$r=\frac{\lambda}{\beta}$$
 <p><strong>第二档的上限，在于研究品味和归因能力不会跟着提升。要走到第一档，这两种能力也得由 AI 在循环里自己改进。</strong>目前只有一些局部的尝试。</p>
 <p><strong>研究品味：AI 开始自己改搜索策略。</strong>研究品味决定把力气花在哪里，搜索策略是其中较窄、也较容易写成代码的一部分：从哪个方案出发，下一步试什么。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 拿到相同提示时就是这样，由人给每个 agent 分配一个粗略的方向后，恢复的性能差距从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则由外层 agent 改掉了内层的搜法：起点版本几乎把预算都用来改同一份初稿，最终版本维护五种风格的策略，在得分高的和试得少的之间权衡（图 4.7）。</p>
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.7　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p>难处在于反馈太贵：判断一套策略好不好，本来要跑完一整轮搜索。Dream-RSI 让新策略在历史搜索树上回放，直接读取当时的结果，选出好的再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在 VGG16 和 LayerNorm 两个 kernel 任务上，要达到相近的性能，固定策略的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案，而且这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
+<p>第 4.3 节的 Dream-RSI 更进一步，让 AI 根据历史记录反复改写搜索规则。不过，这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
 <p><strong>归因能力：AI 目前做得还不够。</strong>归因做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。前面的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。<strong class="hl-o">验证越贵，归因越值钱：小循环试一次便宜，可以靠多试；大循环训一次要几个月，更需要先想清楚问题在哪。</strong>这是本章的推断。</p>
 <p><strong>两种能力要提升，都得先有可靠的验证。</strong>否则分不清是真的变强，还是钻了评分的空子。上面这些工作大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
 <p><strong>改进后的 AI，真的更会改进了吗？</strong>要检验这一点，应让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
