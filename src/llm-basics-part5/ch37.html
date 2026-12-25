@@ -115,10 +115,10 @@ $$r=\frac{\lambda}{\beta}$$
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.8　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
 <p><strong>改进搜索策略，最难的是验证太贵。</strong>AI 很容易提出各种新策略，但要知道一个策略是否有效，得按它搜索完很多节点才行。Dream-RSI 就是来解决这个问题的：它让新策略在过去的搜索记录上回放，直接读取当时的结果，不用重新跑实验，选出最好的再用于真实搜索。<strong class="hl-o">这得益于一个巧妙的设计，用代码来承载搜索策略：开哪些分支、何时停止，都写在一段程序里，既能直接运行和比较，也让改进策略变成了 AI 擅长的改代码。</strong>在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。</p>
 
-<h4 id="s-rsi-4-2-2">4.6.2 研究品味：主要靠人，AI 开始向人学</h4>
-<p><strong>研究品味是在结果出来之前，判断什么更值得试。</strong>大到选什么问题，小到下一步往哪改。小事上 AI 已经能帮忙，例如决定超参数和消融实验，但很少决定研究什么问题（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。它的判断也还不够准：BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
-<p><strong>目前的趋势，是让 AI 学人的经验，或者学着预测结果。</strong>PESTO 把论文拆成找空白、提方法、设计实验等小题，用来训练模型（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）；MLE-World 不运行代码就预测它的输出，77.9% 与真实结果一致，没把握时才真跑（<a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">Ko et al., 2026</a>）。</p>
-<p><strong>怎么构建：</strong>大方向先由人定，具体尝试交给 AI。同时把研究员的取舍过程记下来：当时有哪些选择，为什么选这个，结果怎么样。公开资料里最缺的正是这些。</p>
+<h4 id="s-rsi-4-2-2">4.6.2 研究品味：判断下一步往哪个方向试</h4>
+<p><strong>研究品味，是在结果出来之前，判断什么更值得试。</strong>大到选题，判断什么问题值得做；小到一个 loop 里，判断下一步该朝什么方向尝试。这里主要讨论后者。</p>
+<p><strong>AI 已经在做这类判断，但还不够准。</strong>在 OpenAI，超参数、消融实验这类选择已经常常由 AI 决定（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。可是 BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
+<p><strong>怎么构建：</strong>把研究员的取舍过程记下来，供 AI 学习：当时有哪些选择，为什么选这个，结果怎么样。公开资料里最缺的正是这些。</p>
 
 <h4 id="s-rsi-4-2-3">4.6.3 归因能力：AI 还常常找不准问题</h4>
 <p><strong>归因是从结果中找出问题在哪、该怎么改，找得越准，下一轮要试的就越少。</strong>难点在于，分数只告诉你好不好，不告诉你为什么。FantasticML 的专家发现，AI 很少诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。Causal Discovery Bench 则说明了对照的重要：给一个模型同样多的数据，变量控制得好，15 个环境中能找对 14 个的因果关系，控制得不好就只有 9 个（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。</p>
@@ -201,8 +201,6 @@ $$r=\frac{\lambda}{\beta}$$
 <li>Chen, Z., Zhu, D., Zheng, L. N. <a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Auditing the Product, Not the Recursion: The Evaluation Evidence Behind Recursive Self-Improvement Claims</a>. arXiv:2610.27610, 2026.</li>
 <li>Wen, J., Qiu, L., Benton, J., et al. <a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Automated Weak-to-Strong Researcher</a>. Anthropic Alignment Blog, 2026.</li>
 <li>Lyu, B., Fu, H., Li, Z., et al. <a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Fantastic ML Discoveries and Where to Find Them</a>. arXiv:2612.03329, 2026.</li>
-<li>Qu, Y., Acuna, D., Kautz, J., et al. <a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Training LLMs to Guide Research by Studying AI Research Papers</a>. arXiv:2612.15445, 2026.</li>
-<li>Ko, B., Wang, H., Geng, H., et al. <a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">MLE-World: Predicting Machine Learning Experiment Outcomes with a Learned World Model</a>. arXiv:2610.37175, 2026.</li>
 <li>Yang, M., Babu, R. S. Y., Riaz, H., et al. <a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Do LLMs Have Research Taste? An Analysis Using BoLeBench</a>. arXiv:2612.35887, 2026.</li>
 <li>Liu, Z., Peng, N., Shen, M., et al. <a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Causal Discovery Bench: Can LLMs Autonomously Conduct Effective Experiments?</a>. arXiv:2611.09934, 2026.</li>
 <li>Novikov, A., Vũ, N., Eisenberger, M., et al. <a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a>. arXiv:2506.13131, 2025.</li>
