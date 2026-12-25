@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 31 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 31 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12267,10 +12267,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <path class="a" d="M572 166V192" marker-end="url(#rsi-se-ah)"/>
 <text class="s" x="550" y="280" style="text-anchor:middle;">结论交回搜索：继续、换分支，还是停止</text>
 </svg><figcaption>图 4.7　搜索策略决定整棵树怎么展开，研究品味和归因能力决定每个节点做得好不好。</figcaption></figure>
-<p><strong>搜索：先避免所有尝试挤在一个方向上。</strong>如果一直改同一类方案，试得再多也容易停在原地。Anthropic 让 9 个 Claude 同时研究同一个问题，结果就是这样：给它们相同的提示，大家很快集中到少数几个方向，得分约 0.61；由人给每个 Claude 分配一个不同的大致方向后，得分升到约 0.93（满分为 1，读数取自论文的图；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</p>
-<p>AIDE² 则不靠人分配，而是让 AI 改写自己的搜索程序。最初的版本几乎只改一份初稿；改写后的版本同时保留五种风格的方案，得分高的多试，试得少的也留些机会（图 4.8）。</p>
+<p><strong>搜索：既不能原地打转，也不能浅尝辄止。</strong>搜索策略不好，常见的问题有两种。一种是原地打转：反复修改同一类方案，试了很多次都没有实质进步。另一种是浅尝辄止：每个方向试一两次就换，好方向也没有机会做深。好的策略要兼顾广度和深度，还要知道什么时候该换方向。有三种做法比较可靠，可以配合使用：</p>
+<ul>
+<li><strong>一开始就分散方向，避免打转</strong>：Anthropic 让 9 个 Claude 研究同一个问题。提示相同时，它们很快集中到少数几个方向，得分约 0.61；各自分到不同的大致方向后，得分升到约 0.93（满分为 1，读数取自论文的图；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</li>
+<li><strong>按得分分配尝试次数，兼顾广度和深度</strong>：同时保留几条路线，得分高的多试几次、往深里做，试得少的也留些机会。AIDE² 最初几乎只改一份初稿，后来 AI 把自己的搜索程序改成了这种做法（图 4.8；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。</li>
+<li><strong>从历史中学习何时深入、何时换方向</strong>：Dream-RSI 让 AI 反复改写搜索规则，新规则先在过去的搜索记录上回放，选出最好的再用于真实搜索。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。不过，回放只能覆盖历史上试过的方案。</li>
+</ul>
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.8　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p>Dream-RSI 更进一步，让 AI 反复改写搜索规则。评价一套规则本来要跑完一整轮搜索，它改为在历史搜索树上回放，直接读取当时的结果，选出最好的规则再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案。</p>
 <p><strong>研究品味：小事上能帮忙，选题仍主要靠人。</strong>研究品味是在结果出来之前，判断什么更值得试，大到选什么问题，小到一个节点往哪改。AI 已经常常决定超参数和消融实验，却很少决定研究什么问题（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；GPT-6 Astra 最重要的想法，据核心研究员回忆，也全部来自人（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
 <p>怎么练这种判断力，目前有一些初步尝试。一是向人学：PESTO 把论文拆成找空白、提方法、设计实验等小题，用来训练模型（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）；二是学着预测结果：MLE-World 不运行代码就预测它的输出，77.9% 与真实结果一致，没把握时才真跑（<a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">Ko et al., 2026</a>）。但判断还不够准：BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
 <p><strong>归因：难在“为什么”没有现成答案。</strong>搜索有分数可看，研究品味可以等结果来验证，原因却要靠对照实验才能分清。Causal Discovery Bench 专门测这种能力：给一个模型同样多的数据，变量控制得好，15 个环境中能找对 14 个的因果关系，控制得不好就只有 9 个；让 agent 自己设计实验，错误也大多出在还没做出有效对照的时候（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。真实研究里也类似，FantasticML 的专家发现，AI 很少诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。直接改进归因的工作还很少，MetaRSI 是一个例子，它让 AI 改写自己诊断失败的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）。</p>
