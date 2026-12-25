@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 29 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 28 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12164,10 +12164,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 
 <h3 id="s-rsi-4-2">4.6 从第二档到第一档：研究品味和归因能否进入循环<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
 <p><strong>第二档的上限，在于研究品味和归因能力不会跟着提升。要走到第一档，这两种能力也得由 AI 在循环里自己改进。</strong>目前只有一些局部的尝试。</p>
-<p><strong>研究品味：AI 开始自己改搜索策略。</strong>研究品味决定把力气花在哪里，搜索策略是其中较窄、也较容易写成代码的一部分：从哪个方案出发，下一步试什么。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 拿到相同提示时就是这样，由人给每个 agent 分配一个粗略的方向后，恢复的性能差距从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则由外层 agent 改掉了内层的搜法：起点版本几乎把预算都用来改同一份初稿，最终版本维护五种风格的策略，在得分高的和试得少的之间权衡（图 4.7）。</p>
+<p><strong>研究品味：AI 开始自己改搜索策略。</strong>研究品味决定把力气花在哪里，搜索策略是其中较窄、较易写成代码的一部分。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 就是这样，由人给每个 agent 分配粗略的方向后，恢复的性能差距才从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则让 AI 自己改掉这个毛病：起点版本几乎只改同一份初稿，最终版本在五种风格的策略之间权衡（图 4.7）。</p>
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.7　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p>第 4.3 节的 Dream-RSI 更进一步，让 AI 根据历史记录反复改写搜索规则。难点在于反馈太贵：评价一个方案只要跑一次，评价一套规则却要跑完一整轮搜索。它的办法是把历史搜索树当作模拟器：让新规则在旧树上回放，直接读取当时的结果；得分最高的规则用于下一轮真实搜索，新的搜索记录再加入模拟器（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在 VGG16 和 LayerNorm 两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。</p>
-<p>学到的规则会随进展调整投入。在 ConvDiv 任务上，性能还在上升时，它把每轮尝试从 110 次减到 50 次；进展变慢后，又回升到 90 次左右。不过，回放只能覆盖历史上试过的方案；而且这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
+<p>Dream-RSI 更进一步，让 AI 反复改写搜索规则。评价一套规则本来要跑完一整轮搜索，它改为在历史搜索树上回放，直接读取当时的结果，选出最好的规则再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案；而且这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
 <p><strong>归因能力：AI 目前做得还不够。</strong>归因做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。前面的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。<strong class="hl-o">验证越贵，归因越值钱：小循环试一次便宜，可以靠多试；大循环训一次要几个月，更需要先想清楚问题在哪。</strong>这是本章的推断。</p>
 <p><strong>两种能力要提升，都得先有可靠的验证。</strong>否则分不清是真的变强，还是钻了评分的空子。上面这些工作大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
 <p><strong>改进后的 AI，真的更会改进了吗？</strong>要检验这一点，应让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
