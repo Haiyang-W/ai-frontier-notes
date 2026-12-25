@@ -12164,13 +12164,17 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="l" x="686" y="60.0" style="text-anchor:middle;font-weight:600">84.4%</text>
 <text class="s" x="686" y="197" style="text-anchor:middle;">Ada</text>
 <text class="s" x="360" y="222" style="text-anchor:middle;">横轴为历代模型：GPT-6 Astra、GPT-6.2 Astra、GPT-6.3 Astra、GPT-Ada</text>
-</svg><figcaption>图 4.6　kernel 和小模型训练都升到 95% 左右，后训练的进步没有这么稳定。三项指标不同，只能各看各的走势。（根据 <a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a> 的数值绘制）</figcaption></figure>
+</svg><figcaption>图 4.6　kernel 和小模型训练都升到 95% 左右；后训练要由 AI 自己挑选数据和方法，进步没有这么稳定。三项指标不同，只能各看各的走势。（根据 <a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a> 的数值绘制）</figcaption></figure>
 <p><strong>现状：kernel 已经用于生产，训练算法的公开成绩主要来自小规模实验。</strong>AlphaEvolve 用 Gemini 优化训练 Gemini 所用的一个 kernel，速度平均提高 23%（<a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">Novikov et al., 2025</a>）；GPT-Ada 优化推理 kernel 后，GPT-6.3 Astra 在 Codex 中的吞吐提高了 30% 以上（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>；更多细节见第 3 章）。这类任务已经接近第 4.1 节的第二档，也就是只有硬解能力自我提升：人设定目标，并参与构建研究品味和归因能力，AI 自主找出改进。训练算法还有距离：FantasticML 的优化器实验最大只到约 20 亿参数，AI 的方法多是现有技术的组合；OpenAI 也认为，GPT-Ada 还不能独立完成前沿模型的预训练（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</p>
 <p>不过，AlphaEvolve 让那个 kernel 快了 23%，Gemini 的总训练时间只缩短了 1%，因为它只占训练的一小部分。<strong class="hl-o">评价 AI 对研发的贡献，要看整个流程快了多少，单个环节的倍数往往会高估。</strong></p>
 
-<h4 id="s-rsi-5-2">4.5.2 数据：从生成数据走向研究数据<a class="anchor" href="#s-rsi-5-2" aria-label="链接到本节">#</a></h4>
-<p><strong>趋势：从多造数据，到先弄清模型缺什么数据。</strong>Absolute Zero 让同一个模型既出题又解题，用代码执行判断对错，Qwen2.5-Coder-7B 的数学平均成绩从 23.9 分升到 39.1 分（<a href="https://arxiv.org/abs/2505.03335" target="_blank" rel="noopener">Zhao et al., 2025</a>）。EnvHarness 先看模型在哪里失败，再据此改造环境，ALFWorld 同分布任务的成功率从 81.4% 升到 87.9%（<a href="https://arxiv.org/abs/2608.19880" target="_blank" rel="noopener">Huang et al., 2026</a>）。RSIBench-Data 则让 agent 做完整的数据研究：提出数据方案，看训练结果，再修改方案（<a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">Meng et al., 2026</a>）。</p>
-<p><strong>现状：AI 是好帮手，还不能独立做数据研究。</strong>OpenAI 的研究员已经用 agent 筛查大量样本、诊断问题，但 agent 独立搭建评测和 RL 环境的成功率只有 29%，也有研究员反映，它反复生成的数据大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。需要 agent 自己挑选数据和训练方法的后训练测试，历代进步也不如 kernel 稳定（图 4.6）。在 RSIBench-Data 中，58.33% 的设置里 agent 能超过自己第一次的有效结果；但过了最高分还继续改的，78.26% 最后反而更低。AI 对训练数据的整体贡献有多大，两家公司几乎没有披露。</p>
+<h4 id="s-rsi-5-2">4.5.2 数据：从构建数据管线到自主分析模型缺陷<a class="anchor" href="#s-rsi-5-2" aria-label="链接到本节">#</a></h4>
+<p><strong>趋势：从构建数据管线，到自主分析模型缺陷。</strong>过去通常由人判断缺什么数据，AI 帮忙写管线，生成和筛选数据，主要靠硬解能力；现在 AI 开始自己分析模型的缺陷，再生产数据、训练验证，还要靠归因能力：</p>
+<ul>
+<li><strong>EnvHarness</strong>：先从失败的过程里找出原因，再针对性地改造环境。在 ALFWorld 的同分布任务上，成功率从 81.4% 升到 87.9%（<a href="https://arxiv.org/abs/2608.19880" target="_blank" rel="noopener">Huang et al., 2026</a>）。</li>
+<li><strong>RSIBench-Data</strong>：让 agent 自己分析缺陷、造数据，再根据训练结果修改。有个 agent 为 AIME 数学题造数据，前 8 次小修小补，得分都不超过 15%；第 9 次换了数据方案，一下升到 55%。论文由此认为，小改无效时，应该重新判断模型缺什么（<a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">Meng et al., 2026</a>）。</li>
+</ul>
+<p><strong>现状：两步都还不成熟。</strong>构建管线方面，OpenAI 的 agent 独立搭建评测和 RL 环境的成功率只有 29%，有研究员反映，它反复生成的数据大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。分析缺陷方面，RSIBench-Data 中过了最高分还继续改的，78.26% 最后反而更低，看错模型缺陷是常见的问题之一。AI 对训练数据的整体贡献有多大，两家公司几乎没有披露。</p>
 
 <h4 id="s-rsi-5-3">4.5.3 困难：验证又贵又难<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
 <p><strong>两条线的困难，主要都在验证。</strong>kernel 跑一次就知道快不快，训练算法和数据却要训完模型才知道好不好，这很可能是两者走得较慢的主要原因。具体有三点：</p>
@@ -12312,7 +12316,6 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Jordan, K., Bernstein, J., Rappazzo, B., et al. <a href="https://github.com/KellerJordan/modded-nanogpt" target="_blank" rel="noopener">modded-nanogpt: Speedrunning the NanoGPT baseline</a>. GitHub, 2024.</li>
 <li>Meng, F., Du, L., Chen, Q., et al. <a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">RSIBench-Data: Benchmarking Data-Centric Research for Recursive Self-Improvement</a>. arXiv:2607.25886, 2026.</li>
 <li>Huang, C., Wang, Z., Han, R., et al. <a href="https://arxiv.org/abs/2608.19880" target="_blank" rel="noopener">EnvHarness: Awakening Static Worlds for Agent Learning</a>. arXiv:2608.19880, 2026.</li>
-<li>Zhao, A., Wu, Y., Yue, Y., et al. <a href="https://arxiv.org/abs/2505.03335" target="_blank" rel="noopener">Absolute Zero: Reinforced Self-play Reasoning with Zero Data</a>. arXiv:2505.03335, 2025.</li>
 <li>Rank, B., Bhatnagar, H., Prabhu, A., et al. <a href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener">PostTrainBench: Can LLM Agents Automate LLM Post-Training?</a> arXiv:2603.08640, 2026.</li>
 </ol>
 <hr />
