@@ -145,6 +145,7 @@ tr:last-child td{border-bottom:none}
 .mermaid-wrap{background:#fff}.mermaid-wrap svg{width:var(--nw,100%);max-width:100%!important;height:auto;min-width:min(var(--nw,100%),640px)}
 .kmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:20px 0 8px}
 .kpart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpart.hot{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card));box-shadow:0 0 0 1px var(--accent),var(--shadow)}
 .kpart .khead{display:block;font-weight:700;color:var(--text);font-size:15.5px;margin-bottom:8px;line-height:1.4}
 .kpart .kno{display:block;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em;margin-bottom:2px}
 .kpart ul{list-style:none;padding:0;margin:0}
@@ -444,7 +445,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <h2 id="sec-1">知识地图<a class="anchor" href="#sec-1" aria-label="链接到本节">#</a></h2>
 <div class="kmap">
 <!-- PART5-KMAP:BEGIN -->
-<section class="kpart"><a class="khead" href="#part-5"><span class="kno">第一部分</span>前沿热点解读</a><ul>
+<section class="kpart hot"><a class="khead" href="#part-5"><span class="kno">第一部分</span>前沿热点解读</a><ul>
 <li><a href="#sec-vc"><b>1</b>Visual Coding：用代码生成图像、3D 与视频</a></li>
 <li><a href="#sec-cu"><b>2</b>Skydive：边看、边听、边操作电脑</a></li>
 <li><a href="#sec-ada"><b>3</b>GPT-Ada 与 Voyager：加速科技研发，从数字到物理世界</a></li>

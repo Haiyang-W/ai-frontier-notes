@@ -31,7 +31,8 @@ const pagePath = path.join(root, 'site/llm-basics/index.html');
 
 const PARTS = [
   {
-    key: 'PART5', no: '一', dir: 'src/llm-basics-part5', id: 'part-5',
+    key: 'PART5', no: '一', hot: true, // highlighted in the knowledge map
+    dir: 'src/llm-basics-part5', id: 'part-5',
     title: '第一部分 · 前沿热点解读', short: '前沿热点解读', toc: '第一部分 · 前沿热点解读',
     tocShort: { 1: 'Visual Coding', 2: 'Skydive', 3: 'GPT-Ada 与 Voyager', 4: 'RSI 递归自我改进' },
     subToc: {
@@ -221,7 +222,7 @@ for (const P of PARTS) {
 
   // 3. Knowledge map.
   const kmap =
-    `<section class="kpart"><a class="khead" href="#${P.id}"><span class="kno">第${P.no}部分</span>${P.short}</a><ul>\n` +
+    `<section class="kpart${P.hot ? ' hot' : ''}"><a class="khead" href="#${P.id}"><span class="kno">第${P.no}部分</span>${P.short}</a><ul>\n` +
     chapters.map((c) => `<li><a href="#${c.id}"><b>${c.no}</b>${c.title}</a></li>`).join('\n') +
     (outro ? `\n<li><a href="#${outro.id}"><b>·</b>${outro.title}</a></li>` : '') +
     '\n</ul></section>\n';
