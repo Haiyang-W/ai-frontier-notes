@@ -105,15 +105,26 @@ $$r=\frac{\lambda}{\beta}$$
 </ul>
 <p><strong class="hl-o">这些困难互相牵制：验证越贵，越需要靠研究品味和归因减少试错；可是验证越贵，能用来练这两种能力的反馈也越少。</strong>这是本章的推断。</p>
 
-<h3 id="s-rsi-4-2">4.6 从第二档到第一档：研究品味和归因能否进入循环</h3>
-<p><strong>第二档的上限，在于研究品味和归因能力不会跟着提升。要走到第一档，这两种能力也得由 AI 在循环里自己改进。</strong>目前只有一些局部的尝试。</p>
-<p><strong>研究品味：重要的想法仍主要来自人。</strong>OpenAI 请核心研究员列出对新模型最重要的想法，再追问来源：GPT-6 Astra 的全部来自人，到了 GPT-6.2 Astra，预训练的部分想法是与 Codex 讨论出来的（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 做的研究决定也在变多，但主要是设超参数、改损失函数、安排消融实验，决定研究什么问题的例子还很少（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。Anthropic 的测试与此相近：在研究员走了弯路的 129 个时刻，Mythos Preview 的建议有 64% 被评为更好；在人本来就选得好的时刻，只有约 20%（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</p>
-<p><strong>AI 已经开始自己改搜索策略。</strong>搜索策略决定下一步试什么，是研究品味中较窄、较易写成代码的一部分。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 就是这样，由人给每个 agent 分配粗略的方向后，弱监督造成的性能差距，恢复比例才从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则让 AI 自己改掉它：起点版本几乎只改一份初稿，最终版本在五种风格的策略之间权衡（图 4.7）。</p>
-<figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.7　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p>Dream-RSI 更进一步，让 AI 反复改写搜索规则。评价一套规则本来要跑完一整轮搜索，它改为在历史搜索树上回放，直接读取当时的结果，选出最好的规则再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案；而且这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
-<p><strong>归因能力：AI 目前做得还不够。</strong>归因做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。前面的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。</p>
-<p><strong>两种能力要提升，都得先有可靠的验证。</strong>否则分不清是真的变强，还是钻了评分的空子。上面这些工作大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
-<p><strong>改进后的 AI，真的更会改进了吗？</strong>要检验这一点，应让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
+<h3 id="s-rsi-4-2">4.6 怎么少试错：搜索已有办法，研究品味和归因还在起步</h3>
+<p><strong>要少试错，先要搜得更省。</strong>搜索策略管的是整棵方案树：开几个方向（广度），一个方向走多远（深度），哪条分支该停（图 4.7）。树上每个节点又是一轮“提出、验证、归因”：往哪个方向试，靠研究品味；能不能做出来，靠硬解能力；结果为什么好或坏，靠归因能力。目前，搜索已有一些好办法，研究品味刚起步，归因还没有成熟的解法。</p>
+<figure class="viz"><!-- FIG:ch37-search --><figcaption>图 4.7　搜索策略决定整棵树怎么展开，研究品味和归因能力决定每个节点做得好不好。</figcaption></figure>
+<p><strong>搜索：AI 已经能自己改进策略。</strong>常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 就是这样，由人给每个 agent 分配粗略的方向后，弱监督造成的性能差距，恢复比例才从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则让 AI 自己改掉它：起点版本几乎只改一份初稿，最终版本在五种风格的策略之间权衡（图 4.8）。</p>
+<figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.8　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
+<p>Dream-RSI 更进一步，让 AI 反复改写搜索规则。评价一套规则本来要跑完一整轮搜索，它改为在历史搜索树上回放，直接读取当时的结果，选出最好的规则再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案。</p>
+<p><strong>研究品味：小事上能帮忙，选题仍主要靠人。</strong>研究品味是在结果出来之前，判断什么更值得试，大到选什么问题，小到一个节点往哪改。AI 已经常常决定超参数和消融实验，却很少决定研究什么问题（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；GPT-6 Astra 最重要的想法，据核心研究员回忆，也全部来自人（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
+<p>怎么练这种判断力，目前有一些初步尝试。一是向人学：PESTO 把论文拆成找空白、提方法、设计实验等小题，用来训练模型（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）；二是学着预测结果：MLE-World 不运行代码就预测它的输出，77.9% 与真实结果一致，没把握时才真跑（<a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">Ko et al., 2026</a>）。但判断还不够准：BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
+<p><strong>归因：难在“为什么”没有现成答案。</strong>搜索有分数可看，研究品味可以等结果来验证，原因却要靠对照实验才能分清。Causal Discovery Bench 专门测这种能力：给一个模型同样多的数据，变量控制得好，15 个环境中能找对 14 个的因果关系，控制得不好就只有 9 个；让 agent 自己设计实验，错误也大多出在还没做出有效对照的时候（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。真实研究里也类似，FantasticML 的专家发现，AI 很少诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。直接改进归因的工作还很少，MetaRSI 是一个例子，它让 AI 改写自己诊断失败的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）。</p>
+<p><strong class="hl-o">搜索先有办法，是因为它的选项少，只有继续、换分支和停止，可以拿历史反复回放；研究品味和归因面对的是开放的方向和解释，历史里往往没有，便宜的反馈也就难找。</strong>这是本章的推断，也是从第二档走到第一档最难的地方。</p>
+
+<h3 id="s-rsi-6">4.7 离加速还有多远</h3>
+<h4 id="s-rsi-6-1">4.7.1 整体进展已经变快，AI 很可能是重要原因</h4>
+<p>两家公司都用内部能力指数衡量整体进展，它把许多基准的成绩合成一个分数。Anthropic 的指数大约从 2025 年 10 月起变快，斜率约为原来的 2.17 倍，95% 置信区间是 1.74 到 2.67 倍，公司因此认定已越过自家安全政策中的研发自动化阈值（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）；OpenAI 的指数 2025 年上涨约 9 分，2026 年上涨约 22 分（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
+<figure class="viz"><!-- FIG:ch37-index --><figcaption>图 4.9　两家的年涨幅都变为原来的两倍以上。两个指数使用的基准不同，分数不能互相比较。（根据 <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a> 与 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的数值绘制）</figcaption></figure>
+<p>有多少来自 AI？Anthropic 认为，2025 年刚开始加速时主要靠其他因素；到 2026 年底，很大程度上由 AI 推动，整体可能已经快了一倍以上，但不确定性很大。外部机构 METR 审阅了它 8 月的风险报告，认为截至 7 月 15 日的模型有可能已经带来 2 倍加速，不过双方多数研究员倾向于还没有达到（<a href="https://metr.org/blog/2026-11-05-rd-section-anthropic-risk-report-august-2026-review/" target="_blank" rel="noopener">METR, 2026</a>）。指数由公司自己测量，AI 的贡献主要靠访谈和估算，算力、人员也在同时增加。<strong>可以比较有把握地说进展变快了，AI 贡献的具体份额还说不准。</strong></p>
+
+<h4 id="s-rsi-6-2">4.7.2 有没有自我加速：证据还不够</h4>
+<p>进展变快，还不能说明 $r\gt 1$。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。</p>
+<p><strong>小循环里已有少量直接检验。</strong>做法是让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>工作</th><th>旧改进器</th><th>新改进器</th><th>能说明什么</th></tr></thead>
 <tbody>
@@ -123,15 +134,7 @@ $$r=\frac{\lambda}{\beta}$$
 </tbody>
 </table></div>
 <p>三项结果并不一致（<a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener">Zhang et al., 2026</a>；<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。Hyperagents 的提升最大，但旧改进器很简陋；AIDE² 的旧改进器由人精心调过，新版本就没能超过它。<strong class="hl-o">改进器能超过自己的起点，已有初步证据；能否超过人调好的版本，还不清楚。</strong>这类对照也很少：一项审计发现，26 篇声称得到更好改进器的 RSI 论文中，只有 4 篇做过同起点、同预算的比较（<a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Chen et al., 2026</a>）。</p>
-
-<h3 id="s-rsi-6">4.7 离加速还有多远</h3>
-<h4 id="s-rsi-6-1">4.7.1 整体进展已经变快，AI 很可能是重要原因</h4>
-<p>两家公司都用内部能力指数衡量整体进展，它把许多基准的成绩合成一个分数。Anthropic 的指数大约从 2025 年 10 月起变快，斜率约为原来的 2.17 倍，95% 置信区间是 1.74 到 2.67 倍，公司因此认定已越过自家安全政策中的研发自动化阈值（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）；OpenAI 的指数 2025 年上涨约 9 分，2026 年上涨约 22 分（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
-<figure class="viz"><!-- FIG:ch37-index --><figcaption>图 4.8　两家的年涨幅都变为原来的两倍以上。两个指数使用的基准不同，分数不能互相比较。（根据 <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a> 与 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的数值绘制）</figcaption></figure>
-<p>有多少来自 AI？Anthropic 认为，2025 年刚开始加速时主要靠其他因素；到 2026 年底，很大程度上由 AI 推动，整体可能已经快了一倍以上，但不确定性很大。外部机构 METR 审阅了它 8 月的风险报告，认为截至 7 月 15 日的模型有可能已经带来 2 倍加速，不过双方多数研究员倾向于还没有达到（<a href="https://metr.org/blog/2026-11-05-rd-section-anthropic-risk-report-august-2026-review/" target="_blank" rel="noopener">METR, 2026</a>）。指数由公司自己测量，AI 的贡献主要靠访谈和估算，算力、人员也在同时增加。<strong>可以比较有把握地说进展变快了，AI 贡献的具体份额还说不准。</strong></p>
-
-<h4 id="s-rsi-6-2">4.7.2 一个前提和四个瓶颈，逐项对照</h4>
-<p>进展变快，还不能说明 $r\gt 1$。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。对照第 4.1 节的前提和四个瓶颈：</p>
+<p><strong>大循环还没有见到这样的公开对照</strong>，只能对照第 4.1 节的前提和四个瓶颈来看：</p>
 <div class="table-wrap"><table>
 <thead><tr><th></th><th>目前的证据</th><th>判断</th></tr></thead>
 <tbody>
@@ -185,6 +188,10 @@ $$r=\frac{\lambda}{\beta}$$
 <li>Chen, Z., Zhu, D., Zheng, L. N. <a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Auditing the Product, Not the Recursion: The Evaluation Evidence Behind Recursive Self-Improvement Claims</a>. arXiv:2610.27610, 2026.</li>
 <li>Wen, J., Qiu, L., Benton, J., et al. <a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Automated Weak-to-Strong Researcher</a>. Anthropic Alignment Blog, 2026.</li>
 <li>Lyu, B., Fu, H., Li, Z., et al. <a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Fantastic ML Discoveries and Where to Find Them</a>. arXiv:2612.03329, 2026.</li>
+<li>Qu, Y., Acuna, D., Kautz, J., et al. <a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Training LLMs to Guide Research by Studying AI Research Papers</a>. arXiv:2612.15445, 2026.</li>
+<li>Ko, B., Wang, H., Geng, H., et al. <a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">MLE-World: Predicting Machine Learning Experiment Outcomes with a Learned World Model</a>. arXiv:2610.37175, 2026.</li>
+<li>Yang, M., Babu, R. S. Y., Riaz, H., et al. <a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Do LLMs Have Research Taste? An Analysis Using BoLeBench</a>. arXiv:2612.35887, 2026.</li>
+<li>Liu, Z., Peng, N., Shen, M., et al. <a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Causal Discovery Bench: Can LLMs Autonomously Conduct Effective Experiments?</a>. arXiv:2611.09934, 2026.</li>
 <li>Novikov, A., Vũ, N., Eisenberger, M., et al. <a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a>. arXiv:2506.13131, 2025.</li>
 <li>Jordan, K., Bernstein, J., Rappazzo, B., et al. <a href="https://github.com/KellerJordan/modded-nanogpt" target="_blank" rel="noopener">modded-nanogpt: Speedrunning the NanoGPT baseline</a>. GitHub, 2024.</li>
 <li>Meng, F., Du, L., Chen, Q., et al. <a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">RSIBench-Data: Benchmarking Data-Centric Research for Recursive Self-Improvement</a>. arXiv:2607.25886, 2026.</li>

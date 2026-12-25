@@ -1,0 +1,79 @@
+<svg id="rsi-se" viewBox="0 0 720 292" role="img" aria-label="左：搜索策略管整棵方案树，决定开几个方向、一个方向走多深、哪条分支该停。右：放大一个节点，提出方案靠研究品味选方向、靠硬解能力做出来，再验证，最后由归因能力解释结果为什么好或坏，结论交回搜索">
+<style>
+#rsi-se text{font-family:var(--sans);fill:var(--text)}
+#rsi-se .h{font-size:14px;font-weight:700}
+#rsi-se .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-se .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-se .l{font-size:12.5px}
+#rsi-se .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-se .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-se .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .bd{fill:#2f74c6}
+#rsi-se .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-se .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .yd{fill:#c29300}
+#rsi-se .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-se .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .od{fill:#e06a17}
+#rsi-se .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-se .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .gd{fill:#279160}
+#rsi-se .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-se .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .pd{fill:#7a52c2}
+#rsi-se .gr{stroke:var(--line);stroke-width:1}
+#rsi-se .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-se .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-se .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-se-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="5" y="16" style="text-anchor:start;">搜索策略：管整棵树</text>
+<text class="h" x="392" y="16" style="text-anchor:start;">放大一个节点：一轮循环</text>
+<path class="a" d="M174 64L100 106" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M190 68L190 101" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M206 64L280 106" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M86 135L86 163" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M190 135L190 163" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M294 135L294 163" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M294 197L294 225" marker-end="url(#rsi-se-ah)" stroke-dasharray="4 4"/>
+<circle class="in" cx="190" cy="50" r="17" />
+<text class="t" x="190" y="54.5" style="text-anchor:middle;">起点</text>
+<circle class="b" cx="86" cy="118" r="17" />
+<circle class="b" cx="190" cy="118" r="17" />
+<circle class="b" cx="294" cy="118" r="17" />
+<circle class="in" cx="86" cy="180" r="17" />
+<text class="t" x="86" y="184.5" style="text-anchor:middle;">停</text>
+<circle class="b" cx="190" cy="180" r="17" />
+<circle class="o" cx="294" cy="180" r="17" />
+<circle class="in" cx="294" cy="242" r="17" stroke-dasharray="4 4"/>
+<text class="t" x="294" y="246.5" style="text-anchor:middle;">?</text>
+<text class="s" x="86" y="214" style="text-anchor:middle;">连续几次</text>
+<text class="s" x="86" y="230" style="text-anchor:middle;">没有进步</text>
+<path class="a" d="M24 180V242" marker-end="url(#rsi-se-ah)"/>
+<path class="a" d="M24 180V103" marker-end="url(#rsi-se-ah)"/>
+<text class="s" x="24" y="94" style="text-anchor:middle;">深度</text>
+<text class="s" x="24" y="260" style="text-anchor:middle;">走多远</text>
+<path class="a" d="M190 274H294" marker-end="url(#rsi-se-ah)"/>
+<path class="a" d="M190 274H86" marker-end="url(#rsi-se-ah)"/>
+<text class="s" x="190" y="290" style="text-anchor:middle;">广度：开几个方向</text>
+<path class="ax" d="M311 174L384 28M311 186L384 256" stroke-dasharray="4 4"/>
+<rect x="384" y="26" width="331" height="232" rx="10" class="o" style="fill-opacity:.05"/>
+<text class="h" x="412" y="68" style="text-anchor:middle;">提出</text>
+<text class="h" x="412" y="149" style="text-anchor:middle;">验证</text>
+<text class="h" x="412" y="226" style="text-anchor:middle;">归因</text>
+<rect class="y" x="440" y="38" width="126" height="50" rx="6"/>
+<text class="t" x="503.0" y="59.0">研究品味</text>
+<text class="s" x="503.0" y="76.0">往哪个方向试</text>
+<rect class="b" x="578" y="38" width="126" height="50" rx="6"/>
+<text class="t" x="641.0" y="59.0">硬解能力</text>
+<text class="s" x="641.0" y="76.0">把方案做出来</text>
+<rect class="g" x="440" y="116" width="264" height="48" rx="6"/>
+<text class="t" x="572.0" y="136.0">可靠的评测</text>
+<text class="s" x="572.0" y="153.0">跑实验，拿到结果</text>
+<rect class="p" x="440" y="194" width="264" height="50" rx="6"/>
+<text class="t" x="572.0" y="215.0">归因能力</text>
+<text class="s" x="572.0" y="232.0">为什么好或坏</text>
+<path class="a" d="M572 90V114" marker-end="url(#rsi-se-ah)"/>
+<path class="a" d="M572 166V192" marker-end="url(#rsi-se-ah)"/>
+<text class="s" x="550" y="280" style="text-anchor:middle;">结论交回搜索：继续、换分支，还是停止</text>
+</svg>

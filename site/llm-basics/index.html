@@ -383,7 +383,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-sec"><a href="#s-rsi-3" title="4.3 怎么改：discovery loop，以 AIDE 为例"><span class="tn">4.3</span><span class="tt">discovery loop 与 AIDE</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4" title="4.4 小循环：harness 从人写到 agent 自己改"><span class="tn">4.4</span><span class="tt">小循环：改 harness</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：AI 开始改进模型和数据，瓶颈在验证和判断"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 从第二档到第一档：研究品味和归因能否进入循环"><span class="tn">4.6</span><span class="tt">研究品味与归因</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 怎么少试错：搜索已有办法，研究品味和归因还在起步"><span class="tn">4.6</span><span class="tt">搜索、研究品味与归因</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-6" title="4.7 离加速还有多远"><span class="tn">4.7</span><span class="tt">离加速还有多远</span></a></li>
 </ul></li>
 </ul></li>
@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 29 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 30 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12186,24 +12186,94 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ul>
 <p><strong class="hl-o">这些困难互相牵制：验证越贵，越需要靠研究品味和归因减少试错；可是验证越贵，能用来练这两种能力的反馈也越少。</strong>这是本章的推断。</p>
 
-<h3 id="s-rsi-4-2">4.6 从第二档到第一档：研究品味和归因能否进入循环<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
-<p><strong>第二档的上限，在于研究品味和归因能力不会跟着提升。要走到第一档，这两种能力也得由 AI 在循环里自己改进。</strong>目前只有一些局部的尝试。</p>
-<p><strong>研究品味：重要的想法仍主要来自人。</strong>OpenAI 请核心研究员列出对新模型最重要的想法，再追问来源：GPT-6 Astra 的全部来自人，到了 GPT-6.2 Astra，预训练的部分想法是与 Codex 讨论出来的（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 做的研究决定也在变多，但主要是设超参数、改损失函数、安排消融实验，决定研究什么问题的例子还很少（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。Anthropic 的测试与此相近：在研究员走了弯路的 129 个时刻，Mythos Preview 的建议有 64% 被评为更好；在人本来就选得好的时刻，只有约 20%（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</p>
-<p><strong>AI 已经开始自己改搜索策略。</strong>搜索策略决定下一步试什么，是研究品味中较窄、较易写成代码的一部分。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 就是这样，由人给每个 agent 分配粗略的方向后，弱监督造成的性能差距，恢复比例才从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则让 AI 自己改掉它：起点版本几乎只改一份初稿，最终版本在五种风格的策略之间权衡（图 4.7）。</p>
-<figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.7　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p>Dream-RSI 更进一步，让 AI 反复改写搜索规则。评价一套规则本来要跑完一整轮搜索，它改为在历史搜索树上回放，直接读取当时的结果，选出最好的规则再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案；而且这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
-<p><strong>归因能力：AI 目前做得还不够。</strong>归因做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。前面的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。</p>
-<p><strong>两种能力要提升，都得先有可靠的验证。</strong>否则分不清是真的变强，还是钻了评分的空子。上面这些工作大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
-<p><strong>改进后的 AI，真的更会改进了吗？</strong>要检验这一点，应让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>工作</th><th>旧改进器</th><th>新改进器</th><th>能说明什么</th></tr></thead>
-<tbody>
-<tr><td class="nw">Hyperagents</td><td>50 轮后提升 0.0</td><td>50 轮后提升 0.620</td><td>在别的任务上练出的改进能力，能迁移到数学评分任务</td></tr>
-<tr><td class="nw">MetaRSI</td><td>提升 4.9 分</td><td>提升 7.2 分</td><td>新改进器更强，但两者的收益都逐轮减少</td></tr>
-<tr><td class="nw">AIDE²</td><td>最终 0.782 分</td><td>最终 0.780 分</td><td>各跑 3 次，看不出差别</td></tr>
-</tbody>
-</table></div>
-<p>三项结果并不一致（<a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener">Zhang et al., 2026</a>；<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。Hyperagents 的提升最大，但旧改进器很简陋；AIDE² 的旧改进器由人精心调过，新版本就没能超过它。<strong class="hl-o">改进器能超过自己的起点，已有初步证据；能否超过人调好的版本，还不清楚。</strong>这类对照也很少：一项审计发现，26 篇声称得到更好改进器的 RSI 论文中，只有 4 篇做过同起点、同预算的比较（<a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Chen et al., 2026</a>）。</p>
+<h3 id="s-rsi-4-2">4.6 怎么少试错：搜索已有办法，研究品味和归因还在起步<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
+<p><strong>要少试错，先要搜得更省。</strong>搜索策略管的是整棵方案树：开几个方向（广度），一个方向走多远（深度），哪条分支该停（图 4.7）。树上每个节点又是一轮“提出、验证、归因”：往哪个方向试，靠研究品味；能不能做出来，靠硬解能力；结果为什么好或坏，靠归因能力。目前，搜索已有一些好办法，研究品味刚起步，归因还没有成熟的解法。</p>
+<figure class="viz"><svg id="rsi-se" viewBox="0 0 720 292" role="img" aria-label="左：搜索策略管整棵方案树，决定开几个方向、一个方向走多深、哪条分支该停。右：放大一个节点，提出方案靠研究品味选方向、靠硬解能力做出来，再验证，最后由归因能力解释结果为什么好或坏，结论交回搜索">
+<style>
+#rsi-se text{font-family:var(--sans);fill:var(--text)}
+#rsi-se .h{font-size:14px;font-weight:700}
+#rsi-se .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-se .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-se .l{font-size:12.5px}
+#rsi-se .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-se .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-se .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .bd{fill:#2f74c6}
+#rsi-se .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-se .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .yd{fill:#c29300}
+#rsi-se .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-se .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .od{fill:#e06a17}
+#rsi-se .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-se .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .gd{fill:#279160}
+#rsi-se .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-se .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-se .pd{fill:#7a52c2}
+#rsi-se .gr{stroke:var(--line);stroke-width:1}
+#rsi-se .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-se .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-se .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-se-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="5" y="16" style="text-anchor:start;">搜索策略：管整棵树</text>
+<text class="h" x="392" y="16" style="text-anchor:start;">放大一个节点：一轮循环</text>
+<path class="a" d="M174 64L100 106" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M190 68L190 101" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M206 64L280 106" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M86 135L86 163" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M190 135L190 163" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M294 135L294 163" marker-end="url(#rsi-se-ah)" />
+<path class="a" d="M294 197L294 225" marker-end="url(#rsi-se-ah)" stroke-dasharray="4 4"/>
+<circle class="in" cx="190" cy="50" r="17" />
+<text class="t" x="190" y="54.5" style="text-anchor:middle;">起点</text>
+<circle class="b" cx="86" cy="118" r="17" />
+<circle class="b" cx="190" cy="118" r="17" />
+<circle class="b" cx="294" cy="118" r="17" />
+<circle class="in" cx="86" cy="180" r="17" />
+<text class="t" x="86" y="184.5" style="text-anchor:middle;">停</text>
+<circle class="b" cx="190" cy="180" r="17" />
+<circle class="o" cx="294" cy="180" r="17" />
+<circle class="in" cx="294" cy="242" r="17" stroke-dasharray="4 4"/>
+<text class="t" x="294" y="246.5" style="text-anchor:middle;">?</text>
+<text class="s" x="86" y="214" style="text-anchor:middle;">连续几次</text>
+<text class="s" x="86" y="230" style="text-anchor:middle;">没有进步</text>
+<path class="a" d="M24 180V242" marker-end="url(#rsi-se-ah)"/>
+<path class="a" d="M24 180V103" marker-end="url(#rsi-se-ah)"/>
+<text class="s" x="24" y="94" style="text-anchor:middle;">深度</text>
+<text class="s" x="24" y="260" style="text-anchor:middle;">走多远</text>
+<path class="a" d="M190 274H294" marker-end="url(#rsi-se-ah)"/>
+<path class="a" d="M190 274H86" marker-end="url(#rsi-se-ah)"/>
+<text class="s" x="190" y="290" style="text-anchor:middle;">广度：开几个方向</text>
+<path class="ax" d="M311 174L384 28M311 186L384 256" stroke-dasharray="4 4"/>
+<rect x="384" y="26" width="331" height="232" rx="10" class="o" style="fill-opacity:.05"/>
+<text class="h" x="412" y="68" style="text-anchor:middle;">提出</text>
+<text class="h" x="412" y="149" style="text-anchor:middle;">验证</text>
+<text class="h" x="412" y="226" style="text-anchor:middle;">归因</text>
+<rect class="y" x="440" y="38" width="126" height="50" rx="6"/>
+<text class="t" x="503.0" y="59.0">研究品味</text>
+<text class="s" x="503.0" y="76.0">往哪个方向试</text>
+<rect class="b" x="578" y="38" width="126" height="50" rx="6"/>
+<text class="t" x="641.0" y="59.0">硬解能力</text>
+<text class="s" x="641.0" y="76.0">把方案做出来</text>
+<rect class="g" x="440" y="116" width="264" height="48" rx="6"/>
+<text class="t" x="572.0" y="136.0">可靠的评测</text>
+<text class="s" x="572.0" y="153.0">跑实验，拿到结果</text>
+<rect class="p" x="440" y="194" width="264" height="50" rx="6"/>
+<text class="t" x="572.0" y="215.0">归因能力</text>
+<text class="s" x="572.0" y="232.0">为什么好或坏</text>
+<path class="a" d="M572 90V114" marker-end="url(#rsi-se-ah)"/>
+<path class="a" d="M572 166V192" marker-end="url(#rsi-se-ah)"/>
+<text class="s" x="550" y="280" style="text-anchor:middle;">结论交回搜索：继续、换分支，还是停止</text>
+</svg><figcaption>图 4.7　搜索策略决定整棵树怎么展开，研究品味和归因能力决定每个节点做得好不好。</figcaption></figure>
+<p><strong>搜索：AI 已经能自己改进策略。</strong>常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 就是这样，由人给每个 agent 分配粗略的方向后，弱监督造成的性能差距，恢复比例才从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则让 AI 自己改掉它：起点版本几乎只改一份初稿，最终版本在五种风格的策略之间权衡（图 4.8）。</p>
+<figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.8　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
+<p>Dream-RSI 更进一步，让 AI 反复改写搜索规则。评价一套规则本来要跑完一整轮搜索，它改为在历史搜索树上回放，直接读取当时的结果，选出最好的规则再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案。</p>
+<p><strong>研究品味：小事上能帮忙，选题仍主要靠人。</strong>研究品味是在结果出来之前，判断什么更值得试，大到选什么问题，小到一个节点往哪改。AI 已经常常决定超参数和消融实验，却很少决定研究什么问题（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；GPT-6 Astra 最重要的想法，据核心研究员回忆，也全部来自人（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
+<p>怎么练这种判断力，目前有一些初步尝试。一是向人学：PESTO 把论文拆成找空白、提方法、设计实验等小题，用来训练模型（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）；二是学着预测结果：MLE-World 不运行代码就预测它的输出，77.9% 与真实结果一致，没把握时才真跑（<a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">Ko et al., 2026</a>）。但判断还不够准：BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
+<p><strong>归因：难在“为什么”没有现成答案。</strong>搜索有分数可看，研究品味可以等结果来验证，原因却要靠对照实验才能分清。Causal Discovery Bench 专门测这种能力：给一个模型同样多的数据，变量控制得好，15 个环境中能找对 14 个的因果关系，控制得不好就只有 9 个；让 agent 自己设计实验，错误也大多出在还没做出有效对照的时候（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。真实研究里也类似，FantasticML 的专家发现，AI 很少诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。直接改进归因的工作还很少，MetaRSI 是一个例子，它让 AI 改写自己诊断失败的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）。</p>
+<p><strong class="hl-o">搜索先有办法，是因为它的选项少，只有继续、换分支和停止，可以拿历史反复回放；研究品味和归因面对的是开放的方向和解释，历史里往往没有，便宜的反馈也就难找。</strong>这是本章的推断，也是从第二档走到第一档最难的地方。</p>
 
 <h3 id="s-rsi-6">4.7 离加速还有多远<a class="anchor" href="#s-rsi-6" aria-label="链接到本节">#</a></h3>
 <h4 id="s-rsi-6-1">4.7.1 整体进展已经变快，AI 很可能是重要原因<a class="anchor" href="#s-rsi-6-1" aria-label="链接到本节">#</a></h4>
@@ -12255,11 +12325,22 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <rect class="b" x="575" y="106.7" width="90" height="83.3" rx="3" style="fill-opacity:0.65"/>
 <text class="l" x="620" y="99.66666666666667" style="text-anchor:middle;font-weight:600">约 22 分</text>
 <text class="s" x="620" y="209" style="text-anchor:middle;">2026 年</text>
-</svg><figcaption>图 4.8　两家的年涨幅都变为原来的两倍以上。两个指数使用的基准不同，分数不能互相比较。（根据 <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a> 与 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的数值绘制）</figcaption></figure>
+</svg><figcaption>图 4.9　两家的年涨幅都变为原来的两倍以上。两个指数使用的基准不同，分数不能互相比较。（根据 <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a> 与 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的数值绘制）</figcaption></figure>
 <p>有多少来自 AI？Anthropic 认为，2025 年刚开始加速时主要靠其他因素；到 2026 年底，很大程度上由 AI 推动，整体可能已经快了一倍以上，但不确定性很大。外部机构 METR 审阅了它 8 月的风险报告，认为截至 7 月 15 日的模型有可能已经带来 2 倍加速，不过双方多数研究员倾向于还没有达到（<a href="https://metr.org/blog/2026-11-05-rd-section-anthropic-risk-report-august-2026-review/" target="_blank" rel="noopener">METR, 2026</a>）。指数由公司自己测量，AI 的贡献主要靠访谈和估算，算力、人员也在同时增加。<strong>可以比较有把握地说进展变快了，AI 贡献的具体份额还说不准。</strong></p>
 
-<h4 id="s-rsi-6-2">4.7.2 一个前提和四个瓶颈，逐项对照<a class="anchor" href="#s-rsi-6-2" aria-label="链接到本节">#</a></h4>
-<p>进展变快，还不能说明 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。对照第 4.1 节的前提和四个瓶颈：</p>
+<h4 id="s-rsi-6-2">4.7.2 有没有自我加速：证据还不够<a class="anchor" href="#s-rsi-6-2" aria-label="链接到本节">#</a></h4>
+<p>进展变快，还不能说明 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。</p>
+<p><strong>小循环里已有少量直接检验。</strong>做法是让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>工作</th><th>旧改进器</th><th>新改进器</th><th>能说明什么</th></tr></thead>
+<tbody>
+<tr><td class="nw">Hyperagents</td><td>50 轮后提升 0.0</td><td>50 轮后提升 0.620</td><td>在别的任务上练出的改进能力，能迁移到数学评分任务</td></tr>
+<tr><td class="nw">MetaRSI</td><td>提升 4.9 分</td><td>提升 7.2 分</td><td>新改进器更强，但两者的收益都逐轮减少</td></tr>
+<tr><td class="nw">AIDE²</td><td>最终 0.782 分</td><td>最终 0.780 分</td><td>各跑 3 次，看不出差别</td></tr>
+</tbody>
+</table></div>
+<p>三项结果并不一致（<a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener">Zhang et al., 2026</a>；<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。Hyperagents 的提升最大，但旧改进器很简陋；AIDE² 的旧改进器由人精心调过，新版本就没能超过它。<strong class="hl-o">改进器能超过自己的起点，已有初步证据；能否超过人调好的版本，还不清楚。</strong>这类对照也很少：一项审计发现，26 篇声称得到更好改进器的 RSI 论文中，只有 4 篇做过同起点、同预算的比较（<a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Chen et al., 2026</a>）。</p>
+<p><strong>大循环还没有见到这样的公开对照</strong>，只能对照第 4.1 节的前提和四个瓶颈来看：</p>
 <div class="table-wrap"><table>
 <thead><tr><th></th><th>目前的证据</th><th>判断</th></tr></thead>
 <tbody>
@@ -12313,6 +12394,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Chen, Z., Zhu, D., Zheng, L. N. <a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Auditing the Product, Not the Recursion: The Evaluation Evidence Behind Recursive Self-Improvement Claims</a>. arXiv:2610.27610, 2026.</li>
 <li>Wen, J., Qiu, L., Benton, J., et al. <a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Automated Weak-to-Strong Researcher</a>. Anthropic Alignment Blog, 2026.</li>
 <li>Lyu, B., Fu, H., Li, Z., et al. <a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Fantastic ML Discoveries and Where to Find Them</a>. arXiv:2612.03329, 2026.</li>
+<li>Qu, Y., Acuna, D., Kautz, J., et al. <a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Training LLMs to Guide Research by Studying AI Research Papers</a>. arXiv:2612.15445, 2026.</li>
+<li>Ko, B., Wang, H., Geng, H., et al. <a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">MLE-World: Predicting Machine Learning Experiment Outcomes with a Learned World Model</a>. arXiv:2610.37175, 2026.</li>
+<li>Yang, M., Babu, R. S. Y., Riaz, H., et al. <a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Do LLMs Have Research Taste? An Analysis Using BoLeBench</a>. arXiv:2612.35887, 2026.</li>
+<li>Liu, Z., Peng, N., Shen, M., et al. <a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Causal Discovery Bench: Can LLMs Autonomously Conduct Effective Experiments?</a>. arXiv:2611.09934, 2026.</li>
 <li>Novikov, A., Vũ, N., Eisenberger, M., et al. <a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a>. arXiv:2506.13131, 2025.</li>
 <li>Jordan, K., Bernstein, J., Rappazzo, B., et al. <a href="https://github.com/KellerJordan/modded-nanogpt" target="_blank" rel="noopener">modded-nanogpt: Speedrunning the NanoGPT baseline</a>. GitHub, 2024.</li>
 <li>Meng, F., Du, L., Chen, Q., et al. <a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">RSIBench-Data: Benchmarking Data-Centric Research for Recursive Self-Improvement</a>. arXiv:2607.25886, 2026.</li>
