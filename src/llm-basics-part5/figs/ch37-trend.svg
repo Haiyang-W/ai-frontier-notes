@@ -1,0 +1,82 @@
+<svg id="rsi-tr" viewBox="0 0 720 232" role="img" aria-label="OpenAI 四代模型在三项研发测试上的成绩。算子测试从 66.7% 升到 95.2%；训练代码测试从 7.7% 升到 94.6%；后训练测试依次为 77.0%、74.8%、73.2%、84.4%">
+<style>
+#rsi-tr text{font-family:var(--sans);fill:var(--text)}
+#rsi-tr .h{font-size:14px;font-weight:700}
+#rsi-tr .t{font-size:13px;font-weight:600;text-anchor:middle}
+#rsi-tr .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#rsi-tr .l{font-size:12.5px}
+#rsi-tr .in{fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2}
+#rsi-tr .b{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.4}
+#rsi-tr .bl{fill:none;stroke:#2f74c6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tr .bd{fill:#2f74c6}
+#rsi-tr .y{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.4}
+#rsi-tr .yl{fill:none;stroke:#c29300;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tr .yd{fill:#c29300}
+#rsi-tr .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#rsi-tr .ol{fill:none;stroke:#e06a17;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tr .od{fill:#e06a17}
+#rsi-tr .g{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.4}
+#rsi-tr .gl{fill:none;stroke:#279160;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tr .gd{fill:#279160}
+#rsi-tr .p{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.4}
+#rsi-tr .pl{fill:none;stroke:#7a52c2;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+#rsi-tr .pd{fill:#7a52c2}
+#rsi-tr .gr{stroke:var(--line);stroke-width:1}
+#rsi-tr .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#rsi-tr .a{stroke:var(--text);stroke-opacity:.65;stroke-width:1.4;fill:none}
+#rsi-tr .ah{fill:var(--text);fill-opacity:.65}
+</style>
+<defs><marker id="rsi-tr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="h" x="18" y="18" style="text-anchor:start;">算子：KernelGen 得分</text>
+<path class="ax" d="M18 178H220"/>
+<path class="gr" d="M18 114.0H220"/>
+<path class="gr" d="M18 50.0H220"/>
+<path class="bl" d="M32 92.6L90 79.5L148 62.7L206 56.2"/>
+<circle class="bd" cx="32" cy="92.6" r="3.6"/>
+<text class="l" x="32" y="82.6" style="text-anchor:middle;font-weight:600">66.7%</text>
+<text class="s" x="32" y="197" style="text-anchor:middle;">6</text>
+<circle class="bd" cx="90" cy="79.5" r="3.6"/>
+<text class="l" x="90" y="69.5" style="text-anchor:middle;font-weight:600">76.9%</text>
+<text class="s" x="90" y="197" style="text-anchor:middle;">6.2</text>
+<circle class="bd" cx="148" cy="62.7" r="3.6"/>
+<text class="l" x="148" y="52.7" style="text-anchor:middle;font-weight:600">90.0%</text>
+<text class="s" x="148" y="197" style="text-anchor:middle;">6.3</text>
+<circle class="bd" cx="206" cy="56.2" r="3.6"/>
+<text class="l" x="206" y="46.2" style="text-anchor:middle;font-weight:600">95.2%</text>
+<text class="s" x="206" y="197" style="text-anchor:middle;">Ada</text>
+<text class="h" x="258" y="18" style="text-anchor:start;">训练代码：NanoGPT 省时</text>
+<path class="ax" d="M258 178H460"/>
+<path class="gr" d="M258 114.0H460"/>
+<path class="gr" d="M258 50.0H460"/>
+<path class="ol" d="M272 168.1L330 123.1L388 63.5L446 56.9"/>
+<circle class="od" cx="272" cy="168.1" r="3.6"/>
+<text class="l" x="281" y="173.1" style="text-anchor:start;font-weight:600">7.7%</text>
+<text class="s" x="272" y="197" style="text-anchor:middle;">6</text>
+<circle class="od" cx="330" cy="123.1" r="3.6"/>
+<text class="l" x="339" y="128.1" style="text-anchor:start;font-weight:600">42.9%</text>
+<text class="s" x="330" y="197" style="text-anchor:middle;">6.2</text>
+<circle class="od" cx="388" cy="63.5" r="3.6"/>
+<text class="l" x="388" y="53.5" style="text-anchor:middle;font-weight:600">89.4%</text>
+<text class="s" x="388" y="197" style="text-anchor:middle;">6.3</text>
+<circle class="od" cx="446" cy="56.9" r="3.6"/>
+<text class="l" x="446" y="46.9" style="text-anchor:middle;font-weight:600">94.6%</text>
+<text class="s" x="446" y="197" style="text-anchor:middle;">Ada</text>
+<text class="h" x="498" y="18" style="text-anchor:start;">后训练：补上的差距</text>
+<path class="ax" d="M498 178H700"/>
+<path class="gr" d="M498 114.0H700"/>
+<path class="gr" d="M498 50.0H700"/>
+<path class="pl" d="M512 79.5L570 82.3L628 84.3L686 70.0"/>
+<circle class="pd" cx="512" cy="79.5" r="3.6"/>
+<text class="l" x="512" y="69.5" style="text-anchor:middle;font-weight:600">77.0%</text>
+<text class="s" x="512" y="197" style="text-anchor:middle;">6</text>
+<circle class="pd" cx="570" cy="82.3" r="3.6"/>
+<text class="l" x="570" y="72.3" style="text-anchor:middle;font-weight:600">74.8%</text>
+<text class="s" x="570" y="197" style="text-anchor:middle;">6.2</text>
+<circle class="pd" cx="628" cy="84.3" r="3.6"/>
+<text class="l" x="628" y="74.3" style="text-anchor:middle;font-weight:600">73.2%</text>
+<text class="s" x="628" y="197" style="text-anchor:middle;">6.3</text>
+<circle class="pd" cx="686" cy="70.0" r="3.6"/>
+<text class="l" x="686" y="60.0" style="text-anchor:middle;font-weight:600">84.4%</text>
+<text class="s" x="686" y="197" style="text-anchor:middle;">Ada</text>
+<text class="s" x="360" y="222" style="text-anchor:middle;">横轴为历代模型：GPT-6 Astra、GPT-6.2 Astra、GPT-6.3 Astra、GPT-Ada</text>
+</svg>
