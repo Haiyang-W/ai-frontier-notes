@@ -15,7 +15,7 @@
 <tr><td class="nw">2.7</td><td>权重同步</td><td><code>checkpoint_engine/</code></td></tr>
 </tbody>
 </table></div>
-<p>第三部分第 12 章讲了 RL 训练系统要解决的问题：共置还是分离，同步还是异步，权重怎样同步，训推怎样一致。本章看 <a href="https://github.com/verl-project/verl" target="_blank" rel="noopener">verl</a> 怎样用代码回答这些问题。以 2026 年 12 月 14 日的 main 分支（版本号 0.11.0.dev）为准。</p>
+<p>第四部分第 12 章讲了 RL 训练系统要解决的问题：共置还是分离，同步还是异步，权重怎样同步，训推怎样一致。本章看 <a href="https://github.com/verl-project/verl" target="_blank" rel="noopener">verl</a> 怎样用代码回答这些问题。以 2026 年 12 月 14 日的 main 分支（版本号 0.11.0.dev）为准。</p>
 
 <h3 id="s-cr-34-1">2.1 定位与演进</h3>
 <p>verl 由字节跳动 Seed 团队发起，是论文 HybridFlow（<a href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener">Sheng et al., 2025</a>）的开源实现，2026 年 1 月迁到独立的 verl-project 组织下维护。DAPO、Seed-Thinking-v1.5 等工作都用它训练。它本身不实现前向反向，也不实现推理：训练交给 FSDP、Megatron 等引擎，生成交给 vLLM、SGLang 等推理引擎。verl 负责的是两者之间的编排。</p>
@@ -63,7 +63,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 <ul>
 <li><strong>生成不在这九步里。</strong> 第一步是从回放缓冲取样，而不是调用生成。生成由一个独立的流式数据加载器 actor 驱动，结果写进 TQ。这样同步和异步只是“缓冲里的样本何时生成”的区别，主循环不用变。</li>
 <li><strong>负载均衡。</strong> 第三步按序列长度把样本重新分给各 DP rank，使每个 rank 的 token 总数接近，避免长回答集中在一张卡上拖慢整个 step。</li>
-<li><strong>old log p 可以不重算。</strong> 打开 bypass 模式时，直接用推理引擎生成时记下的 log 概率作为 $\pi_\text{old}$，省一次前向；代价是训推数值差异会直接进入重要性比（第三部分第 12.5 节），需要配合 rollout correction 修正。</li>
+<li><strong>old log p 可以不重算。</strong> 打开 bypass 模式时，直接用推理引擎生成时记下的 log 概率作为 $\pi_\text{old}$，省一次前向；代价是训推数值差异会直接进入重要性比（第四部分第 12.5 节），需要配合 rollout correction 修正。</li>
 </ul>
 <p><strong>算法的扩展点。</strong> 新的 RL 算法大多只改优势怎么算、损失怎么算。<code>core_algos.py</code> 用两个注册表管理它们：</p>
 <pre class="sourceCode python"><code class="sourceCode python"><span class="at">@register_adv_est</span>(<span class="st">"grpo"</span>)
@@ -73,7 +73,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 <span class="at">@register_policy_loss</span>(<span class="st">"gspo"</span>)
 <span class="kw">def</span> compute_policy_loss_gspo(old_log_prob, log_prob, advantages, response_mask, ...):
     ...</code></pre>
-<p>目前注册的优势估计有 GAE、GRPO、RLOO、REINFORCE++、ReMax、OPO 等十余种，策略损失有标准 PPO、GSPO、CISPO、Clip-Cov、KL-Cov、DPPO 等。配置里写名字即可切换，主循环不动。第二部分第 7 章讲到的大部分算法变体，在这里都只是一个被注册的函数。</p>
+<p>目前注册的优势估计有 GAE、GRPO、RLOO、REINFORCE++、ReMax、OPO 等十余种，策略损失有标准 PPO、GSPO、CISPO、Clip-Cov、KL-Cov、DPPO 等。配置里写名字即可切换，主循环不动。第三部分第 7 章讲到的大部分算法变体，在这里都只是一个被注册的函数。</p>
 
 <h3 id="s-cr-34-4">2.4 训练引擎抽象</h3>
 <p><strong>问题。</strong> 同一个 PPO 循环，小模型想用 FSDP，大 MoE 想用 Megatron，昇腾上想用 MindSpeed。如果 Actor worker 里直接写 FSDP 的代码，每加一个后端就要复制一份 worker。</p>
@@ -102,7 +102,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
     prompt_ids: <span class="bu">list</span>[<span class="bu">int</span>]
     response_ids: <span class="bu">list</span>[<span class="bu">int</span>]    <span class="co"># 模型生成的 token 与工具返回的 token 交替拼接</span>
     response_mask: <span class="bu">list</span>[<span class="bu">int</span>]   <span class="co"># 1：模型生成，参与损失；0：工具返回，不参与</span></code></pre>
-<p><code>response_mask</code> 就是第二部分第 7.13 节“只对模型生成的 token 计算损失”在代码里的样子。内置的 <code>single_turn_agent_loop</code> 和 <code>tool_agent_loop</code> 覆盖单轮生成和基本的工具调用。AgentLoop worker 用协程并发地跑很多条轨迹，每条轨迹完成后直接写进 TQ。</p>
+<p><code>response_mask</code> 就是第三部分第 7.13 节“只对模型生成的 token 计算损失”在代码里的样子。内置的 <code>single_turn_agent_loop</code> 和 <code>tool_agent_loop</code> 覆盖单轮生成和基本的工具调用。AgentLoop worker 用协程并发地跑很多条轨迹，每条轨迹完成后直接写进 TQ。</p>
 <p>这一层的局限也很明显：Agent 的循环必须用 verl 的接口重写，跑在 verl 的进程里。想直接训练 Claude Code、Codex 这类已有的 Agent 程序，或者让轨迹在远程沙箱里执行，就需要第 3 章的 uni-agent。</p>
 
 <h3 id="s-cr-34-6">2.6 三种训练模式</h3>
@@ -129,7 +129,7 @@ metrics <span class="op">=</span> actor_rollout_wg.update_actor(batch)</code></p
 $$\text{watermark\_sessions} = \text{watermark\_batches} \times \text{train\_batch\_size} \times n$$
 <p>其中 $n$ 是每个 prompt 的采样数。一个会话结束就释放一个槽位，数据加载器立刻补发新的 prompt，使推理副本保持接近满负荷。分离异步还有一个上限 <code>max_outstanding_batches</code>：生成比训练快时，已完成却没被训练的样本会越积越多、越来越旧，这个上限让 staleness 稳定在该值附近。文档建议它不超过 <code>max_off_policy_threshold - 1</code>。</p>
 <p><strong>分离异步的一个实现细节。</strong> 分离异步按 mini-batch 训练，一个 global step 内权重会变几次，但 PPO 要求整个 step 用同一个 $\pi_\text{old}$。做法是第一次把 $\pi_\text{old}$ 的权重拷到 CPU，之后每个 mini-batch 算 old log p 前先换回旧权重、算完再换回当前权重。4 个 mini-batch 共 4 次存、6 次恢复。</p>
-<blockquote class="key consensus"><p><strong>共识</strong>　“异步生成 + 部分 rollout + 限制样本落后的版本数”已是大规模 RL 的标准配置：Kimi k1.5 的 partial rollout（第四部分第 3.1 节）、AReaL 的完全异步与 staleness 控制、GLM 的 slime 异步模式（第四部分第 4.1 节），verl 的 <code>trainer/README.md</code> 也直接把这两类训练器称为“kimi-1.5 风格”（共置、带长度上限的部分 rollout）和“AReaL 风格”（训推完全分离、控制 staleness）。算法上的配套修正见第二部分第 7.16 节。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　“异步生成 + 部分 rollout + 限制样本落后的版本数”已是大规模 RL 的标准配置：Kimi k1.5 的 partial rollout（第五部分第 3.1 节）、AReaL 的完全异步与 staleness 控制、GLM 的 slime 异步模式（第五部分第 4.1 节），verl 的 <code>trainer/README.md</code> 也直接把这两类训练器称为“kimi-1.5 风格”（共置、带长度上限的部分 rollout）和“AReaL 风格”（训推完全分离、控制 staleness）。算法上的配套修正见第三部分第 7.16 节。</p></blockquote>
 
 <h3 id="s-cr-34-7">2.7 权重同步</h3>
 <p>每次训练后，推理副本要换上新权重。<code>checkpoint_engine/</code> 把这件事抽象成三个流式接口：<code>send_weights</code>（训练端逐个张量发出）、<code>receive_weights</code>（推理端逐个张量收下）、<code>get_weights</code>（推理端从本地缓存，如共享内存或磁盘，自行加载）。流式的意思是不先在显存里拼出整个模型再传，而是一边从训练引擎逐个导出（<code>get_per_tensor_param</code>）、一边分桶发送。</p>

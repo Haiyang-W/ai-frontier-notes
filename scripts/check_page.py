@@ -4,7 +4,7 @@
 2. Tags are balanced (void elements and SVG internals skipped).
 3. Every href="#…" has a matching id; ids are unique.
 4. Chapters are numbered from 1 within each part, sections from 1 within each chapter.
-5. Every figure is numbered by chapter ("图 2.3"; part intros and conclusions "图 四.1"), numbers
+5. Every figure is numbered by chapter ("图 2.3"; part intros and conclusions "图 五.1"), numbers
    run 1, 2, 3 … within each chapter or part, and every "图 X.k" reference points to an existing
    figure of the same part ("第三部分图 2.3" for another part). A figure of a cited paper
    ("论文图 3") is not a reference.
@@ -77,8 +77,11 @@ def main(path):
     ok &= not dup and not missing
 
     text = re.sub(r"<(script|style)\b.*?</\1>", "", s, flags=re.S)
-    cn = {"1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六"}
-    parts = [(cn[m.group(1)], m.start()) for m in re.finditer(r'<h1 id="part-(\d)"', text)]
+    # The number comes from the visible title; the ids are stable names that do not follow the order.
+    parts = [(m.group(1), m.start()) for m in re.finditer(r'<h1 id="part-\d"[^>]*><span>第([一二三四五六])部分', text)]
+    order = "".join(p for p, _ in parts)
+    print(f"part order: {order}")
+    ok &= order == "一二三四五六"
     parts = [(p, text[a:b]) for (p, a), b in zip(parts, [a for _, a in parts[1:]] + [len(text)])]
 
     heads, num_errs = {}, []

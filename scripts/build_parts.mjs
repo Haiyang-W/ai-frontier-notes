@@ -1,6 +1,11 @@
-// Build the generated parts of site/llm-basics/index.html: Part 4 (tech reports of DeepSeek,
-// Kimi, GLM, Qwen and MiniMax), Part 5 (frontier topics) and Part 6 (walkthroughs of
+// Build the generated parts of site/llm-basics/index.html: 第一部分 (frontier topics), 第五部分
+// (tech reports of DeepSeek, Kimi, GLM, Qwen and MiniMax) and 第六部分 (walkthroughs of
 // Megatron-LM, verl and uni-agent).
+//
+// Folder names, block markers and element ids (llm-basics-part5, PART5, #part-5) are stable
+// names, not positions: they predate 2026-12-25, when the frontier topics moved from fifth to
+// first place, and stay as they are so that shared links keep working. The visible number of a
+// part is the one in its title: #part-5 = 第一部分, #part-1..4 = 第二 to 第五部分, #part-6 = 第六部分.
 //
 // Sources: src/llm-basics-partN/{intro.html, chNN.html, outro.html, figs/*.svg}, plain HTML
 // with $…$ / $$…$$ math. The script pre-renders math with KaTeX (HTML output,
@@ -9,7 +14,7 @@
 // map. It also updates the part / chapter counts in the page header, then runs
 // scripts/chapter_meta.py to restamp chapter dates and reading times.
 // Chapters are numbered from 1 within each part; a reference to another part names it
-// (第三部分第 2 章), one without a part name stays in the current part (WRITING_SOP.md §1.5).
+// (第四部分第 2 章), one without a part name stays in the current part (WRITING_SOP.md §1.5).
 // Safe to run repeatedly.
 //
 // Usage: node scripts/build_parts.mjs [path/to/katex]   (default: require('katex'))
@@ -26,8 +31,33 @@ const pagePath = path.join(root, 'site/llm-basics/index.html');
 
 const PARTS = [
   {
-    key: 'PART4', no: '四', dir: 'src/llm-basics-part4', id: 'part-4',
-    title: '第四部分 · 技术报告解读', short: '技术报告解读', toc: '第四部分 · 技术报告解读',
+    key: 'PART5', no: '一', dir: 'src/llm-basics-part5', id: 'part-5',
+    title: '第一部分 · 前沿热点解读', short: '前沿热点解读', toc: '第一部分 · 前沿热点解读',
+    tocShort: { 1: 'Visual Coding', 2: 'Skydive', 3: 'GPT-Ada 与 Voyager', 4: 'RSI 递归自我改进' },
+    subToc: {
+      1: {
+        '1.1': '为什么写代码', '1.2': '建模与渲染', '1.3': '图像', '1.4': '3D', '1.5': '视频',
+        '1.6': '训练路线', '1.7': '局限与趋势',
+      },
+      2: {
+        '2.1': '能做什么', '2.2': '以前为什么慢', '2.3': '为什么快', '2.4': '表现与局限',
+        '2.5': '与 Claude 对比', '2.6': '核心启发',
+      },
+      3: {
+        '3.1': 'Voyager 想做什么', '3.2': '加速数字研发', '3.3': '提升具身能力', '3.4': 'OpenAI 的方向',
+      },
+      4: {
+        '4.1': '什么是 RSI', '4.2': '两个循环，三种载体', '4.3': 'discovery loop 与 AIDE', '4.4': '小循环：改 harness',
+        '4.5': '大循环：改模型', '4.6': '构建更强的 discovery loop', '4.7': '离加速还有多远',
+      },
+    },
+    contentAnchor: ['<h1 id="part-1"', 'before'],
+    tocAnchor: ['<li class="toc-part"><a href="#part-1">', 'before'],
+    kmapAnchor: ['<section class="kpart"><a class="khead" href="#part-1">', 'before'],
+  },
+  {
+    key: 'PART4', no: '五', dir: 'src/llm-basics-part4', id: 'part-4',
+    title: '第五部分 · 技术报告解读', short: '技术报告解读', toc: '第五部分 · 技术报告解读',
     tocShort: {
       1: 'DeepSeek 技术报告', 2: 'DeepSeek 论文', 3: 'Kimi 技术报告', 4: 'GLM 技术报告',
       5: 'Qwen 技术报告', 6: 'MiniMax 技术报告',
@@ -58,31 +88,6 @@ const PARTS = [
     kmapAnchor: ['<li><a href="#sec-26"><b>12</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
   },
   {
-    key: 'PART5', no: '五', dir: 'src/llm-basics-part5', id: 'part-5',
-    title: '第五部分 · 前沿热点解读', short: '前沿热点解读', toc: '第五部分 · 前沿热点解读',
-    tocShort: { 1: 'Visual Coding', 2: 'Skydive', 3: 'GPT-Ada 与 Voyager', 4: 'RSI 递归自我改进' },
-    subToc: {
-      1: {
-        '1.1': '为什么写代码', '1.2': '建模与渲染', '1.3': '图像', '1.4': '3D', '1.5': '视频',
-        '1.6': '训练路线', '1.7': '局限与趋势',
-      },
-      2: {
-        '2.1': '能做什么', '2.2': '以前为什么慢', '2.3': '为什么快', '2.4': '表现与局限',
-        '2.5': '与 Claude 对比', '2.6': '核心启发',
-      },
-      3: {
-        '3.1': 'Voyager 想做什么', '3.2': '加速数字研发', '3.3': '提升具身能力', '3.4': 'OpenAI 的方向',
-      },
-      4: {
-        '4.1': '什么是 RSI', '4.2': '两个循环，三种载体', '4.3': 'discovery loop 与 AIDE', '4.4': '小循环：改 harness',
-        '4.5': '大循环：改模型', '4.6': '构建更强的 discovery loop', '4.7': '离加速还有多远',
-      },
-    },
-    contentAnchor: ['<!-- PART4:END -->\n', 'after'],
-    tocAnchor: ['<!-- PART4-TOC:END -->\n', 'after'],
-    kmapAnchor: ['<!-- PART4-KMAP:END -->\n', 'after'],
-  },
-  {
     key: 'PART6', no: '六', dir: 'src/llm-basics-part6', id: 'part-6',
     title: '第六部分 · 代码仓解读', short: '代码仓解读', toc: '第六部分 · 代码仓解读',
     tocShort: { 1: 'Megatron-LM', 2: 'verl', 3: 'uni-agent' },
@@ -101,9 +106,9 @@ const PARTS = [
       },
     },
     outroToc: '结语：三层的分工',
-    contentAnchor: ['<!-- PART5:END -->\n', 'after'],
-    tocAnchor: ['<!-- PART5-TOC:END -->\n', 'after'],
-    kmapAnchor: ['<!-- PART5-KMAP:END -->\n', 'after'],
+    contentAnchor: ['<!-- PART4:END -->\n', 'after'],
+    tocAnchor: ['<!-- PART4-TOC:END -->\n', 'after'],
+    kmapAnchor: ['<!-- PART4-KMAP:END -->\n', 'after'],
   },
 ];
 

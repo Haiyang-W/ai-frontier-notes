@@ -35,7 +35,7 @@
 <p><strong>后训练：专家模型迭代。</strong> 先分别训练推理、Agent、通用对话三个专家模型，再用自蒸馏把它们合并成一个同时支持思考和直接回答的模型。RL 框架是自研的 slime：推理任务使用训推同置的同步模式；Agent 任务的轨迹长短差异大，使用训推分离的异步模式。训练用 BF16，生成用 FP8，每轮在线对权重做分块量化。</p>
 <p><strong>证据。</strong> SWE-bench Verified 64.2，TAU-Bench 70.1，BrowseComp 26.4（Claude Opus 4 为 18.8）。在作者评测的 12 个基准上，综合排第三，Agent 类排第二。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　GLM-4.5 的 RL 消融说明，<strong>训练什么题和怎么训同样重要</strong>：题目难度要落在“有时能做对”的区间，输出长度从一开始就要给够，奖励平稳时要主动恢复探索。许多 RL 改进的收益，实际上来自让每个 batch 都有学习信号。</p></blockquote>
-<blockquote class="key consensus"><p><strong>共识</strong>　“先分别训专家，再蒸馏合并”成了各家的通用做法：GLM-4.5 的专家迭代、DeepSeek-V3.2 的专家蒸馏与 V4 的在线蒸馏（第 1.5.4、1.6.4 节）、Kimi K3 和 MiniMax M4 的多教师在线蒸馏（第二部分第 8.4 节）。这种做法把“多种能力在 RL 中互相牵制”的问题，转化为“怎样无损合并”的问题。</p></blockquote>
+<blockquote class="key consensus"><p><strong>共识</strong>　“先分别训专家，再蒸馏合并”成了各家的通用做法：GLM-4.5 的专家迭代、DeepSeek-V3.2 的专家蒸馏与 V4 的在线蒸馏（第 1.5.4、1.6.4 节）、Kimi K3 和 MiniMax M4 的多教师在线蒸馏（第三部分第 8.4 节）。这种做法把“多种能力在 RL 中互相牵制”的问题，转化为“怎样无损合并”的问题。</p></blockquote>
 
 <h3 id="s-ds-30-2">4.2 GLM-5：从 vibe coding 到 Agent 工程</h3>
 <p><a href="https://arxiv.org/abs/2602.15763" target="_blank" rel="noopener">GLM-5</a>（2026 年 2 月）的报告标题是“从 vibe coding 到 agentic engineering”，目标从“按提示写一段代码”转向“像工程师一样在真实仓库里持续完成任务”。这带来两个新问题：长上下文成本过高，长程 Agent 任务的 RL 难以稳定训练。</p>
@@ -60,7 +60,7 @@
 <ul>
 <li><strong>环境。</strong> 1 万多个可验证的 SWE、终端和多跳搜索环境；编排器同时管理 1000 条以上的 rollout，按任务类型控制采样比例。</li>
 <li><strong>token 进、token 出的网关。</strong> Agent 框架和推理引擎之间只传 token ID，不经过“解码成文本再分词”的过程。否则两边的分词结果可能不一致，训练所用的概率就与生成时不同。</li>
-<li><strong>off-policy 修正。</strong> 用生成时记录的概率做双边截断的重要性采样，偏差过大的 token 直接屏蔽；太旧的样本丢弃（异步训练的一般问题见第二部分第 7.16 节）。每次推理引擎更新权重后，重置优化器状态。</li>
+<li><strong>off-policy 修正。</strong> 用生成时记录的概率做双边截断的重要性采样，偏差过大的 token 直接屏蔽；太旧的样本丢弃（异步训练的一般问题见第三部分第 7.16 节）。每次推理引擎更新权重后，重置优化器状态。</li>
 <li><strong>容错。</strong> 心跳检测，单个环境或引擎出故障不影响整体。</li>
 </ul>
 <p><strong>问题四：稀疏注意力导致 RL 崩溃。</strong> 这是报告中最值得注意的发现之一。用 CUDA 或 TileLang 实现的 top-k 是非确定性的：对同样的输入，分数并列的 token 可能被选得不一样。推理引擎和训练端选出的 token 不同，算出的概率也就不同。几步之后，性能急剧下降，熵骤降。解决办法是使用确定性的 <code>torch.topk</code>，并在 RL 中冻结索引器。团队也考虑过像 MoE 那样“回放”推理时的选择，但 DSA 每个 query 要选 2048 个 token，数据量比 MoE 选几个专家大得多，存储开销无法承受。</p>

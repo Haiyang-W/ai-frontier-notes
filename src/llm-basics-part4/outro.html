@@ -1,4 +1,4 @@
-<h2 id="sec-ds-outro">第四部分结语：五家的共识与分歧</h2>
+<h2 id="sec-ds-outro">第五部分结语：五家的共识与分歧</h2>
 <blockquote class="lead"><p><strong>结语回答</strong>：把 DeepSeek 和另外四家放在一起，2024 到 2026 年国内开源大模型在架构、训练和后训练上形成了哪些共识？还有哪些问题各家的答案不同？读完这些报告，哪些认知可以带走？</p>
 </blockquote>
 <p>本部分前两章细读了 DeepSeek，后四章各讲一家。结语改为按问题组织，比较五家对同一个问题给出的答案，并汇总各章中标为“共识”的方框。</p>
@@ -14,29 +14,29 @@
 <tr><td>MiniMax M4</td><td>2.74T / 66B</td><td>MSA2 块稀疏（全部层）</td><td>未公开</td><td>未公开</td><td>1M</td></tr>
 </tbody>
 </table></div>
-<p>表中只列官方公开的信息。两年前，这张表各列的答案几乎相同：GQA 全注意力、普通残差、AdamW、128K。现在每一列都变了，各家变化的方向高度一致。一个有效的做法从提出到被其他家采用，通常只需要几个月（图 四.3）。</p>
-<figure class="viz"><!-- FIG:labs-adopt --><figcaption>图 四.3　各家对关键做法的采用情况。橙色为最早提出并在大模型上验证的一家，蓝色为之后采用的版本，虚线为未公开采用。开源报告让一家的发现很快成为所有人的起点。</figcaption></figure>
+<p>表中只列官方公开的信息。两年前，这张表各列的答案几乎相同：GQA 全注意力、普通残差、AdamW、128K。现在每一列都变了，各家变化的方向高度一致。一个有效的做法从提出到被其他家采用，通常只需要几个月（图 五.3）。</p>
+<figure class="viz"><!-- FIG:labs-adopt --><figcaption>图 五.3　各家对关键做法的采用情况。橙色为最早提出并在大模型上验证的一家，蓝色为之后采用的版本，虚线为未公开采用。开源报告让一家的发现很快成为所有人的起点。</figcaption></figure>
 
 <h3 id="s-ds-outro-2">共识：架构</h3>
 <div class="table-wrap"><table>
 <thead><tr><th>共识</th><th>证据</th><th>详见</th></tr></thead>
 <tbody>
 <tr><td><strong>更大、更稀疏的 MoE</strong></td><td>激活比例从 V3 的 5.5% 降到 K3 的 3.7%、M4 的 2.4%；专家数从 256 走向 384、512、896。K2 的稀疏度 scaling law：越稀疏越省，但收益递减，上限由基础设施决定</td><td>第 1.3、3.2、3.6 节</td></tr>
-<tr><td><strong>不再让每层都对全部历史做稠密注意力</strong></td><td>1M 上下文成了标配，五家都改了注意力，分成稀疏和线性混合两条路（图 四.4），最新的设计开始组合两者</td><td>第 1.6.1、3.4、5.5、6.4 节</td></tr>
+<tr><td><strong>不再让每层都对全部历史做稠密注意力</strong></td><td>1M 上下文成了标配，五家都改了注意力，分成稀疏和线性混合两条路（图 五.4），最新的设计开始组合两者</td><td>第 1.6.1、3.4、5.5、6.4 节</td></tr>
 <tr><td><strong>稀疏注意力的形态趋同</strong></td><td>DSA、QSA、MSA 结构几乎相同：轻量索引器打分，选约 2048 个 token，索引器向主注意力蒸馏对齐</td><td>第 6.4 节</td></tr>
 <tr><td><strong>门控无处不在</strong></td><td>门控注意力消除注意力汇点、提高稳定性；KDA、门控 MLA 的输出门；sigmoid 门优于 SiLU</td><td>第 5.3、3.4 节</td></tr>
 <tr><td><strong>改造残差流、加查表记忆</strong></td><td>mHC、AttnRes、门控残差都让残差不再是简单相加；Engram 和 n-gram 嵌入把一部分参数变成查表。共同的吸引力：几乎不增加 FLOPs，参数可以放到加速器之外</td><td>第 2.3、3.6、5.5 节</td></tr>
 <tr><td><strong>Muon 取代 AdamW，并且按头正交化</strong></td><td>Kimi 最早大规模使用；GLM、DeepSeek、Qwen 跟进。GLM 的 Muon Split 和 K3 的按头 Muon 是同一个发现。稳定性问题的解法各不相同：QK-Clip、按头拆分、RMSNorm、门控残差</td><td>第 3.1、3.2、4.2、5.5 节</td></tr>
 </tbody>
 </table></div>
-<figure class="viz"><!-- FIG:labs-routes --><figcaption>图 四.4　各家最新旗舰的注意力组合（示意）。左列是负责从全部历史中精确选取信息的层，右列是负责以低成本覆盖全文的层；GLM-5.2 和 MiniMax M4 所有注意力层都是同一种稀疏注意力。</figcaption></figure>
+<figure class="viz"><!-- FIG:labs-routes --><figcaption>图 五.4　各家最新旗舰的注意力组合（示意）。左列是负责从全部历史中精确选取信息的层，右列是负责以低成本覆盖全文的层；GLM-5.2 和 MiniMax M4 所有注意力层都是同一种稀疏注意力。</figcaption></figure>
 
 <h3 id="s-ds-outro-3">共识：训练与后训练</h3>
 <div class="table-wrap"><table>
 <thead><tr><th>共识</th><th>证据</th><th>详见</th></tr></thead>
 <tbody>
 <tr><td><strong>推理能力靠结果奖励的大规模 RL 激发</strong></td><td>R1 与 k1.5 同周独立得出，不需要 MCTS、价值模型、过程奖励；之后各家沿用</td><td>第 1.4、3.1 节</td></tr>
-<tr><td><strong>先训专家，再合并</strong></td><td>GLM-4.5 专家迭代、DeepSeek-V4 在线蒸馏、GLM-5.2 两天合并十多个专家、K3 与 M4 的多教师在线蒸馏</td><td>第 4.1、1.6.4 节、第二部分第 8.4 节</td></tr>
+<tr><td><strong>先训专家，再合并</strong></td><td>GLM-4.5 专家迭代、DeepSeek-V4 在线蒸馏、GLM-5.2 两天合并十多个专家、K3 与 M4 的多教师在线蒸馏</td><td>第 4.1、1.6.4 节、第三部分第 8.4 节</td></tr>
 <tr><td><strong>小模型用蒸馏，不单独做 RL</strong></td><td>Qwen3 用 1/10 的算力蒸馏出比 RL 更好的小模型，与 R1 的结论一致</td><td>第 5.2、1.4.4 节</td></tr>
 <tr><td><strong>推理强度用档位控制</strong></td><td>Qwen3 把思考与不思考合一，后来拆开；之后各家改用 low / high / max 档位</td><td>第 5.2 节</td></tr>
 <tr><td><strong>训练端和推理端必须算出同样的概率</strong></td><td>M1 的 FP32 输出头、V3.2 的保持路由、GSPO、GLM-5 的 token 网关与确定性 top-k、K3 的 FP32 注意力输出</td><td>第 4.2 节</td></tr>
@@ -74,7 +74,7 @@
 </ul></blockquote>
 <blockquote class="key"><p><strong>小结</strong></p>
 <p>两年里，五家走向了相近的架构：超稀疏 MoE、不再每层都做稠密注意力、门控、加宽的残差流和查表记忆、按头正交化的 Muon，以及 1M 上下文。后训练也收敛到“领域专家 + 在线蒸馏合并 + 大规模异步 Agent RL”，各家都在解决训练端与推理端的数值一致性问题。分歧集中在三处：大部分层用线性注意力还是稀疏注意力、RL 算法，以及硬件路线。比起单个模型分数，这些共识和分歧更能说明技术走向。</p></blockquote>
-<p>第四部分到此结束。DeepSeek 的两章逐篇细读，其余四家只梳理了脉络。需要深入某个机制时，可以回到前三部分的原理章节，以及本部分第 1、2 章对应的 DeepSeek 报告与论文。</p>
+<p>第五部分到此结束。DeepSeek 的两章逐篇细读，其余四家只梳理了脉络。需要深入某个机制时，可以回到第二到第四部分的原理章节，以及本部分第 1、2 章对应的 DeepSeek 报告与论文。</p>
 
 <h4>参考文献</h4>
 <p>结语的数据均来自第 1–6 章引用的技术报告、官方博客和模型卡，不再重复列出。</p>

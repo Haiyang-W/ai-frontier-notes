@@ -20,7 +20,7 @@
 
 <h3 id="s-ada-2">3.2 第一条线：加速数字世界的研发</h3>
 <p>写 GPU kernel、设计芯片、开发代码执行引擎，过去都依赖少数专家。这三个案例用了同一种做法：<strong>人定好目标和验证方法，大量 agent 并行尝试，由程序自动判断对错</strong>。错误能自动发现，模型就可以连续工作几小时甚至几天，不必每一步都等人检查。</p>
-<p><strong>GPU kernel：改进软件，节省硬件。</strong>kernel 是在 GPU 上执行的底层程序（见第三部分第 2 章），写得越好，同一台机器能同时服务的用户越多。测试对象是月之暗面的 Kimi K3.1-Pro，工程师只提供 GPU 权限和一句要求：保持模型质量，加速现有代码。实验、改写 kernel 和调整多卡调度都由 agent 完成。单用户速度在 100 到 400 token/s 之间时，GB300 的吞吐达到公开最优方案的 2.4 到 3.4 倍（按图 3.2 的数据插值）；超过约 300 token/s 后，同样花 1 美元，产出甚至高于下一代硬件 Vera Rubin 的公开方案。</p>
+<p><strong>GPU kernel：改进软件，节省硬件。</strong>kernel 是在 GPU 上执行的底层程序（见第四部分第 2 章），写得越好，同一台机器能同时服务的用户越多。测试对象是月之暗面的 Kimi K3.1-Pro，工程师只提供 GPU 权限和一句要求：保持模型质量，加速现有代码。实验、改写 kernel 和调整多卡调度都由 agent 完成。单用户速度在 100 到 400 token/s 之间时，GB300 的吞吐达到公开最优方案的 2.4 到 3.4 倍（按图 3.2 的数据插值）；超过约 300 token/s 后，同样花 1 美元，产出甚至高于下一代硬件 Vera Rubin 的公开方案。</p>
 <figure class="viz"><!-- FIG:ch36-kernel --><figcaption>图 3.2　横轴是每个用户得到的速度，纵轴是 1 美元能生成的 token 数，越靠上越省钱。蓝色实线与虚线的间距，就是同一硬件上的软件收益。MI355X 是 AMD 的 GPU，其余为 NVIDIA。（根据 OpenAI 公告的图表数据重绘）</figcaption></figure>
 <p><strong>CPU：设计空间更大，由仿真把关。</strong>模型拿到一份书面规格，要从零写出 64 位乱序执行的 RISC-V 核心，微架构由它自己决定。每个设计都与标准模拟器 Spike 对照行为，再用芯片设计工具估算性能。推理强度开到最高时，90% 的设计满足全部要求。GPT-6.2 Astra 用了近两倍的 token，平均吞吐只有参考设计的 1.6 倍，远低于 GPT-Ada 的 5.0 倍，可见只增加算力还不够，模型本身也要足够强。</p>
 <p><strong>JavaScript 引擎：两天基本写完，难在最后 3%。</strong>OpenAI 需要一个更安全、能随时保存执行状态的引擎来运行模型写的代码，一名工程师为此带领 agent 从头写出了 jillclimb（<a href="https://github.com/openai/jillclimb" target="_blank" rel="noopener">GitHub</a>；<a href="https://voyager-javascript.openai.chatgpt.site/" target="_blank" rel="noopener">prompt 记录</a>）。工程师先花约 7.5 小时定约束、选测试、小规模试跑，随后约 70 个 agent 并行，9.5 小时就通过了 96.7% 的测试。剩下的部分拖到第 6 天，一个原因是有些测试互相矛盾，“什么算对”要由人裁决。</p>
