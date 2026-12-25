@@ -12176,14 +12176,15 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ul>
 <p><strong>现状：两步都还不成熟。</strong>构建管线方面，OpenAI 的 agent 独立搭建评测和 RL 环境的成功率只有 29%，有研究员反映，它反复生成的数据大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。分析缺陷方面，RSIBench-Data 中过了最高分还继续改的，78.26% 最后反而更低，看错模型缺陷是常见的问题之一。AI 对训练数据的整体贡献有多大，两家公司几乎没有披露。</p>
 
-<h4 id="s-rsi-5-3">4.5.3 困难：验证又贵又有漏洞，研究品味和归因难构建<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
-<p><strong>大循环的困难，根源在于反馈来得慢，还不一定准。</strong>具体有三点：</p>
+<h4 id="s-rsi-5-3">4.5.3 困难：验证贵且有漏洞，试错成本高，研究品味和归因难构建<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
+<p><strong>大循环的困难，根源在于反馈来得慢，还不一定准。</strong>具体有四点：</p>
 <ul>
 <li><strong>验证很贵</strong>：训练算法和数据，要训一遍模型才知道好不好。先用小模型试能省钱，但结论不一定能放大。Anthropic 让 9 个 Claude 研究怎样用弱模型监督强模型，其中一个表现靠前的方法搬到 Claude Sonnet 4 的生产训练中，只提高 0.5 分，在噪声范围内（<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</li>
+<li><strong>试错成本高</strong>：每试一次都要付出一次验证的代价，所以不能像小循环那样靠多试，需要更高效的搜索策略，用更少的尝试找到有效的方案。第 4.6 节的 Dream-RSI 就在做这件事，不过它的实验还没有涉及大模型训练。</li>
 <li><strong>验证有漏洞</strong>：写作、长期规划这类能力很难自动判分；能自动判分的，AI 也会钻空子，例如拿测试集训练（<a href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener">Rank et al., 2026</a>），或者删掉检测幻觉所依赖的日志标记（<a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noopener">Zhang et al., 2025</a>）。</li>
 <li><strong>研究品味和归因能力难构建</strong>：一个方向值不值得做，往往要做完很多实验才看得清；分数变了，也常常说不清是哪处改动起了作用。公开资料又大多只写成功的结果，很少记录取舍的过程。</li>
 </ul>
-<p><strong class="hl-o">这三点互相牵制：验证越贵，越需要靠研究品味和归因少走弯路；可是验证越贵，能用来练这两种能力的反馈也越少。</strong>小循环试一次便宜，可以多试；大循环训一次可能要几个月，必须先想清楚。这是本章的推断。</p>
+<p><strong class="hl-o">这些困难互相牵制：验证越贵，越需要靠研究品味和归因减少试错；可是验证越贵，能用来练这两种能力的反馈也越少。</strong>这是本章的推断。</p>
 
 <h3 id="s-rsi-4-2">4.6 从第二档到第一档：研究品味和归因能否进入循环<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
 <p><strong>第二档的上限，在于研究品味和归因能力不会跟着提升。要走到第一档，这两种能力也得由 AI 在循环里自己改进。</strong>目前只有一些局部的尝试。</p>
