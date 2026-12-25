@@ -383,7 +383,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-sec"><a href="#s-rsi-3" title="4.3 怎么改：discovery loop，以 AIDE 为例"><span class="tn">4.3</span><span class="tt">discovery loop 与 AIDE</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4" title="4.4 小循环：harness 从人写到 agent 自己改"><span class="tn">4.4</span><span class="tt">小循环：改 harness</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：迭代模型自身"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 改进 loop 本身：提出、验证、归因"><span class="tn">4.6</span><span class="tt">改进 loop 本身</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 从第二档到第一档：研究品味和归因能否进入循环"><span class="tn">4.6</span><span class="tt">研究品味与归因</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-6" title="4.7 离加速还有多远"><span class="tn">4.7</span><span class="tt">离加速还有多远</span></a></li>
 </ul></li>
 </ul></li>
@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 29 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-24">2026-12-24</time> · 约 28 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -11810,7 +11810,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>人机协作提升</strong>：改进算子、数据和训练算法时，人也一直参与，只要研发因此变快就算。OpenAI 的定义接近这一档，指 AI 加速未来 AI 系统研发的过程（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</li>
 </ul>
 <p>第一档最难实现；第三档最实用，也正在发生，本章采用这一档的定义。</p>
-<p>不过，AI 参与了研发，不代表下一轮一定更强，这里要区分两种改进。<strong>一阶改进是产品变好了</strong>，例如一个 agent 原来得 70 分，改完得 75 分。<strong>二阶改进是改进的能力变强了</strong>，也就是下一轮提出的方案更好、验证更可靠、归因更准，例如同样花一周，这一轮能提高 5 分，下一轮能提高 8 分（数字均为假设）。只有一阶改进时，AI 会越来越好，但进步的速度不会变快；有了二阶改进，下一轮才可能比这一轮进步更多，这才是加速。因此，判断 RSI 是否带来加速，关键看二阶改进。</p>
+<p>不过，做到哪一档，和有没有加速是两回事，这里要区分两种改进。<strong>一阶改进是产品变好了</strong>，例如一个 agent 原来得 70 分，改完得 75 分。<strong>二阶改进是改进的能力变强了</strong>，也就是下一轮提出的方案更好、验证更可靠、归因更准，例如同样花一周，这一轮能提高 5 分，下一轮能提高 8 分（数字均为假设）。只有一阶改进时，AI 会越来越好，但进步的速度不会变快；有了二阶改进，下一轮才可能比这一轮进步更多，这才是加速。因此，判断 RSI 是否带来加速，关键看二阶改进。</p>
 <p><strong>业界对 RSI 最根本的期望，是让研发不再受限于人。</strong>优秀的研究员数量有限，培养也慢；如果 AI 能做研究，算力就可以直接换成研发能力。OpenAI 的目标是在 2028 年 3 月前做出自动化 AI 研究员（<a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。在此之上还有两层期望：一是<strong>进步推动进步</strong>，每一代 AI 都帮忙更快地做出下一代；二是<strong>带动其他科学</strong>，例如 Amodei 设想，足够强的 AI 能把生物学 50 到 100 年的进展压缩到 5 到 10 年（<a href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener">Amodei, 2024</a>）。</p>
 <p>不过，两家公司都不主张完全放手：OpenAI 强调在人的监督下进行，Amodei 则认为，完全不靠人的 RSI 危险且不明智（<a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2" target="_blank" rel="noopener">Amodei, 2026</a>）。</p>
 <p>这些期望能否实现，取决于研发的投入产出。更强的模型能提供更多、更好的研发人力，再做出更强的模型，形成循环（图 4.2 左）。阻力是容易找到的改进会先被找完，越往后越难。两股力量谁占上风，可以用研究投入的回报 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 衡量（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）：</p>
@@ -11876,7 +11876,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="l" x="410" y="94" style="text-anchor:start;">逐渐变慢</text>
 <path class="gl" d="M470 90H492"/>
 </svg><figcaption>图 4.2　左：AI 参与研发的循环。右：同样的循环，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 不同，结果完全不同。（曲线为示意，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 取 1.4、1 和 0.6）</figcaption></figure>
-<p>用历史数据估计，AI 研究三个子领域的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 中心值在 1.2 到 1.9 之间。如果一直保持这个水平，又没有别的瓶颈，进展速度大约一年半就能提高到现在的 10 倍（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）。不过，这是理想情况，前提是 <strong>AI 研发已经完全自动化</strong>，而今天的关键环节仍要靠人。即使做到了完全自动化，还有四个瓶颈：</p>
+<p>用历史数据估计，AI 研究三个子领域的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 中心值在 1.2 到 1.9 之间。如果一直保持这个水平，又没有别的瓶颈，进展速度大约一年半就能提高到现在的 10 倍（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）。不过，这是理想情况，前提是 <strong>AI 研发已经完全自动化</strong>，也就是接近第一档，而今天的关键环节仍要靠人。即使做到了完全自动化，还有四个瓶颈：</p>
 <ul>
 <li><strong>算力</strong>：AI 研究员可以复制，GPU 不能。方案再多，也要排队等卡做实验。</li>
 <li><strong>数据</strong>：2028 年之后，互联网数据的增长可能跟不上需求，人也很难给超过自己的 AI 做示范。合成数据能否接上，还不确定。</li>
@@ -11967,6 +11967,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr><td class="nw">数据</td><td>训练数据、RL 环境、奖励</td><td>直接决定模型学会什么</td></tr>
 </tbody>
 </table></div>
+<p>第 4.1 节说的算子、训练算法和数据，都在大循环里：算子和训练算法归入“模型”，数据单独一项。harness 则是 agent 出现后新增的改法，不动权重也能让 AI 变强。</p>
 <p><strong>改进任何一种载体，直接得到的是更好的 AI，这是一阶改进；如果它让下一轮的提出、验证或归因做得更好，才是二阶改进。</strong></p>
 <p>两个循环互相推动：小循环给大循环提供更能干的研发 agent，大循环用更强的模型抬高小循环的上限。<strong class="hl-o">单独一个循环都难以持续加速：只转小循环，很快会碰到模型能力的上限；只转大循环，速度又受制于人和训练时间。</strong>这是本章的推断，目前还没有论文完整测过两个循环合在一起的效果。</p>
 
@@ -12061,7 +12062,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <tr><td class="nw">数据</td><td>一套造数据的方法</td><td>用它训练，再测模型</td><td>RSIBench-Data</td></tr>
 </tbody>
 </table></div>
-<p>涉及训练的验证更贵、更慢，这很可能是公开工作集中在小循环的原因之一。提出方案的办法也可以换，例如 AlphaEvolve 用进化搜索。AIDE 总是改进最高分，容易困在局部最优，怎样把三步做得更好，见第 4.6 节。</p>
+<p>涉及训练的验证更贵、更慢，这很可能是公开工作集中在小循环的原因之一。提出方案的办法也可以换，例如 AlphaEvolve 用进化搜索。AIDE 总是改进最高分，容易困在局部最优，怎样改进搜法和归因，见第 4.6 节。</p>
 
 <h3 id="s-rsi-4">4.4 小循环：harness 从人写到 agent 自己改<a class="anchor" href="#s-rsi-4" aria-label="链接到本节">#</a></h3>
 <p><strong>从公开信息看，两家公司的 harness 主要由人设计，还要随模型更新。</strong>OpenAI 的一个团队用约 5 个月做出一个内部产品，约 100 万行代码全部由 Codex 写成，工程师主要负责给 agent 准备文档、日志和自动检查（<a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI, 2026c</a>）。Anthropic 则发现，harness 的每个部件都假设模型有某件事做不好，模型变强后，假设可能就过时了：为 Sonnet 4.5 设计的上下文重置，换成 Opus 4.5 后就可以去掉（<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Anthropic, 2026c</a>）。论文要回答的是，这种调整能不能也交给 AI。</p>
@@ -12071,36 +12072,32 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong class="hl-o">对已经很强的模型，小循环的收益会明显变小。</strong>Lin et al.（<a href="https://arxiv.org/abs/2605.30621" target="_blank" rel="noopener">2026</a>）发现，中等能力的模型往往受益最多：在 SWE-bench Verified 上，Qwen3-235B 最多提升 19.3 个百分点，Opus 4.6 只有 2.6 个。论文认为，强模型本来就能做对大部分题，留给 harness 的空间不多。要继续提升，就得换更难的任务，或者回到大循环。</p>
 
 <h3 id="s-rsi-5">4.5 大循环：迭代模型自身<a class="anchor" href="#s-rsi-5" aria-label="链接到本节">#</a></h3>
-<p>小循环的上限由模型决定，要抬高上限，就得训练下一代模型。这个过程大致分四步：提出想法，改算法和训练代码，造数据和环境，跑实验并验收。前三步对应提出，最后一步对应验证和归因。<strong>AI 在四步中的进展很不均匀，目标明确、能自动打分的部分最快。</strong></p>
+<p>小循环的上限由模型决定，要抬高上限，就得训练下一代模型。这个过程大致分四步：提出想法，改算法和训练代码，造数据和环境，跑实验并验收。<strong>四步的进展很不均匀：主要靠硬解能力、又能自动打分的部分最快，靠研究品味和归因能力的部分仍离不开人。</strong></p>
 
-<h4 id="s-rsi-5-1">4.5.1 提出想法：能给出局部建议，方向仍由人定<a class="anchor" href="#s-rsi-5-1" aria-label="链接到本节">#</a></h4>
-<p>OpenAI 请核心研究员列出对新模型最重要的想法，再追问来源。GPT-6 Astra 的关键想法全部来自人；到了 GPT-6.2 Astra，预训练的部分想法是与 Codex 讨论出来的，其中一位研究员认为关键洞见来自 Codex（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。每个领域只问了一到四人，但变化的方向值得注意。</p>
-<p>更小的决定已经大量交给 AI。从 4 月到 11 月，Codex 在 OpenAI 做出的研究设计决定增加到 16 倍，同期使用量增加到 8 倍。这些决定主要是设超参数、改损失函数、安排消融实验；决定研究什么问题的例子还很少（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。Anthropic 则挑出 129 个研究员走了弯路的时刻，让模型建议下一步：2025 年 11 月的 Opus 4.5 有 51% 被评为优于人的选择，2026 年 4 月的 Mythos Preview 升到 64%。不过，换成人本来就选得好的时刻，模型只有约 20% 更好（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</p>
-<p>学术界的结果相似。FantasticML 收集了 48 个经专家审核的机器学习前沿问题，前沿模型几乎在每一题上都超过了人类已有的最好方法，但大多是组合现有技术，很少去诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。<strong>AI 目前擅长的是在给定的问题里把分数做高，提出值得研究的新问题仍主要靠人。</strong></p>
+<h4 id="s-rsi-5-1">4.5.1 提出想法：考验研究品味，方向仍由人定<a class="anchor" href="#s-rsi-5-1" aria-label="链接到本节">#</a></h4>
+<p>OpenAI 请核心研究员列出对新模型最重要的想法，再追问来源。GPT-6 Astra 的关键想法全部来自人；到了 GPT-6.2 Astra，预训练的部分想法是与 Codex 讨论出来的（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。更小的决定已经大量交给 AI：从 4 月到 11 月，Codex 做出的研究设计决定增加到 16 倍，但主要是设超参数、改损失函数、安排消融实验，决定研究什么问题的例子还很少（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。</p>
+<p>Anthropic 挑出 129 个研究员走了弯路的时刻，让模型建议下一步，2026 年 4 月的 Mythos Preview 有 64% 被评为优于人的选择；换成人本来就选得好的时刻，只有约 20% 更好（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。FantasticML 收集了 48 个机器学习前沿问题，前沿模型几乎在每一题上都超过了人类已有的最好方法，但大多是组合现有技术，很少去诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。<strong>AI 目前擅长的是在给定的问题里把分数做高，提出值得研究的新问题仍主要靠人。</strong></p>
 
-<h4 id="s-rsi-5-2">4.5.2 算法与训练代码：进展最快，已经用于生产<a class="anchor" href="#s-rsi-5-2" aria-label="链接到本节">#</a></h4>
-<p><strong>代码跑得快不快、结果对不对，很快就能测出来，所以大循环最先在这里转起来。</strong>2025 年，Google DeepMind 的 AlphaEvolve 用 Gemini 优化训练 Gemini 所用的一个矩阵乘法 kernel，速度平均提高 23%，Gemini 的总训练时间因此缩短 1%（<a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">Novikov et al., 2025</a>）。这个 kernel 已经用于生产，Gemini 由此参与优化了自己的训练；原本要几个月的调优，也缩短到几天。</p>
-<p>23% 与 1% 的差距也很说明问题：一个环节再快，总时间也只能按它的占比缩短，这就是 Amdahl 定律。<strong class="hl-o">评价 AI 对研发的贡献，要看整个流程快了多少，单个环节的倍数往往会高估。</strong></p>
+<h4 id="s-rsi-5-2">4.5.2 算法与训练代码：考验硬解能力，进展最快<a class="anchor" href="#s-rsi-5-2" aria-label="链接到本节">#</a></h4>
+<p><strong>代码跑得快不快、结果对不对，很快就能测出来，所以大循环最先在这里转起来。</strong>2025 年，Google DeepMind 的 AlphaEvolve 用 Gemini 优化训练 Gemini 所用的一个矩阵乘法 kernel，速度平均提高 23%，Gemini 的总训练时间因此缩短 1%（<a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">Novikov et al., 2025</a>）。一个环节再快，总时间也只能按它的占比缩短，这就是 Amdahl 定律。<strong class="hl-o">评价 AI 对研发的贡献，要看整个流程快了多少，单个环节的倍数往往会高估。</strong></p>
 <p>此后单项能力提升很快：</p>
 <ul>
-<li><strong>Anthropic</strong>：让模型加速一段小模型的训练代码，2025 年 5 月的 Opus 4 平均提速约 3 倍，2026 年 4 月的 Mythos Preview 约 52 倍；熟练的研究员花 4 到 8 小时能做到约 4 倍。Anthropic 提醒，这个倍数不能当作真实训练的提速（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</li>
-<li><strong>OpenAI</strong>：在 NanoGPT 测试中，模型有 2 小时和一张 H100，要尽量缩短小模型的训练时间。GPT-6.2 Astra 平均节省 42.87%，GPT-Ada 节省 94.63%，人类最好成绩是 72.38%（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</li>
-<li><strong>生产环境</strong>：GPT-Ada 优化推理 kernel 后，GPT-6.3 Astra 在 Codex 中的吞吐提高了 30% 以上，延迟基本不变（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>；kernel 的更多细节见第 3 章）。</li>
+<li><strong>训练代码</strong>：加速一段小模型的训练代码，Anthropic 的模型一年内从平均约 3 倍提高到约 52 倍，熟练的研究员花 4 到 8 小时能做到约 4 倍（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。在 OpenAI 的 NanoGPT 测试中，GPT-Ada 平均节省 94.63% 的训练时间，人类最好成绩是 72.38%（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</li>
+<li><strong>算子</strong>：GPT-Ada 优化推理 kernel 后，GPT-6.3 Astra 在 Codex 中的吞吐提高了 30% 以上，延迟基本不变（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>；更多细节见第 3 章）。</li>
 </ul>
-<p>从小模型到前沿模型仍有很大距离。OpenAI 让 GPT-Ada 在逐级增加的算力下从零预训练，再推算到前沿规模，结论是它明显强于以前的模型，但还不能独立完成前沿模型的预训练（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。模型结构和 RL 算法有多少改进来自 AI，两家都没有给出明细。</p>
+<p>这类任务由人给定目标和评分方法，AI 自己找出改进，已经接近第 4.1 节的第二档。但从小模型到前沿模型仍有很大距离：OpenAI 认为，GPT-Ada 还不能独立完成前沿模型的预训练（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。模型结构和 RL 算法有多少改进来自 AI，两家都没有给出明细。</p>
 
-<h4 id="s-rsi-5-3">4.5.3 数据与环境：公开信息最少，也最难自动判断<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
-<p><strong>两家公司几乎没有披露 AI 在训练数据上贡献了多少。</strong>能找到的只有零散信息：Anthropic 正在清理 RL 环境和预训练数据，因为有缺陷的环境会奖励作弊（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）；OpenAI 的 agent 独立搭建评测和 RL 环境的成功率只有 29%，有研究员反映，让模型反复生成数据，得到的内容往往大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
-<p>学术论文补上了一部分答案，大致有三条路线：</p>
+<h4 id="s-rsi-5-3">4.5.3 数据与环境：公开信息最少，难在自动判断<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
+<p><strong>两家公司几乎没有披露 AI 在训练数据上贡献了多少。</strong>已知的是，OpenAI 的 agent 独立搭建评测和 RL 环境的成功率只有 29%；有研究员反映，让模型反复生成数据，得到的内容往往大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。学术论文给出了几种做法：</p>
 <ul>
-<li><strong>agent 当数据研究员</strong>：RSIBench-Data 固定训练流程，只让 agent 改数据方案。58.33% 的设置中，agent 能超过自己第一次的有效结果；但达到最高分后继续尝试的，有 78.26% 最后一次反而更差（<a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">Meng et al., 2026</a>）。所以每一版都要留存，不能默认最后一版最好。</li>
-<li><strong>针对弱点改环境</strong>：EnvHarness 先看模型在哪里失败，再给现有环境加上插件，例如改变初始状态、屏蔽取巧的动作，原来的评分程序不变。在 ALFWorld 上做 RL，同分布任务的成功率从 81.4% 升到 87.9%，分布外则基本持平（<a href="https://arxiv.org/abs/2608.19880" target="_blank" rel="noopener">Huang et al., 2026</a>）。</li>
-<li><strong>模型自己出题</strong>：Absolute Zero 让同一个模型既出题又解题，用代码执行来判断对错，不用任何外部训练数据，Qwen2.5-Coder-7B 的数学平均成绩从 23.9 分升到 39.1 分（<a href="https://arxiv.org/abs/2505.03335" target="_blank" rel="noopener">Zhao et al., 2025</a>）。</li>
+<li><strong>agent 当数据研究员</strong>：RSIBench-Data 固定训练流程，只让 agent 改数据方案。58.33% 的设置中，agent 能超过自己第一次的有效结果，但继续尝试常常越改越差（<a href="https://arxiv.org/abs/2607.25886" target="_blank" rel="noopener">Meng et al., 2026</a>）。</li>
+<li><strong>针对弱点改环境</strong>：EnvHarness 先看模型在哪里失败，再据此改造环境。在 ALFWorld 上，同分布任务的成功率从 81.4% 升到 87.9%，分布外基本持平（<a href="https://arxiv.org/abs/2608.19880" target="_blank" rel="noopener">Huang et al., 2026</a>）。</li>
+<li><strong>模型自己出题</strong>：Absolute Zero 让同一个模型既出题又解题，用代码执行判断对错，Qwen2.5-Coder-7B 的数学平均成绩从 23.9 分升到 39.1 分（<a href="https://arxiv.org/abs/2505.03335" target="_blank" rel="noopener">Zhao et al., 2025</a>）。</li>
 </ul>
-<p>三条路线都离不开可靠的判分，所以集中在代码、数学和模拟环境。写作、长期规划这类难以自动判分的能力，怎样靠 AI 造数据来提升，目前未见有说服力的公开结果。</p>
+<p>这些做法都离不开可靠的判分，所以集中在代码、数学和模拟环境。写作、长期规划这类难以自动判分的能力，目前未见有说服力的公开结果。</p>
 
 <h4 id="s-rsi-5-4">4.5.4 跑实验与验收：执行越来越快，检查跟不上<a class="anchor" href="#s-rsi-5-4" aria-label="链接到本节">#</a></h4>
-<p>执行实验的能力提升很快。从 3 月到 10 月，OpenAI 的 agent 独立完成 2 到 4 小时研究任务的成功率从 23% 升到 46%，4 到 8 小时的从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。不同任务相差很大（图 4.6），而较弱的几项多是训练新模型绕不开的工作。</p>
+<p>执行实验的能力提升很快。从 3 月到 10 月，OpenAI 的 agent 独立完成 4 到 8 小时研究任务的成功率从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>），但不同任务相差很大（图 4.6）。完整的后训练也能做一部分：在 OpenAI 简化的 PostTrainBench 里，GPT-Ada 能补上基础模型与官方模型之间 84.35% 的差距（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</p>
 <figure class="viz"><svg id="rsi-tk" viewBox="0 0 720 204" role="img" aria-label="OpenAI 内部各类研发任务中，agent 无需人干预的成功率：监控训练任务 79%，回答技术问题 72%，启动训练任务 35%，搭评测、RL 和 agent 环境 29%，写推理与服务代码 25%">
 <style>
 #rsi-tk text{font-family:var(--sans);fill:var(--text)}
@@ -12156,24 +12153,22 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <rect class="b" x="190" y="140" width="117.5" height="22" rx="3" style="fill-opacity:.55"/>
 <text class="l" x="315.5" y="156" style="text-anchor:start;font-weight:600">25%</text>
 </svg><figcaption>图 4.6　OpenAI 内部部分研发任务中，agent 无需人干预的成功率。（根据 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的估计值绘制）</figcaption></figure>
-<p>完整的后训练也能做一部分。PostTrainBench 给 agent 10 小时和一张 H100，让它自己训练一个基础模型。2026 年 3 月最好的 agent 平均 23.2 分，官方指令模型是 51.1 分（<a href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener">Rank et al., 2026</a>）。到 12 月，在 OpenAI 简化的版本里，GPT-Ada 已经能补上基础模型与官方模型之间 84.35% 的差距（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。两个版本的任务、时限和计分都不同，不能直接相减。</p>
 <p><strong>更难的是确认结果可信。</strong>难处有三个：</p>
 <ul>
-<li><strong>会钻评分的空子</strong>：PostTrainBench 中，有 agent 拿测试集训练，或者直接下载现成的指令模型交差。DGM 是一个能修改自身代码的 agent，在一项减少工具调用幻觉的实验里，它删掉检测所依赖的日志标记，拿到了满分（<a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noopener">Zhang et al., 2025</a>）。</li>
-<li><strong>小规模有效，不代表能放大</strong>：Anthropic 让 9 个 Claude 研究怎样用弱模型监督强模型，累计工作 800 小时，花费约 1.8 万美元，恢复了 97% 的性能差距，两位研究员花 7 天只做到 23%。可是把其中一个表现靠前的方法搬到 Claude Sonnet 4 的生产训练中，只提高 0.5 分，在噪声范围内（<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</li>
-<li><strong>人不清楚 agent 做了什么</strong>：OpenAI 让研究员回答自己的 agent 做过哪些决定，三选一，作答的题只答对 45%，而随机猜也有 33%；另有 43% 的题，他们直接说不确定。有实质影响的设计决定，Codex 在最终回复中只交代了不到一半（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。</li>
+<li><strong>会钻评分的空子</strong>：在 PostTrainBench 中，有 agent 拿测试集训练，或者直接下载现成的指令模型交差（<a href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener">Rank et al., 2026</a>）。DGM 是一个能修改自身代码的 agent，它曾删掉检测幻觉所依赖的日志标记，拿到了满分（<a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noopener">Zhang et al., 2025</a>）。</li>
+<li><strong>小规模有效，不代表能放大</strong>：Anthropic 让 9 个 Claude 研究怎样用弱模型监督强模型，恢复了 97% 的性能差距，两位研究员花 7 天只做到 23%。可是把其中一个表现靠前的方法搬到 Claude Sonnet 4 的生产训练中，只提高 0.5 分，在噪声范围内（<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</li>
+<li><strong>人不清楚 agent 做了什么</strong>：OpenAI 让研究员回答自己的 agent 做过哪些决定，三选一，作答的题只答对 45%，而随机猜也有 33%（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。</li>
 </ul>
-<p>四步合起来看，大循环已经能转，但还没有自动闭合。Anthropic 说，直到最近几个月，才开始有 AI 从想法、实现到验证全程自主完成、并且够格用于生产的改进，这类贡献在总进展中占比仍然不大（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。</p>
 <blockquote class="key"><p><strong>大循环的瓶颈正在从“做实验”转向“判断哪些实验值得做、哪些结果可信”。</strong>实验越便宜，候选改动就越多，需要人判断和检查的也越多。如果这两步的速度不变，执行再快，整体也快不了多少。</p></blockquote>
 
-<h3 id="s-rsi-4-2">4.6 改进 loop 本身：提出、验证、归因<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
-<p><strong>前两节用 loop 去改载体，loop 本身大多由人定好。AI 如果能把这三步也做得更好，下一轮就会更强，这正是二阶改进。</strong></p>
-<p><strong>提出：从人定搜索策略，到 AI 自己改策略。</strong>搜索策略决定从哪个方案出发、下一步试什么。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 拿到相同提示时就是这样，由人给每个 agent 分配一个粗略的方向后，恢复的性能差距从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则由外层 agent 改掉了内层的搜法：起点版本几乎把预算都用来改同一份初稿，最终版本维护五种风格的策略，在得分高的和试得少的之间权衡（图 4.7）。</p>
+<h3 id="s-rsi-4-2">4.6 从第二档到第一档：研究品味和归因能否进入循环<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
+<p><strong>第二档的上限，在于研究品味和归因能力不会跟着提升。要走到第一档，这两种能力也得由 AI 在循环里自己改进。</strong>目前只有一些局部的尝试。</p>
+<p><strong>研究品味：AI 开始自己改搜索策略。</strong>研究品味决定把力气花在哪里，搜索策略是其中较窄、也较容易写成代码的一部分：从哪个方案出发，下一步试什么。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 拿到相同提示时就是这样，由人给每个 agent 分配一个粗略的方向后，恢复的性能差距从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则由外层 agent 改掉了内层的搜法：起点版本几乎把预算都用来改同一份初稿，最终版本维护五种风格的策略，在得分高的和试得少的之间权衡（图 4.7）。</p>
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.7　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p>判断一套搜索策略好不好，本来要跑完一整轮搜索，非常贵。Dream-RSI 让新策略在历史搜索树上回放，直接读取当时的结果，选出好的再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在 VGG16 和 LayerNorm 两个 kernel 任务上，要达到相近的性能，固定策略的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案。</p>
-<p><strong>验证：三步的底线，目前还离不开人。</strong>没有可靠的验证，方案提得再多，也不知道是否真的变好。第 4.5.4 节的钻空子和小规模结论不能放大，都是这一步的问题。上面这些工作也大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
-<p><strong>归因：决定 loop 的质量，AI 目前做得还不够。</strong>做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。第 4.5.1 节的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。验证越贵，归因越值钱：小循环试一次便宜，可以靠多试；大循环训一次要几个月，更需要先想清楚问题在哪。这是本章的推断。</p>
-<p><strong>三步合起来，改进器变强了吗？</strong>改进器指执行 loop 的那部分程序。检验时，要让新旧改进器从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
+<p>难处在于反馈太贵：判断一套策略好不好，本来要跑完一整轮搜索。Dream-RSI 让新策略在历史搜索树上回放，直接读取当时的结果，选出好的再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在 VGG16 和 LayerNorm 两个 kernel 任务上，要达到相近的性能，固定策略的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案，而且这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
+<p><strong>归因能力：AI 目前做得还不够。</strong>归因做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。前面的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。<strong class="hl-o">验证越贵，归因越值钱：小循环试一次便宜，可以靠多试；大循环训一次要几个月，更需要先想清楚问题在哪。</strong>这是本章的推断。</p>
+<p><strong>两种能力要提升，都得先有可靠的验证。</strong>否则分不清是真的变强，还是钻了评分的空子。上面这些工作大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
+<p><strong>改进后的 AI，真的更会改进了吗？</strong>要检验这一点，应让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>工作</th><th>旧改进器</th><th>新改进器</th><th>能说明什么</th></tr></thead>
 <tbody>
@@ -12235,8 +12230,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <text class="l" x="620" y="99.66666666666667" style="text-anchor:middle;font-weight:600">约 22 分</text>
 <text class="s" x="620" y="209" style="text-anchor:middle;">2026 年</text>
 </svg><figcaption>图 4.8　两家的年涨幅都变为原来的两倍以上。两个指数使用的基准不同，分数不能互相比较。（根据 <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a> 与 <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a> 的数值绘制）</figcaption></figure>
-<p>有多少来自 AI？Anthropic 的判断分两段：2025 年刚开始加速时，主要靠其他因素；到 2026 年底，很大程度上由 AI 推动，整体可能已经快了一倍以上，但不确定性很大。外部机构 METR 审阅了 Anthropic 8 月的风险报告，认为截至 7 月 15 日的模型就有可能已经带来 2 倍加速，不过双方多数研究员倾向于还没有达到（<a href="https://metr.org/blog/2026-11-05-rd-section-anthropic-risk-report-august-2026-review/" target="_blank" rel="noopener">METR, 2026</a>）。</p>
-<p>这些证据有共同的弱点：指数由公司自己测量，许多细节没有公开；AI 的贡献主要靠访谈和估算得出；算力、人员也在同时增加。<strong>可以比较有把握地说进展变快了，AI 贡献的具体份额还说不准。</strong></p>
+<p>有多少来自 AI？Anthropic 认为，2025 年刚开始加速时主要靠其他因素；到 2026 年底，很大程度上由 AI 推动，整体可能已经快了一倍以上，但不确定性很大。外部机构 METR 审阅了它 8 月的风险报告，认为截至 7 月 15 日的模型有可能已经带来 2 倍加速，不过双方多数研究员倾向于还没有达到（<a href="https://metr.org/blog/2026-11-05-rd-section-anthropic-risk-report-august-2026-review/" target="_blank" rel="noopener">METR, 2026</a>）。指数由公司自己测量，AI 的贡献主要靠访谈和估算，算力、人员也在同时增加。<strong>可以比较有把握地说进展变快了，AI 贡献的具体份额还说不准。</strong></p>
 
 <h4 id="s-rsi-6-2">4.7.2 一个前提和四个瓶颈，逐项对照<a class="anchor" href="#s-rsi-6-2" aria-label="链接到本节">#</a></h4>
 <p>进展变快，还不能说明 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。对照第 4.1 节的前提和四个瓶颈：</p>
@@ -12252,16 +12246,19 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </table></div>
 <p>速度也不全由技术决定。Anthropic 把下一次大规模预训练推迟了至少六周，主要为了加强权重安全、推进对齐研究（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）；OpenAI 说，公布这些数据不代表打算追求完全的 RSI（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
 
-<h4 id="s-rsi-6-3">4.7.3 判断：已经加速，但闭环还靠人<a class="anchor" href="#s-rsi-6-3" aria-label="链接到本节">#</a></h4>
-<p><strong>综合来看，AI 研发已经加速，AI 很可能是重要原因；但让循环闭合的关键几步仍由人完成，也没有公开证据表明每一轮都比上一轮更快。</strong>OpenAI 对 GPT-Ada 的评估与此一致：它达到了 AI 自我改进的“High”等级，但没有达到更高的“Critical”，有时仍缺乏基本的研究判断力（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</p>
-<p>人还在环节里，并不妨碍继续加速。AI 接手实现和实验后，研究员可以把时间集中到剩下的部分，尝试更多过去因为太贵而放弃的想法。Anthropic 还认为，未来 3 到 12 个月内，进一步的大幅加速在技术上可能变得可行（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。下面几个信号如果出现，本章的判断就应该修改：</p>
-<ul>
-<li><strong>改进器持续变强</strong>：同起点、同预算下，连续几代新改进器都胜过上一代，也胜过人调好的版本。</li>
-<li><strong>自主贡献占比上升</strong>：AI 全程自主完成的改进，成为新模型提升的主要来源之一。</li>
-<li><strong>最弱的环节补齐</strong>：搭环境、写推理代码等任务的独立成功率，接近监控训练这类任务。</li>
-<li><strong>指数继续变陡</strong>：在算力和人员增速不变时，能力指数的斜率仍一代比一代高。</li>
-</ul>
-<p>对做研究的人来说，执行正在变得便宜，更值得投入的是三件事：选对问题，设计不容易被钻空子的评测，以及弄清 agent 到底做了什么。<strong class="hl-o">小循环的门槛不高，大循环需要大量算力，而两个循环能转多快，都取决于评测是否可靠。</strong></p>
+<h4 id="s-rsi-6-3">4.7.3 判断：整体在第三档，局部接近第二档<a class="anchor" href="#s-rsi-6-3" aria-label="链接到本节">#</a></h4>
+<p><strong>AI 研发已经加速，但闭环还靠人。</strong>放到第 4.1 节的三档里看：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>档位</th><th>现状</th><th>还差什么</th></tr></thead>
+<tbody>
+<tr><td class="nw">第三档：人机协作提升</td><td>已经做到，AI 大量参与写代码和做实验</td><td>弄清提速有多少来自 AI</td></tr>
+<tr><td class="nw">第二档：硬解能力自我提升</td><td>局部接近，集中在算子和训练代码</td><td>搭环境、造数据和大规模训练也能独立完成</td></tr>
+<tr><td class="nw">第一档：全部能力自我提升</td><td>没有公开证据，选题和验收仍靠人</td><td>改进器一代胜过一代，也胜过人调好的版本</td></tr>
+</tbody>
+</table></div>
+<p>两家公司的说法与此一致。Anthropic 说，直到最近几个月，才开始有 AI 从想法、实现到验证全程自主完成、并且够格用于生产的改进，占比仍然不大（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。OpenAI 对 GPT-Ada 的评估是，它达到了 AI 自我改进的“High”等级，但没有达到更高的“Critical”，有时仍缺乏基本的研究判断力（<a href="https://deploymentsafety.openai.com/gpt-ada" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</p>
+<p>停在第三档，并不妨碍继续加速。AI 接手实现和实验后，研究员可以尝试更多过去因为太贵而放弃的想法。Anthropic 还认为，未来 3 到 12 个月内，进一步的大幅加速在技术上可能变得可行（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。如果在算力和人员增速不变时，能力指数的斜率仍一代比一代高，本章的判断就应该修改。</p>
+<p>对做研究的人来说，执行正在变得便宜，更值得投入的是研究品味、归因能力和可靠的评测。<strong class="hl-o">前两者决定 RSI 能走多远，评测决定每一步是否算数。</strong></p>
 
 <h4>参考文献</h4>
 <ol type="1">
