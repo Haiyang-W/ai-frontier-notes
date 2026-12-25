@@ -382,7 +382,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-sec"><a href="#s-rsi-2" title="4.2 改什么：两个循环，三种载体"><span class="tn">4.2</span><span class="tt">两个循环，三种载体</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-3" title="4.3 怎么改：discovery loop，以 AIDE 为例"><span class="tn">4.3</span><span class="tt">discovery loop 与 AIDE</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4" title="4.4 小循环：harness 从人写到 agent 自己改"><span class="tn">4.4</span><span class="tt">小循环：改 harness</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：AI 开始改进模型和数据，瓶颈在验证"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：AI 开始改进模型和数据，瓶颈在验证和判断"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 从第二档到第一档：研究品味和归因能否进入循环"><span class="tn">4.6</span><span class="tt">研究品味与归因</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-6" title="4.7 离加速还有多远"><span class="tn">4.7</span><span class="tt">离加速还有多远</span></a></li>
 </ul></li>
@@ -12074,7 +12074,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>在 WorkBuddy-Bench 上，Gemini 3.5 Flash 每题修改一轮，就从 72.4 分升到 77.5 分，去掉经验库会少 3.1 分。更直接的证据来自代码类任务：不试跑就直接改 harness，没有经验时会越改越差，从 73.4 分降到 63.2 分；带上积累较多的经验库，则能升到 74.3 分。</p>
 <p><strong class="hl-o">对已经很强的模型，小循环的收益会明显变小。</strong>Lin et al.（<a href="https://arxiv.org/abs/2605.30621" target="_blank" rel="noopener">2026</a>）发现，中等能力的模型往往受益最多：在 SWE-bench Verified 上，Qwen3-235B 最多提升 19.3 个百分点，Opus 4.6 只有 2.6 个。论文认为，强模型本来就能做对大部分题，留给 harness 的空间不多。要继续提升，就得换更难的任务，或者回到大循环。</p>
 
-<h3 id="s-rsi-5">4.5 大循环：AI 开始改进模型和数据，瓶颈在验证<a class="anchor" href="#s-rsi-5" aria-label="链接到本节">#</a></h3>
+<h3 id="s-rsi-5">4.5 大循环：AI 开始改进模型和数据，瓶颈在验证和判断<a class="anchor" href="#s-rsi-5" aria-label="链接到本节">#</a></h3>
 <p>小循环的上限由模型决定，要抬高上限，就得改模型和数据。<strong>总的趋势是，AI 从帮人执行走向自己寻找改进，越容易自动打分的地方走得越快。</strong>因此，模型这条线目前走在数据前面。</p>
 
 <h4 id="s-rsi-5-1">4.5.1 模型：从写 kernel 到改训练算法<a class="anchor" href="#s-rsi-5-1" aria-label="链接到本节">#</a></h4>
@@ -12176,14 +12176,14 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ul>
 <p><strong>现状：两步都还不成熟。</strong>构建管线方面，OpenAI 的 agent 独立搭建评测和 RL 环境的成功率只有 29%，有研究员反映，它反复生成的数据大同小异（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。分析缺陷方面，RSIBench-Data 中过了最高分还继续改的，78.26% 最后反而更低，看错模型缺陷是常见的问题之一。AI 对训练数据的整体贡献有多大，两家公司几乎没有披露。</p>
 
-<h4 id="s-rsi-5-3">4.5.3 困难：验证又贵又难<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
-<p><strong>两条线的困难，主要都在验证。</strong>kernel 跑一次就知道快不快，训练算法和数据却要训完模型才知道好不好，这很可能是两者走得较慢的主要原因。具体有三点：</p>
+<h4 id="s-rsi-5-3">4.5.3 困难：验证又贵又有漏洞，研究品味和归因难构建<a class="anchor" href="#s-rsi-5-3" aria-label="链接到本节">#</a></h4>
+<p><strong>大循环的困难，根源在于反馈来得慢，还不一定准。</strong>具体有三点：</p>
 <ul>
-<li><strong>小规模有效，不代表能放大</strong>：Anthropic 让 9 个 Claude 研究怎样用弱模型监督强模型，恢复了 97% 的性能差距，两位研究员花 7 天只做到 23%。可是把其中一个表现靠前的方法搬到 Claude Sonnet 4 的生产训练中，只提高 0.5 分，在噪声范围内（<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</li>
-<li><strong>很多能力难以自动判分</strong>：上面的数据工作集中在代码、数学和模拟环境。写作、长期规划这类能力，目前未见有说服力的公开结果。</li>
-<li><strong>AI 会钻评分的空子</strong>：在 PostTrainBench 中，有 agent 拿测试集训练，或者直接下载现成的指令模型交差（<a href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener">Rank et al., 2026</a>）。DGM 是一个能修改自身代码的 agent，它曾删掉检测幻觉所依赖的日志标记，拿到了满分（<a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noopener">Zhang et al., 2025</a>）。</li>
+<li><strong>验证很贵</strong>：kernel 跑一次就知道快不快，训练算法和数据却要训一遍模型才知道好不好。先用小模型试可以省钱，但结论不一定能放大。Anthropic 让 9 个 Claude 研究怎样用弱模型监督强模型，恢复了 97% 的性能差距，两位研究员花 7 天只做到 23%；可是把其中一个表现靠前的方法搬到 Claude Sonnet 4 的生产训练中，只提高 0.5 分，在噪声范围内（<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。</li>
+<li><strong>验证有漏洞</strong>：写作、长期规划这类能力很难自动判分；能自动判分的，AI 也会钻空子。在 PostTrainBench 中，有 agent 拿测试集训练，或者直接下载现成的指令模型交差（<a href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener">Rank et al., 2026</a>）。DGM 是一个能修改自身代码的 agent，它曾删掉检测幻觉所依赖的日志标记，拿到了满分（<a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noopener">Zhang et al., 2025</a>）。</li>
+<li><strong>研究品味和归因能力难构建</strong>：一个方向值不值得做，往往要做完很多实验才看得清；分数变了，也常常说不清是哪处改动起了作用，例如第 4.5.2 节从 15% 到 55% 的跳升，论文也没能确定具体原因。公开资料又大多只写成功的结果，可供 AI 学习的取舍过程很少。</li>
 </ul>
-<blockquote class="key"><p><strong>大循环的瓶颈正在从“做实验”转向“判断哪些实验值得做、哪些结果可信”。</strong>从 3 月到 10 月，OpenAI 的 agent 独立完成 4 到 8 小时研究任务的成功率从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。实验越便宜，需要判断和检查的就越多；如果这两步的速度不变，执行再快，整体也快不了多少。</p></blockquote>
+<blockquote class="key"><p><strong>这三点互相牵制：验证越贵，越需要靠研究品味和归因少走弯路；可是验证越贵，能用来练这两种能力的反馈也越少。</strong>小循环试一次便宜，可以靠多试；大循环训一次可能要几个月，必须先想清楚试什么。所以 AI 执行实验越快，瓶颈就越会落到“哪些实验值得做、哪些结果可信”上。这是本章的推断。</p></blockquote>
 
 <h3 id="s-rsi-4-2">4.6 从第二档到第一档：研究品味和归因能否进入循环<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
 <p><strong>第二档的上限，在于研究品味和归因能力不会跟着提升。要走到第一档，这两种能力也得由 AI 在循环里自己改进。</strong>目前只有一些局部的尝试。</p>
@@ -12191,7 +12191,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>AI 已经开始自己改搜索策略。</strong>搜索策略决定下一步试什么，是研究品味中较窄、较易写成代码的一部分。常见的失败是所有尝试挤在同一个方向上。Anthropic 的 9 个 Claude 就是这样，由人给每个 agent 分配粗略的方向后，恢复的性能差距才从约 0.61 提高到约 0.93（对照图中的读数；<a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/" target="_blank" rel="noopener">Wen et al., 2026</a>）。AIDE² 则让 AI 自己改掉这个毛病：起点版本几乎只改同一份初稿，最终版本在五种风格的策略之间权衡（图 4.7）。</p>
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.7　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
 <p>Dream-RSI 更进一步，让 AI 反复改写搜索规则。评价一套规则本来要跑完一整轮搜索，它改为在历史搜索树上回放，直接读取当时的结果，选出最好的规则再用于真实搜索（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍。不过，回放只能覆盖历史上试过的方案；而且这些工作改的都是怎么搜，研究什么问题仍由人给定。</p>
-<p><strong>归因能力：AI 目前做得还不够。</strong>归因做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。前面的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。<strong class="hl-o">验证越贵，归因越值钱：小循环试一次便宜，可以靠多试；大循环训一次要几个月，更需要先想清楚问题在哪。</strong>这是本章的推断。</p>
+<p><strong>归因能力：AI 目前做得还不够。</strong>归因做得浅，只留下得分最高的方案；做得深，会追问它为什么好、别的为什么坏。前面的 FantasticML 发现，AI 很少诊断旧方法为什么不行。MetaRSI 则让 AI 改写自己诊断失败、提出改动的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>），效果见下表。</p>
 <p><strong>两种能力要提升，都得先有可靠的验证。</strong>否则分不清是真的变强，还是钻了评分的空子。上面这些工作大多由人事先定好评分方式，例如 Dream-RSI 的评分程序全程固定。</p>
 <p><strong>改进后的 AI，真的更会改进了吗？</strong>要检验这一点，应让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
 <div class="table-wrap"><table>
