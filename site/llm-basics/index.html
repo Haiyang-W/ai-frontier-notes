@@ -11810,7 +11810,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>人机协作提升</strong>：改进算子、数据和训练算法时，人也一直参与，只要研发因此变快就算。OpenAI 的定义接近这一档，指 AI 加速未来 AI 系统研发的过程（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</li>
 </ul>
 <p>第一档最难实现；第三档最实用，也正在发生，本章采用这一档的定义。</p>
-<p>不过，做到哪一档，和有没有加速是两回事，这里要区分两种改进。<strong>一阶改进是产品变好了</strong>，例如一个 agent 原来得 70 分，改完得 75 分。<strong>二阶改进是改进的能力变强了</strong>，也就是下一轮提出的方案更好、验证更可靠、归因更准，例如同样花一周，这一轮能提高 5 分，下一轮能提高 8 分（数字均为假设）。只有一阶改进时，AI 会越来越好，但进步的速度不会变快；有了二阶改进，下一轮才可能比这一轮进步更多，这才是加速。因此，判断 RSI 是否带来加速，关键看二阶改进。</p>
+<p>不过，做到哪一档，和有没有加速是两回事，这里要区分两种改进。<strong>一阶改进是产品变好了</strong>，例如一个 agent 原来得 70 分，改完得 75 分。<strong>二阶改进是改进的能力变强了</strong>，也就是下一轮提出的方案更好、验证更可靠、归因更准，或者算子更快、同样的时间能做更多实验。例如同样花一周，这一轮能提高 5 分，下一轮能提高 8 分（数字均为假设）。只有一阶改进时，AI 会越来越好，但进步的速度不会变快；有了二阶改进，下一轮才可能比这一轮进步更多，这才是加速。因此，判断 RSI 是否带来加速，关键看二阶改进。</p>
 <p><strong>业界对 RSI 最根本的期望，是让研发不再受限于人。</strong>优秀的研究员数量有限，培养也慢；如果 AI 能做研究，算力就可以直接换成研发能力。OpenAI 的目标是在 2028 年 3 月前做出自动化 AI 研究员（<a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener">OpenAI, 2026f</a>）。在此之上还有两层期望：一是<strong>进步推动进步</strong>，每一代 AI 都帮忙更快地做出下一代；二是<strong>带动其他科学</strong>，例如 Amodei 设想，足够强的 AI 能把生物学 50 到 100 年的进展压缩到 5 到 10 年（<a href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener">Amodei, 2024</a>）。</p>
 <p>不过，两家公司都不主张完全放手：OpenAI 强调在人的监督下进行，Amodei 则认为，完全不靠人的 RSI 危险且不明智（<a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2" target="_blank" rel="noopener">Amodei, 2026</a>）。</p>
 <p>这些期望能否实现，取决于研发的投入产出。更强的模型能提供更多、更好的研发人力，再做出更强的模型，形成循环（图 4.2 左）。阻力是容易找到的改进会先被找完，越往后越难。两股力量谁占上风，可以用研究投入的回报 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 衡量（<a href="https://arxiv.org/abs/2609.36054" target="_blank" rel="noopener">Chan et al., 2026</a>）：</p>
@@ -11968,7 +11968,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tbody>
 </table></div>
 <p>第 4.1 节说的算子、训练算法和数据，都在大循环里：算子和训练算法归入“模型”，数据单独一项。harness 则是 agent 出现后新增的改法，不动权重也能让 AI 变强。</p>
-<p><strong>改进任何一种载体，直接得到的是更好的 AI，这是一阶改进；如果它让下一轮的提出、验证或归因做得更好，才是二阶改进。</strong></p>
+<p><strong>改进任何一种载体，直接得到的是更好的 AI，这是一阶改进；如果它让下一轮的提出、验证或归因做得更好、更快，才是二阶改进。</strong></p>
 <p>两个循环互相推动：小循环给大循环提供更能干的研发 agent，大循环用更强的模型抬高小循环的上限。<strong class="hl-o">单独一个循环都难以持续加速：只转小循环，很快会碰到模型能力的上限；只转大循环，速度又受制于人和训练时间。</strong>这是本章的推断，目前还没有论文完整测过两个循环合在一起的效果。</p>
 
 <h3 id="s-rsi-3">4.3 怎么改：discovery loop，以 AIDE 为例<a class="anchor" href="#s-rsi-3" aria-label="链接到本节">#</a></h3>
