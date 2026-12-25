@@ -7,11 +7,11 @@
 <figure class="viz"><!-- FIG:ch37-def --><figcaption>图 4.1　同一个循环用在不同对象上。只有用在 AI 研发上，成果才会直接回来执行下一轮。</figcaption></figure>
 <p>要逼近 AI 研究员，先要看研究员靠什么让模型变强。<strong class="hl-o">模型的进步主要来自算力、数据和算法，研究员的工作就是不断改进它们。</strong>例如，写出更快的 GPU 算子（kernel），让同样的算力做更多实验；用 GitHub 上的代码构造高质量数据；设计更有效的训练算法。<strong class="hl-o">其中，判断改哪里收益最大，靠研究品味；分析问题、找出改进方向，靠归因能力；真正改对，靠模型的硬解能力。</strong></p>
 <p><strong>AI 学会了这些，就能反过来提升自己。</strong>以写代码为例，AI 用更好的数据和算法提升了自己的代码能力，就能写出更快的算子和训练程序，下一轮实验也会做得更快。研究品味和归因能力也可以从人类研究员公开的论文、代码和讨论中学，但要难得多，因为这些资料大多只写成功的结果，很少记录取舍的过程。医疗、法律等能力很难这样帮到下一轮，所以不是 RSI 的重点。</p>
-<p>RSI 的设想至少可以追溯到 Good（<a href="https://doi.org/10.1016/S0065-2458(08)60418-0" target="_blank" rel="noopener">Good, 1965</a>），今天各家的定义却宽窄不一。<strong>区别在于 AI 接手了多少，从窄到宽可以分为三档：</strong></p>
+<p>RSI 的设想至少可以追溯到 Good（<a href="https://doi.org/10.1016/S0065-2458(08)60418-0" target="_blank" rel="noopener">Good, 1965</a>），今天各家的定义却宽窄不一。<strong>区别在于哪些能力由 AI 在循环里自己提升，从窄到宽可以分为三档：</strong></p>
 <ul>
-<li><strong>AI 完全自主</strong>：研究品味和归因能力也进入循环，由 AI 自己提升。Anthropic 的定义属于这一档，指 AI 能完全自主地设计和开发自己的后继者，并说明目前还没有做到（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</li>
-<li><strong>人定方向，AI 改进</strong>：研究品味和归因仍由人提供，不在循环里提升；AI 负责写出更快的算子、构造更好的数据、设计更高效的训练算法，从而提升自己的硬解能力。</li>
-<li><strong>人机协作</strong>：算子、数据和训练算法也由人和 AI 一起改进，只要研发因此变快就算。OpenAI 的定义接近这一档，指 AI 加速未来 AI 系统研发的过程（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</li>
+<li><strong>全部能力自我提升</strong>：不只是硬解能力，研究品味和归因能力也在循环里由 AI 自己提升，循环因此可以一直转下去。Anthropic 的定义属于这一档，指 AI 能完全自主地设计和开发自己的后继者，并说明目前还没有做到（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</li>
+<li><strong>只有硬解能力自我提升</strong>：研究品味和归因能力由人参与构建，建好后交给 AI 使用。AI 靠它们自主改进算子、数据和训练算法，硬解能力可以大幅提升，但有上限：研究品味和归因能力没有跟着提升，一旦它们找不出新的改进方向，RSI 就停了。</li>
+<li><strong>人机协作提升</strong>：改进算子、数据和训练算法时，人也一直参与，只要研发因此变快就算。OpenAI 的定义接近这一档，指 AI 加速未来 AI 系统研发的过程（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</li>
 </ul>
 <p>第一档最难实现；第三档最实用，也正在发生，本章采用这一档的定义。</p>
 <p>不过，AI 参与了研发，不代表下一轮一定更强，这里要区分两种改进。<strong>一阶改进是产品变好了</strong>，例如一个 agent 原来得 70 分，改完得 75 分。<strong>二阶改进是改进的能力变强了</strong>，也就是下一轮提出的方案更好、验证更可靠、归因更准，例如同样花一周，这一轮能提高 5 分，下一轮能提高 8 分（数字均为假设）。只有一阶改进时，AI 会越来越好，但进步的速度不会变快；有了二阶改进，下一轮才可能比这一轮进步更多，这才是加速。因此，判断 RSI 是否带来加速，关键看二阶改进。</p>
