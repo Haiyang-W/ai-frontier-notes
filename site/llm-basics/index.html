@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 32 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 33 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12275,9 +12275,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong>改进搜索策略，最难的是验证太贵。</strong>AI 很容易提出各种新策略，但要知道一个策略是否有效，得按它搜索完很多节点才行。Dream-RSI 就是来解决这个问题的：它让新策略在过去的搜索记录上回放，直接读取当时的结果，不用重新跑实验，选出最好的再用于真实搜索。<strong class="hl-o">这得益于一个巧妙的设计，用代码来承载搜索策略：开哪些分支、何时停止，都写在一段程序里，既能直接运行和比较，也让改进策略变成了 AI 擅长的改代码。</strong>在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。</p>
 
 <h4 id="s-rsi-4-2-2">4.6.2 研究品味：判断下一步往哪个方向试<a class="anchor" href="#s-rsi-4-2-2" aria-label="链接到本节">#</a></h4>
-<p><strong>研究品味，是在结果出来之前，判断什么更值得试。</strong>大到选题，判断什么问题值得做；小到一个 loop 里，判断下一步该朝什么方向尝试。这里主要讨论后者。</p>
-<p><strong>AI 已经在做这类判断，但还不够准。</strong>在 OpenAI，超参数、消融实验这类选择已经常常由 AI 决定（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。可是 BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
-<p><strong>怎么构建？一是从外部语料注入。</strong>PESTO 把约 1 万篇论文拆成约 34 万道决策题，只给当时已知的信息，让模型判断下一步怎么做，再根据论文后文制定的标准打分（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）。消融实验表也可以做成预测题：给出基线和几种改法，让模型猜哪个更好，答案就在表里，便宜又好验证。</p>
+<p><strong>研究品味，是在结果出来之前，判断什么更值得试。</strong>大到选题，判断什么问题值得做；小到一个 loop 里，判断下一步该朝什么方向尝试。这里主要讨论后者。AI 已经在做这类判断，但还不够准：在 OpenAI，超参数、消融实验这类选择已经常常由 AI 决定（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。可是 BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
+<p><strong>怎么构建？一是从外部语料注入</strong>，把论文里的研究判断变成可以打分的题。主要有两种出题方式（下面的例子为示意）：</p>
+<ul>
+<li><strong>补全决策</strong>：输入是研究做到某一步时已知的信息，输出是下一步怎么做。例如，输入“模型读长文档时常漏掉中间的内容，增加训练数据也没有改善”，要求设计下一个实验。评分标准根据论文后文整理，比如“是否只改变关键信息的位置，其他条件不变”，满足的比例就是奖励。PESTO 用这种方式，把约 1 万篇论文拆成了约 34 万道题（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）。</li>
+<li><strong>预测结果</strong>：输入是基线和几种改法，输出是哪种改法最好。例如，基线是一个小模型，改法 A 换优化器，B 加大批大小，C 延长预热，让模型在看到结果之前选一个。答案直接取自论文的消融实验表，选对得分，便宜又好验证。</li>
+</ul>
+<p>两类题都可以先用 SFT 学基本判断，再用 RL 按得分继续练。评测要用训练截止之后的论文，防止背题。</p>
 <p><strong>二是在 RL 中激发。</strong>思维链能被激发，是因为只奖励最终答案，而多想能提高正确率。研究品味也可以这样练：<strong class="hl-o">只按实验结果给奖励，同时严格限制尝试次数，模型才必须先想清楚哪个方向值得试。</strong>AutoLLMResearch 就接近这个思路：它提前跑好大量训练配置，agent 选哪个就直接返回哪个的结果，在有限的次数里，选得离最优越近，奖励越高。在 30 亿参数以内的便宜实验上练出的判断，也能用到 70 亿参数的实验上（<a href="https://arxiv.org/abs/2605.11518" target="_blank" rel="noopener">Guo et al., 2026</a>）。不过，它选的还是现成的配置，能否学会提出全新的方向，还缺少证据。</p>
 
 <h4 id="s-rsi-4-2-3">4.6.3 归因能力：AI 还常常找不准问题<a class="anchor" href="#s-rsi-4-2-3" aria-label="链接到本节">#</a></h4>
