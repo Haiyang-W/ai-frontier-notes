@@ -1,4 +1,4 @@
-<svg id="rsi-tr" viewBox="0 0 720 232" role="img" aria-label="OpenAI 四代模型在三项研发测试上的成绩。算子测试从 66.7% 升到 95.2%；训练代码测试从 7.7% 升到 94.6%；后训练测试依次为 77.0%、74.8%、73.2%、84.4%">
+<svg id="rsi-tr" viewBox="0 0 720 232" role="img" aria-label="OpenAI 四代模型在三项研发测试上的成绩。kernel 测试从 66.7% 升到 95.2%；NanoGPT 训练测试从 7.7% 升到 94.6%；后训练测试依次为 77.0%、74.8%、73.2%、84.4%">
 <style>
 #rsi-tr text{font-family:var(--sans);fill:var(--text)}
 #rsi-tr .h{font-size:14px;font-weight:700}
@@ -27,7 +27,7 @@
 #rsi-tr .ah{fill:var(--text);fill-opacity:.65}
 </style>
 <defs><marker id="rsi-tr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
-<text class="h" x="18" y="18" style="text-anchor:start;">算子：KernelGen 得分</text>
+<text class="h" x="18" y="18" style="text-anchor:start;">kernel：测试得分</text>
 <path class="ax" d="M18 178H220"/>
 <path class="gr" d="M18 114.0H220"/>
 <path class="gr" d="M18 50.0H220"/>
@@ -44,7 +44,7 @@
 <circle class="bd" cx="206" cy="56.2" r="3.6"/>
 <text class="l" x="206" y="46.2" style="text-anchor:middle;font-weight:600">95.2%</text>
 <text class="s" x="206" y="197" style="text-anchor:middle;">Ada</text>
-<text class="h" x="258" y="18" style="text-anchor:start;">训练代码：NanoGPT 省时</text>
+<text class="h" x="258" y="18" style="text-anchor:start;">训练算法：NanoGPT 省时</text>
 <path class="ax" d="M258 178H460"/>
 <path class="gr" d="M258 114.0H460"/>
 <path class="gr" d="M258 50.0H460"/>
