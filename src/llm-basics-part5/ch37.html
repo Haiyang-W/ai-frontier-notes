@@ -105,17 +105,30 @@ $$r=\frac{\lambda}{\beta}$$
 </ul>
 <p><strong class="hl-o">这些困难互相牵制：验证越贵，越需要靠研究品味和归因减少试错；可是验证越贵，能用来练这两种能力的反馈也越少。</strong>这是本章的推断。</p>
 
-<h3 id="s-rsi-4-2">4.6 怎么少试错：搜索已有办法，研究品味和归因还在起步</h3>
-<p><strong>要少试错，先要搜得更省。</strong>搜索策略管的是整棵方案树：开几个方向（广度），一个方向走多远（深度），哪条分支该停（图 4.7）。树上每个节点又是一轮“提出、验证、归因”：往哪个方向试，靠研究品味；能不能做出来，靠硬解能力；结果为什么好或坏，靠归因能力。目前，搜索已有一些好办法，研究品味刚起步，归因还没有成熟的解法。</p>
-<figure class="viz"><!-- FIG:ch37-search --><figcaption>图 4.7　搜索策略决定整棵树怎么展开，研究品味和归因能力决定每个节点做得好不好。</figcaption></figure>
+<h3 id="s-rsi-4-2">4.6 务实的做法：人怎么参与构建更强的 discovery loop</h3>
+<p>完全自主的 RSI 还很远，这一节先从务实的角度看：<strong>人怎样参与，构建一个更强的 discovery loop？</strong>高效的 loop，要用尽量少的尝试找到好方案，这需要四种能力：搜索策略决定尝试怎么分配，研究品味决定往哪个方向试，硬解能力把方案做出来，归因能力找出问题在哪、该怎么改（图 4.7）。它们在其他领域同样适用。</p>
+<figure class="viz"><!-- FIG:ch37-search --><figcaption>图 4.7　搜索策略决定整棵树怎么展开，另外三种能力决定每个节点做得好不好。</figcaption></figure>
+
+<h4 id="s-rsi-4-2-1">4.6.1 搜索策略：从人写规则到 AI 自己改进</h4>
 <p><strong>搜索策略不好，要么原地打转，要么浅尝辄止。</strong>原地打转，是反复修改同一类方案，试了很多次都没有实质进步；浅尝辄止，是每个方向试一两次就换，好方向也没有机会做深。好的策略要兼顾广度和深度，还要知道什么时候该换方向。</p>
-<p><strong>早期的 AIDE 靠人写死的规则搜索，后来的工作让 AI 自己改进搜索策略。</strong>AIDE 总是改进目前得分最高的方案，容易在一处打转。AIDE² 让 AI 改写自己的搜索程序，改写后的版本同时保留五种风格的方案：得分高的多试，试得少的也留些机会；每隔几步，还会把最好的方案换一种风格继续改（图 4.8；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。</p>
-<p>Dream-RSI 则让 AI 从历史中学习搜索策略。<strong class="hl-o">它的巧妙之处，是用代码来承载搜索策略：开哪些分支、何时停止，都写在一段程序里，改进策略就变成了 AI 擅长的改代码。</strong>代码还能直接运行和比较，新策略先在过去的搜索记录上回放，选出最好的再用于真实搜索。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。</p>
+<p><strong>早期的规则由人写死，现在 AI 已经能自己改进。</strong>AIDE 总是改进目前得分最高的方案，容易在一处打转。AIDE² 让 AI 改写自己的搜索程序，改写后的版本同时保留五种风格的方案：得分高的多试，试得少的也留些机会；每隔几步，还会把最好的方案换一种风格继续改（图 4.8；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。</p>
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.8　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
-<p><strong>研究品味：小事上能帮忙，选题仍主要靠人。</strong>研究品味是在结果出来之前，判断什么更值得试，大到选什么问题，小到一个节点往哪改。AI 已经常常决定超参数和消融实验，却很少决定研究什么问题（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；GPT-6 Astra 最重要的想法，据核心研究员回忆，也全部来自人（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
-<p>怎么练这种判断力，目前有一些初步尝试。一是向人学：PESTO 把论文拆成找空白、提方法、设计实验等小题，用来训练模型（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）；二是学着预测结果：MLE-World 不运行代码就预测它的输出，77.9% 与真实结果一致，没把握时才真跑（<a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">Ko et al., 2026</a>）。但判断还不够准：BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
-<p><strong>归因：难在“为什么”没有现成答案。</strong>搜索有分数可看，研究品味可以等结果来验证，原因却要靠对照实验才能分清。Causal Discovery Bench 专门测这种能力：给一个模型同样多的数据，变量控制得好，15 个环境中能找对 14 个的因果关系，控制得不好就只有 9 个；让 agent 自己设计实验，错误也大多出在还没做出有效对照的时候（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。真实研究里也类似，FantasticML 的专家发现，AI 很少诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。直接改进归因的工作还很少，MetaRSI 是一个例子，它让 AI 改写自己诊断失败的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）。</p>
-<p><strong class="hl-o">搜索先有办法，是因为它的选项少，只有继续、换分支和停止，可以拿历史反复回放；研究品味和归因面对的是开放的方向和解释，历史里往往没有，便宜的反馈也就难找。</strong>这是本章的推断，也是从第二档走到第一档最难的地方。</p>
+<p>Dream-RSI 则让 AI 从历史中学习搜索策略。<strong class="hl-o">它的巧妙之处，是用代码来承载搜索策略：开哪些分支、何时停止，都写在一段程序里，改进策略就变成了 AI 擅长的改代码。</strong>代码还能直接运行和比较，新策略先在过去的搜索记录上回放，选出最好的再用于真实搜索。在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。</p>
+<p><strong>怎么构建：</strong>人先用代码写一版简单的规则，并完整保存每次搜索的记录；积累几轮后，再让 AI 改写规则，用这些记录比较好坏。</p>
+
+<h4 id="s-rsi-4-2-2">4.6.2 研究品味：主要靠人，AI 开始向人学</h4>
+<p><strong>研究品味是在结果出来之前，判断什么更值得试。</strong>大到选什么问题，小到下一步往哪改。小事上 AI 已经能帮忙，例如决定超参数和消融实验，但很少决定研究什么问题（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。它的判断也还不够准：BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
+<p><strong>目前的趋势，是让 AI 学人的经验，或者学着预测结果。</strong>PESTO 把论文拆成找空白、提方法、设计实验等小题，用来训练模型（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）；MLE-World 不运行代码就预测它的输出，77.9% 与真实结果一致，没把握时才真跑（<a href="https://arxiv.org/abs/2610.37175" target="_blank" rel="noopener">Ko et al., 2026</a>）。</p>
+<p><strong>怎么构建：</strong>大方向先由人定，具体尝试交给 AI。同时把研究员的取舍过程记下来：当时有哪些选择，为什么选这个，结果怎么样。公开资料里最缺的正是这些。</p>
+
+<h4 id="s-rsi-4-2-3">4.6.3 归因能力：AI 还常常找不准问题</h4>
+<p><strong>归因是从结果中找出问题在哪、该怎么改，找得越准，下一轮要试的就越少。</strong>难点在于，分数只告诉你好不好，不告诉你为什么。FantasticML 的专家发现，AI 很少诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。Causal Discovery Bench 则说明了对照的重要：给一个模型同样多的数据，变量控制得好，15 个环境中能找对 14 个的因果关系，控制得不好就只有 9 个（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。</p>
+<p><strong>目前的趋势，是先诊断再改，但方法还不成熟。</strong>第 4.5.2 节的 EnvHarness 先分析失败原因，再改造环境；MetaRSI 更进一步，让 AI 改写自己诊断失败的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）。</p>
+<p><strong>怎么构建：</strong>把好的归因习惯写进流程。每次只改一处，保留对照；先把失败分类，再决定改什么；重要的结论由人复核。</p>
+
+<h4 id="s-rsi-4-2-4">4.6.4 硬解能力：AI 最强，关键是把任务和评测给清楚</h4>
+<p><strong>硬解能力提升最快，能独立完成的任务也越来越长。</strong>写 kernel、改训练代码的进展见第 4.5.1 节；从 3 月到 10 月，OpenAI 的 agent 独立完成 4 到 8 小时研究任务的成功率从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。这种能力主要随模型变强，人要做的是给出清楚的目标、能直接运行的环境和不容易被钻空子的评测。</p>
+<p><strong class="hl-o">所以，人参与的重点正在从亲自做实验，转向构建这个 loop：写好第一版规则，留下取舍的记录，设计好对照，守住评测。</strong>哪种能力 AI 能自己改进了，就可以多交出去一些；全部交出去，才是第 4.1 节的第一档。这是本章的判断。</p>
 
 <h3 id="s-rsi-6">4.7 离加速还有多远</h3>
 <h4 id="s-rsi-6-1">4.7.1 整体进展已经变快，AI 很可能是重要原因</h4>

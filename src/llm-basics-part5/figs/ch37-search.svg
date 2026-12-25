@@ -1,4 +1,4 @@
-<svg id="rsi-se" viewBox="0 0 720 292" role="img" aria-label="左：搜索策略管整棵方案树，决定开几个方向、一个方向走多深、哪条分支该停。右：放大一个节点，提出方案靠研究品味选方向、靠硬解能力做出来，再验证，最后由归因能力解释结果为什么好或坏，结论交回搜索">
+<svg id="rsi-se" viewBox="0 0 720 292" role="img" aria-label="左：搜索策略管整棵方案树，决定开几个方向、一个方向走多深、哪条分支该停。右：放大一个节点，提出方案靠研究品味选方向、靠硬解能力做出来，再验证，最后由归因能力找出问题在哪、该怎么改，结论交回搜索">
 <style>
 #rsi-se text{font-family:var(--sans);fill:var(--text)}
 #rsi-se .h{font-size:14px;font-weight:700}
@@ -72,7 +72,7 @@
 <text class="s" x="572.0" y="153.0">跑实验，拿到结果</text>
 <rect class="p" x="440" y="194" width="264" height="50" rx="6"/>
 <text class="t" x="572.0" y="215.0">归因能力</text>
-<text class="s" x="572.0" y="232.0">为什么好或坏</text>
+<text class="s" x="572.0" y="232.0">问题在哪、该怎么改</text>
 <path class="a" d="M572 90V114" marker-end="url(#rsi-se-ah)"/>
 <path class="a" d="M572 166V192" marker-end="url(#rsi-se-ah)"/>
 <text class="s" x="550" y="280" style="text-anchor:middle;">结论交回搜索：继续、换分支，还是停止</text>
