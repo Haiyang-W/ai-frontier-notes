@@ -145,16 +145,8 @@ $$r=\frac{\lambda}{\beta}$$
 
 <h4 id="s-rsi-6-2">4.7.2 有没有自我加速：证据还不够</h4>
 <p>进展变快，还不能说明 $r\gt 1$。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。</p>
-<p><strong>小循环里已有少量直接检验。</strong>做法是让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>工作</th><th>旧改进器</th><th>新改进器</th><th>能说明什么</th></tr></thead>
-<tbody>
-<tr><td class="nw">Hyperagents</td><td>50 轮后提升 0.0</td><td>50 轮后提升 0.620</td><td>在别的任务上练出的改进能力，能迁移到数学评分任务</td></tr>
-<tr><td class="nw">MetaRSI</td><td>提升 4.9 分</td><td>提升 7.2 分</td><td>新改进器更强，但两者的收益都逐轮减少</td></tr>
-<tr><td class="nw">AIDE²</td><td>最终 0.782 分</td><td>最终 0.780 分</td><td>各跑 3 次，看不出差别</td></tr>
-</tbody>
-</table></div>
-<p>三项结果并不一致（<a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener">Zhang et al., 2026</a>；<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。Hyperagents 的提升最大，但旧改进器很简陋；AIDE² 的旧改进器由人精心调过，新版本就没能超过它。<strong class="hl-o">改进器能超过自己的起点，已有初步证据；能否超过人调好的版本，还不清楚。</strong>这类对照也很少：一项审计发现，26 篇声称得到更好改进器的 RSI 论文中，只有 4 篇做过同起点、同预算的比较（<a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Chen et al., 2026</a>）。</p>
+<p><strong>小循环里，可以直接检验 AI 有没有变得更会改进。</strong>负责做改进的 agent 叫改进器。先让 AI 改造它，再让改造前后的两个版本去改进同一个对象，预算也相同。如果改造后的版本改得更好，就说明改进能力真的提升了，这就是二阶改进。</p>
+<p>结果要看和谁比。<strong>和自己的起点比，新版本更强：</strong>在 MetaRSI 中，原来的改进器让四项测试平均提高 4.9 分，改造后的能提高 7.2 分（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）；Hyperagents 也看到了类似的结果（<a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener">Zhang et al., 2026</a>）。<strong>和人精心调好的版本比，还看不出优势：</strong>AIDE² 让两者各跑 3 次，最后得分几乎一样（<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。<strong class="hl-o">所以，AI 已经能让改进器超过起点，但能否超过人调好的版本，还不清楚。</strong>这样的检验也很少：26 篇声称做出更好改进器的 RSI 论文中，只有 4 篇做过（<a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Chen et al., 2026</a>）。</p>
 <p><strong>大循环还没有见到这样的公开对照</strong>，只能对照第 4.1 节的前提和四个瓶颈来看：</p>
 <div class="table-wrap"><table>
 <thead><tr><th></th><th>目前的证据</th><th>判断</th></tr></thead>

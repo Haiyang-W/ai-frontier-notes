@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 34 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 33 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12351,16 +12351,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 
 <h4 id="s-rsi-6-2">4.7.2 有没有自我加速：证据还不够<a class="anchor" href="#s-rsi-6-2" aria-label="链接到本节">#</a></h4>
 <p>进展变快，还不能说明 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。速度可能只是上了一个台阶，之后保持不变；要证明自我加速，需要看到二阶改进持续发生，也就是 AI 带来的改进使下一轮更快。</p>
-<p><strong>小循环里已有少量直接检验。</strong>做法是让新旧改进器（执行 loop 的那部分程序）从同一个起点出发、用相同的预算，再比较谁改得更好：</p>
-<div class="table-wrap"><table>
-<thead><tr><th>工作</th><th>旧改进器</th><th>新改进器</th><th>能说明什么</th></tr></thead>
-<tbody>
-<tr><td class="nw">Hyperagents</td><td>50 轮后提升 0.0</td><td>50 轮后提升 0.620</td><td>在别的任务上练出的改进能力，能迁移到数学评分任务</td></tr>
-<tr><td class="nw">MetaRSI</td><td>提升 4.9 分</td><td>提升 7.2 分</td><td>新改进器更强，但两者的收益都逐轮减少</td></tr>
-<tr><td class="nw">AIDE²</td><td>最终 0.782 分</td><td>最终 0.780 分</td><td>各跑 3 次，看不出差别</td></tr>
-</tbody>
-</table></div>
-<p>三项结果并不一致（<a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener">Zhang et al., 2026</a>；<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>；<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。Hyperagents 的提升最大，但旧改进器很简陋；AIDE² 的旧改进器由人精心调过，新版本就没能超过它。<strong class="hl-o">改进器能超过自己的起点，已有初步证据；能否超过人调好的版本，还不清楚。</strong>这类对照也很少：一项审计发现，26 篇声称得到更好改进器的 RSI 论文中，只有 4 篇做过同起点、同预算的比较（<a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Chen et al., 2026</a>）。</p>
+<p><strong>小循环里，可以直接检验 AI 有没有变得更会改进。</strong>负责做改进的 agent 叫改进器。先让 AI 改造它，再让改造前后的两个版本去改进同一个对象，预算也相同。如果改造后的版本改得更好，就说明改进能力真的提升了，这就是二阶改进。</p>
+<p>结果要看和谁比。<strong>和自己的起点比，新版本更强：</strong>在 MetaRSI 中，原来的改进器让四项测试平均提高 4.9 分，改造后的能提高 7.2 分（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）；Hyperagents 也看到了类似的结果（<a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener">Zhang et al., 2026</a>）。<strong>和人精心调好的版本比，还看不出优势：</strong>AIDE² 让两者各跑 3 次，最后得分几乎一样（<a href="https://arxiv.org/abs/2609.26457" target="_blank" rel="noopener">Srikanth et al., 2026</a>）。<strong class="hl-o">所以，AI 已经能让改进器超过起点，但能否超过人调好的版本，还不清楚。</strong>这样的检验也很少：26 篇声称做出更好改进器的 RSI 论文中，只有 4 篇做过（<a href="https://arxiv.org/abs/2610.27610" target="_blank" rel="noopener">Chen et al., 2026</a>）。</p>
 <p><strong>大循环还没有见到这样的公开对照</strong>，只能对照第 4.1 节的前提和四个瓶颈来看：</p>
 <div class="table-wrap"><table>
 <thead><tr><th></th><th>目前的证据</th><th>判断</th></tr></thead>
