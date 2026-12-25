@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 33 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 34 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12296,8 +12296,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>两者离真实研究都还有距离：前者只在现成的配置里选，后者找的是代码错误。更难的是提出全新的方向，以及解释一个想法为什么行不通。</p>
 
 <h3 id="s-rsi-6">4.7 离加速还有多远<a class="anchor" href="#s-rsi-6" aria-label="链接到本节">#</a></h3>
-<h4 id="s-rsi-6-1">4.7.1 整体进展已经变快，AI 很可能是重要原因<a class="anchor" href="#s-rsi-6-1" aria-label="链接到本节">#</a></h4>
-<p>两家公司都用内部能力指数衡量整体进展，它把许多基准的成绩合成一个分数。Anthropic 的指数大约从 2025 年 10 月起变快，斜率约为原来的 2.17 倍，95% 置信区间是 1.74 到 2.67 倍，公司因此认定已越过自家安全政策中的研发自动化阈值（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）；OpenAI 的指数 2025 年上涨约 9 分，2026 年上涨约 22 分（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
+<h4 id="s-rsi-6-1">4.7.1 整体进展快了一倍多，AI 很可能是重要原因<a class="anchor" href="#s-rsi-6-1" aria-label="链接到本节">#</a></h4>
+<p><strong>同样大的进步，过去约要 16 个月，现在约要 7 个月。</strong>这是根据 Anthropic 的能力指数估算的。能力指数把许多基准的成绩合成一个分数，其中 Claude 3.5 Sonnet 定为 130 分，GPT-5 定为 150 分，相差 20 分（<a href="https://epoch.ai/eci" target="_blank" rel="noopener">Epoch AI, 2026</a>）。Anthropic 的模型过去每年约涨 15 分，2025 年 10 月前后开始，每年约涨 33 分（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。从 Claude 3.5 Sonnet 到 GPT-5 这样 20 分的进步，时间就从 16 个月缩短到约 7 个月。</p>
+<p>OpenAI 的趋势相近：它的指数 2025 年涨了约 9 分，2026 年涨了约 22 分（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。</p>
 <figure class="viz"><svg id="rsi-ix" viewBox="0 0 720 226" role="img" aria-label="两家公司内部能力指数每年的涨幅。Anthropic 的 AECI 在 2025 年 10 月前后由每年约 15 分升到约 33 分；OpenAI 的 OECI 由 2025 年约 9 分升到 2026 年约 22 分">
 <style>
 #rsi-ix text{font-family:var(--sans);fill:var(--text)}
@@ -12394,6 +12395,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li>Anthropic. <a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">When AI builds itself</a>. 官方文章，2026a.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">AI R&amp;D Risk Update: December 2026</a>. 风险报告更新，2026b.</li>
 <li>Anthropic. <a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Harness design for long-running application development</a>. 研究博客，2026c.</li>
+<li>Epoch AI. <a href="https://epoch.ai/eci" target="_blank" rel="noopener">Epoch Capabilities Index</a>. 官方网页，2026.</li>
 <li>OpenAI. <a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">Research acceleration: The jagged frontier</a>. 官方博客，2026a.</li>
 <li>OpenAI. <a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">Staying in the loop: Measuring human oversight of agent-mediated AI research</a>. 官方博客，2026b.</li>
 <li>OpenAI. <a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">Harness engineering: leveraging Codex in an agent-first world</a>. 官方博客，2026c.</li>
