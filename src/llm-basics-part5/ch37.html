@@ -117,7 +117,7 @@ $$r=\frac{\lambda}{\beta}$$
 
 <h4 id="s-rsi-4-2-2">4.6.2 研究品味：判断下一步往哪个方向试</h4>
 <p><strong>研究品味，是在结果出来之前，判断什么更值得试。</strong>大到选题，判断什么问题值得做；小到一个 loop 里，判断下一步该朝什么方向尝试。这里主要讨论后者。AI 已经在做这类判断，但还不够准：在 OpenAI，超参数、消融实验这类选择已经常常由 AI 决定（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。可是 BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
-<p><strong>怎么构建？一是从外部语料注入。</strong>科研论文本身就记录了研究者的判断：现状如何，问题出在哪，下一步怎么做。把一个子方向的里程碑论文按时间串起来，还能看到这些判断怎样一步步推进。以 RNN 到 Transformer 为例：固定长度的向量装不下长句，于是引入注意力；RNN 只能逐词计算、难以并行，于是去掉 RNN，只留注意力。<strong class="hl-o">把每一步都整理成“现状和问题 → 下一步方案”，就是可以用来做 SFT 或 RL 的数据。</strong></p>
+<p><strong>怎么构建？一是从外部语料注入。</strong><strong class="hl-o">科研论文本身就记录了研究者的判断：现状如何，问题出在哪，下一步怎么做。一个子问题下的一系列论文，就好比 discovery loop 里的一系列搜索：每篇是一次尝试，后一篇从前一篇的不足出发。</strong>以 RNN 到 Transformer 为例：固定长度的向量装不下长句，于是引入注意力；RNN 只能逐词计算、难以并行，于是去掉 RNN，只留注意力。<strong class="hl-o">把这些论文按时间串起来，每一步都整理成“现状和问题 → 下一步方案”，就是可以用来做 SFT 或 RL 的数据。</strong></p>
 <p>PESTO 已经在单篇论文上这样做：把约 1 万篇 AI 论文拆成已有工作、不足、方法、实验等片段，用一部分出题，用相连的后续片段整理答案，共得到约 34 万道题（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）。论文中的例子（有删减）：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>组成</th><th>来自论文哪里</th><th>内容</th></tr></thead>
