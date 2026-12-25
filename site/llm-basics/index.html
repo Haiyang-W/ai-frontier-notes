@@ -382,7 +382,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li class="toc-sec"><a href="#s-rsi-2" title="4.2 改什么：两个循环，三种载体"><span class="tn">4.2</span><span class="tt">两个循环，三种载体</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-3" title="4.3 怎么改：discovery loop，以 AIDE 为例"><span class="tn">4.3</span><span class="tt">discovery loop 与 AIDE</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4" title="4.4 小循环：harness 从人写到 agent 自己改"><span class="tn">4.4</span><span class="tt">小循环：改 harness</span></a></li>
-<li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：迭代模型自身"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
+<li class="toc-sec"><a href="#s-rsi-5" title="4.5 大循环：AI 开始改进模型和数据，瓶颈在验证"><span class="tn">4.5</span><span class="tt">大循环：改模型</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-4-2" title="4.6 从第二档到第一档：研究品味和归因能否进入循环"><span class="tn">4.6</span><span class="tt">研究品味与归因</span></a></li>
 <li class="toc-sec"><a href="#s-rsi-6" title="4.7 离加速还有多远"><span class="tn">4.7</span><span class="tt">离加速还有多远</span></a></li>
 </ul></li>
@@ -12074,7 +12074,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>在 WorkBuddy-Bench 上，Gemini 3.5 Flash 每题修改一轮，就从 72.4 分升到 77.5 分，去掉经验库会少 3.1 分。更直接的证据来自代码类任务：不试跑就直接改 harness，没有经验时会越改越差，从 73.4 分降到 63.2 分；带上积累较多的经验库，则能升到 74.3 分。</p>
 <p><strong class="hl-o">对已经很强的模型，小循环的收益会明显变小。</strong>Lin et al.（<a href="https://arxiv.org/abs/2605.30621" target="_blank" rel="noopener">2026</a>）发现，中等能力的模型往往受益最多：在 SWE-bench Verified 上，Qwen3-235B 最多提升 19.3 个百分点，Opus 4.6 只有 2.6 个。论文认为，强模型本来就能做对大部分题，留给 harness 的空间不多。要继续提升，就得换更难的任务，或者回到大循环。</p>
 
-<h3 id="s-rsi-5">4.5 大循环：迭代模型自身<a class="anchor" href="#s-rsi-5" aria-label="链接到本节">#</a></h3>
+<h3 id="s-rsi-5">4.5 大循环：AI 开始改进模型和数据，瓶颈在验证<a class="anchor" href="#s-rsi-5" aria-label="链接到本节">#</a></h3>
 <p>小循环的上限由模型决定，要抬高上限，就得改模型和数据。<strong>总的趋势是，AI 从帮人执行走向自己寻找改进，越容易自动打分的地方走得越快。</strong>因此，模型这条线目前走在数据前面。</p>
 
 <h4 id="s-rsi-5-1">4.5.1 模型：从加速代码走向改进算法<a class="anchor" href="#s-rsi-5-1" aria-label="链接到本节">#</a></h4>
