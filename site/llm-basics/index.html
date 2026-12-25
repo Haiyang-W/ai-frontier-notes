@@ -11725,7 +11725,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ol>
 <hr />
 <h2 id="sec-rsi">第 4 章 递归自我改进（RSI）：小循环改 agent，大循环改模型<a class="anchor" href="#sec-rsi" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 34 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 33 分钟</p>
 <p>2026 年 12 月，Anthropic 和 OpenAI 先后公布内部数据，显示自家模型变强的速度明显加快，Anthropic 还认为近期的加速很大程度上来自 AI 本身（<a href="https://www.anthropic.com/dec-2026-aird-risk-update" target="_blank" rel="noopener">Anthropic, 2026b</a>；<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。AI 已经在帮忙造下一代 AI。它现在能改进哪些部分，离不靠人、自己越变越快还有多远？</p>
 
 <h3 id="s-rsi-1">4.1 什么是 RSI，为什么要做<a class="anchor" href="#s-rsi-1" aria-label="链接到本节">#</a></h3>
@@ -12187,7 +12187,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><strong class="hl-o">这些困难互相牵制：验证越贵，越需要靠研究品味和归因减少试错；可是验证越贵，能用来练这两种能力的反馈也越少。</strong>这是本章的推断。</p>
 
 <h3 id="s-rsi-4-2">4.6 务实的做法：人怎么参与构建更强的 discovery loop<a class="anchor" href="#s-rsi-4-2" aria-label="链接到本节">#</a></h3>
-<p>完全自主、真正意义上的 RSI，当前还有距离。我们可以先从务实的问题开始：<strong>人怎样参与，构建一个更强的 discovery loop？</strong>高效的 loop，要用尽量少的尝试找到好方案，这需要四种能力：搜索策略决定尝试怎么分配，研究品味决定往哪个方向试，硬解能力把方案做出来，归因能力找出问题在哪、该怎么改（图 4.7）。这套框架是通用的，把改进对象换成第 4.2 节的三种载体，也就是 harness、模型和数据，就是 RSI。</p>
+<p>完全自主、真正意义上的 RSI，当前还有距离。我们可以先从务实的问题开始：<strong>人怎样参与，构建一个更强的 discovery loop？</strong>高效的 loop，要用尽量少的尝试找到好方案，这需要四种能力：搜索策略决定尝试怎么分配，研究品味决定往哪个方向试，硬解能力把方案做出来，归因能力找出问题在哪、该怎么改（图 4.7）。这套框架是通用的，把改进对象换成第 4.2 节的三种载体，也就是 harness、模型和数据，就是 RSI。硬解能力进展最快，第 4.5.1 节已经讲过，下面讨论另外三种。</p>
 <figure class="viz"><svg id="rsi-se" viewBox="0 0 720 292" role="img" aria-label="左：搜索策略管整棵方案树，决定开几个方向、一个方向走多深、哪条分支该停。右：放大一个节点，提出方案靠研究品味选方向、靠硬解能力做出来，再验证，最后由归因能力找出问题在哪、该怎么改，结论交回搜索">
 <style>
 #rsi-se text{font-family:var(--sans);fill:var(--text)}
@@ -12294,10 +12294,6 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <li><strong>归因能力，奖励找对原因</strong>：BuggyMLE 在正常的机器学习代码库里埋入已知的错误，让 agent 找出来并修好。因为答案已知，奖励不只看性能是否恢复，还逐个检查错误是否真的修好，防止模型绕过问题（<a href="https://arxiv.org/abs/2611.25088" target="_blank" rel="noopener">Wu et al., 2026</a>）。</li>
 </ul>
 <p>两者离真实研究都还有距离：前者只在现成的配置里选，后者找的是代码错误。更难的是提出全新的方向，以及解释一个想法为什么行不通。</p>
-
-<h4 id="s-rsi-4-2-4">4.6.3 硬解能力：AI 最强，关键是把任务和评测给清楚<a class="anchor" href="#s-rsi-4-2-4" aria-label="链接到本节">#</a></h4>
-<p><strong>硬解能力提升最快，能独立完成的任务也越来越长。</strong>写 kernel、改训练代码的进展见第 4.5.1 节；从 3 月到 10 月，OpenAI 的 agent 独立完成 4 到 8 小时研究任务的成功率从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。这种能力主要随模型变强，人要做的是给出清楚的目标、能直接运行的环境和不容易被钻空子的评测。</p>
-<p><strong class="hl-o">所以，人参与的重点正在从亲自做实验，转向构建这个 loop：写好第一版规则，留下取舍的记录，设计好对照，守住评测。</strong>哪种能力 AI 能自己改进了，就可以多交出去一些；全部交出去，才是第 4.1 节的第一档。这是本章的判断。</p>
 
 <h3 id="s-rsi-6">4.7 离加速还有多远<a class="anchor" href="#s-rsi-6" aria-label="链接到本节">#</a></h3>
 <h4 id="s-rsi-6-1">4.7.1 整体进展已经变快，AI 很可能是重要原因<a class="anchor" href="#s-rsi-6-1" aria-label="链接到本节">#</a></h4>
