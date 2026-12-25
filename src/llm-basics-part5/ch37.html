@@ -115,9 +115,10 @@ $$r=\frac{\lambda}{\beta}$$
 <figure class="viz paper"><a href="img/p5ch4/4-aide2-search.png" target="_blank" rel="noopener"><img src="img/p5ch4/4-aide2-search.png" alt="左图 AIDE0 的贪心搜索几乎全部集中在一个分支，右图 AIDE85 的搜索分散在多个策略分支上" style="width:640px"></a><figcaption>图 4.8　同一道题、同样 60 个节点：左边集中在一个分支，右边保留了多条路线。（图片来源：Srikanth et al., 2026，Figure 5）</figcaption></figure>
 <p><strong>改进搜索策略，最难的是验证太贵。</strong>AI 很容易提出各种新策略，但要知道一个策略是否有效，得按它搜索完很多节点才行。Dream-RSI 就是来解决这个问题的：它让新策略在过去的搜索记录上回放，直接读取当时的结果，不用重新跑实验，选出最好的再用于真实搜索。<strong class="hl-o">这得益于一个巧妙的设计，用代码来承载搜索策略：开哪些分支、何时停止，都写在一段程序里，既能直接运行和比较，也让改进策略变成了 AI 擅长的改代码。</strong>在两个 kernel 任务上，要达到相近的性能，固定规则的生成次数分别是它的 2.43 倍和 1.79 倍（<a href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener">Zheng et al., 2026</a>）。</p>
 
-<h4 id="s-rsi-4-2-2">4.6.2 研究品味：判断下一步往哪个方向试</h4>
-<p><strong>研究品味，是在结果出来之前，判断什么更值得试。</strong>大到选题，判断什么问题值得做；小到一个 loop 里，判断下一步该朝什么方向尝试。这里主要讨论后者。AI 已经在做这类判断，但还不够准：在 OpenAI，超参数、消融实验这类选择已经常常由 AI 决定（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>）。可是 BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。</p>
-<p><strong>怎么构建？一是从外部语料注入。</strong><strong class="hl-o">科研论文本身就记录了研究者的判断：现状如何，问题出在哪，下一步怎么做。一个子问题下的一系列论文，就好比 discovery loop 里的一系列搜索：每篇是一次尝试，后一篇从前一篇的不足出发。</strong>以 RNN 到 Transformer 为例：固定长度的向量装不下长句，于是引入注意力；RNN 只能逐词计算、难以并行，于是去掉 RNN，只留注意力。<strong class="hl-o">把这些论文按时间串起来，每一步都整理成“现状和问题 → 下一步方案”，就是可以用来做 SFT 或 RL 的数据。</strong></p>
+<h4 id="s-rsi-4-2-2">4.6.2 研究品味和归因能力：从论文中学，在 RL 中练</h4>
+<p><strong>研究品味和归因能力，一个在试之前，一个在试之后。</strong>结果出来之前，研究品味判断往哪个方向试；结果出来之后，归因能力找出问题在哪、为什么，又成为下一次判断的依据。研究品味大到选题，小到一个 loop 里的下一步，这里主要讨论后者。</p>
+<p><strong>这两种能力，AI 都还不够强。</strong>研究品味方面，在 OpenAI，超参数、消融实验这类选择已常由 AI 决定（<a href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">OpenAI, 2026b</a>），但 BoleBench 让模型从 10 个方案里挑最好的，最强的也只对 36%（<a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Yang et al., 2026</a>）。归因方面，模型还不善于做对照：在 Causal Discovery Bench 上，数据量相同，变量控制得好，一个模型能在 15 个环境中找对 14 个的因果关系，控制得不好就只有 9 个（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。</p>
+<p><strong>怎么构建？一是从外部语料注入。</strong><strong class="hl-o">科研论文本身就记录了研究者的判断：现状如何，问题出在哪，下一步怎么做。一个子问题下的一系列论文，就好比 discovery loop 里的一系列搜索：每篇是一次尝试，后一篇从前一篇的不足出发。</strong>以 RNN 到 Transformer 为例，看出 RNN 只能逐词计算、难以并行，是归因；决定去掉 RNN，只留注意力，是研究品味。<strong class="hl-o">把这些论文按时间串起来，每一步都整理成“现状 → 问题出在哪 → 下一步方案”，就能用 SFT 或 RL 同时训练这两种能力。</strong></p>
 <p><strong>PESTO 做了初步尝试，但还偏向单步问答。</strong>它把约 1 万篇 AI 论文按已有工作、不足、方法、实验等拆开，用一部分出题，用相连的后续部分整理答案，共约 34 万道题（<a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Qu et al., 2026</a>）。论文中的例子（有删减）：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>组成</th><th>怎么来的</th><th>内容</th></tr></thead>
@@ -127,16 +128,15 @@ $$r=\frac{\lambda}{\beta}$$
 <tr><td class="nw">评分标准</td><td class="nw">由 AI 根据参考答案生成</td><td>共 10 条，例如“是否提出分别去掉这两个函数”“是否和精确注意力对比”。</td></tr>
 </tbody>
 </table></div>
-<p>做 SFT 时，模型学着写出参考答案；做 RL 时，模型自己作答，由另一个模型按标准打分。<strong>它的初步之处在于：</strong>每道题只取自一篇论文，没有把同一子问题的论文串起来；每次只答一步，模型也看不到自己的方案做出来效果如何。</p>
-<p><strong>往前走，可以让数据更接近真实的 discovery loop，</strong>这是本章的建议。一是把同一子问题的论文串成多步的题，每一步都给出前面的尝试和结果，让模型判断下一步。二是用消融实验表出题，给出基线和几种改法，让模型选最好的，答案就在表里，不需要模型打分。评测要用训练截止之后的论文，防止背题。</p>
-<p><strong>二是在 RL 中激发。</strong>思维链能被激发，是因为只奖励最终答案，而多想能提高正确率。研究品味也可以这样练：<strong class="hl-o">只按实验结果给奖励，同时严格限制尝试次数，模型才必须先想清楚哪个方向值得试。</strong>AutoLLMResearch 就接近这个思路：它提前跑好大量训练配置，agent 选哪个就直接返回哪个的结果，在有限的次数里，选得离最优越近，奖励越高。在 30 亿参数以内的便宜实验上练出的判断，也能用到 70 亿参数的实验上（<a href="https://arxiv.org/abs/2605.11518" target="_blank" rel="noopener">Guo et al., 2026</a>）。不过，它选的还是现成的配置，能否学会提出全新的方向，还缺少证据。</p>
+<p>做 SFT 时，模型学着写出参考答案；做 RL 时，模型自己作答，由另一个模型按标准打分。不过，每道题只取自一篇论文，只答一步，模型也看不到自己的方案效果如何。往前走，可以把同一子问题的论文串成多步的题，每一步给出前面的尝试和结果，让模型先归因，再判断下一步；也可以用消融实验表出题，让模型选出最好的改法，答案就在表里。这是本章的建议。</p>
+<p><strong>二是在 RL 中激发。</strong>思维链能被激发，是因为只奖励最终答案，而多想能提高正确率。这两种能力也可以这样练：<strong class="hl-o">按结果给奖励，同时严格限制尝试次数，模型才必须先想清楚再动手。</strong>两者的区别，在于奖励什么：</p>
+<ul>
+<li><strong>研究品味，奖励选对方向</strong>：AutoLLMResearch 提前跑好大量训练配置，agent 选哪个就直接返回哪个的结果，在有限的次数里，选得离最优越近，奖励越高（<a href="https://arxiv.org/abs/2605.11518" target="_blank" rel="noopener">Guo et al., 2026</a>）。</li>
+<li><strong>归因能力，奖励找对原因</strong>：BuggyMLE 在正常的机器学习代码库里埋入已知的错误，让 agent 找出来并修好。因为答案已知，奖励不只看性能是否恢复，还逐个检查错误是否真的修好，防止模型绕过问题（<a href="https://arxiv.org/abs/2611.25088" target="_blank" rel="noopener">Wu et al., 2026</a>）。</li>
+</ul>
+<p>两者离真实研究都还有距离：前者只在现成的配置里选，后者找的是代码错误。更难的是提出全新的方向，以及解释一个想法为什么行不通。</p>
 
-<h4 id="s-rsi-4-2-3">4.6.3 归因能力：AI 还常常找不准问题</h4>
-<p><strong>归因是从结果中找出问题在哪、该怎么改，找得越准，下一轮要试的就越少。</strong>难点在于，分数只告诉你好不好，不告诉你为什么。FantasticML 的专家发现，AI 很少诊断旧方法为什么不行（<a href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Lyu et al., 2026</a>）。Causal Discovery Bench 则说明了对照的重要：给一个模型同样多的数据，变量控制得好，15 个环境中能找对 14 个的因果关系，控制得不好就只有 9 个（<a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Liu et al., 2026</a>）。</p>
-<p><strong>目前的趋势，是先诊断再改，但方法还不成熟。</strong>第 4.5.2 节的 EnvHarness 先分析失败原因，再改造环境；MetaRSI 更进一步，让 AI 改写自己诊断失败的方法（<a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener">Tan et al., 2026</a>）。</p>
-<p><strong>怎么构建：</strong>把好的归因习惯写进流程。每次只改一处，保留对照；先把失败分类，再决定改什么；重要的结论由人复核。</p>
-
-<h4 id="s-rsi-4-2-4">4.6.4 硬解能力：AI 最强，关键是把任务和评测给清楚</h4>
+<h4 id="s-rsi-4-2-4">4.6.3 硬解能力：AI 最强，关键是把任务和评测给清楚</h4>
 <p><strong>硬解能力提升最快，能独立完成的任务也越来越长。</strong>写 kernel、改训练代码的进展见第 4.5.1 节；从 3 月到 10 月，OpenAI 的 agent 独立完成 4 到 8 小时研究任务的成功率从 13% 升到 35%（<a href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener">OpenAI, 2026a</a>）。这种能力主要随模型变强，人要做的是给出清楚的目标、能直接运行的环境和不容易被钻空子的评测。</p>
 <p><strong class="hl-o">所以，人参与的重点正在从亲自做实验，转向构建这个 loop：写好第一版规则，留下取舍的记录，设计好对照，守住评测。</strong>哪种能力 AI 能自己改进了，就可以多交出去一些；全部交出去，才是第 4.1 节的第一档。这是本章的判断。</p>
 
@@ -215,6 +215,7 @@ $$r=\frac{\lambda}{\beta}$$
 <li>Yang, M., Babu, R. S. Y., Riaz, H., et al. <a href="https://arxiv.org/abs/2612.35887" target="_blank" rel="noopener">Do LLMs Have Research Taste? An Analysis Using BoLeBench</a>. arXiv:2612.35887, 2026.</li>
 <li>Qu, Y., Acuna, D., Kautz, J., et al. <a href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Training LLMs to Guide Research by Studying AI Research Papers</a>. arXiv:2612.15445, 2026.</li>
 <li>Guo, T., Chawla, N. V., Wiest, O., et al. <a href="https://arxiv.org/abs/2605.11518" target="_blank" rel="noopener">AutoLLMResearch: Training Research Agents for Automating LLM Experiment Configuration</a>. arXiv:2605.11518, 2026.</li>
+<li>Wu, J., Qiang, R., Zhuang, Y., et al. <a href="https://arxiv.org/abs/2611.25088" target="_blank" rel="noopener">BuggyMLE: Scaling Machine Learning Engineering Difficulty with Bug Injection</a>. arXiv:2611.25088, 2026.</li>
 <li>Liu, Z., Peng, N., Shen, M., et al. <a href="https://arxiv.org/abs/2611.09934" target="_blank" rel="noopener">Causal Discovery Bench: Can LLMs Autonomously Conduct Effective Experiments?</a>. arXiv:2611.09934, 2026.</li>
 <li>Novikov, A., Vũ, N., Eisenberger, M., et al. <a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a>. arXiv:2506.13131, 2025.</li>
 <li>Jordan, K., Bernstein, J., Rappazzo, B., et al. <a href="https://github.com/KellerJordan/modded-nanogpt" target="_blank" rel="noopener">modded-nanogpt: Speedrunning the NanoGPT baseline</a>. GitHub, 2024.</li>
