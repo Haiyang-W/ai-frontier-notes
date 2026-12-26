@@ -155,7 +155,10 @@ tr:last-child td{border-bottom:none}
 .kpart li b{flex:none;width:1.7em;text-align:right;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .preface{margin:34px 0 0;font-family:var(--serif);font-size:17.5px;line-height:1.95;color:var(--text)}
 .preface p{margin:0 0 12px}
-.preface .links{font-family:var(--sans,inherit);font-size:15px;display:flex;gap:20px}
+.preface .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5}
+.preface .links a{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);transition:color .15s,border-color .15s}
+.preface .links a:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+.preface .links svg{width:16px;height:16px;flex:none}
 .news{list-style:none;padding:0;margin:14px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 .news li{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--line);line-height:1.6}
 .news li:first-child{border-top:none}
@@ -442,7 +445,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <div class="preface">
 <p>梁漱溟在《中国文化要义》中谈人生的意义，大体有两条路：一条从个人欲望的满足中寻找；另一条从人与人的情感、责任和义务中寻找，爱护家人、帮助他人、为社会奋斗，都在其中。书中没有断言哪一条才对，但认为后者更能承载人生，给人的精神寄托也更深厚、更持久。</p>
 <p>知识也是这样：学会了，是自己的收获；分享出去，便与他人有了联系。本博客致力于 AI 时代的知识分享，与诸君共勉。</p>
-<p class="links"><a href="https://haiyang-w.github.io/" target="_blank" rel="noopener">个人主页</a><a href="https://github.com/Haiyang-W" target="_blank" rel="noopener">GitHub</a></p>
+<p class="links"><a href="https://haiyang-w.github.io/" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 7.6 8 2.2l6.2 5.4"/><path d="M3.6 6.4v7.2h8.8V6.4"/><path d="M6.5 13.6V9.8h3v3.8"/></svg>个人主页</a><a href="https://github.com/Haiyang-W" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></p>
 </div>
 
 <h2 id="news">News<a class="anchor" href="#news" aria-label="链接到本节">#</a></h2>
