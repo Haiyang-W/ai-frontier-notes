@@ -37,9 +37,11 @@ def chapters(s):
     marks = [(m.start(), m.end(), m.group(1), re.sub(r"<[^>]+>", "", m.group(2)))
              for m in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', s, re.S)]
     bounds = sorted([m[0] for m in marks] + [m.start() for m in re.finditer(r'<h1 id="part-|<!-- PART\d:END -->', s)])
+    # The articles of 第一部分 have no chapter number: every h2 in that block counts.
+    art = (s.find("<!-- PART5:BEGIN -->"), s.find("<!-- PART5:END -->"))
     out = []
     for start, end, cid, title in marks:
-        if not (re.match(r"第 \d+ 章", title) or "部分结语" in title):
+        if not (re.match(r"第 \d+ 章", title) or "部分结语" in title or art[0] < start < art[1]):
             continue
         nxt = min([b for b in bounds if b > start] + [len(s)])
         out.append((cid, end, nxt))

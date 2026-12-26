@@ -15,6 +15,9 @@
 // scripts/chapter_meta.py to restamp chapter dates and reading times.
 // Chapters are numbered from 1 within each part; a reference to another part names it
 // (第四部分第 2 章), one without a part name stays in the current part (WRITING_SOP.md §1.5).
+// 第一部分 is a stream of articles instead: they carry no number, are shown in the order of its
+// `articles` list, number their sections and figures from 1, and refer to each other by name
+// (见《Skydive》一篇). To add one, write chNN.html and put it first in the list; nothing else moves.
 // Safe to run repeatedly.
 //
 // Usage: node scripts/build_parts.mjs [path/to/katex]   (default: require('katex'))
@@ -34,25 +37,29 @@ const PARTS = [
     key: 'PART5', no: '一', hot: true, // highlighted in the knowledge map
     dir: 'src/llm-basics-part5', id: 'part-5',
     title: '第一部分 · 前沿热点解读', short: '前沿热点解读', toc: '第一部分 · 前沿热点解读',
-    tocShort: { 1: 'GPT-Ada 与 Voyager', 2: 'Skydive', 3: 'RSI 递归自我改进', 4: 'Visual Coding' },
-    kmapShort: { 2: 'Skydive：实时操作电脑', 3: 'RSI：递归自我改进' },
-    subToc: {
-      1: {
-        '1.1': 'Voyager 想做什么', '1.2': '加速数字研发', '1.3': '提升具身能力', '1.4': 'OpenAI 的方向',
+    // Display order, newest or most important first. toc: sidebar label; kmap: knowledge map label
+    // when it differs; sub: sidebar labels of the sections.
+    articles: [
+      {
+        file: 'ch36', toc: 'GPT-Ada 与 Voyager',
+        sub: { 1: 'Voyager 想做什么', 2: '加速数字研发', 3: '提升具身能力', 4: 'OpenAI 的方向' },
       },
-      2: {
-        '2.1': '能做什么', '2.2': '以前为什么慢', '2.3': '为什么快', '2.4': '表现与局限',
-        '2.5': '与 Claude 对比', '2.6': '核心启发',
+      {
+        file: 'ch35', toc: 'Skydive', kmap: 'Skydive：实时操作电脑',
+        sub: { 1: '能做什么', 2: '以前为什么慢', 3: '为什么快', 4: '表现与局限', 5: '与 Claude 对比', 6: '核心启发' },
       },
-      3: {
-        '3.1': '什么是 RSI', '3.2': '两个循环，三种载体', '3.3': 'discovery loop 与 AIDE', '3.4': '小循环：改 harness',
-        '3.5': '大循环：改模型', '3.6': '构建更强的 discovery loop', '3.7': '离加速还有多远',
+      {
+        file: 'ch37', toc: 'RSI 递归自我改进', kmap: 'RSI：递归自我改进',
+        sub: {
+          1: '什么是 RSI', 2: '两个循环，三种载体', 3: 'discovery loop 与 AIDE', 4: '小循环：改 harness',
+          5: '大循环：改模型', 6: '构建更强的 discovery loop', 7: '离加速还有多远',
+        },
       },
-      4: {
-        '4.1': '为什么写代码', '4.2': '建模与渲染', '4.3': '图像', '4.4': '3D', '4.5': '视频',
-        '4.6': '训练路线', '4.7': '局限与趋势',
+      {
+        file: 'ch34', toc: 'Visual Coding',
+        sub: { 1: '为什么写代码', 2: '建模与渲染', 3: '图像', 4: '3D', 5: '视频', 6: '训练路线', 7: '局限与趋势' },
       },
-    },
+    ],
     contentAnchor: ['<h1 id="part-1"', 'before'],
     tocAnchor: ['<li class="toc-part"><a href="#part-1">', 'before'],
     kmapAnchor: ['<section class="kpart"><a class="khead" href="#part-1">', 'before'],
@@ -177,20 +184,28 @@ for (const P of PARTS) {
   if (!fs.existsSync(srcDir)) continue;
   const introPath = path.join(srcDir, 'intro.html');
   const intro = fs.existsSync(introPath) ? renderMath(inlineFigs(fs.readFileSync(introPath, 'utf8'), 'intro.html', srcDir), 'intro.html').trim() + '\n' : '';
-  // Order by the chapter number in the title; file names are stable names, not positions.
-  const chapterNo = (f) => +(fs.readFileSync(path.join(srcDir, f), 'utf8').match(/<h2 id="[^"]+">第 (\d+) 章 /)?.[1] ?? 0);
-  const files = fs.readdirSync(srcDir).filter((f) => /^ch\d+\.html$/.test(f)).sort((a, b) => chapterNo(a) - chapterNo(b));
+  const found = fs.readdirSync(srcDir).filter((f) => /^ch\d+\.html$/.test(f)).sort();
+  const files = P.articles ? P.articles.map((a) => `${a.file}.html`) : found;
+  const unlisted = found.filter((f) => !files.includes(f));
+  if (unlisted.length) throw new Error(`${P.key}: not in the articles list: ${unlisted.join(', ')}`);
   const chapters = [];
-  const subs = {};
   let body = '';
   for (const f of files) {
     let html = fs.readFileSync(path.join(srcDir, f), 'utf8');
-    const h2 = html.match(/<h2 id="([^"]+)">第 (\d+) 章 ([^<]+)<\/h2>/);
-    if (!h2) throw new Error(`${f}: missing <h2 id=…>第 N 章 …</h2>`);
-    chapters.push({ id: h2[1], no: h2[2], title: h2[3].trim() });
-    if (P.subToc[h2[2]]) {
-      subs[h2[2]] = [...html.matchAll(/<h3 id="([^"]+)">([\d.]+) ([^<]+)<\/h3>/g)].map((m) => ({ id: m[1], no: m[2], title: m[3].trim() }));
+    const h2 = html.match(/<h2 id="([^"]+)">(?:第 (\d+) 章 )?([^<]+)<\/h2>/);
+    if (!h2 || !h2[2] !== !!P.articles) throw new Error(`${f}: expected <h2 id=…>${P.articles ? '' : '第 N 章 '}…</h2>`);
+    const title = h2[3].trim();
+    const A = P.articles?.find((a) => `${a.file}.html` === f);
+    const c = A
+      ? { id: h2[1], no: '·', title, full: title, toc: A.toc, kmap: A.kmap || A.toc, sub: A.sub }
+      : {
+        id: h2[1], no: h2[2], title, full: `第 ${h2[2]} 章 ${title}`, toc: P.tocShort[h2[2]] || title,
+        kmap: P.kmapShort?.[h2[2]] || P.tocShort[h2[2]] || title, sub: P.subToc[h2[2]],
+      };
+    if (c.sub) {
+      c.secs = [...html.matchAll(/<h3 id="([^"]+)">([\d.]+) ([^<]+)<\/h3>/g)].map((m) => ({ id: m[1], no: m[2], title: m[3].trim() }));
     }
+    chapters.push(c);
     html = inlineFigs(html, f, srcDir);
     html = addAnchors(renderMath(html, f));
     body += html.trim() + '\n<hr />\n';
@@ -215,9 +230,9 @@ for (const P of PARTS) {
   const toc =
     `<li class="toc-part"><a href="#${P.id}" title="${P.title}">${P.toc}</a><ul>\n` +
     chapters.map((c) => {
-      const a = `<a href="#${c.id}" title="第 ${c.no} 章 ${c.title}"><span class="tn">${c.no}</span><span class="tt">${P.tocShort[c.no] || c.title}</span></a>`;
-      if (!subs[c.no]) return `<li class="toc-ch">${a}</li>`;
-      const items = subs[c.no].map((s) => `<li class="toc-sec"><a href="#${s.id}" title="${s.no} ${s.title}"><span class="tn">${s.no}</span><span class="tt">${P.subToc[c.no][s.no] || s.title}</span></a></li>`).join('\n');
+      const a = `<a href="#${c.id}" title="${c.full}"><span class="tn">${c.no}</span><span class="tt">${c.toc}</span></a>`;
+      if (!c.secs) return `<li class="toc-ch">${a}</li>`;
+      const items = c.secs.map((s) => `<li class="toc-sec"><a href="#${s.id}" title="${s.no} ${s.title}"><span class="tn">${s.no}</span><span class="tt">${c.sub[s.no] || s.title}</span></a></li>`).join('\n');
       return `<li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button>${a}<ul class="toc-sub">\n${items}\n</ul></li>`;
     }).join('\n') +
     (outro ? `\n<li class="toc-ch"><a href="#${outro.id}" title="${outro.title}"><span class="tn">·</span><span class="tt">${P.outroToc}</span></a></li>` : '') +
@@ -229,13 +244,13 @@ for (const P of PARTS) {
   const kmapItem = (id, no, label, title) => `<li><a href="#${id}"${label === title ? '' : ` title="${title}"`}><b>${no}</b>${label}</a></li>`;
   const kmap =
     `<section class="kpart${P.hot ? ' hot' : ''}"><a class="khead" href="#${P.id}"><span class="kno">第${P.no}部分</span>${P.short}</a><ul>\n` +
-    chapters.map((c) => kmapItem(c.id, c.no, P.kmapShort?.[c.no] || P.tocShort[c.no] || c.title, c.title)).join('\n') +
+    chapters.map((c) => kmapItem(c.id, c.no, c.kmap, c.title)).join('\n') +
     (outro ? '\n' + kmapItem(outro.id, '·', P.outroToc, outro.title) : '') +
     '\n</ul></section>\n';
   page = replaceBetween(page, `<!-- ${P.key}-KMAP:BEGIN -->`, `<!-- ${P.key}-KMAP:END -->`, kmap, ...P.kmapAnchor);
 
   total += chapters.length;
-  report.push(`${P.key}: ${chapters.map((c) => c.no).join(', ')}`);
+  report.push(`${P.key}: ${P.articles ? `${chapters.length} articles` : chapters.map((c) => c.no).join(', ')}`);
 }
 
 for (const key of RETIRED) {

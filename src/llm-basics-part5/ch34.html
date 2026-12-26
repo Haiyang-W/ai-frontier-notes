@@ -1,27 +1,27 @@
-<h2 id="sec-vc">第 4 章 Visual Coding：用代码生成图像、3D 与视频</h2>
+<h2 id="sec-vc">Visual Coding：用代码生成图像、3D 与视频</h2>
 <p>扩散模型能生成照片级的图像和视频，却很难保证一行文字拼写正确、一个零件的孔径恰好是 30 mm。另一条路线让语言模型写代码，交给浏览器、CAD 内核或动画引擎执行，得到图像、3D 模型或视频，常被称为 visual coding。到 2026 年底，这已是前沿模型发布时重点展示的能力：Claude Fable 5.2 能搭建可交互的 3D 世界和游戏，并用代码制作动画和带声音的教学视频（<a href="https://www.anthropic.com/claude/fable" target="_blank" rel="noopener">Anthropic, 2026b</a>）；GPT-6.3 Astra 把视频与动画制作能力的提高归于视觉推理和编程能力的进步（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。两家都没有公布训练方法，下文先整理它们公开的做法和渲染工具，再根据公开了训练细节的论文推测训练方式。</p>
 
-<h3 id="s-vc-1">4.1 为什么写代码：把视觉生成并入通用模型</h3>
+<h3 id="s-vc-1">1 为什么写代码：把视觉生成并入通用模型</h3>
 <p>让模型写代码而不是输出像素，最重要的原因是<strong class="hl-o">通用性</strong>。代码就是文本：生成图像、3D 和视频不需要新的解码器、词表或损失函数，可以和编程、推理放进同一个基座模型里训练，并随基座一起变强。像素路线则要为每种模态单独训练一个生成模型。</p>
 <p>具身智能里出现了同样的转向：2026 年的第三方评测发现，没有针对机器人训练的 GPT-6 Astra 可以直接输出数值动作来控制机器人，商汤的报告认为这已对“为单个任务和本体构建专用模型”的范式构成挑战，尽管精确的低层控制仍有差距（<a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">SenseNova Team, 2026</a>）。</p>
-<p>模型自己并不画图，它驱动的是已有的渲染程序：浏览器负责 SVG 和网页，CAD 内核负责实体建模，Blender 负责 3D 场景的材质和光照，Manim 负责逐帧动画（图 4.1）。排版、几何和光照由这些程序保证，模型要做的是写出正确的调用。</p>
-<figure class="viz"><!-- FIG:ch34-routes --><figcaption>图 4.1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
+<p>模型自己并不画图，它驱动的是已有的渲染程序：浏览器负责 SVG 和网页，CAD 内核负责实体建模，Blender 负责 3D 场景的材质和光照，Manim 负责逐帧动画（图 1）。排版、几何和光照由这些程序保证，模型要做的是写出正确的调用。</p>
+<figure class="viz"><!-- FIG:ch34-routes --><figcaption>图 1　三类 visual coding 共用一条流程，区别只在代码的语言和执行它的程序。虚线是这条路线特有的反馈：渲染结果可以自动取得。</figcaption></figure>
 <p>优势首先是<strong class="hl-o">通用性</strong>：视觉生成并入基座模型，随基座一起变强。其次是<strong class="hl-b">精确、可编辑、可验证</strong>：文字、尺寸和时间点是代码里的字面量，改一个参数就能改图，渲染结果可以自动检查。</p>
 <p>劣势是<strong class="hl-r">表达范围</strong>：代码只能画出能用图元和调用描述的内容。人像和自然风光是最明显的短板，皮肤、毛发、植被和光照的细节很难用有限的代码写出来。它因此更适合结构明确、细节不能出错的内容：图标、图表、界面、机械零件、讲解动画。</p>
 <p>弥补的思路是这部分内容不由模型逐行写出，而是从外部取得，代码只负责调用和编排。来源有三种：</p>
 <ul>
 <li><strong class="hl-g">调用生成模型。</strong> 把图像或视频生成模型当作工具：贴图、背景和写实的片段由它产出，代码负责版式、文字、时间线和合成。OpenAI 称 GPT-5.4 经过训练，可以原生调用图像搜索和图像生成工具（<a href="https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</li>
-<li><strong class="hl-g">使用现成素材。</strong> 已有的照片、视频和 3D 资产可以检索后直接使用，例如 Holodeck 从 Objaverse 资产库中取物体来布置场景（第 4.4 节）。</li>
-<li><strong class="hl-g">程序化生成。</strong> 用规则造出 3D 的自然场景再渲染成图像，模型只需调用生成器并设置参数，见第 4.4 节。人像还没有同样成熟的方案，主要靠前两种。</li>
+<li><strong class="hl-g">使用现成素材。</strong> 已有的照片、视频和 3D 资产可以检索后直接使用，例如 Holodeck 从 Objaverse 资产库中取物体来布置场景（第 4 节）。</li>
+<li><strong class="hl-g">程序化生成。</strong> 用规则造出 3D 的自然场景再渲染成图像，模型只需调用生成器并设置参数，见第 4 节。人像还没有同样成熟的方案，主要靠前两种。</li>
 </ul>
 <p>代码写得对不对是另一个问题，靠渲染反馈和训练解决，见后面各节。</p>
 
-<h3 id="s-vc-render">4.2 建模与渲染：从场景到画面</h3>
+<h3 id="s-vc-render">2 建模与渲染：从场景到画面</h3>
 <p><strong>建模决定场景里有什么，渲染决定它看起来有多真实。</strong>建模的产物是一份场景描述：几何（物体的形状和位置）、材质（颜色、粗糙度、是否透明）、灯光和相机。渲染读入这份描述，算出从相机看过去每个像素的颜色。模型写的代码主要完成建模；渲染大多交给现成的程序，模型只选择渲染方式、设置参数。</p>
 <p>这一区分带来两个结果。同一个场景可以换机位、换光照、换渲染器反复出图，不必重新建模。反过来，渲染器只负责算光，补不上场景里没有的东西：杯子没有做出壁厚，再准确的光照也只会照出一个实心的杯子。</p>
-<figure class="viz paper"><a href="img/ch34/34-2-render.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-2-render.jpg" alt="同一个房间场景的四种渲染结果：只有几何、直射光加固定环境光、低采样路径追踪、高采样路径追踪" style="width:720px"></a><figcaption>图 4.2　同一个场景的四种画面。(b) 中天花板与后墙融成一片，金属球和地砖没有反射；(d) 中阳光经地面和红墙反弹，照亮了背光处。（本书用自写的小型渲染器生成，(b) 模拟实时渲染中最简单的光照做法）</figcaption></figure>
-<p><strong>光栅化</strong>把三角形逐个投影到屏幕上，再由着色器计算每个像素的颜色。它一帧只需几毫秒，因此可以交互，浏览器和游戏引擎都以它为基础。它的局限在光照：着色器处理一个点时，并不知道周围物体反射了多少光过来。阴影、反射和间接光都要另加近似，例如用阴影贴图判断遮挡，用固定的环境光代替光的多次反弹（图 4.2b）。</p>
-<p><strong>路径追踪</strong>从相机出发，为每个像素随机追踪许多条光线，模拟光在物体之间的多次反弹，软阴影、反射、折射和间接光都由同一套计算得出（图 4.2d）。它的局限是慢：每条光线都是一次随机采样，样本太少，画面就布满噪点（图 4.2c）。噪点的幅度与样本数的平方根成反比，要减半就要四倍的样本。图 4.2 的场景只有十几个物体，(d) 在 CPU 上仍用约 75 秒，(b) 约 0.1 秒。实际制作会先用较少样本渲染，再用降噪器去掉残余噪点。</p>
+<figure class="viz paper"><a href="img/ch34/34-2-render.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-2-render.jpg" alt="同一个房间场景的四种渲染结果：只有几何、直射光加固定环境光、低采样路径追踪、高采样路径追踪" style="width:720px"></a><figcaption>图 2　同一个场景的四种画面。(b) 中天花板与后墙融成一片，金属球和地砖没有反射；(d) 中阳光经地面和红墙反弹，照亮了背光处。（本书用自写的小型渲染器生成，(b) 模拟实时渲染中最简单的光照做法）</figcaption></figure>
+<p><strong>光栅化</strong>把三角形逐个投影到屏幕上，再由着色器计算每个像素的颜色。它一帧只需几毫秒，因此可以交互，浏览器和游戏引擎都以它为基础。它的局限在光照：着色器处理一个点时，并不知道周围物体反射了多少光过来。阴影、反射和间接光都要另加近似，例如用阴影贴图判断遮挡，用固定的环境光代替多次反弹（图 2b）。</p>
+<p><strong>路径追踪</strong>从相机出发，为每个像素随机追踪许多条光线，模拟光在物体之间的多次反弹，软阴影、反射、折射和间接光都由同一套计算得出（图 2d）。它的局限是慢：每条光线都是一次随机采样，样本太少，画面就布满噪点（图 2c）。噪点的幅度与样本数的平方根成反比，要减半就要四倍的样本。图 2 的场景只有十几个物体，(d) 在 CPU 上仍用约 75 秒，(b) 约 0.1 秒。实际制作会先用较少样本渲染，再用降噪器去掉残余噪点。</p>
 <p><strong>烘焙</strong>介于两者之间：先用路径追踪离线算好场景的间接光，存成贴图，运行时光栅化直接查表。画面接近路径追踪，又能实时交互，前提是光源和建筑不动；一旦在墙上开一扇门，就要重新烘焙。</p>
 <div class="table-wrap"><table>
 <thead><tr><th>方式</th><th>每帧时间</th><th>能做到</th><th>局限</th><th>常见工具</th></tr></thead>
@@ -33,20 +33,20 @@
 </table></div>
 <p>并非所有任务都有完整的两步。网页和 SVG 是二维的，没有光照，浏览器只需排版并填充颜色。机械零件相反，要交付的是精确的几何，建模完成任务就完成了，渲染只用来查看。</p>
 
-<h3 id="s-vc-2">4.3 图像：画面由代码确定，难在判断好坏</h3>
+<h3 id="s-vc-2">3 图像：画面由代码确定，难在判断好坏</h3>
 <p>用代码做一张图，两家公开的做法大体是同一个流程。模型先根据提示词或参考图选择用什么代码：网页和海报用 HTML/CSS，图标用 SVG，数据图表用 Matplotlib。接着把文字、布局和配色写进代码，在沙箱中运行，由无头浏览器或绘图库渲染成图片。然后模型查看这张图片，找出文字溢出、元素重叠等问题，修改代码后重新渲染，如此反复。照片和写实纹理难以用代码画出，就调用图像生成模型，再由代码放进版面。最后交付图片，或仍可修改的代码。</p>
 <p>二维画面渲染很快，这个流程难在判断好坏：溢出和重叠看图就能发现，画面是否好看却没有明确的对错。Anthropic 公开的一个网页设计案例针对的正是这个问题（<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">Anthropic 研究博客</a>）。</p>
-<h4 id="s-vc-2-1">4.3.1 网页案例：让写的和评的分开</h4>
-<p>直接让 Claude 设计网页，得到的往往是能用但平淡的模板。让它评价自己的作品也作用有限，因为模型倾向于自我称赞。案例因此使用两个 agent：一个写网页，另一个只负责挑问题（图 4.3）。</p>
-<figure class="viz"><!-- FIG:ch34-webloop --><figcaption>图 4.3　Claude 的网页设计循环。评价 agent 操作的是运行中的页面，虚线是它返回的意见。</figcaption></figure>
+<h4 id="s-vc-2-1">3.1 网页案例：让写的和评的分开</h4>
+<p>直接让 Claude 设计网页，得到的往往是能用但平淡的模板。让它评价自己的作品也作用有限，因为模型倾向于自我称赞。案例因此使用两个 agent：一个写网页，另一个只负责挑问题（图 3）。</p>
+<figure class="viz"><!-- FIG:ch34-webloop --><figcaption>图 3　Claude 的网页设计循环。评价 agent 操作的是运行中的页面，虚线是它返回的意见。</figcaption></figure>
 <p>“好不好看”难以稳定打分，“是否符合这几条设计原则”则容易得多。评价标准有四项：设计质量看整体风格是否统一，原创性看是否摆脱了模板，工艺看字体层级、间距和对比度，可用性看用户能否找到主要操作。Claude 在后两项上本来就表现不错，所以前两项的权重更高。评价 agent 还用带有详细评分的示例校准过，使它的判断接近作者的偏好。</p>
 <p>每一轮中，评价 agent 通过 Playwright 浏览页面、截图、逐项打分并写出意见；生成 agent 据此改进，或者换一种风格重做。一次生成迭代 5 到 15 轮，最长约 4 小时。在为一家虚构的荷兰美术馆做网站时，前九轮得到一个精致但常规的深色页面；第十轮推翻重来，用 CSS 透视搭出一间铺着棋盘格地板的展厅，访客穿过门洞在展厅之间移动。</p>
 <p>迭代并不保证越改越好。分数总体上升，随后停滞，作者有时更喜欢中间某一轮的结果。标准的措辞也会左右风格，写入“the best designs are museum quality”之后，各次结果的风格趋于相似。这篇文章发表于 2026 年 3 月，早于 Fable 5.2；新模型是否仍需要两个 agent，Anthropic 没有说明。</p>
-<h4 id="s-vc-2-2">4.3.2 OpenAI 的做法：新网页先出设计稿，简单图形直接写代码</h4>
+<h4 id="s-vc-2-2">3.2 OpenAI 的做法：新网页先出设计稿，简单图形直接写代码</h4>
 <p>OpenAI 在 Codex 的网页开发 skill 中规定，从零做网页或大幅改版时，先用图像生成模型画出设计稿，再照着写代码；写完后把浏览器截图与设计稿对比，不一致就继续改（<a href="https://github.com/openai/plugins/blob/main/plugins/build-web-apps/skills/frontend-app-builder/SKILL.md" target="_blank" rel="noopener">frontend-app-builder</a>）。与 Claude 案例中按标准打分不同，这里的修改有一张具体的图可以对照。</p>
 <p>简单的图标、示意图和线框图不走这一步，直接写 SVG 或 HTML/CSS；照片、插画和纹理则由图像生成模型画好，作为素材放进页面（<a href="https://github.com/openai/skills/blob/main/skills/.system/imagegen/SKILL.md" target="_blank" rel="noopener">imagegen</a>）。这些流程写在 skill 里，没有加载时，模型未必会先画设计稿。</p>
 <p>效果方面，OpenAI 报告在 855 条网站提示上，评审在近五分之四的比较中更喜欢 GPT-6.3 Astra 而不是 GPT-6.2 Astra 的结果（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>），但没有说明进步来自哪里。</p>
-<h4 id="s-vc-2-3">4.3.3 各种工具能画到什么程度</h4>
+<h4 id="s-vc-2-3">3.3 各种工具能画到什么程度</h4>
 <p>两家用到的渲染工具大多是现成的，例如 Anthropic 的云端沙箱预装了 Chromium、Playwright、Matplotlib 和 TeX Live（<a href="https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference" target="_blank" rel="noopener">Claude 平台文档</a>）。它们的差别主要在于位置由谁计算。</p>
 <div class="table-wrap"><table>
 <thead><tr><th>代码</th><th>渲染程序</th><th>适合</th><th>局限</th></tr></thead>
@@ -69,8 +69,8 @@
   &lt;path d="M300 165 L288 62 L372 120 Z" fill="#c67b36"/&gt;
   &lt;ellipse cx="410" cy="212" rx="128" ry="108" fill="#efb473"/&gt;
 &lt;/svg&gt;</code></pre>
-<figure class="viz paper"><a href="img/ch34/34-3-code-canvas.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-3-code-canvas.jpg" alt="四种由代码渲染的画面：HTML 界面、Matplotlib 图表、Canvas 粒子流场和 SVG 画的猫" style="width:720px"></a><figcaption>图 4.4　代码能画到的程度。(a)(b) 的文字和数值准确；(c) 由 6000 个粒子的轨迹组成；(d) 轮廓和比例正确，但没有毛发质感，仍是插画。（本书编写代码并渲染，数据为示意）</figcaption></figure>
-<p>图 4.4 的后两格说明了代码画图的上限。粒子流场虽然复杂，但有公式可循，一个循环就能画出几千条线，核心代码只有十几行：</p>
+<figure class="viz paper"><a href="img/ch34/34-3-code-canvas.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-3-code-canvas.jpg" alt="四种由代码渲染的画面：HTML 界面、Matplotlib 图表、Canvas 粒子流场和 SVG 画的猫" style="width:720px"></a><figcaption>图 4　代码能画到的程度。(a)(b) 的文字和数值准确；(c) 由 6000 个粒子的轨迹组成；(d) 轮廓和比例正确，但没有毛发质感，仍是插画。（本书编写代码并渲染，数据为示意）</figcaption></figure>
+<p>图 4 的后两格说明了代码画图的上限。粒子流场虽然复杂，但有公式可循，一个循环就能画出几千条线，核心代码只有十几行：</p>
 <pre class="sourceCode js"><code class="sourceCode js">const ctx = document.querySelector('canvas').getContext('2d');
 ctx.strokeStyle = 'rgba(90, 110, 240, 0.2)';
 for (let i = 0; i &lt; 6000; i++) {        <span class="co">// 6000 个粒子，起点随机</span>
@@ -86,13 +86,13 @@ for (let i = 0; i &lt; 6000; i++) {        <span class="co">// 6000 个粒子，
 }</code></pre>
 <p>猫的毛发、光影和姿态很难写成简短的规则，代码只能用几十个图元概括，换更好的渲染器也没有用。需要写实画面时，两种方法可以分工。在 Astra 制作的 3D 泳池演示 Afterlight 中（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>），瓷砖釉面的颜色和裂纹由图像生成模型给出，提示词特意要求不带反光；瓷砖的排布、砖缝和反光再由 Astra 写的着色器计算。</p>
 
-<h3 id="s-vc-3">4.4 3D：同一个场景，不同的渲染方式</h3>
+<h3 id="s-vc-3">4 3D：同一个场景，不同的渲染方式</h3>
 <p>3D 任务的做法取决于交付什么。影片和静帧的视角事先固定，可以用路径追踪慢慢算；游戏和网页的视角由用户决定，只能实时渲染；零件交付几何本身，不依赖渲染。OpenAI 在 2026 年 9 月公开的一个住宅案例同时包含前两种，下面以它为主线（<a href="https://developers.openai.com/blog/architectural-visualization-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
-<p>图 4.5 是 Astra 公开案例中效果较好的画面，静帧里的光照和材质已接近照片。(a)(b) 由路径追踪离线算出，柔和的阴影和水面反射更自然；(c)(d) 可以在其中实时走动，光照分别靠实时近似和提前烘焙。这些场景都经过多轮反馈和修改，树木和部分贴图还用了现成素材，不能代表一次生成的水平。</p>
-<figure class="viz paper"><a href="img/ch34/34-4-best-3d.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-4-best-3d.jpg" alt="Astra 用代码制作的四个 3D 场景：Cycles 渲染的住宅客厅和水上花园，Unreal Engine 5 中的住宅厨房，浏览器中的废弃泳池" style="width:740px"></a><figcaption>图 4.5　Astra 编写的 3D 场景。上排为离线渲染，下排为实时渲染。（图片来源：OpenAI 开发者博客，(a)–(c) 出自住宅案例一文，(d) 出自 Afterlight 一文）</figcaption></figure>
-<h4 id="s-vc-3-1">4.4.1 住宅案例：用 Blender 建模，用 Cycles 出片</h4>
-<p>案例的起点只有一句提示：设计一座带花园的住宅，家具简约而细节丰富，画面有电影感。Astra 通过 Blender 的 Python 接口 <code>bpy</code> 写脚本，用代码搭建场景，得到的模型之后仍可编辑（图 4.6）。</p>
-<figure class="viz"><!-- FIG:ch34-house --><figcaption>图 4.6　住宅案例的流程。虚线是交付前的自查循环；右侧两条路径共用同一个场景，区别在渲染方式和用途。</figcaption></figure>
+<p>图 5 是 Astra 公开案例中效果较好的画面，静帧里的光照和材质已接近照片。(a)(b) 由路径追踪离线算出，柔和的阴影和水面反射更自然；(c)(d) 可以在其中实时走动，光照分别靠实时近似和提前烘焙。这些场景都经过多轮反馈和修改，树木和部分贴图还用了现成素材，不能代表一次生成的水平。</p>
+<figure class="viz paper"><a href="img/ch34/34-4-best-3d.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-4-best-3d.jpg" alt="Astra 用代码制作的四个 3D 场景：Cycles 渲染的住宅客厅和水上花园，Unreal Engine 5 中的住宅厨房，浏览器中的废弃泳池" style="width:740px"></a><figcaption>图 5　Astra 编写的 3D 场景。上排为离线渲染，下排为实时渲染。（图片来源：OpenAI 开发者博客，(a)–(c) 出自住宅案例一文，(d) 出自 Afterlight 一文）</figcaption></figure>
+<h4 id="s-vc-3-1">4.1 住宅案例：用 Blender 建模，用 Cycles 出片</h4>
+<p>案例的起点只有一句提示：设计一座带花园的住宅，家具简约而细节丰富，画面有电影感。Astra 通过 Blender 的 Python 接口 <code>bpy</code> 写脚本搭建场景，得到的模型之后仍可编辑（图 6）。</p>
+<figure class="viz"><!-- FIG:ch34-house --><figcaption>图 6　住宅案例的流程。虚线是交付前的自查循环；右侧两条路径共用同一个场景，区别在渲染方式和用途。</figcaption></figure>
 <ol>
 <li><strong>先出初版，再定平面图。</strong> 初版由一条提示得到。扩建成家庭住宅时，用户要求先画平面图，确认房间关系后才开始建模。</li>
 <li><strong>建模。</strong> 建筑、家具和餐具都是几何体，水槽有真实的开口，衣柜内部有层板。森林里的树木、蕨类和岩石，以及部分木纹和灰泥贴图，取自素材库 Poly Haven。</li>
@@ -126,7 +126,7 @@ scene.cycles.samples = 128
 scene.render.filepath = '/tmp/table.png'
 bpy.ops.render.render(write_still=True)</code></pre>
 <p>前半段描述场景里有什么，最后一段决定怎么算出画面。真实场景的物体、材质和灯光要多得多，但脚本同样由这几部分组成。</p>
-<h4 id="s-vc-3-2">4.4.2 换成实时渲染，要补什么</h4>
+<h4 id="s-vc-3-2">4.2 换成实时渲染，要补什么</h4>
 <p>同一座住宅后来被导出到 Unreal Engine 5，做成可以走动的程序。几何可以直接搬过去：Astra 导出 FBX 文件，另写一份 JSON 记录每个部件的位置、材质和灯光。其余部分需要重做。两个软件的材质系统不同，部分着色效果只能近似；光照改由 Unreal 的实时方案 Lumen 计算，浴室镜子里仍有反射瑕疵；此外还要加上碰撞体，人才不会穿墙。两个版本的几何相同，画面差别主要来自渲染方式和材质转换。</p>
 <p>更轻量的选择是浏览器。Three.js 是建立在 WebGL 和 WebGPU 之上的 JavaScript 库，负责管理网格、相机和着色器，用户打开网页即可运行。Astra 制作的太空游戏 Void Explorer 用它实时生成一万多颗行星的地形。这种地形在每个方向上只有一个高度值，所以做不出洞穴和悬崖下的空间（<a href="https://developers.openai.com/blog/how-to-build-games-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
 <p>同一块桌面用 Three.js 写出来结构相似，区别在最后：Blender 脚本渲染一张图就结束，网页则每一帧都要重新渲染。</p>
@@ -151,7 +151,7 @@ renderer.setAnimationLoop(() =&gt; {       <span class="co">// 每一帧都重�
 });</code></pre>
 <p>要在浏览器里得到接近照片的光照，就需要烘焙。Afterlight 是一座可以走动的废弃泳池，Astra 为它写了一个 C++ 路径追踪器，离线计算阳光在室内的反弹，每个贴图像素平均取 768 个样本，最多反弹 5 次，后期的一次烘焙约需 41 分钟。浏览器运行时只计算随视角变化的高光和水面反射。太阳因此固定在黄昏的位置，换一个角度就要重新烘焙（<a href="https://developers.openai.com/blog/building-afterlight-with-astra" target="_blank" rel="noopener">OpenAI 开发者博客</a>）。</p>
 <p>实时程序的检查也更复杂，因为静态截图看不出闪烁和碰撞问题。两个项目都用 Playwright 运行测试：Void Explorer 向测试脚本开放地形是否就绪、飞行模式等内部状态；Afterlight 把相机放在门槛两侧相距 10 微米的位置，比较两帧是否几乎相同，以此检查光照闪烁。</p>
-<h4 id="s-vc-3-3">4.4.3 零件：交付几何，不依赖渲染</h4>
+<h4 id="s-vc-3-3">4.3 零件：交付几何，不依赖渲染</h4>
 <p>工程零件由 CAD 内核计算精确的实体，尺寸直接写在代码里，可以测量和加工。公开论文常用 Python 库 CadQuery，按“画草图、拉伸、布尔运算”的步骤构造零件：</p>
 <pre><code>import cadquery as cq
 w = cq.Workplane('XY')
@@ -160,9 +160,9 @@ w.box(100, 100, 14).union(
      .finalize().extrude(-10))</code></pre>
 <p>Claude 公开的 3D 细节主要在这个方向。Fable 5.2 根据简短的提示设计了三台电子设备，外壳由它写代码在 CAD 软件中建模，文章没有说明是哪一款。它检查的是几何而不是画面：写代码判断电路板能否装进外壳，发现音箱的电路板直接放入会让静音开关撞上后壁，需要倾斜约 25 度装入（<a href="https://www.anthropic.com/research/claude-electronics-design" target="_blank" rel="noopener">Anthropic 研究博客</a>）。在根据工程图纸和渲染图重建零件、装配体和电路板的 BenchCAD 2.1 上，它得 83.5 分，Opus 5.5 为 65.3 分（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Anthropic, 2026a</a>）。</p>
 <p>Claude 制作 3D 场景的过程则很少披露。可以确定的是，Blender 开发者提供了连接器，让 Claude 通过同一套 Python 接口读写打开的场景（<a href="https://academy.claude.com/tutorials/using-the-blender-connector-in-claude" target="_blank" rel="noopener">Claude Academy</a>）。Fable 5.2 能搭建可交互的 3D 世界，但 Anthropic 没有说明用了哪些渲染工具。</p>
-<h4 id="s-vc-3-4">4.4.4 局限主要在建模</h4>
-<p>渲染器已经能算出照片级的光照，差距更多出在场景本身。3DCodeBench（<a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">Gao et al., 2026</a>）让前沿模型为 212 类物体写 Blender 脚本。把报错返回给模型重试，可执行率从 0.702 升到 0.974；换成能自行运行和修改脚本的 coding agent，可执行率同样大幅提高，但在两种方式都成功的物体上，形状相似度几乎不变（图 4.7）。报错能告诉模型代码哪里不能运行，却不能告诉它鱼鳍的比例不对。</p>
-<figure class="viz paper"><a href="img/ch34/34-3-3dcodebench.png" target="_blank" rel="noopener"><img src="img/ch34/34-3-3dcodebench.png" alt="六个物体类别上，参考脚本与四个前沿模型生成的 Blender 脚本的渲染结果对比" style="width:680px"></a><figcaption>图 4.7　第一行是参考脚本的结果，其余各行是模型在 coding agent 中生成的脚本。脚本都能执行，轮廓大致正确，结构细节和部件比例仍有明显差距。（图片来源：Gao et al., 2026，Figure 6）</figcaption></figure>
+<h4 id="s-vc-3-4">4.4 局限主要在建模</h4>
+<p>渲染器已经能算出照片级的光照，差距更多出在场景本身。3DCodeBench（<a href="https://arxiv.org/abs/2606.01057" target="_blank" rel="noopener">Gao et al., 2026</a>）让前沿模型为 212 类物体写 Blender 脚本。把报错返回给模型重试，可执行率从 0.702 升到 0.974；换成能自行运行和修改脚本的 coding agent，可执行率同样大幅提高，但在两种方式都成功的物体上，形状相似度几乎不变（图 7）。报错能告诉模型代码哪里不能运行，却不能告诉它鱼鳍的比例不对。</p>
+<figure class="viz paper"><a href="img/ch34/34-3-3dcodebench.png" target="_blank" rel="noopener"><img src="img/ch34/34-3-3dcodebench.png" alt="六个物体类别上，参考脚本与四个前沿模型生成的 Blender 脚本的渲染结果对比" style="width:680px"></a><figcaption>图 7　第一行是参考脚本的结果，其余各行是模型在 coding agent 中生成的脚本。脚本都能执行，轮廓大致正确，结构细节和部件比例仍有明显差距。（图片来源：Gao et al., 2026，Figure 6）</figcaption></figure>
 <p>让模型看自己的渲染图也没有解决问题。同一论文的附录让模型对照渲染图修改脚本，相似度只变化了约 0.01：输入是文本时略有提高，输入是图像时多数模型反而下降。住宅和泳池的效果好得多，但它们经过了用户多轮反馈，也使用了现成素材或生成的贴图，不能与单次生成直接比较。</p>
 <p>对模型不擅长的部分，常见做法是换一种建模方式：</p>
 <ul>
@@ -170,24 +170,24 @@ w.box(100, 100, 14).union(
 <li><strong>自然景物交给生成规则。</strong> Infinigen（<a href="https://arxiv.org/abs/2306.09310" target="_blank" rel="noopener">Raistrick et al., 2023</a>）用分形噪声生成地形，用生长算法生成树木，再由 Cycles 渲染。画面细节丰富，代价是一对 1080p 立体图像平均需要 3.5 小时。</li>
 </ul>
 
-<h3 id="s-vc-4">4.5 视频：把动画和剪辑都写成代码</h3>
+<h3 id="s-vc-4">5 视频：把动画和剪辑都写成代码</h3>
 <p>用代码做视频，就是把每一帧都算出来，再按顺序拼起来。模型先写分镜，确定每一段的内容和时长，再写一段以帧号为输入的程序：2D 动效由浏览器画，3D 镜头由 Blender 画。程序从第 0 帧渲染到最后一帧，得到一串图片，由 ffmpeg 合成视频，并混入旁白、配乐和音效。模型接着查看渲染结果，修改代码后重新渲染。写实的人物和实景则来自实拍或视频生成模型，代码负责剪切、调色和叠加字幕。</p>
-<h4 id="s-vc-4-1">4.5.1 剪辑案例：Fable 剪自己的发布视频</h4>
-<p>2026 年 6 月，Anthropic 的工程师让 Fable 5 剪辑它自己的发布视频，并公开了过程（<a href="https://thariqs.github.io/cc-video-editing-deck/" target="_blank" rel="noopener">Claude Code 演示稿</a>）。素材是 17 条实拍镜头，成片 3 分钟，全程没有打开视频剪辑软件。能这样做，是因为每个剪辑决定都写成了文本，模型可以读取、修改和重新执行（图 4.8）。</p>
-<figure class="viz"><!-- FIG:ch34-edit --><figcaption>图 4.8　Fable 剪辑视频的流程。实线是制作顺序，虚线是检查后的返工。</figcaption></figure>
+<h4 id="s-vc-4-1">5.1 剪辑案例：Fable 剪自己的发布视频</h4>
+<p>2026 年 6 月，Anthropic 的工程师让 Fable 5 剪辑它自己的发布视频，并公开了过程（<a href="https://thariqs.github.io/cc-video-editing-deck/" target="_blank" rel="noopener">Claude Code 演示稿</a>）。素材是 17 条实拍镜头，成片 3 分钟，全程没有打开视频剪辑软件。能这样做，是因为每个剪辑决定都写成了文本，模型可以读取、修改和重新执行（图 8）。</p>
+<figure class="viz"><!-- FIG:ch34-edit --><figcaption>图 8　Fable 剪辑视频的流程。实线是制作顺序，虚线是检查后的返工。</figcaption></figure>
 <ol>
 <li><strong>用转写代替看片。</strong> Whisper 把每条镜头转成文字，并给每个词标上起止时间。之后找剪切点、放字幕，都在文字里检索。</li>
 <li><strong>选镜头。</strong> 每个场景由一个 subagent 挑出最完整、口误最少的一条，把起止时间和理由写进 JSON。</li>
 <li><strong>剪切和调色。</strong> ffmpeg 按 JSON 剪切、拼接，约 7 分钟得到初版。用户觉得颜色太灰，Fable 便手写了几种颜色查找表（LUT）供挑选。</li>
-<li><strong>动效。</strong> 设计师只给了 11 张静态图，Fable 用 Remotion 把它们重写成 React 组件。Remotion 是用网页代码制作视频的框架，每个动画的出现时间都对准转写稿里的某个词（图 4.9）。</li>
+<li><strong>动效。</strong> 设计师只给了 11 张静态图，Fable 用 Remotion 把它们重写成 React 组件。Remotion 是用网页代码制作视频的框架，每个动画的出现时间都对准转写稿里的某个词（图 9）。</li>
 </ol>
-<figure class="viz paper"><a href="img/ch34/34-5-fable-edit.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-5-fable-edit.jpg" alt="Fable 剪辑案例的三个画面：未调色的相机原片、调色并叠加卡片的版本、按设计师改版更新后的版本" style="width:740px"></a><figcaption>图 4.9　从原片到成片。人物是实拍的，颜色和文字动画由代码完成；(c) 中右侧的文字正在淡入。（图片来源：Anthropic，How Fable edited its own launch video）</figcaption></figure>
+<figure class="viz paper"><a href="img/ch34/34-5-fable-edit.jpg" target="_blank" rel="noopener"><img src="img/ch34/34-5-fable-edit.jpg" alt="Fable 剪辑案例的三个画面：未调色的相机原片、调色并叠加卡片的版本、按设计师改版更新后的版本" style="width:740px"></a><figcaption>图 9　从原片到成片。人物是实拍的，颜色和文字动画由代码完成；(c) 中右侧的文字正在淡入。（图片来源：Anthropic，How Fable edited its own launch video）</figcaption></figure>
 <p>检查分两步：初版剪完后，Fable 重新转写自己的成片，确认没有残留的口误；每次完整渲染前，先导出静帧查看画面。整个过程历时四天，渲染了约十次，配色由用户挑选，动效也按设计师的修改重做过。模型承担的是执行，审美上的判断仍来自人。</p>
-<h4 id="s-vc-4-2">4.5.2 OpenAI 的做法：工具相近，检查时能直接看视频</h4>
-<p>OpenAI 没有公开同样详细的剪辑过程，已知的工具与 Claude 相近。Codex 的插件库收录了 Remotion 和 HyperFrames，后者把 HTML 渲染成视频（<a href="https://github.com/openai/plugins" target="_blank" rel="noopener">openai/plugins</a>）。3D 镜头用 Blender，第 4.4 节的住宅影片就是由 Cycles 渲染 900 帧后拼成的。</p>
+<h4 id="s-vc-4-2">5.2 OpenAI 的做法：工具相近，检查时能直接看视频</h4>
+<p>OpenAI 没有公开同样详细的剪辑过程，已知的工具与 Claude 相近。Codex 的插件库收录了 Remotion 和 HyperFrames，后者把 HTML 渲染成视频（<a href="https://github.com/openai/plugins" target="_blank" rel="noopener">openai/plugins</a>）。3D 镜头用 Blender，第 4 节的住宅影片就是由 Cycles 渲染 900 帧后拼成的。</p>
 <p>差别在检查。单张截图看不出动作是否连贯，OpenAI 建议让模型检查帧与帧之间的运动，例如角色的脚在迈出下一步之前应当一直着地（<a href="https://developers.openai.com/api/docs/guides/latest-model" target="_blank" rel="noopener">OpenAI 文档</a>）。Astra 可以直接输入视频和声音，并能以更高帧率重看某几秒（<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAI, 2026</a>）。由此推测，它可以直接检查渲染出的视频，不过 OpenAI 没有说明制作时是否这样做。</p>
-<h4 id="s-vc-4-3">4.5.3 各种工具能做到什么程度</h4>
-<p>制作动画的工具有一个共同点：画面只由帧号决定。下面的代码让一张柱状图在一秒内长高，图 4.10 是它在几个帧号上的结果：</p>
+<h4 id="s-vc-4-3">5.3 各种工具能做到什么程度</h4>
+<p>制作动画的工具有一个共同点：画面只由帧号决定。下面的代码让一张柱状图在一秒内长高，图 10 是它在几个帧号上的结果：</p>
 <pre class="sourceCode js"><code class="sourceCode js"><span class="co">// 画面只由帧号决定，同一个 frame 总是画出同样的结果</span>
 function draw(frame) {
   const t = Math.min(frame / 30, 1);       <span class="co">// 每秒 30 帧，动画持续 1 秒</span>
@@ -206,7 +206,7 @@ for (let f = 0; f &lt; 90; f++) {
 
 <span class="co">// 最后在命令行用 ffmpeg 合成：</span>
 <span class="co">// ffmpeg -framerate 30 -i %04d.png -pix_fmt yuv420p out.mp4</span></code></pre>
-<figure class="viz paper"><a href="img/ch34/34-5-frames.png" target="_blank" rel="noopener"><img src="img/ch34/34-5-frames.png" alt="同一段动画代码在第 0、5、10、20、30 帧的渲染结果，柱子逐渐长高，标题逐渐变清晰" style="width:740px"></a><figcaption>图 4.10　同一段代码在不同帧号上的画面。前 10 帧变化最快，之后逐渐放缓。（本书编写代码并渲染，数据为示意）</figcaption></figure>
+<figure class="viz paper"><a href="img/ch34/34-5-frames.png" target="_blank" rel="noopener"><img src="img/ch34/34-5-frames.png" alt="同一段动画代码在第 0、5、10、20、30 帧的渲染结果，柱子逐渐长高，标题逐渐变清晰" style="width:740px"></a><figcaption>图 10　同一段代码在不同帧号上的画面。前 10 帧变化最快，之后逐渐放缓。（本书编写代码并渲染，数据为示意）</figcaption></figure>
 <p>Remotion 等工具把逐帧截图和合成封装好了，模型只需写画面随帧号怎样变化。改一个数字或一句文字，其余画面保持不变，这是像素模型难以保证的。</p>
 <div class="table-wrap"><table>
 <thead><tr><th>工具</th><th>画面由谁渲染</th><th>适合</th><th>局限</th></tr></thead>
@@ -217,7 +217,7 @@ for (let f = 0; f &lt; 90; f++) {
 <tr><td class="nw">ffmpeg</td><td class="nw">不负责作画</td><td>剪切、拼接、调色、转码</td><td>只处理已有的画面和声音</td></tr>
 </tbody>
 </table></div>
-<h4 id="s-vc-4-4">4.5.4 写实人像：调用视频生成模型</h4>
+<h4 id="s-vc-4-4">5.4 写实人像：调用视频生成模型</h4>
 <p>写实的人物很难靠模型现写代码做出来。皮肤、头发、表情和肢体动作的细节太多，难以归纳成简短的规则，观众对人脸的瑕疵又格外敏感。Claude Motion 是 Anthropic 用代码生成动画的产品，官方说明它不使用视频生成模型，因此不产生写实的画面和人物（<a href="https://support.claude.com/en/articles/17454997-get-started-with-claude-motion" target="_blank" rel="noopener">Claude 帮助中心</a>）。需要人像时，要么像 Fable 的案例那样实拍，要么调用视频生成模型。</p>
 <p>用 Blender 能否渲染出和真人一样的视频？渲染器本身不是障碍，电影已经做到过：《双子杀手》（2019）中年轻的威尔·史密斯是全数字角色，表演来自演员本人的动作和表情捕捉（<a href="https://theasc.com/post/the-film-book/weta-virtual-face-for-gemini-man/" target="_blank" rel="noopener">ASC 访谈</a>），特效团队还专门模拟了毛孔、眼球和皮肤对光的吸收（<a href="https://foundry.com/insights/film-tv/weta-digital-gemini-man" target="_blank" rel="noopener">Foundry</a>）。Blender 的 Cycles 同样能做路径追踪，难的是渲染之前的扫描、建模和表演数据，这些不是模型现写几段代码能补上的。即使基座模型将来能调度这些素材，成本也很可能高于直接生成。</p>
 <p>调用时，语言模型相当于导演：写脚本和每个镜头的提示词，通过工具接口交给视频生成服务，拿回片段后再用代码剪辑。这类服务目前主要来自第三方。Claude 可以通过 MCP 连接 HeyGen，生成数字人讲解视频（<a href="https://www.heygen.com/blog/generate-ai-videos-with-claude" target="_blank" rel="noopener">HeyGen 博客</a>）。OpenAI 曾提供自己的 Sora 2，但它的 API 已在 2026 年 9 月关停，官方没有给出直接的替代品（<a href="https://developers.openai.com/api/docs/guides/video-generation" target="_blank" rel="noopener">OpenAI 文档</a>）；Codex 的插件库则收录了 Higgsfield，可以调用多家的图像和视频模型（<a href="https://github.com/openai/plugins/tree/main/plugins/higgsfield" target="_blank" rel="noopener">openai/plugins</a>）。</p>
@@ -225,16 +225,16 @@ for (let f = 0; f &lt; 90; f++) {
 <blockquote class="key"><p><strong>在视频制作中，基座模型有三种作用：剪辑、用代码生成画面、调度视频生成模型。</strong>剪辑处理的是已有素材。用代码生成时，2D 动效最成熟；3D 的建筑和自然景观在公开案例里已接近照片，但依赖现成素材和多轮修改。写实的人像和真实场景，代码还做不好，要靠实拍或视频生成模型，基座模型负责写脚本、写提示词和后期合成。</p><p>在写实人像上，短期内还看不到基座模型替换视频生成模型的可能；动效、界面、产品和建筑这类画面，则会越来越多地由代码完成。差别在于细节从哪里来：代码需要把细节写出来，或者取自现成素材；视频生成模型则从大量真实视频里学到了皮肤、表情和动作的规律。更可能的走向是分工：基座模型当导演，负责脚本、调度、检查和返工，写实人像交给视频生成模型。</p></blockquote>
 
 
-<h3 id="s-vc-5">4.6 训练：先学会写，再按画面打分</h3>
-<p>Anthropic 和 OpenAI 都没有公开训练方法。从公开论文推测，最可能的路线分三步：先用成对的代码和渲染图做预训练和监督微调（SFT），让模型学会写；再做强化学习（RL），按渲染出的画面给奖励，让它画得更准、更好；看图修改旧代码，也作为单独的任务来训练（图 4.11）。下面逐步说明做法和依据。</p>
-<figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 4.11　图像、3D 和视频共用的训练路线。三个方向的主要差别在最后一步的奖励。</figcaption></figure>
-<h4 id="s-vc-5-1">4.6.1 成对数据：渲染一次就得到一对</h4>
+<h3 id="s-vc-5">6 训练：先学会写，再按画面打分</h3>
+<p>Anthropic 和 OpenAI 都没有公开训练方法。从公开论文推测，最可能的路线分三步：先用成对的代码和渲染图做预训练和监督微调（SFT），让模型学会写；再做强化学习（RL），按渲染出的画面给奖励，让它画得更准、更好；看图修改旧代码，也作为单独的任务来训练（图 11）。下面逐步说明做法和依据。</p>
+<figure class="viz"><!-- FIG:ch34-recipe --><figcaption>图 11　图像、3D 和视频共用的训练路线。三个方向的主要差别在最后一步的奖励。</figcaption></figure>
+<h4 id="s-vc-5-1">6.1 成对数据：渲染一次就得到一对</h4>
 <p>任何能执行的代码，渲染一次就得到配对的画面，不需要人工标注，难点只在代码从哪里来。一种办法是收集：智谱的 UI2Code<sup>N</sup>（<a href="https://arxiv.org/abs/2511.08195" target="_blank" rel="noopener">Yang et al., 2025</a>）从网上爬取约 1000 万个网页及其截图，用于预训练。另一种是合成：WebSight（<a href="https://arxiv.org/abs/2403.09029" target="_blank" rel="noopener">Laurençon et al., 2024</a>）先让 LLM 想出各种网站主题，再让代码模型为每个主题写一份完整的 HTML，得到 200 万对。</p>
 <p>三个方向的差别在于现成代码的多少。网页和 SVG 在网上很多；3D 脚本少，CAD-Recode（<a href="https://arxiv.org/abs/2412.14042" target="_blank" rel="noopener">Rukhovich et al., 2024</a>）用程序随机生成了 100 万个零件；视频动画的代码更少，目前未见规模相当的公开数据集。</p>
 <p>这一步能教会语法和常见写法，但训练时只比对代码文本，不看画面。一个坐标写错，文本上只差几个字符，画面却可能完全错位。</p>
-<h4 id="s-vc-5-2">4.6.2 渲染奖励：画面越好，奖励越高</h4>
-<p>RL 补上了看画面这一环。模型为同一个输入写出多份代码，逐份渲染后打分，得分高的写法得到加强，无法执行的代码会被扣分。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）用这种方法训练图片转 SVG，在 Qwen2.5-VL-7B 上，渲染图与原图的像素误差（MSE）从 8.60 降到 1.03（图 4.12）。</p>
-<figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 4.12　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
+<h4 id="s-vc-5-2">6.2 渲染奖励：画面越好，奖励越高</h4>
+<p>RL 补上了看画面这一环。模型为同一个输入写出多份代码，逐份渲染后打分，得分高的写法得到加强，无法执行的代码会被扣分。RLRF（<a href="https://arxiv.org/abs/2505.20793" target="_blank" rel="noopener">Rodriguez et al., 2025</a>）用这种方法训练图片转 SVG，在 Qwen2.5-VL-7B 上，渲染图与原图的像素误差（MSE）从 8.60 降到 1.03（图 12）。</p>
+<figure class="viz paper"><a href="img/ch34/34-2-rlrf.png" target="_blank" rel="noopener"><img src="img/ch34/34-2-rlrf.png" alt="RLRF 的流程：模型为同一输入生成多份 SVG，渲染后计算奖励；右侧是训练过程中渲染结果的变化" style="width:700px"></a><figcaption>图 12　RLRF 的训练回路。右侧每一行是同一张输入在不同训练步数下的渲染结果，SFT 模型（最左列）的形状和位置错误在几百步内被纠正。（图片来源：Rodriguez et al., 2025，Figure 1）</figcaption></figure>
 <p>奖励怎么算，取决于任务有没有标准答案：</p>
 <div class="table-wrap"><table>
 <thead><tr><th>方向</th><th>怎样打分</th><th>代表工作</th><th>局限</th></tr></thead>
@@ -245,14 +245,14 @@ for (let f = 0; f &lt; 90; f++) {
 <tr><td class="nw">动画</td><td>程序逐条检查运动是否符合要求</td><td class="nw">MoVer（<a href="https://arxiv.org/abs/2502.13372" target="_blank" rel="noopener">2025</a>）</td><td>只能检查写得成规则的性质；原文用于推理时修改，没有用于训练</td></tr>
 </tbody>
 </table></div>
-<p>最难的是没有标准答案的任务，例如“设计一个好看的网页”“搭一座有电影感的住宅”，只能依靠评判模型。第 4.3 节的 Claude 案例里，评价 agent 已经在推理时按标准打分、写意见。据此推测，同样的评判也可能被用作训练奖励，但没有官方信息证实这一点。</p>
+<p>最难的是没有标准答案的任务，例如“设计一个好看的网页”“搭一座有电影感的住宅”，只能依靠评判模型。第 3 节的 Claude 案例里，评价 agent 已经在推理时按标准打分、写意见。据此推测，同样的评判也可能被用作训练奖励，但没有官方信息证实这一点。</p>
 <blockquote class="key"><p><strong>渲染奖励最大的价值，是训练不再需要参考代码。</strong>只要有目标图像或几何，再加一个渲染器，就能训练。真实世界里有大量只看得到外观、拿不到源码的网页、零件和动画，这些数据因此也能派上用场。</p></blockquote>
-<h4 id="s-vc-5-3">4.6.3 看图修改，也要专门训练</h4>
-<p>前面几节的案例都要反复看图修改，这种能力也可以训练。UI2Code<sup>N</sup> 把修改作为与生成并列的任务：输入目标截图、当前代码和它的渲染图，输出改进后的代码。训练之后，模型在真实网页测试集上每多改一轮，得分就高一些，五轮内从 66.0 升到 74.0。相比之下，第 4.4 节的 3DCodeBench 让通用模型看图修改 3D 脚本，形状相似度几乎没有变化。两者任务不同，不能直接比较，但说明看到画面不代表就会改。</p>
+<h4 id="s-vc-5-3">6.3 看图修改，也要专门训练</h4>
+<p>前面几节的案例都要反复看图修改，这种能力也可以训练。UI2Code<sup>N</sup> 把修改作为与生成并列的任务：输入目标截图、当前代码和它的渲染图，输出改进后的代码。训练之后，模型在真实网页测试集上每多改一轮，得分就高一些，五轮内从 66.0 升到 74.0。相比之下，第 4 节的 3DCodeBench 让通用模型看图修改 3D 脚本，形状相似度几乎没有变化。两者任务不同，不能直接比较，但说明看到画面不代表就会改。</p>
 <p>这条路线有两处不确定。第一，公开论文训练的多是只做一种任务的专用模型，前沿模型更可能把这些奖励混入通用的 RL，GLM-5V-Turbo（<a href="https://arxiv.org/abs/2604.26752" target="_blank" rel="noopener">Z.ai, 2026</a>）就把网页转代码并入 30 多类任务联合训练。第二，部分能力可能来自迁移，而不是专门训练：Kimi K2.5（<a href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener">Kimi Team, 2026</a>）的 SFT 只用文本，就激活了视觉推理和工具使用；OpenAI 也把 Astra 制作视频的进步归于视觉推理和编程。两种来源很可能都有，各占多少则无法从公开信息得知。</p>
 
 
-<h3 id="s-vc-6">4.7 评测、局限与趋势</h3>
+<h3 id="s-vc-6">7 评测、局限与趋势</h3>
 <p>画面好不好没有标准答案，所以现在的评测主要靠两种办法。一种是人工投票：WebDev Arena 让两个模型根据同一条提示各做一个网页应用，由用户选出更好的一个（<a href="https://arena.ai/blog/webdev-arena" target="_blank" rel="noopener">LMArena, 2025</a>）。另一种是让 agent 实际操作：MiniMax 的 VIBE 把生成的应用部署到沙箱里，由 agent 用 Playwright 操作后按细则打分（<a href="https://minimax.io/news/post-training-experience-and-insights-for-agent-models" target="_blank" rel="noopener">MiniMax, 2026</a>）。</p>
 <p>从这些评测和前面的案例看，还有三个问题没有解决：</p>
 <ul>
