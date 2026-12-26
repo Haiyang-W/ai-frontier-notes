@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="378" viewBox="0 0 396 378" role="img" aria-labelledby="title" aria-describedby="desc" lang="zh-CN">
+  <title id="title">机器学习的数学</title>
+  <desc id="desc">图中虚线表示三个加权的高斯分量，实线是它们的和，短竖线表示模拟样本。向量空间、线性变换与矩阵分解。向量微积分、概率分布与连续优化。回归、降维、聚类与分类。</desc>
+  <style>
+    svg {
+      --ink: #21252a;
+      --text: #3e464f;
+      --rule: #c9cdd0;
+      --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+      color: #1f4e8c;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg { --ink: #ebeff4; --text: #c0c9d3; --rule: #424954; color: #92b8ed; }
+    }
+    .title { fill: var(--ink); font: bold 28px var(--serif); }
+    .en { fill: currentColor; font: italic 16px var(--serif); }
+    .heading { fill: var(--ink); font-size: 16px; font-weight: 600; }
+    .topics { fill: var(--text); font-size: 16px; }
+  </style>
+
+  <text class="title" x="16" y="34">机器学习的数学</text>
+  <text class="en" x="16" y="59">Mathematics for Machine Learning</text>
+  <path d="M363 33l15-15m-13 0h13v13" fill="none" stroke="currentColor" stroke-width="1.5"/>
+
+  <g transform="translate(38 186)">
+    <path d="M-12 0H332" stroke="var(--ink)" stroke-width="1"/>
+    <g fill="currentColor" fill-opacity=".075" stroke-width="1.15" stroke="currentColor" stroke-opacity=".78" stroke-dasharray="4 3">
+      <path d="M0-0.8C3.3-1.1 6.7-1.5 10-2.3S16.7-4.2 20-5.9S26.7-9.9 30-12.9S36.7-19.8 40-24.4S46.7-34.3 50-39.8
+        S56.7-50.9 60-55.9S66.7-65 70-67.7S76.7-71.5 80-70.8S86.7-67.6 90-63.8S96.7-55 100-49.6
+        S106.7-38.5 110-33.3S116.7-23.2 120-19.3S126.7-12.1 130-9.6S136.7-5.4 140-4.1S146.7-2.1 150-1.5
+        S156.7-0.7 160-0.5S166.7-0.2 170-0.1S176.7 0 180 0S186.7 0 190 0"/>
+      <path d="M30 0C33.3 0 36.7 0 40 0S46.7-0.1 50-0.1S56.7-0.3 60-0.4S66.7-0.7 70-1S76.7-1.6 80-2.2
+        S86.7-3.5 90-4.6S96.7-6.9 100-8.5S106.7-12.1 110-14.3S116.7-19 120-21.7S126.7-27 130-29.6
+        S136.7-34.6 140-36.5S146.7-39.8 150-40.5S156.7-41.2 160-40.5S166.7-38.4 170-36.5S176.7-32.2 180-29.6
+        S186.7-24.3 190-21.7S196.7-16.5 200-14.3S206.7-10.1 210-8.5S216.7-5.6 220-4.6S226.7-2.8 230-2.2
+        S236.7-1.2 240-1S246.7-0.5 250-0.4S256.7-0.2 260-0.1S266.7-0.1 270 0S276.7 0 280 0"/>
+      <path d="M140 0C143.3 0 146.7-0.1 150-0.1S156.7-0.3 160-0.6S166.7-1.4 170-2.3S176.7-4.7 180-7.2S186.7-13.2 190-18.2
+        S196.7-29.7 200-37.5S206.7-54.2 210-62.8S216.7-79.8 220-85.7S226.7-95 230-95S236.7-91.6 240-85.7
+        S246.7-71.5 250-62.8S256.7-45.2 260-37.5S266.7-23.2 270-18.2S276.7-9.7 280-7.2S286.7-3.3 290-2.3
+        S296.7-0.9 300-0.6S306.7-0.2 310-0.1S316.7 0 320 0"/>
+    </g>
+    <path d="M0-0.8C3.3-1.1 6.7-1.5 10-2.3S16.7-4.2 20-5.9S26.7-9.9 30-12.9S36.7-19.9 40-24.4S46.7-34.4 50-39.9
+        S56.7-51.2 60-56.2S66.7-65.7 70-68.7S76.7-73.1 80-73S86.7-71.1 90-68.4S96.7-61.9 100-58.1
+        S106.7-50.6 110-47.6S116.7-42.3 120-40.9S126.7-39.1 130-39.2S136.7-40 140-40.6S146.7-41.9 150-42.1
+        S156.7-42.2 160-41.6S166.7-39.9 170-38.9S176.7-36.9 180-36.8S186.7-37.5 190-39.9S196.7-46.3 200-51.8
+        S206.7-64.3 210-71.3S216.7-85.4 220-90.2S226.7-97.8 230-97.2S236.7-92.8 240-86.6S246.7-72 250-63.2
+        S256.7-45.4 260-37.6S266.7-23.3 270-18.2S276.7-9.7 280-7.2S286.7-3.3 290-2.3S296.7-0.9 300-0.6
+        S306.7-0.2 310-0.1S316.7 0 320 0" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M50.1 6v8M59 6v8M63.7 6v8M63.8 6v8M66.2 6v8M68.5 6v8M70.1 6v8M70.9 6v8M71.5 6v8M76 6v8M78.5 6v8M81 6v8
+      M83.4 6v8M85.2 6v8M94.1 6v8M96.3 6v8M96.8 6v8M99.2 6v8M99.7 6v8M99.8 6v8M100.8 6v8M105.3 6v8M106.1 6v8M110.1 6v8
+      M112.8 6v8M127 6v8M131.8 6v8M141.6 6v8M144.4 6v8M161.5 6v8M168.9 6v8M172.8 6v8M176.4 6v8M180.6 6v8M183.2 6v8M183.4 6v8
+      M183.6 6v8M185.9 6v8M192.8 6v8M193.2 6v8M196.3 6v8M199.7 6v8M201.6 6v8M202 6v8M209 6v8M210.2 6v8M213.9 6v8M214.3 6v8
+      M215.6 6v8M217.4 6v8M218.8 6v8M220 6v8M225 6v8M225.2 6v8M226.1 6v8M227.2 6v8M228 6v8M230.7 6v8M232.4 6v8M233.8 6v8
+      M236.5 6v8M238.4 6v8M238.6 6v8M239.4 6v8M243.9 6v8M248.8 6v8M258.2 6v8M260.7 6v8M260.8 6v8M262.5 6v8M269.3 6v8M283.4 6v8" stroke="currentColor" stroke-width="1.15" opacity=".66"/>
+  </g>
+  <text x="198" y="234" fill="var(--text)" text-anchor="middle" font-size="14.5" font-family="var(--serif)">用高斯混合模型描述数据分布</text>
+
+  <path d="M16 256H380" stroke="var(--rule)"/>
+  <g class="heading">
+    <text x="16" y="289">线性代数</text>
+    <text x="16" y="323">概率与优化</text>
+    <text x="16" y="357">经典模型</text>
+  </g>
+  <g class="topics">
+    <text x="122" y="289">向量空间、线性变换与矩阵分解</text>
+    <text x="122" y="323">向量微积分、概率分布与连续优化</text>
+    <text x="122" y="357">回归、降维、聚类与分类</text>
+  </g>
+</svg>

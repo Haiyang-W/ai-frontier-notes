@@ -32,10 +32,9 @@
 
 ## 内容总览
 
-两篇博客由浅入深，分为数学、原理、实践、前沿四层，可以自下而上系统学习，也可以直接从感兴趣的主题读起。
-
 <p align="center">
-  <img src="assets/overview.svg" width="100%" alt="自下而上的四层学习路径。数学对应《机器学习的数学》全 12 章。原理对应《LLM 基础》第二至第四部分，涵盖模型与架构、数据与训练、Infra。实践对应第五、六部分，解读技术报告和代码仓。前沿对应第一部分，解读前沿热点。" />
+  <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/"><img src="assets/overview-llm.svg" width="364" alt="阅读《LLM 基础》，了解模型架构、训练与推理系统，以及前沿论文、技术报告和源码解读。" /></a>
+  <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/"><img src="assets/overview-mml.svg" width="364" alt="阅读《机器学习的数学》，学习线性代数、微积分、概率与优化，以及回归、降维、聚类和分类。" /></a>
 </p>
 
 ## 目录
