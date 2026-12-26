@@ -47,11 +47,46 @@
 
 从模型架构、数据与训练到 Infra，再到技术报告、代码仓和前沿热点。
 
-| 部分 | 内容 |
-| :--- | :--- |
-| **[前沿热点解读](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-5)** | [GPT-Ada 与 Voyager](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada) · [Skydive：实时操作电脑](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu) · [RSI：递归自我改进](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi) · [Visual Coding](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc) |
-| **[模型与架构基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-1)** | [Tokenizer：文本变数字](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-2) · [Transformer 结构](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-3) · [MoE：混合专家](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-4) · [自回归的训练目标与损失](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-6) · [解码与采样](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-7) · [Scaling 与能力](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-8) · [模型谱系](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-5) |
-| **[数据与训练基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-2)** | [训练流程总览](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-9) · [预训练数据](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-10) · [预训练配方](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-11) · [数值精度与训练稳定性](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-12) · [Mid-training 与长上下文](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-13) · [SFT 与参数高效微调](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-14) · [强化学习](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-15) · [On-Policy 蒸馏](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-16) |
-| **[Infra 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-3)** | [GPU 与性能模型](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-18) · [算子与 kernel](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-18a) · [注意力的计算](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-18b) · [训练显存](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-20) · [通信](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-19) · [并行训练](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-21) · [推理基础与 KV cache](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-22) · [推理加速](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-23) · [大规模推理部署](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-24) · [vLLM 原理与实现](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-25) · [SGLang 原理与实现](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sglang) · [RL 训练系统](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-26) |
-| **[技术报告解读](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-4)** | [DeepSeek 技术报告](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-27) · [DeepSeek 论文](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-28) · [Kimi 技术报告](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-29) · [GLM 技术报告](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30) · [Qwen 技术报告](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31) · [MiniMax 技术报告](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32) |
-| **[代码仓解读](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-6)** | [Megatron-LM：预训练](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-33) · [verl：RL 训练框架](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-34) · [uni-agent：Agent 训练](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-35) |
+<table>
+<tr><th align="left">部分</th><th align="left">内容</th></tr>
+<tr><td nowrap><strong><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-5">前沿热点解读</a></strong></td><td><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada">GPT-Ada 与 Voyager</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu">Skydive：实时操作电脑</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">RSI：递归自我改进</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc">Visual Coding</a></td></tr>
+<tr><td nowrap><strong><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-1">模型与架构基础</a></strong></td><td><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-2">Tokenizer：文本变数字</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-3">Transformer 结构</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-4">MoE：混合专家</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-6">自回归的训练目标与损失</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-7">解码与采样</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-8">Scaling 与能力</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-5">模型谱系</a></td></tr>
+<tr><td nowrap><strong><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-2">数据与训练基础</a></strong></td><td><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-9">训练流程总览</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-10">预训练数据</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-11">预训练配方</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-12">数值精度与训练稳定性</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-13">Mid-training 与长上下文</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-14">SFT 与参数高效微调</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-15">强化学习</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-16">On-Policy 蒸馏</a></td></tr>
+<tr><td nowrap><strong><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-3">Infra 基础</a></strong></td><td><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-18">GPU 与性能模型</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-18a">算子与 kernel</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-18b">注意力的计算</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-20">训练显存</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-19">通信</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-21">并行训练</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-22">推理基础与 KV cache</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-23">推理加速</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-24">大规模推理部署</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-25">vLLM 原理与实现</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sglang">SGLang 原理与实现</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-26">RL 训练系统</a></td></tr>
+<tr><td nowrap><strong><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-4">技术报告解读</a></strong></td><td><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-27">DeepSeek 技术报告</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-28">DeepSeek 论文</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-29">Kimi 技术报告</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30">GLM 技术报告</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31">Qwen 技术报告</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32">MiniMax 技术报告</a></td></tr>
+<tr><td nowrap><strong><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-6">代码仓解读</a></strong></td><td><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-33">Megatron-LM：预训练</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-34">verl：RL 训练框架</a> ·
+<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-35">uni-agent：Agent 训练</a></td></tr>
+</table>
