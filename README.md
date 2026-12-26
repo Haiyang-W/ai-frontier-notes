@@ -30,13 +30,6 @@
 <tr><td nowrap>2026-12-10</td><td>发布 <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/">机器学习的数学</a>：《Mathematics for Machine Learning》学习笔记，共 12 章</td></tr>
 </table>
 
-## 内容总览
-
-<p align="center">
-  <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/"><img src="assets/overview-llm.svg" width="364" alt="阅读《LLM 基础》，了解模型架构、训练与推理系统，以及前沿论文、技术报告和源码解读。" /></a>
-  <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/"><img src="assets/overview-mml.svg" width="364" alt="阅读《机器学习的数学》，学习线性代数、微积分、概率与优化，以及回归、降维、聚类和分类。" /></a>
-</p>
-
 ## 目录
 
 ### [LLM 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/)
