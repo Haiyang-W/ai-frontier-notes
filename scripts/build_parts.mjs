@@ -41,10 +41,6 @@ const PARTS = [
     // when it differs; sub: sidebar labels of the sections.
     articles: [
       {
-        file: 'ch38', toc: 'ASI for Sci-Tech', kmap: 'ASI for Sci-Tech',
-        sub: { 1: '重要的科技问题', 2: '现状：AI 已经做到哪一步' },
-      },
-      {
         file: 'ch36', toc: 'GPT-Ada 与 Voyager',
         sub: { 1: 'Voyager 想做什么', 2: '加速数字研发', 3: '提升具身能力', 4: 'OpenAI 的方向' },
       },
@@ -62,6 +58,10 @@ const PARTS = [
       {
         file: 'ch34', toc: 'Visual Coding',
         sub: { 1: '为什么写代码', 2: '建模与渲染', 3: '图像', 4: '3D', 5: '视频', 6: '训练路线', 7: '局限与趋势' },
+      },
+      { // unfinished: kept last until 未来趋势 is written
+        file: 'ch38', toc: 'ASI for Sci-Tech（未完成）',
+        sub: { 1: '2026 年攻克记录', 2: '重要的科技问题' },
       },
     ],
     contentAnchor: ['<h1 id="part-1"', 'before'],

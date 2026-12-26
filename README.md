@@ -23,7 +23,7 @@
 
 <table>
 <tr><th align="left" width="120">日期</th><th align="left" width="720">内容</th></tr>
-<tr><td nowrap>2026-12-25</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sci">ASI for Sci-Tech</a>（重要科技问题与现状）、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">递归自我改进（RSI）</a></td></tr>
+<tr><td nowrap>2026-12-25</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sci">ASI for Sci-Tech</a>（2026 年攻克记录与重要科技问题）、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">递归自我改进（RSI）</a></td></tr>
 <tr><td nowrap>2026-12-23</td><td>更新 12 月份前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada">GPT-Ada 与 Voyager</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu">Skydive</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc">Visual Coding</a></td></tr>
 <tr><td nowrap>2026-12-14</td><td>更新技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-27">DeepSeek</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-29">Kimi</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30">GLM</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31">Qwen</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32">MiniMax</a> 五家的技术报告</td></tr>
 <tr><td nowrap>2026-12-10</td><td>发布 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/">LLM 基础</a>：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-1">模型与架构基础</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-2">数据与训练基础</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-3">Infra 基础</a></td></tr>
@@ -42,11 +42,11 @@
 <p><sub>第一部分</sub><br />
 <strong><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-5">前沿热点解读</a></strong></p>
 <ul>
-<li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sci">ASI for Sci-Tech</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada">GPT-Ada 与 Voyager</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu">Skydive：实时操作电脑</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">RSI：递归自我改进</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc">Visual Coding</a></li>
+<li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sci">ASI for Sci-Tech（未完成）</a></li>
 </ul>
 </td>
 <td width="280" valign="top">
