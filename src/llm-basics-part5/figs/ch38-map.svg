@@ -1,0 +1,84 @@
+<svg id="sci-map" viewBox="0 0 720 394" role="img" aria-label="十大门类分三层：基础科学包括数学与物理、化学材料与冶金、生命科学与医学、地球与环境；使能技术包括 AI 计算与通信、半导体与光电子、机械制造与土木；应用领域包括能源与电力、航天交通与海洋、农业与食品。七个重点问题是数学、暗物质、室温超导、新药、芯片能效、通用机器人和核聚变">
+<style>
+#sci-map text{font-family:var(--sans);fill:var(--text)}
+#sci-map .h{font-size:14px;font-weight:700}
+#sci-map .t{font-size:13px;font-weight:600;text-anchor:middle}
+#sci-map .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#sci-map .l{font-size:12.5px}
+#sci-map .gr{stroke:var(--line);stroke-width:1}
+#sci-map .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#sci-map .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-map .bd{fill:#2f74c6}
+#sci-map .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
+#sci-map .yd{fill:#c29300}
+#sci-map .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
+#sci-map .od{fill:#e06a17}
+#sci-map .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
+#sci-map .gd{fill:#279160}
+#sci-map .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
+#sci-map .pd{fill:#7a52c2}
+</style>
+<rect class="b" x="4" y="6" width="712" height="122" rx="10" style="fill-opacity:.05"/>
+<text class="t" x="50" y="64.0" style="font-size:14px;font-weight:700">基础科学</text>
+<text class="s" x="50" y="83.0">世界是什么样</text>
+<rect class="b" x="98.0" y="15" width="146.5" height="104" rx="6"/>
+<text class="t" x="171.2" y="35">数学与物理（8）</text>
+<text class="s" x="171.2" y="54">数学、粒子物理</text>
+<text class="s" x="171.2" y="71">天文、量子</text>
+<rect class="o" x="121.0" y="86" width="41.0" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="141.5" y="102.5" style="font-size:12.5px">数学</text>
+<rect class="o" x="168.0" y="86" width="53.5" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="194.8" y="102.5" style="font-size:12.5px">暗物质</text>
+<rect class="b" x="252.5" y="15" width="146.5" height="104" rx="6"/>
+<text class="t" x="325.8" y="35">化学、材料与冶金（8）</text>
+<text class="s" x="325.8" y="54">催化、高分子</text>
+<text class="s" x="325.8" y="71">金属、稀土</text>
+<rect class="o" x="292.8" y="86" width="66.0" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="325.8" y="102.5" style="font-size:12.5px">室温超导</text>
+<rect class="b" x="407.0" y="15" width="146.5" height="104" rx="6"/>
+<text class="t" x="480.2" y="35">生命科学与医学（8）</text>
+<text class="s" x="480.2" y="54">基因、免疫</text>
+<text class="s" x="480.2" y="71">脑科学、制药</text>
+<rect class="o" x="459.8" y="86" width="41.0" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="480.2" y="102.5" style="font-size:12.5px">新药</text>
+<rect class="b" x="561.5" y="15" width="146.5" height="104" rx="6"/>
+<text class="t" x="634.8" y="35">地球与环境（4）</text>
+<text class="s" x="634.8" y="54">气候、地震</text>
+<text class="s" x="634.8" y="71">水资源、碳捕集</text>
+<rect class="p" x="4" y="136" width="712" height="122" rx="10" style="fill-opacity:.05"/>
+<text class="t" x="50" y="194.0" style="font-size:14px;font-weight:700">使能技术</text>
+<text class="s" x="50" y="213.0">用什么去做</text>
+<rect class="p" x="98.0" y="145" width="198.0" height="104" rx="6"/>
+<text class="t" x="197.0" y="165">AI、计算与通信（8）</text>
+<text class="s" x="197.0" y="184">大模型、超算</text>
+<text class="s" x="197.0" y="201">软件、6G、安全</text>
+<rect class="p" x="304.0" y="145" width="198.0" height="104" rx="6"/>
+<text class="t" x="403.0" y="165">半导体与光电子（8）</text>
+<text class="s" x="403.0" y="184">芯片设计、光刻</text>
+<text class="s" x="403.0" y="201">封装、硅光</text>
+<rect class="o" x="370.0" y="216" width="66.0" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="403.0" y="232.5" style="font-size:12.5px">芯片能效</text>
+<rect class="p" x="510.0" y="145" width="198.0" height="104" rx="6"/>
+<text class="t" x="609.0" y="165">机械制造与土木（8）</text>
+<text class="s" x="609.0" y="184">机器人、机床</text>
+<text class="s" x="609.0" y="201">航空发动机、基建</text>
+<rect class="o" x="569.8" y="216" width="78.5" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="609.0" y="232.5" style="font-size:12.5px">通用机器人</text>
+<rect class="g" x="4" y="266" width="712" height="122" rx="10" style="fill-opacity:.05"/>
+<text class="t" x="50" y="324.0" style="font-size:14px;font-weight:700">应用领域</text>
+<text class="s" x="50" y="343.0">做成什么</text>
+<rect class="g" x="98.0" y="275" width="198.0" height="104" rx="6"/>
+<text class="t" x="197.0" y="295">能源与电力（7）</text>
+<text class="s" x="197.0" y="314">电池、光伏、电网</text>
+<text class="s" x="197.0" y="331">核裂变、核聚变</text>
+<rect class="o" x="170.2" y="346" width="53.5" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="197.0" y="362.5" style="font-size:12.5px">核聚变</text>
+<rect class="g" x="304.0" y="275" width="198.0" height="104" rx="6"/>
+<text class="t" x="403.0" y="295">航天、交通与海洋（9）</text>
+<text class="s" x="403.0" y="314">航天、民航、汽车</text>
+<text class="s" x="403.0" y="331">高铁、造船、深海</text>
+<rect class="g" x="510.0" y="275" width="198.0" height="104" rx="6"/>
+<text class="t" x="609.0" y="295">农业与食品（4）</text>
+<text class="s" x="609.0" y="314">育种、智慧农机</text>
+<text class="s" x="609.0" y="331">畜牧、生物制造</text>
+</svg>

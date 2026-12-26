@@ -41,6 +41,10 @@ const PARTS = [
     // when it differs; sub: sidebar labels of the sections.
     articles: [
       {
+        file: 'ch38', toc: 'ASI for Sci-Tech', kmap: 'ASI for Sci-Tech',
+        sub: { 1: '重要的科技问题' },
+      },
+      {
         file: 'ch36', toc: 'GPT-Ada 与 Voyager',
         sub: { 1: 'Voyager 想做什么', 2: '加速数字研发', 3: '提升具身能力', 4: 'OpenAI 的方向' },
       },

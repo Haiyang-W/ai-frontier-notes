@@ -1,0 +1,96 @@
+<h2 id="sec-sci">ASI for Sci-Tech：用 AI 攻克最重要的科技问题</h2>
+<p>2026 年 11 月和 12 月，黎曼猜想和 BSD 猜想（秩的部分）先后有了 AI 参与完成、经程序检查的证明（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>；<a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">OpenAI, 2026a</a>）。同一时期，暗物质仍没有确认的信号，聚变还没有向电网净送过一度电，进入临床试验的药仍有九成以上失败。AI 越来越强，最值得用在哪些问题上，这些问题又各自卡在哪里？</p>
+<p>ASI（Artificial Superintelligence，超级智能）一般指能力全面超过人类的 AI。本文关注它在科研中的形态：<strong>能连续工作数天到数周，自己提出假设、调用工具、做实验并修正方向的科研智能体</strong>。</p>
+
+<h3 id="s-sci-1">1 重要的科技问题</h3>
+<p>本文把科学技术细分为 72 个领域，归为十大门类（图 1）。<strong>基础科学回答世界是什么样，使能技术提供计算、芯片和制造工具，应用领域把它们变成能源、交通和粮食。</strong>三层互相推动：聚变要等超导磁体，AI 要等芯片和电力，新药要等对疾病机理的理解。</p>
+<figure class="viz"><!-- FIG:ch38-map --><figcaption>图 1　十大门类与本文展开的七个问题，橙色标签是问题所在的门类。（门类按主要作用粗分，括号内为细分领域数）</figcaption></figure>
+<p>下面展开其中七个。挑选时先看重要性，即影响多少人、解决后能否带动其他领域，再优先保留 AI 有机会实质推动的。每一类只讲透一个代表问题。AI 研发自身也符合标准，已在<a href="#sec-rsi">《递归自我改进》一篇</a>讨论。</p>
+
+<h4 id="s-sci-1-1">1.1 数学：证明有了，理解还没有跟上</h4>
+<p><strong>数学是其他科学的语言，而它最难的一批问题正在从“能否证明”转向“能否理解”。</strong>克雷数学研究所 2000 年选出七个千禧年难题，至今正式认定解决的只有庞加莱猜想。2026 年 9 月，OpenAI 宣布解决了纳维–斯托克斯问题中带外力的情形（<a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；11 月 20 日，Levent Alpöge 与 Claude 合作，公布了黎曼猜想的 Lean 证明；12 月 19 日，OpenAI 公布了 BSD 猜想秩部分的证明。Lean 是证明检查程序，只要命题写得正确，通过检查就意味着推导没有漏洞。</p>
+<p>但是，通过检查不代表有人看懂。黎曼猜想的这份证明有 17.5 万个模块，源码里没有一行注释（<a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland, 2026</a>），Alpöge 自己也说，直接展开只会得到一份庞大而无法阅读的文档。数学家已经组织协作，从中提炼人能读懂的证明（<a href="https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/" target="_blank" rel="noopener">Sahay et al., 2026</a>）。克雷研究所的评价是，从公布证明到形成严格的人类理解，路途必定艰辛（<a href="https://www.claymath.org/news/millennium-prize-problems-update-2/" target="_blank" rel="noopener">Clay, 2026a</a>）。</p>
+<p>这一步很重要，因为难题的价值大多在于求解时产生的新方法，看不懂就难以用到别处。<strong>所以，真正的解决是人能讲清证明为什么成立，并用其中的方法解出新问题。</strong>此外，P vs NP、霍奇猜想和杨–米尔斯质量间隙仍列为未解决（<a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Clay, 2026b</a>）。</p>
+
+<h4 id="s-sci-1-2">1.2 基本规律：暗物质是什么</h4>
+<p><strong>人类已知的普通物质只占宇宙的约 5%，暗物质约占 27%，其余是暗能量（<a href="https://science.nasa.gov/dark-matter/" target="_blank" rel="noopener">NASA</a>）。</strong>暗物质不发光，只通过引力显出存在：没有它，就很难解释星系的旋转和宇宙结构的形成。弄清它是什么，很可能要改写粒子物理的标准模型。</p>
+<p>难点在于信号极弱，而且不知道该找什么，候选粒子的质量跨越几十个数量级。目前最灵敏的一类实验把数吨液氙放到地下，等暗物质粒子偶尔撞上氙原子核。LUX-ZEPLIN（LZ）用 7 吨液氙积累了 4.2 吨·年的数据，没有发现超出本底的信号（<a href="https://arxiv.org/abs/2410.17036" target="_blank" rel="noopener">LZ, 2025a</a>）。探测器继续变灵敏，又会遇到新的干扰：LZ 已经以 4.5σ 的显著性看到太阳中微子（<a href="https://arxiv.org/abs/2512.08065" target="_blank" rel="noopener">LZ, 2025b</a>），它们留下的痕迹与较轻的暗物质粒子几乎一样。2026 年 9 月，LZ 报告了一个 248 keV 的可疑事件，但全局显著性只有 2.6σ（<a href="https://arxiv.org/abs/2609.02823" target="_blank" rel="noopener">LZ, 2026</a>），离通常要求的 5σ 还远。</p>
+<p><strong>算得上解决，需要多个采用不同材料的实验看到一致的信号，并测出粒子的质量和相互作用强度。</strong>同类的大问题还有暗能量的本质、物质为什么多于反物质，以及如何统一引力与量子力学。</p>
+
+<h4 id="s-sci-1-3">1.3 芯片：能效追不上算力需求</h4>
+<p><strong>算力是 AI 和科学计算的共同底座，它的增长正越来越受制于电力。</strong>2020 年以来，前沿语言模型的训练算力每年增长约 5 倍（<a href="https://epoch.ai/trends" target="_blank" rel="noopener">Epoch AI, 2026</a>），领先 AI 芯片的能效每年只提高约 40%（<a href="https://epoch.ai/data-insights/ml-hardware-energy-efficiency" target="_blank" rel="noopener">Rahman, 2024</a>）。两者相除，每年约有 3.6 倍的缺口，只能靠更多芯片、更多电和更长的训练时间来补。国际能源署（IEA）估计，数据中心 2024 年用电约 415 TWh，占全球的 1.5%，基准情景下 2030 年将升到约 945 TWh（<a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener">IEA, 2025</a>）。</p>
+<p>能效变慢有两个原因。一是晶体管缩小的红利变少：过去晶体管越小越省电，单位面积的功耗基本不变，这条规律（Dennard scaling）从 2007 年起明显放缓，到 2012 年几乎消失（<a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">Hennessy &amp; Patterson, 2019</a>）。二是搬数据比计算更费电：在 45 nm 工艺下，从 DRAM 读一个 64 位数的能耗，是做一次加法的 512 倍（<a href="https://arxiv.org/abs/1602.04183" target="_blank" rel="noopener">Pedram et al., 2016</a>）。HBM 和先进封装缩短了搬运距离，但没有消除这个差距（见第四部分第 1 章）。</p>
+<p><strong>算得上解决，是能效的提升重新跟上需求，而不是靠更大的芯片和更多的电。</strong>可能的方向包括三维堆叠、存内计算、光互连和新器件。同类问题还有极紫外光刻等制造装备、芯片设计的验证，以及可容错的量子计算。</p>
+
+<h4 id="s-sci-1-4">1.4 能源：让核聚变净发电</h4>
+<p><strong>聚变的吸引力在于燃料极省、不排放二氧化碳，也不受天气影响。</strong>最容易实现的是氘氚聚变：氘可以从海水中提取，1 GW 聚变功率运行一整年只消耗约 56 kg 氚（<a href="https://fti.neep.wisc.edu/fti.neep.wisc.edu/pdf/fdm1330.pdf" target="_blank" rel="noopener">El-Guebaly &amp; Malang, 2008</a>）。如果成功，AI、工业和海水淡化等高耗能需求都会有新的电力来源。</p>
+<p>聚变反应本身已经实现，难在变成电站。美国国家点火装置（NIF）2025 年用 2.08 MJ 激光得到 8.6 MJ 聚变能，靶增益超过 4（<a href="https://lasers.llnl.gov/science/achieving-fusion-ignition" target="_blank" rel="noopener">LLNL, 2026</a>）；但每次打靶要从电网取约 300 MJ（<a href="https://physicstoday.aip.org/news/national-ignition-facility-surpasses-long-awaited-fusion-milestone" target="_blank" rel="noopener">Physics Today, 2022</a>），产出只有它的约 3%。磁约束路线的国际项目 ITER 计划 2039 年开始氘氚运行，2044 年才达到 10 倍的等离子体增益（<a href="https://conferences.iaea.org/event/392/papers/35583/files/13455-Manuscript_P.Barabaschi.ITER.FEC%202025.v4.pdf" target="_blank" rel="noopener">Barabaschi, 2025</a>），而且它不发电。</p>
+<p>从增益到电站，还要过两关。<strong>一是材料</strong>：聚变产生的 14 MeV 中子会持续损伤反应堆内壁，专门模拟这种环境的测试装置 IFMIF-DONES 还在建设（<a href="https://ifmif-dones.es/fusion-energy/about-ifmif-dones/" target="_blank" rel="noopener">IFMIF-DONES, 2026</a>）。<strong>二是燃料</strong>：氚在自然界极少，电站必须用中子轰击锂来自己生产，每消耗一个氚至少要补回一个。2025 年 MIT 首次完整测量了这个比值，小型实验只有约 0.00036（<a href="https://www.psfc.mit.edu/resources/news/baby-fusion-fuel/" target="_blank" rel="noopener">MIT PSFC, 2025</a>），全尺寸的包层还没有验证过。<strong>算得上解决，是电站能连续运行、净输出电力、自己供应氚，而且电价有竞争力。</strong>同类问题还有长时储能和高比例新能源电网的稳定。</p>
+
+<h4 id="s-sci-1-5">1.5 材料：常压室温超导</h4>
+<p><strong>超导体没有电阻，能承载很大的电流并产生强磁场，但今天的超导体都要冷却才能工作。</strong>如果常温常压下就能超导，受益的不只是输电（美国电网的输配损耗约为 5%，<a href="https://www.eia.gov/tools/faqs/faq.php?id=105&amp;t=3" target="_blank" rel="noopener">EIA, 2023</a>），更有聚变磁体、核磁共振、电机和量子器件。</p>
+<p>目前，高温和常压还不能兼得（图 2）。常压纪录是 2026 年 3 月公布的 151 K（约 −122 °C）：研究者先对铜氧化物 Hg1223 加压，再在低温下迅速卸压，把高压下的状态保留下来，超过了 1993 年以来的 133 K（<a href="https://physics.aps.org/articles/v19/37" target="_blank" rel="noopener">Deng et al., 2026</a>）。另一条路线是富氢材料，2026 年 12 月，三个团队同时报告镧钪氢化物在约 270 K 开始超导，但需要约 200 GPa 以上，相当于两百万个大气压（<a href="https://www.nature.com/articles/s41586-026-11438-y" target="_blank" rel="noopener">Song et al., 2026</a>；<a href="https://www.nature.com/articles/s41586-026-11367-w" target="_blank" rel="noopener">Du et al., 2026</a>；<a href="https://www.nature.com/articles/s41586-026-11437-z" target="_blank" rel="noopener">Wu et al., 2026</a>）。</p>
+<figure class="viz"><!-- FIG:ch38-sc --><figcaption>图 2　左上角的目标区仍是空白：常压材料温度不够高，接近室温的材料离不开超高压。（温度为各文报告的最高起始转变温度，LaH₁₀ 取自 <a href="https://arxiv.org/abs/1812.01561" target="_blank" rel="noopener">Drozdov et al., 2019</a>；La–Sc–H 取自 Du et al.，合成压力为 240–260 GPa，图中画在 250 GPa）</figcaption></figure>
+<p>富氢材料的机理较清楚，可以先算出候选再合成，镧钪氢化物就是这样找到的（<a href="https://arxiv.org/abs/2510.01273" target="_blank" rel="noopener">Song et al., 2025</a>）；铜氧化物的电子为什么能在较高温度下配对，1986 年发现至今没有公认的解释（<a href="https://www.physics.umd.edu/courses/Phys798C/AnlageFall25/Observations%20about%20Cuprate%20Superconductors.pdf" target="_blank" rel="noopener">Anlage</a>），也就难以按原理设计。验证同样困难：2023 年的 LK-99 曾被称为室温超导体，几周内就被多个实验室否定（<a href="https://www.nature.com/articles/d41586-023-02585-7" target="_blank" rel="noopener">Garisto, 2023</a>）。<strong>算得上解决，是在常温常压下同时测到零电阻和完全抗磁，由多个团队独立重复，还能做成线材。</strong>同类问题还有电池电解质、工业催化剂和碳捕集材料，它们都要在巨大的组合空间里寻找，再跨过从实验室到量产的门槛。</p>
+
+<h4 id="s-sci-1-6">1.6 疾病：提高新药的临床成功率</h4>
+<p><strong>心血管疾病每年夺走约 1,980 万人的生命（2022 年），癌症近 1,000 万（2024 年）（<a href="https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)" target="_blank" rel="noopener">WHO, 2025</a>；<a href="https://www.who.int/news-room/fact-sheets/detail/cancer" target="_blank" rel="noopener">WHO, 2026</a>），而新药研发又慢又容易失败。</strong>2011 到 2020 年间，进入一期临床的候选药最终获批的只有 7.9%，从一期走到获批平均要 10.5 年（<a href="https://go.bio.org/rs/490-EHZ-999/images/ClinicalDevelopmentSuccessRates2011_2020.pdf" target="_blank" rel="noopener">BIO et al., 2021</a>）。</p>
+<figure class="viz"><!-- FIG:ch38-drug --><figcaption>图 3　100 个进入一期临床的候选药，每一关后还剩多少。二期首次在较多患者身上检验疗效，淘汰最多。（按 BIO et al. 的各阶段通过率累乘）</figcaption></figure>
+<p>失败集中在二期（图 3），原因多半是<strong>对疾病的理解不够，药做出来了，却没有打中真正起作用的环节。</strong>一项统计把 40%–50% 的临床失败归因于疗效不足，约 30% 归因于毒性（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9293739/" target="_blank" rel="noopener">Sun et al., 2022</a>）。细胞和动物实验有效，不代表在人身上有效；疾病机理越不清楚，差距越大，阿尔茨海默病的药物在 2002 到 2012 年间失败率高达 99.6%（<a href="https://alzres.biomedcentral.com/articles/10.1186/alzrt269" target="_blank" rel="noopener">Cummings et al., 2014</a>）。反过来，靶点有人类遗传学证据支持时，成功率是没有时的 2.6 倍（<a href="https://www.nature.com/articles/s41586-024-07316-0" target="_blank" rel="noopener">Minikel et al., 2024</a>）。</p>
+<p><strong>算得上解决，是在进入临床之前就能较准确地预测一种药对人是否有效、是否安全，让二期不再是最大的关口。</strong>这需要从分子、细胞到人体的可靠模型，也需要更快的临床试验。同类问题还有衰老的机理、大脑如何工作，以及对新发传染病的快速响应。</p>
+
+<h4 id="s-sci-1-7">1.7 机器人：在陌生环境里可靠地干活</h4>
+<p><strong>机器人决定了 AI 能不能走出屏幕，也决定了实验和制造能不能自动化。</strong>2025 年，全球工厂里运行的工业机器人已达 500 万台（<a href="https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally" target="_blank" rel="noopener">IFR, 2026</a>），但大多在固定位置重复编好的动作。换一个房间、换一种物体还能干活，才是通用操作。</p>
+<p>差距主要在泛化和可靠性。2026 年 9 月，Figure 让人形机器人进入 30 个没见过的家庭，收拾客厅、叠毛巾和铺床，完整完成的比例是 56%（<a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Figure, 2026</a>）。这是公司自己的测试，已属少见的大范围实测，但近一半的失败率离日常使用还很远。</p>
+<p>一个重要原因是数据。训练视觉语言模型的互联网图文，人要花约 10 万年才能看完；已报告的最大机器人操作数据集，时长只有约 1 年（<a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Goldberg, 2025</a>）。互联网视频虽多，却没有记录关节怎样动、手上用了多大力。仿真、人类视频和通用基模都在尝试补上这个缺口（见<a href="#s-ada-3">《GPT-Ada 与 Voyager》一篇的具身部分</a>）。<strong>算得上解决，是机器人在没见过的环境里连续完成多步任务，成功率接近工业标准，出错时也不伤人。</strong>同类问题还有灵巧手、触觉和自动驾驶。</p>
+
+<h4 id="s-sci-1-8">1.8 共同的瓶颈：理解、方案、验证和制造</h4>
+<p>七个问题看似无关，卡住的地方却可以归为四步：弄懂原理、找到方案、验证对错、造出来并用起来（图 4）。</p>
+<figure class="viz"><!-- FIG:ch38-gap --><figcaption>图 4　七个问题各自卡在哪一步，深色是主要瓶颈，浅色是次要瓶颈。（根据前文归纳，属于定性判断）</figcaption></figure>
+<p><strong>找方案最容易用算力加速，但它很少是唯一的瓶颈。</strong>数学的变化最快，正是因为验证可以交给程序，几乎不受物理世界限制。其他问题的验证要等探测器积累数据、等装置建成、等患者随访，AI 想得再快也要排队。假设一项研究有 80% 的时间花在实验和建造上，即使思考快 100 倍，整体也只快约 1.25 倍。</p>
+<p>所以，判断 AI 能给一个领域带来多大加速，不能只看模型有多聪明，<strong class="hl-o">还要看验证能不能变快：能否用可靠的仿真代替部分实验，能否让自动化实验室全天运转，能否更早发现错误的方向。</strong>数学则提醒了另一面：验证变快之后，人的理解会成为新的瓶颈。</p>
+<p>AI 在这些问题上已经做到哪一步，接下来会走向哪里，将在本文后续更新中讨论。</p>
+
+<h4>参考文献</h4>
+<ol type="1">
+<li>Alpöge, L. <a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Remark（黎曼猜想证明的说明）</a>. 2026.</li>
+<li>OpenAI. <a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">openai/math: History</a>. GitHub，2026a.</li>
+<li>OpenAI. <a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">纳维–斯托克斯问题的结果公告</a>. 官方博客，2026b.</li>
+<li>Sutherland, A. <a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">GRH 的 Lean 证明核验页</a>. MIT，2026.</li>
+<li>Sahay, A., Sawin, W., Silberman, L. <a href="https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/" target="_blank" rel="noopener">G.R.H. Polymath</a>. What's new（Terence Tao 博客），2026.</li>
+<li>Clay Mathematics Institute. <a href="https://www.claymath.org/news/millennium-prize-problems-update-2/" target="_blank" rel="noopener">Millennium Prize Problems Update</a>. 2026a.</li>
+<li>Clay Mathematics Institute. <a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">The Millennium Prize Problems</a>. 2026b.</li>
+<li>NASA. <a href="https://science.nasa.gov/dark-matter/" target="_blank" rel="noopener">Dark Matter</a>. NASA Science.</li>
+<li>Aalbers, J., et al. (LZ Collaboration). <a href="https://arxiv.org/abs/2410.17036" target="_blank" rel="noopener">Dark Matter Search Results from 4.2 Tonne-Years of Exposure of the LUX-ZEPLIN (LZ) Experiment</a>. Physical Review Letters 135, 011802, 2025a.</li>
+<li>Akerib, D. S., et al. (LZ Collaboration). <a href="https://arxiv.org/abs/2512.08065" target="_blank" rel="noopener">Searches for Light Dark Matter and Evidence of Coherent Elastic Neutrino-Nucleus Scattering of Solar Neutrinos with the LUX-ZEPLIN (LZ) Experiment</a>. arXiv:2512.08065, 2025b.</li>
+<li>Akerib, D. S., et al. (LZ Collaboration). <a href="https://arxiv.org/abs/2609.02823" target="_blank" rel="noopener">Search for dark matter particle interactions in an extended nuclear recoil energy window with the LUX-ZEPLIN (LZ) experiment</a>. arXiv:2609.02823, 2026.</li>
+<li>Epoch AI. <a href="https://epoch.ai/trends" target="_blank" rel="noopener">Trends in Artificial Intelligence</a>. 2026.</li>
+<li>Rahman, R. <a href="https://epoch.ai/data-insights/ml-hardware-energy-efficiency" target="_blank" rel="noopener">Leading ML hardware becomes 40% more energy-efficient each year</a>. Epoch AI，2024.</li>
+<li>IEA. <a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener">Energy and AI</a>. 2025.</li>
+<li>Hennessy, J. L., Patterson, D. A. <a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">A New Golden Age for Computer Architecture</a>. Communications of the ACM, 2019.</li>
+<li>Pedram, A., Richardson, S., Galal, S., et al. <a href="https://arxiv.org/abs/1602.04183" target="_blank" rel="noopener">Dark Memory and Accelerator-Rich System Optimization in the Dark Silicon Era</a>. IEEE Design &amp; Test. arXiv:1602.04183, 2016.</li>
+<li>Lawrence Livermore National Laboratory. <a href="https://lasers.llnl.gov/science/achieving-fusion-ignition" target="_blank" rel="noopener">Achieving Fusion Ignition</a>. 2026.</li>
+<li>Physics Today. <a href="https://physicstoday.aip.org/news/national-ignition-facility-surpasses-long-awaited-fusion-milestone" target="_blank" rel="noopener">National Ignition Facility surpasses long-awaited fusion milestone</a>. 2022.</li>
+<li>Barabaschi, P., the ITER Team. <a href="https://conferences.iaea.org/event/392/papers/35583/files/13455-Manuscript_P.Barabaschi.ITER.FEC%202025.v4.pdf" target="_blank" rel="noopener">Progress of ITER and Its Importance for Fusion Development</a>. IAEA Fusion Energy Conference, 2025.</li>
+<li>El-Guebaly, L., Malang, S. <a href="https://fti.neep.wisc.edu/fti.neep.wisc.edu/pdf/fdm1330.pdf" target="_blank" rel="noopener">Toward the Ultimate Goal of Tritium Self-Sufficiency: Technical Issues and Requirements Imposed on ARIES Fusion Power Plants</a>. University of Wisconsin, UWFDM-1330, 2008.</li>
+<li>IFMIF-DONES. <a href="https://ifmif-dones.es/fusion-energy/about-ifmif-dones/" target="_blank" rel="noopener">About IFMIF-DONES</a>. 2026.</li>
+<li>MIT Plasma Science and Fusion Center. <a href="https://www.psfc.mit.edu/resources/news/baby-fusion-fuel/" target="_blank" rel="noopener">First steps towards measuring fusion fuel self-sufficiency: the BABY blanket</a>. 2025.</li>
+<li>U.S. Energy Information Administration. <a href="https://www.eia.gov/tools/faqs/faq.php?id=105&amp;t=3" target="_blank" rel="noopener">How much electricity is lost in electricity transmission and distribution in the United States?</a>. 2023.</li>
+<li>Deng, L., et al. <a href="https://physics.aps.org/articles/v19/37" target="_blank" rel="noopener">Ambient-pressure 151-K superconductivity in HgBa2Ca2Cu3O8+δ via pressure quench</a>. PNAS 123, e2536178123, 2026（链接为 APS Physics 报道）.</li>
+<li>Drozdov, A. P., Kong, P. P., Minkov, V. S., et al. <a href="https://arxiv.org/abs/1812.01561" target="_blank" rel="noopener">Superconductivity at 250 K in lanthanum hydride under high pressures</a>. Nature 569, 2019. arXiv:1812.01561.</li>
+<li>Song, Y., Ma, C., Wang, H., et al. <a href="https://arxiv.org/abs/2510.01273" target="_blank" rel="noopener">Room-Temperature Superconductivity at 298 K in Ternary La-Sc-H System at High-pressure Conditions</a>. arXiv:2510.01273, 2025.</li>
+<li>Anlage, S. <a href="https://www.physics.umd.edu/courses/Phys798C/AnlageFall25/Observations%20about%20Cuprate%20Superconductors.pdf" target="_blank" rel="noopener">Some Observations about Cuprate Superconductors</a>. University of Maryland，PHYS 798C 课程资料.</li>
+<li>Garisto, D. <a href="https://www.nature.com/articles/d41586-023-02585-7" target="_blank" rel="noopener">LK-99 isn’t a superconductor — how science sleuths solved the mystery</a>. Nature, 2023.</li>
+<li>Song, Y., Ma, C., Wang, H., et al. <a href="https://www.nature.com/articles/s41586-026-11438-y" target="_blank" rel="noopener">Evidence for superconductivity above 270 K in pressurized ternary La–Sc–H</a>. Nature, 2026.</li>
+<li>Du, F., Guo, C. M., Minkov, V. S., et al. <a href="https://www.nature.com/articles/s41586-026-11367-w" target="_blank" rel="noopener">Evidence for superconductivity onset close to 270 K in pressurized ternary La–Sc–H</a>. Nature, 2026.</li>
+<li>Wu, X., et al. <a href="https://www.nature.com/articles/s41586-026-11437-z" target="_blank" rel="noopener">Evidence for superconductivity onset at about 270 K in pressurized ternary La–Sc–H</a>. Nature, 2026.</li>
+<li>WHO. <a href="https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)" target="_blank" rel="noopener">Cardiovascular diseases (CVDs)</a>. 2025.</li>
+<li>WHO. <a href="https://www.who.int/news-room/fact-sheets/detail/cancer" target="_blank" rel="noopener">Cancer</a>. 2026.</li>
+<li>BIO, QLS Advisors, Informa. <a href="https://go.bio.org/rs/490-EHZ-999/images/ClinicalDevelopmentSuccessRates2011_2020.pdf" target="_blank" rel="noopener">Clinical Development Success Rates and Contributing Factors 2011–2020</a>. 2021.</li>
+<li>Sun, D., Gao, W., Hu, H., Zhou, S. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9293739/" target="_blank" rel="noopener">Why 90% of clinical drug development fails and how to improve it?</a>. Acta Pharmaceutica Sinica B, 2022.</li>
+<li>Cummings, J. L., Morstorf, T., Zhong, K. <a href="https://alzres.biomedcentral.com/articles/10.1186/alzrt269" target="_blank" rel="noopener">Alzheimer's disease drug-development pipeline: few candidates, frequent failures</a>. Alzheimer's Research &amp; Therapy, 2014.</li>
+<li>Minikel, E. V., Painter, J. L., Dong, C. C., Nelson, M. R. <a href="https://www.nature.com/articles/s41586-024-07316-0" target="_blank" rel="noopener">Refining the impact of genetic evidence on clinical success</a>. Nature, 2024.</li>
+<li>IFR. <a href="https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally" target="_blank" rel="noopener">Five Million Robots Now Operate in Factories Globally</a>. 2026.</li>
+<li>Figure. <a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Helix 2.5: Zero-Shot 30-Home Generalization</a>. 2026.</li>
+<li>Goldberg, K. <a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Good old-fashioned engineering can close the 100,000-year “data gap” in robotics</a>. Science Robotics 10, eaea7390, 2025.</li>
+</ol>

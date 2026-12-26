@@ -1,0 +1,82 @@
+<svg id="sci-gap" viewBox="0 0 720 290" role="img" aria-label="七个问题在理解、方案、验证、制造四步上的主要和次要瓶颈：数学卡在理解，暗物质卡在验证，芯片和聚变卡在制造，室温超导卡在理解和方案，新药卡在理解和验证，机器人卡在方案">
+<style>
+#sci-gap text{font-family:var(--sans);fill:var(--text)}
+#sci-gap .h{font-size:14px;font-weight:700}
+#sci-gap .t{font-size:13px;font-weight:600;text-anchor:middle}
+#sci-gap .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#sci-gap .l{font-size:12.5px}
+#sci-gap .gr{stroke:var(--line);stroke-width:1}
+#sci-gap .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#sci-gap .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-gap .bd{fill:#2f74c6}
+#sci-gap .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
+#sci-gap .yd{fill:#c29300}
+#sci-gap .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
+#sci-gap .od{fill:#e06a17}
+#sci-gap .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
+#sci-gap .gd{fill:#279160}
+#sci-gap .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
+#sci-gap .pd{fill:#7a52c2}
+</style>
+<text class="t" x="169.0" y="16" style="font-size:14px;font-weight:700">理解</text>
+<text class="s" x="169.0" y="33">弄懂原理</text>
+<text class="t" x="326.0" y="16" style="font-size:14px;font-weight:700">方案</text>
+<text class="s" x="326.0" y="33">找到可行的做法</text>
+<text class="t" x="483.0" y="16" style="font-size:14px;font-weight:700">验证</text>
+<text class="s" x="483.0" y="33">确认对错</text>
+<text class="t" x="640.0" y="16" style="font-size:14px;font-weight:700">制造</text>
+<text class="s" x="640.0" y="33">造出来并用起来</text>
+<text class="l" x="82" y="62" style="text-anchor:end;font-weight:600">数学</text>
+<rect class="o" x="92" y="42" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="169.0" y="62" style="fill:var(--text);font-weight:600">读懂机器给出的证明</text>
+<rect class="o" x="249" y="42" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="326.0" y="62" style="fill:var(--text)">形成新方法</text>
+<rect x="406" y="42" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<rect x="563" y="42" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<text class="l" x="82" y="97" style="text-anchor:end;font-weight:600">暗物质</text>
+<rect class="o" x="92" y="77" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="169.0" y="97" style="fill:var(--text)">候选粒子太多</text>
+<rect x="249" y="77" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<rect class="o" x="406" y="77" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="483.0" y="97" style="fill:var(--text);font-weight:600">信号极弱，易混淆</text>
+<rect x="563" y="77" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<text class="l" x="82" y="132" style="text-anchor:end;font-weight:600">芯片能效</text>
+<rect x="92" y="112" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<rect class="o" x="249" y="112" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="326.0" y="132" style="fill:var(--text)">新架构与新器件</text>
+<rect class="o" x="406" y="112" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="483.0" y="132" style="fill:var(--text)">设计验证</text>
+<rect class="o" x="563" y="112" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="640.0" y="132" style="fill:var(--text);font-weight:600">缩小的红利变少</text>
+<text class="l" x="82" y="167" style="text-anchor:end;font-weight:600">核聚变</text>
+<rect x="92" y="147" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<rect x="249" y="147" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<rect class="o" x="406" y="147" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="483.0" y="167" style="fill:var(--text)">大装置周期长</text>
+<rect class="o" x="563" y="147" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="640.0" y="167" style="fill:var(--text);font-weight:600">耐中子材料、氚自给</text>
+<text class="l" x="82" y="202" style="text-anchor:end;font-weight:600">室温超导</text>
+<rect class="o" x="92" y="182" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="169.0" y="202" style="fill:var(--text);font-weight:600">铜氧化物机理不明</text>
+<rect class="o" x="249" y="182" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="326.0" y="202" style="fill:var(--text);font-weight:600">组合空间巨大</text>
+<rect class="o" x="406" y="182" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="483.0" y="202" style="fill:var(--text)">须多团队重复</text>
+<rect class="o" x="563" y="182" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="640.0" y="202" style="fill:var(--text)">做成线材</text>
+<text class="l" x="82" y="237" style="text-anchor:end;font-weight:600">新药</text>
+<rect class="o" x="92" y="217" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="169.0" y="237" style="fill:var(--text);font-weight:600">疾病机理不清</text>
+<rect x="249" y="217" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<rect class="o" x="406" y="217" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="483.0" y="237" style="fill:var(--text);font-weight:600">临床平均 10.5 年</text>
+<rect x="563" y="217" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<text class="l" x="82" y="272" style="text-anchor:end;font-weight:600">通用机器人</text>
+<rect x="92" y="252" width="154" height="31" rx="5" style="fill:var(--bg-soft);fill-opacity:.5"/>
+<rect class="o" x="249" y="252" width="154" height="31" rx="5" style="fill-opacity:0.42;stroke-opacity:1"/>
+<text class="s" x="326.0" y="272" style="fill:var(--text);font-weight:600">缺数据，泛化差</text>
+<rect class="o" x="406" y="252" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="483.0" y="272" style="fill:var(--text)">真实环境测试</text>
+<rect class="o" x="563" y="252" width="154" height="31" rx="5" style="fill-opacity:0.09;stroke-opacity:0.45"/>
+<text class="s" x="640.0" y="272" style="fill:var(--text)">灵巧手与触觉</text>
+</svg>

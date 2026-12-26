@@ -1,0 +1,52 @@
+<svg id="sci-sc" viewBox="0 0 720 306" role="img" aria-label="横轴压力，纵轴超导转变温度。常压下最高 151 K，富氢材料在 170 到 250 GPa 下达到 250 到 267 K，常压室温的目标区还是空白">
+<style>
+#sci-sc text{font-family:var(--sans);fill:var(--text)}
+#sci-sc .h{font-size:14px;font-weight:700}
+#sci-sc .t{font-size:13px;font-weight:600;text-anchor:middle}
+#sci-sc .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#sci-sc .l{font-size:12.5px}
+#sci-sc .gr{stroke:var(--line);stroke-width:1}
+#sci-sc .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#sci-sc .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-sc .bd{fill:#2f74c6}
+#sci-sc .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
+#sci-sc .yd{fill:#c29300}
+#sci-sc .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
+#sci-sc .od{fill:#e06a17}
+#sci-sc .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
+#sci-sc .gd{fill:#279160}
+#sci-sc .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
+#sci-sc .pd{fill:#7a52c2}
+</style>
+<line class="gr" x1="62" x2="700" y1="262.0" y2="262.0"/>
+<text class="s" x="54" y="266.0" style="text-anchor:end">0</text>
+<line class="gr" x1="62" x2="700" y1="187.5" y2="187.5"/>
+<text class="s" x="54" y="191.5" style="text-anchor:end">100</text>
+<line class="gr" x1="62" x2="700" y1="112.9" y2="112.9"/>
+<text class="s" x="54" y="116.9" style="text-anchor:end">200</text>
+<line class="gr" x1="62" x2="700" y1="38.4" y2="38.4"/>
+<text class="s" x="54" y="42.4" style="text-anchor:end">300</text>
+<text class="s" x="62.0" y="280">0</text>
+<text class="s" x="274.7" y="280">100</text>
+<text class="s" x="487.3" y="280">200</text>
+<text class="s" x="700.0" y="280">300</text>
+<line class="ax" x1="62" x2="62" y1="16" y2="262"/>
+<text class="l" x="381.0" y="300" style="text-anchor:middle">压力（GPa，100 GPa 约为一百万个大气压）</text>
+<text class="l" transform="translate(16 139.0) rotate(-90)" text-anchor="middle">转变温度（K）</text>
+<line x1="62" x2="700" y1="43.6" y2="43.6" style="stroke:#e06a17;stroke-width:1.5;stroke-dasharray:5 4"/>
+<text class="l" x="700" y="36.6" style="text-anchor:end">室温（约 293 K）</text>
+<rect class="o" x="62" y="16" width="126" height="38.8" rx="6"/>
+<text class="t" x="125" y="33">目标：常压室温</text>
+<circle class="bd" cx="62.0" cy="149.4" r="5.5"/>
+<text class="l" x="74.0" y="147.4" style="text-anchor:start">Hg1223，加压后卸压：151 K（2026）</text>
+<circle class="bd" cx="62.0" cy="162.9" r="5.5"/>
+<text class="l" x="74.0" y="176.9" style="text-anchor:start">Hg1223，常压：133 K（1993）</text>
+<circle class="pd" cx="423.5" cy="75.6" r="5.5"/>
+<text class="l" x="423.5" y="99.6" style="text-anchor:middle">LaH₁₀：约 250 K（2019）</text>
+<circle class="pd" cx="593.7" cy="63.0" r="5.5"/>
+<text class="l" x="593.7" y="87.0" style="text-anchor:middle">La–Sc–H：267 K（2026）</text>
+<circle class="bd" cx="362" cy="232.2" r="5"/>
+<text class="l" x="373" y="236.2">铜氧化物</text>
+<circle class="pd" cx="462" cy="232.2" r="5"/>
+<text class="l" x="473" y="236.2">富氢材料（只在超高压下超导）</text>
+</svg>
