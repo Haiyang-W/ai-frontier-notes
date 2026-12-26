@@ -1,284 +1,284 @@
-<svg id="sci-map" viewBox="-12 0 824 569.6" role="img" aria-label="72 个细分领域组成的圆环，分为十大门类。基础科学：数学与物理、化学材料与冶金、生命科学与医学、地球与环境科学；工程技术：人工智能计算与通信、半导体光电子与射频技术、机械制造土木与采矿工程、航空航天交通与海洋工程、能源与电力、农业与食品。八个重点问题及所属领域：数学属于数学；暗物质属于粒子物理与核物理；芯片能效属于芯片设计与集成电路；量子计算属于量子计算与量子通讯；核聚变属于可控核聚变；室温超导属于凝聚态物理；新药属于生物制药与创新疫苗；通用机器人属于工业机器人与具身智能">
+<svg id="sci-map" viewBox="0 0 980 798.0" role="img" aria-label="72 个细分领域组成的圆环，分为十大门类。基础科学：数学与物理、化学材料与冶金、生命科学与医学、地球与环境科学；工程技术：人工智能计算与通信、半导体光电子与射频技术、机械制造土木与采矿工程、航空航天交通与海洋工程、能源与电力、农业与食品。八个重点问题及所属领域：数学属于数学；暗物质属于粒子物理与核物理；芯片能效属于芯片设计与集成电路；量子计算属于量子计算与量子通讯；核聚变属于可控核聚变；室温超导属于凝聚态物理；新药属于生物制药与创新疫苗；通用机器人属于工业机器人与具身智能">
 <style>
 #sci-map text{font-family:var(--sans);fill:var(--text)}
-#sci-map .n{font-size:12px}
+#sci-map .n{font-size:15px}
 #sci-map .nh{font-weight:600}
-#sci-map .k{font-size:12px;font-weight:600}
-#sci-map .ks{font-size:11px}
-#sci-map .ld{fill:none;stroke:var(--muted);stroke-width:.8;stroke-opacity:.4}
+#sci-map .k{font-size:15px;font-weight:600}
+#sci-map .ks{font-size:13px}
+#sci-map .ld{fill:none;stroke:var(--muted);stroke-width:1;stroke-opacity:.4}
 #sci-map .lh{stroke:#e06a17;stroke-opacity:.9}
 #sci-map .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.1}
 #sci-map .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.1}
 #sci-map .in{fill-opacity:.26}
 #sci-map .hot{fill:#ef7d2d;fill-opacity:.75;stroke:#e06a17;stroke-width:1.1}
 #sci-map .chip{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1}
-#sci-map text.ct{font-size:11px;font-weight:600}
-#sci-map text.rg{font-size:13px;font-weight:600;letter-spacing:2px}
-#sci-map text.big{font-size:24px;font-weight:600}
-#sci-map text.sm{font-size:12px;fill:var(--muted)}
+#sci-map text.ct{font-size:13px;font-weight:600}
+#sci-map text.rg{font-size:15px;font-weight:600;letter-spacing:2px}
+#sci-map text.big{font-size:30px;font-weight:600}
+#sci-map text.sm{font-size:14px;fill:var(--muted)}
 #sci-map a:hover .chip{fill-opacity:.28}
 </style>
-<path d="M400.0 134.8A150 150 0 0 1 496.4 169.9L448.9 226.6A76 76 0 0 0 400.0 208.8Z" class="b"/>
-<text class="k" x="439.0" y="174.7" text-anchor="middle">数学</text>
-<text class="k" x="439.0" y="189.7" text-anchor="middle">与物理</text>
-<path d="M496.4 169.9A150 150 0 0 1 547.7 258.8L474.8 271.6A76 76 0 0 0 448.9 226.6Z" class="b"/>
-<text class="k" x="498.7" y="224.8" text-anchor="middle">化学、材料</text>
-<text class="k" x="498.7" y="239.8" text-anchor="middle">与冶金</text>
-<path d="M547.7 258.8A150 150 0 0 1 529.9 359.8L465.8 322.8A76 76 0 0 0 474.8 271.6Z" class="b"/>
-<text class="k" x="512.3" y="301.6" text-anchor="middle">生命科学</text>
-<text class="k" x="512.3" y="316.6" text-anchor="middle">与医学</text>
-<path d="M529.9 359.8A150 150 0 0 1 496.4 399.7L448.9 343.0A76 76 0 0 0 465.8 322.8Z" class="b"/>
-<text class="k ks" x="492.7" y="354.1" text-anchor="middle">地球</text>
-<text class="k ks" x="492.7" y="367.1" text-anchor="middle">与环境</text>
-<text class="k ks" x="492.7" y="380.1" text-anchor="middle">科学</text>
-<path d="M496.4 399.7A150 150 0 0 1 400.0 434.8L400.0 360.8A76 76 0 0 0 448.9 343.0Z" class="g"/>
-<text class="k" x="442.0" y="388.9" text-anchor="middle">人工智能、</text>
-<text class="k" x="439.0" y="403.9" text-anchor="middle">计算与通信</text>
-<path d="M400.0 434.8A150 150 0 0 1 303.6 399.7L351.1 343.0A76 76 0 0 0 400.0 360.8Z" class="g"/>
-<text class="k" x="364.0" y="381.4" text-anchor="middle">半导体、</text>
-<text class="k" x="361.0" y="396.4" text-anchor="middle">光电子与</text>
-<text class="k" x="361.0" y="411.4" text-anchor="middle">射频技术</text>
-<path d="M303.6 399.7A150 150 0 0 1 252.3 310.8L325.2 298.0A76 76 0 0 0 351.1 343.0Z" class="g"/>
-<text class="k" x="304.3" y="331.3" text-anchor="middle">机械制造、</text>
-<text class="k" x="301.3" y="346.3" text-anchor="middle">土木与</text>
-<text class="k" x="301.3" y="361.3" text-anchor="middle">采矿工程</text>
-<path d="M252.3 310.8A150 150 0 0 1 277.1 198.8L337.7 241.2A76 76 0 0 0 325.2 298.0Z" class="g"/>
-<text class="k" x="291.7" y="249.6" text-anchor="middle">航空航天、</text>
-<text class="k" x="288.7" y="264.6" text-anchor="middle">交通与</text>
-<text class="k" x="288.7" y="279.6" text-anchor="middle">海洋工程</text>
-<path d="M277.1 198.8A150 150 0 0 1 348.7 143.8L374.0 213.4A76 76 0 0 0 337.7 241.2Z" class="g"/>
-<text class="k" x="330.6" y="191.4" text-anchor="middle">能源</text>
-<text class="k" x="330.6" y="206.4" text-anchor="middle">与电力</text>
-<path d="M348.7 143.8A150 150 0 0 1 400.0 134.8L400.0 208.8A76 76 0 0 0 374.0 213.4Z" class="g"/>
-<text class="k ks" x="379.0" y="163.6" text-anchor="middle">农业</text>
-<text class="k ks" x="379.0" y="176.6" text-anchor="middle">与食品</text>
-<path d="M401.5 117.8A167 167 0 0 1 413.1 118.3L412.1 131.3A154 154 0 0 0 401.3 130.8Z" class="hot"/>
-<path class="ld lh" d="M407.4 116.0L588 15.3H594"/>
-<text class="n nh" x="598" y="19.5" text-anchor="start">数学</text>
-<a href="#s-sci-1-1"><rect class="chip" x="629.0" y="8.3" width="52" height="13.4" rx="3"/><text class="ct" x="655.0" y="19.2" text-anchor="middle">1.1 数学</text></a>
-<path d="M416.0 118.6A167 167 0 0 1 427.6 120.1L425.4 132.9A154 154 0 0 0 414.8 131.5Z" class="hot"/>
-<path class="ld lh" d="M422.1 117.2L588 29.9H594"/>
-<text class="n nh" x="598" y="34.1" text-anchor="start">粒子物理与核物理</text>
-<a href="#s-sci-1-2"><rect class="chip" x="701.0" y="22.9" width="63" height="13.4" rx="3"/><text class="ct" x="732.5" y="33.8" text-anchor="middle">1.2 暗物质</text></a>
-<path d="M430.4 120.6A167 167 0 0 1 441.8 123.1L438.6 135.7A154 154 0 0 0 428.1 133.4Z" class="hot"/>
-<path class="ld lh" d="M436.6 119.8L588 44.5H594"/>
-<text class="n nh" x="598" y="48.7" text-anchor="start">凝聚态物理</text>
-<a href="#s-sci-1-5"><rect class="chip" x="665.0" y="37.5" width="74" height="13.4" rx="3"/><text class="ct" x="702.0" y="48.4" text-anchor="middle">1.6 室温超导</text></a>
-<path d="M444.6 123.9A167 167 0 0 1 455.7 127.4L451.4 139.6A154 154 0 0 0 441.2 136.4Z" class="b"/>
-<path class="ld" d="M450.8 123.6L588 59.1H594"/>
-<text class="n" x="598" y="63.3" text-anchor="start">天文学与天体物理</text>
-<path d="M458.5 128.4A167 167 0 0 1 469.3 132.8L463.9 144.7A154 154 0 0 0 453.9 140.6Z" class="hot"/>
-<path class="ld lh" d="M464.7 128.7L588 73.7H594"/>
-<text class="n nh" x="598" y="77.9" text-anchor="start">量子计算与量子通讯</text>
-<a href="#s-sci-1-qc"><rect class="chip" x="713.0" y="66.7" width="74" height="13.4" rx="3"/><text class="ct" x="750.0" y="77.6" text-anchor="middle">1.4 量子计算</text></a>
-<path d="M471.9 134.1A167 167 0 0 1 482.2 139.5L475.8 150.8A154 154 0 0 0 466.3 145.8Z" class="b"/>
-<path class="ld" d="M478.0 134.9L588 88.3H594"/>
-<text class="n" x="598" y="92.5" text-anchor="start">光学与激光物理</text>
-<path d="M484.8 140.9A167 167 0 0 1 494.6 147.2L487.2 157.9A154 154 0 0 0 478.2 152.1Z" class="b"/>
-<path class="ld" d="M490.8 142.3L588 102.9H594"/>
-<text class="n" x="598" y="107.1" text-anchor="start">精密测量与原子计时</text>
-<path d="M497.0 148.8A167 167 0 0 1 506.2 155.9L498.0 166.0A154 154 0 0 0 489.4 159.4Z" class="b"/>
-<path class="ld" d="M502.9 150.7L588 117.5H594"/>
-<text class="n" x="598" y="121.7" text-anchor="start">应用数学与复杂系统</text>
-<path d="M508.5 157.8A167 167 0 0 1 517.1 165.7L507.9 175.0A154 154 0 0 0 500.0 167.7Z" class="b"/>
-<path class="ld" d="M514.2 160.2L588 139.1H594"/>
-<text class="n" x="598" y="143.3" text-anchor="start">有机与无机基础化学</text>
-<path d="M519.1 167.7A167 167 0 0 1 527.0 176.3L517.1 184.8A154 154 0 0 0 509.8 176.9Z" class="b"/>
-<path class="ld" d="M524.6 170.6L588 153.7H594"/>
-<text class="n" x="598" y="157.9" text-anchor="start">分析与物理化学</text>
-<path d="M528.9 178.6A167 167 0 0 1 536.0 187.8L525.4 195.4A154 154 0 0 0 518.8 186.8Z" class="b"/>
-<path class="ld" d="M534.1 181.9L588 168.3H594"/>
-<text class="n" x="598" y="172.5" text-anchor="start">高分子与特种工程塑料</text>
-<path d="M537.6 190.2A167 167 0 0 1 543.9 200.0L532.7 206.6A154 154 0 0 0 526.9 197.6Z" class="b"/>
-<path class="ld" d="M542.5 194.0L588 182.9H594"/>
-<text class="n" x="598" y="187.1" text-anchor="start">金属材料与现代冶金</text>
-<path d="M545.3 202.6A167 167 0 0 1 550.7 212.9L539.0 218.5A154 154 0 0 0 534.0 209.0Z" class="b"/>
-<path class="ld" d="M549.9 206.8L588 197.5H594"/>
-<text class="n" x="598" y="201.7" text-anchor="start">先进陶瓷与特种玻璃</text>
-<path d="M552.0 215.5A167 167 0 0 1 556.4 226.3L544.2 230.9A154 154 0 0 0 540.1 220.9Z" class="b"/>
-<path class="ld" d="M556.1 220.1L588 212.1H594"/>
-<text class="n" x="598" y="216.3" text-anchor="start">纳米科技与超材料</text>
-<path d="M557.4 229.1A167 167 0 0 1 560.9 240.2L548.4 243.6A154 154 0 0 0 545.2 233.4Z" class="b"/>
-<path class="ld" d="M561.2 234.0L588 226.7H594"/>
-<text class="n" x="598" y="230.9" text-anchor="start">关键矿产与稀土冶炼</text>
-<path d="M561.7 243.0A167 167 0 0 1 564.2 254.4L551.4 256.7A154 154 0 0 0 549.1 246.2Z" class="b"/>
-<path class="ld" d="M565.0 248.2L588 241.3H594"/>
-<text class="n" x="598" y="245.5" text-anchor="start">石油化工与工业催化</text>
-<path d="M564.7 257.2A167 167 0 0 1 566.2 268.8L553.3 270.0A154 154 0 0 0 551.9 259.4Z" class="b"/>
-<path class="ld" d="M567.6 262.7L588 262.9H594"/>
-<text class="n" x="598" y="267.1" text-anchor="start">基因编辑与合成生物学</text>
-<path d="M566.5 271.7A167 167 0 0 1 567.0 283.3L554.0 283.5A154 154 0 0 0 553.5 272.7Z" class="hot"/>
-<path class="ld lh" d="M568.8 277.4L588 277.5H594"/>
-<text class="n nh" x="598" y="281.7" text-anchor="start">生物制药与创新疫苗</text>
-<a href="#s-sci-1-6"><rect class="chip" x="713.0" y="270.5" width="52" height="13.4" rx="3"/><text class="ct" x="739.0" y="281.4" text-anchor="middle">1.7 新药</text></a>
-<path d="M567.0 286.3A167 167 0 0 1 566.5 297.9L553.5 296.9A154 154 0 0 0 554.0 286.1Z" class="b"/>
-<path class="ld" d="M568.8 292.2L588 292.1H594"/>
-<text class="n" x="598" y="296.3" text-anchor="start">AI 制药与生物信息学</text>
-<path d="M566.2 300.8A167 167 0 0 1 564.7 312.4L551.9 310.2A154 154 0 0 0 553.3 299.6Z" class="b"/>
-<path class="ld" d="M567.6 306.9L588 306.7H594"/>
-<text class="n" x="598" y="310.9" text-anchor="start">肿瘤学与精准治疗</text>
-<path d="M564.2 315.2A167 167 0 0 1 561.7 326.6L549.1 323.4A154 154 0 0 0 551.4 312.9Z" class="b"/>
-<path class="ld" d="M565.0 321.4L588 321.3H594"/>
-<text class="n" x="598" y="325.5" text-anchor="start">免疫学与传染病防控</text>
-<path d="M560.9 329.4A167 167 0 0 1 557.4 340.5L545.2 336.2A154 154 0 0 0 548.4 326.0Z" class="b"/>
-<path class="ld" d="M561.2 335.6L588 335.9H594"/>
-<text class="n" x="598" y="340.1" text-anchor="start">神经科学与脑科学</text>
-<path d="M556.4 343.3A167 167 0 0 1 552.0 354.1L540.1 348.7A154 154 0 0 0 544.2 338.7Z" class="b"/>
-<path class="ld" d="M556.1 349.5L588 350.5H594"/>
-<text class="n" x="598" y="354.7" text-anchor="start">脑机接口与神经工程</text>
-<path d="M550.7 356.7A167 167 0 0 1 545.3 367.0L534.0 360.6A154 154 0 0 0 539.0 351.1Z" class="b"/>
-<path class="ld" d="M549.9 362.8L588 365.1H594"/>
-<text class="n" x="598" y="369.3" text-anchor="start">医学影像与高端医疗器械</text>
-<path d="M543.9 369.6A167 167 0 0 1 537.6 379.4L526.9 372.0A154 154 0 0 0 532.7 363.0Z" class="b"/>
-<path class="ld" d="M542.5 375.6L588 386.7H594"/>
-<text class="n" x="598" y="390.9" text-anchor="start">大气科学与气候变化</text>
-<path d="M536.0 381.8A167 167 0 0 1 528.9 391.0L518.8 382.8A154 154 0 0 0 525.4 374.2Z" class="b"/>
-<path class="ld" d="M534.1 387.7L588 401.3H594"/>
-<text class="n" x="598" y="405.5" text-anchor="start">地质、地震与地球深部</text>
-<path d="M527.0 393.3A167 167 0 0 1 519.1 401.9L509.8 392.7A154 154 0 0 0 517.1 384.8Z" class="b"/>
-<path class="ld" d="M524.6 399.0L588 415.9H594"/>
-<text class="n" x="598" y="420.1" text-anchor="start">极地科学与水资源工程</text>
-<path d="M517.1 403.9A167 167 0 0 1 508.5 411.8L500.0 401.9A154 154 0 0 0 507.9 394.6Z" class="b"/>
-<path class="ld" d="M514.2 409.4L588 430.5H594"/>
-<text class="n" x="598" y="434.7" text-anchor="start">碳捕集与环境工程</text>
-<path d="M506.2 413.7A167 167 0 0 1 497.0 420.8L489.4 410.2A154 154 0 0 0 498.0 403.6Z" class="g"/>
-<path class="ld" d="M502.9 418.9L588 452.1H594"/>
-<text class="n" x="598" y="456.3" text-anchor="start">人工智能与大模型</text>
-<path d="M494.6 422.4A167 167 0 0 1 484.8 428.7L478.2 417.5A154 154 0 0 0 487.2 411.7Z" class="g"/>
-<path class="ld" d="M490.8 427.3L588 466.7H594"/>
-<text class="n" x="598" y="470.9" text-anchor="start">计算机视觉与空间计算</text>
-<path d="M482.2 430.1A167 167 0 0 1 471.9 435.5L466.3 423.8A154 154 0 0 0 475.8 418.8Z" class="g"/>
-<path class="ld" d="M478.0 434.7L588 481.3H594"/>
-<text class="n" x="598" y="485.5" text-anchor="start">操作系统与基础软件</text>
-<path d="M469.3 436.8A167 167 0 0 1 458.5 441.2L453.9 429.0A154 154 0 0 0 463.9 424.9Z" class="g"/>
-<path class="ld" d="M464.7 440.9L588 495.9H594"/>
-<text class="n" x="598" y="500.1" text-anchor="start">云计算与数据中心</text>
-<path d="M455.7 442.2A167 167 0 0 1 444.6 445.7L441.2 433.2A154 154 0 0 0 451.4 430.0Z" class="g"/>
-<path class="ld" d="M450.8 446.0L588 510.5H594"/>
-<text class="n" x="598" y="514.7" text-anchor="start">工业软件与 EDA/CAD</text>
-<path d="M441.8 446.5A167 167 0 0 1 430.4 449.0L428.1 436.2A154 154 0 0 0 438.6 433.9Z" class="g"/>
-<path class="ld" d="M436.6 449.8L588 525.1H594"/>
-<text class="n" x="598" y="529.3" text-anchor="start">高性能计算与超算</text>
-<path d="M427.6 449.5A167 167 0 0 1 416.0 451.0L414.8 438.1A154 154 0 0 0 425.4 436.7Z" class="g"/>
-<path class="ld" d="M422.1 452.4L588 539.7H594"/>
-<text class="n" x="598" y="543.9" text-anchor="start">无线通讯与 5G/6G</text>
-<path d="M413.1 451.3A167 167 0 0 1 401.5 451.8L401.3 438.8A154 154 0 0 0 412.1 438.3Z" class="g"/>
-<path class="ld" d="M407.4 453.6L588 554.3H594"/>
-<text class="n" x="598" y="558.5" text-anchor="start">网络安全与密码学</text>
-<path d="M386.9 118.3A167 167 0 0 1 398.5 117.8L398.7 130.8A154 154 0 0 0 387.9 131.3Z" class="g"/>
-<path class="ld" d="M392.6 116.0L212 15.3H206"/>
-<text class="n" x="202" y="19.5" text-anchor="end">食品工程与生物制造</text>
-<path d="M372.4 120.1A167 167 0 0 1 384.0 118.6L385.2 131.5A154 154 0 0 0 374.6 132.9Z" class="g"/>
-<path class="ld" d="M377.9 117.2L212 29.9H206"/>
-<text class="n" x="202" y="34.1" text-anchor="end">现代畜牧与水产养殖</text>
-<path d="M358.2 123.1A167 167 0 0 1 369.6 120.6L371.9 133.4A154 154 0 0 0 361.4 135.7Z" class="g"/>
-<path class="ld" d="M363.4 119.8L212 44.5H206"/>
-<text class="n" x="202" y="48.7" text-anchor="end">精准农业与智慧农机</text>
-<path d="M344.3 127.4A167 167 0 0 1 355.4 123.9L358.8 136.4A154 154 0 0 0 348.6 139.6Z" class="g"/>
-<path class="ld" d="M349.2 123.6L212 59.1H206"/>
-<text class="n" x="202" y="63.3" text-anchor="end">作物育种与农业生物</text>
-<path d="M330.7 132.8A167 167 0 0 1 341.5 128.4L346.1 140.6A154 154 0 0 0 336.1 144.7Z" class="g"/>
-<path class="ld" d="M335.3 128.7L212 80.7H206"/>
-<text class="n" x="202" y="84.9" text-anchor="end">氢能、地热与长时储能</text>
-<path d="M317.8 139.5A167 167 0 0 1 328.1 134.1L333.7 145.8A154 154 0 0 0 324.2 150.8Z" class="hot"/>
-<path class="ld lh" d="M322.0 134.9L212 95.3H206"/>
-<text class="n nh" x="202" y="99.5" text-anchor="end">可控核聚变</text>
-<a href="#s-sci-1-4"><rect class="chip" x="72.0" y="88.3" width="63" height="13.4" rx="3"/><text class="ct" x="103.5" y="99.2" text-anchor="middle">1.5 核聚变</text></a>
-<path d="M305.4 147.2A167 167 0 0 1 315.2 140.9L321.8 152.1A154 154 0 0 0 312.8 157.9Z" class="g"/>
-<path class="ld" d="M309.2 142.3L212 109.9H206"/>
-<text class="n" x="202" y="114.1" text-anchor="end">先进核裂变与小型堆（SMR）</text>
-<path d="M293.8 155.9A167 167 0 0 1 303.0 148.8L310.6 159.4A154 154 0 0 0 302.0 166.0Z" class="g"/>
-<path class="ld" d="M297.1 150.7L212 124.5H206"/>
-<text class="n" x="202" y="128.7" text-anchor="end">特高压与智能电网</text>
-<path d="M282.9 165.7A167 167 0 0 1 291.5 157.8L300.0 167.7A154 154 0 0 0 292.1 175.0Z" class="g"/>
-<path class="ld" d="M285.8 160.2L212 139.1H206"/>
-<text class="n" x="202" y="143.3" text-anchor="end">风能与水力发电</text>
-<path d="M273.0 176.3A167 167 0 0 1 280.9 167.7L290.2 176.9A154 154 0 0 0 282.9 184.8Z" class="g"/>
-<path class="ld" d="M275.4 170.6L212 153.7H206"/>
-<text class="n" x="202" y="157.9" text-anchor="end">光伏与太阳能发电</text>
-<path d="M264.0 187.8A167 167 0 0 1 271.1 178.6L281.2 186.8A154 154 0 0 0 274.6 195.4Z" class="g"/>
-<path class="ld" d="M265.9 181.9L212 168.3H206"/>
-<text class="n" x="202" y="172.5" text-anchor="end">动力电池与电化学储能</text>
-<path d="M256.1 200.0A167 167 0 0 1 262.4 190.2L273.1 197.6A154 154 0 0 0 267.3 206.6Z" class="g"/>
-<path class="ld" d="M257.5 194.0L212 189.9H206"/>
-<text class="n" x="202" y="194.1" text-anchor="end">油气勘探与深水开采</text>
-<path d="M249.3 212.9A167 167 0 0 1 254.7 202.6L266.0 209.0A154 154 0 0 0 261.0 218.5Z" class="g"/>
-<path class="ld" d="M250.1 206.8L212 204.5H206"/>
-<text class="n" x="202" y="208.7" text-anchor="end">深海探测与海洋科学</text>
-<path d="M243.6 226.3A167 167 0 0 1 248.0 215.5L259.9 220.9A154 154 0 0 0 255.8 230.9Z" class="g"/>
-<path class="ld" d="M243.9 220.1L212 219.1H206"/>
-<text class="n" x="202" y="223.3" text-anchor="end">现代造船与海洋工程</text>
-<path d="M239.1 240.2A167 167 0 0 1 242.6 229.1L254.8 233.4A154 154 0 0 0 251.6 243.6Z" class="g"/>
-<path class="ld" d="M238.8 234.0L212 233.7H206"/>
-<text class="n" x="202" y="237.9" text-anchor="end">高速铁路与轨道交通</text>
-<path d="M235.8 254.4A167 167 0 0 1 238.3 243.0L250.9 246.2A154 154 0 0 0 248.6 256.7Z" class="g"/>
-<path class="ld" d="M235.0 248.2L212 248.3H206"/>
-<text class="n" x="202" y="252.5" text-anchor="end">新能源汽车与自动驾驶</text>
-<path d="M233.8 268.8A167 167 0 0 1 235.3 257.2L248.1 259.4A154 154 0 0 0 246.7 270.0Z" class="g"/>
-<path class="ld" d="M232.4 262.7L212 262.9H206"/>
-<text class="n" x="202" y="267.1" text-anchor="end">无人机与低空飞行系统</text>
-<path d="M233.0 283.3A167 167 0 0 1 233.5 271.7L246.5 272.7A154 154 0 0 0 246.0 283.5Z" class="g"/>
-<path class="ld" d="M231.2 277.4L212 277.5H206"/>
-<text class="n" x="202" y="281.7" text-anchor="end">大型民航客机与航空工程</text>
-<path d="M233.5 297.9A167 167 0 0 1 233.0 286.3L246.0 286.1A154 154 0 0 0 246.5 296.9Z" class="g"/>
-<path class="ld" d="M231.2 292.2L212 292.1H206"/>
-<text class="n" x="202" y="296.3" text-anchor="end">卫星导航与空间遥感</text>
-<path d="M235.3 312.4A167 167 0 0 1 233.8 300.8L246.7 299.6A154 154 0 0 0 248.1 310.2Z" class="g"/>
-<path class="ld" d="M232.4 306.9L212 306.7H206"/>
-<text class="n" x="202" y="310.9" text-anchor="end">航天发射与卫星联网</text>
-<path d="M238.3 326.6A167 167 0 0 1 235.8 315.2L248.6 312.9A154 154 0 0 0 250.9 323.4Z" class="g"/>
-<path class="ld" d="M235.0 321.4L212 328.3H206"/>
-<text class="n" x="202" y="332.5" text-anchor="end">现代采矿与深地资源</text>
-<path d="M242.6 340.5A167 167 0 0 1 239.1 329.4L251.6 326.0A154 154 0 0 0 254.8 336.2Z" class="g"/>
-<path class="ld" d="M238.8 335.6L212 342.9H206"/>
-<text class="n" x="202" y="347.1" text-anchor="end">超级土木与现代基建</text>
-<path d="M248.0 354.1A167 167 0 0 1 243.6 343.3L255.8 338.7A154 154 0 0 0 259.9 348.7Z" class="g"/>
-<path class="ld" d="M243.9 349.5L212 357.5H206"/>
-<text class="n" x="202" y="361.7" text-anchor="end">机械工程与热力学设备</text>
-<path d="M254.7 367.0A167 167 0 0 1 249.3 356.7L261.0 351.1A154 154 0 0 0 266.0 360.6Z" class="g"/>
-<path class="ld" d="M250.1 362.8L212 372.1H206"/>
-<text class="n" x="202" y="376.3" text-anchor="end">航空发动机与燃气轮机</text>
-<path d="M262.4 379.4A167 167 0 0 1 256.1 369.6L267.3 363.0A154 154 0 0 0 273.1 372.0Z" class="g"/>
-<path class="ld" d="M257.5 375.6L212 386.7H206"/>
-<text class="n" x="202" y="390.9" text-anchor="end">增材制造与 3D 打印</text>
-<path d="M271.1 391.0A167 167 0 0 1 264.0 381.8L274.6 374.2A154 154 0 0 0 281.2 382.8Z" class="g"/>
-<path class="ld" d="M265.9 387.7L212 401.3H206"/>
-<text class="n" x="202" y="405.5" text-anchor="end">工业自动化与智能控制</text>
-<path d="M280.9 401.9A167 167 0 0 1 273.0 393.3L282.9 384.8A154 154 0 0 0 290.2 392.7Z" class="g"/>
-<path class="ld" d="M275.4 399.0L212 415.9H206"/>
-<text class="n" x="202" y="420.1" text-anchor="end">高端数控机床与精密加工</text>
-<path d="M291.5 411.8A167 167 0 0 1 282.9 403.9L292.1 394.6A154 154 0 0 0 300.0 401.9Z" class="hot"/>
-<path class="ld lh" d="M285.8 409.4L212 430.5H206"/>
-<text class="n nh" x="202" y="434.7" text-anchor="end">工业机器人与具身智能</text>
-<a href="#s-sci-1-7"><rect class="chip" x="-10.0" y="423.5" width="85" height="13.4" rx="3"/><text class="ct" x="32.5" y="434.4" text-anchor="middle">1.8 通用机器人</text></a>
-<path d="M303.0 420.8A167 167 0 0 1 293.8 413.7L302.0 403.6A154 154 0 0 0 310.6 410.2Z" class="g"/>
-<path class="ld" d="M297.1 418.9L212 452.1H206"/>
-<text class="n" x="202" y="456.3" text-anchor="end">射频微波与雷达工程</text>
-<path d="M315.2 428.7A167 167 0 0 1 305.4 422.4L312.8 411.7A154 154 0 0 0 321.8 417.5Z" class="g"/>
-<path class="ld" d="M309.2 427.3L212 466.7H206"/>
-<text class="n" x="202" y="470.9" text-anchor="end">电子化学品与半导体材料</text>
-<path d="M328.1 435.5A167 167 0 0 1 317.8 430.1L324.2 418.8A154 154 0 0 0 333.7 423.8Z" class="g"/>
-<path class="ld" d="M322.0 434.7L212 481.3H206"/>
-<text class="n" x="202" y="485.5" text-anchor="end">硅光子与光通信器件</text>
-<path d="M341.5 441.2A167 167 0 0 1 330.7 436.8L336.1 424.9A154 154 0 0 0 346.1 429.0Z" class="g"/>
-<path class="ld" d="M335.3 440.9L212 495.9H206"/>
-<text class="n" x="202" y="500.1" text-anchor="end">传感器与微机电（MEMS）</text>
-<path d="M355.4 445.7A167 167 0 0 1 344.3 442.2L348.6 430.0A154 154 0 0 0 358.8 433.2Z" class="g"/>
-<path class="ld" d="M349.2 446.0L212 510.5H206"/>
-<text class="n" x="202" y="514.7" text-anchor="end">显示技术与光电子</text>
-<path d="M369.6 449.0A167 167 0 0 1 358.2 446.5L361.4 433.9A154 154 0 0 0 371.9 436.2Z" class="g"/>
-<path class="ld" d="M363.4 449.8L212 525.1H206"/>
-<text class="n" x="202" y="529.3" text-anchor="end">先进封装与功率半导体</text>
-<path d="M384.0 451.0A167 167 0 0 1 372.4 449.5L374.6 436.7A154 154 0 0 0 385.2 438.1Z" class="g"/>
-<path class="ld" d="M377.9 452.4L212 539.7H206"/>
-<text class="n" x="202" y="543.9" text-anchor="end">光刻机与晶圆制造装备</text>
-<path d="M398.5 451.8A167 167 0 0 1 386.9 451.3L387.9 438.3A154 154 0 0 0 398.7 438.8Z" class="hot"/>
-<path class="ld lh" d="M392.6 453.6L212 554.3H206"/>
-<text class="n nh" x="202" y="558.5" text-anchor="end">芯片设计与集成电路</text>
-<a href="#s-sci-1-3"><rect class="chip" x="13.0" y="547.3" width="74" height="13.4" rx="3"/><text class="ct" x="50.0" y="558.2" text-anchor="middle">1.3 芯片能效</text></a>
-<path d="M400.0 212.8A72 72 0 0 1 446.3 340.0L433.4 324.6A52 52 0 0 0 400.0 232.8Z" class="b in"/><path d="M446.3 340.0A72 72 0 1 1 400.0 212.8L400.0 232.8A52 52 0 1 0 433.4 324.6Z" class="g in"/>
-<path id="sci-map-l" fill="none" d="M405.0 227.5A57.5 57.5 0 0 1 440.7 325.5"/><path id="sci-map-r" fill="none" d="M400.0 342.3A57.5 57.5 0 0 1 363.0 240.8"/>
+<path d="M490.0 221.0A178 178 0 0 1 604.4 262.6L547.9 330.1A90 90 0 0 0 490.0 309.0Z" class="b"/>
+<text class="k" x="536.5" y="267.0" text-anchor="middle">数学</text>
+<text class="k" x="536.5" y="285.5" text-anchor="middle">与物理</text>
+<path d="M604.4 262.6A178 178 0 0 1 665.3 368.1L578.6 383.4A90 90 0 0 0 547.9 330.1Z" class="b"/>
+<text class="k" x="607.8" y="326.8" text-anchor="middle">化学、材料</text>
+<text class="k" x="607.8" y="345.2" text-anchor="middle">与冶金</text>
+<path d="M665.3 368.1A178 178 0 0 1 644.2 488.0L567.9 444.0A90 90 0 0 0 578.6 383.4Z" class="b"/>
+<text class="k" x="623.9" y="418.4" text-anchor="middle">生命科学</text>
+<text class="k" x="623.9" y="436.9" text-anchor="middle">与医学</text>
+<path d="M644.2 488.0A178 178 0 0 1 604.4 535.4L547.9 467.9A90 90 0 0 0 567.9 444.0Z" class="b"/>
+<text class="k ks" x="600.3" y="480.6" text-anchor="middle">地球</text>
+<text class="k ks" x="600.3" y="496.6" text-anchor="middle">与环境</text>
+<text class="k ks" x="600.3" y="512.6" text-anchor="middle">科学</text>
+<path d="M604.4 535.4A178 178 0 0 1 490.0 577.0L490.0 489.0A90 90 0 0 0 547.9 467.9Z" class="g"/>
+<text class="k" x="539.5" y="522.5" text-anchor="middle">人工智能、</text>
+<text class="k" x="536.5" y="541.0" text-anchor="middle">计算与通信</text>
+<path d="M490.0 577.0A178 178 0 0 1 375.6 535.4L432.1 467.9A90 90 0 0 0 490.0 489.0Z" class="g"/>
+<text class="k" x="446.5" y="513.3" text-anchor="middle">半导体、</text>
+<text class="k" x="443.5" y="531.8" text-anchor="middle">光电子与</text>
+<text class="k" x="443.5" y="550.3" text-anchor="middle">射频技术</text>
+<path d="M375.6 535.4A178 178 0 0 1 314.7 429.9L401.4 414.6A90 90 0 0 0 432.1 467.9Z" class="g"/>
+<text class="k" x="375.2" y="453.5" text-anchor="middle">机械制造、</text>
+<text class="k" x="372.2" y="472.0" text-anchor="middle">土木与</text>
+<text class="k" x="372.2" y="490.5" text-anchor="middle">采矿工程</text>
+<path d="M314.7 429.9A178 178 0 0 1 344.2 296.9L416.3 347.4A90 90 0 0 0 401.4 414.6Z" class="g"/>
+<text class="k" x="360.2" y="356.1" text-anchor="middle">航空航天、</text>
+<text class="k" x="357.2" y="374.6" text-anchor="middle">交通与</text>
+<text class="k" x="357.2" y="393.1" text-anchor="middle">海洋工程</text>
+<path d="M344.2 296.9A178 178 0 0 1 429.1 231.7L459.2 314.4A90 90 0 0 0 416.3 347.4Z" class="g"/>
+<text class="k" x="407.2" y="286.9" text-anchor="middle">能源</text>
+<text class="k" x="407.2" y="305.4" text-anchor="middle">与电力</text>
+<path d="M429.1 231.7A178 178 0 0 1 490.0 221.0L490.0 309.0A90 90 0 0 0 459.2 314.4Z" class="g"/>
+<text class="k ks" x="465.0" y="254.2" text-anchor="middle">农业</text>
+<text class="k ks" x="465.0" y="270.2" text-anchor="middle">与食品</text>
+<path d="M491.7 201.0A198 198 0 0 1 505.5 201.6L504.4 216.6A183 183 0 0 0 491.6 216.0Z" class="hot"/>
+<path class="ld lh" d="M498.8 198.2L708 18.2H714"/>
+<text class="n nh" x="718" y="23.6" text-anchor="start">数学</text>
+<a href="#s-sci-1-1"><rect class="chip" x="756.0" y="9.1" width="62" height="18.4" rx="4"/><text class="ct" x="787.0" y="22.9" text-anchor="middle">1.1 数学</text></a>
+<path d="M509.0 201.9A198 198 0 0 1 522.7 203.7L520.2 218.5A183 183 0 0 0 507.5 216.8Z" class="hot"/>
+<path class="ld lh" d="M516.2 199.7L708 38.8H714"/>
+<text class="n nh" x="718" y="44.0" text-anchor="start">粒子物理与核物理</text>
+<a href="#s-sci-1-2"><rect class="chip" x="846.0" y="29.6" width="75" height="18.4" rx="4"/><text class="ct" x="883.5" y="43.5" text-anchor="middle">1.2 暗物质</text></a>
+<path d="M526.1 204.3A198 198 0 0 1 539.6 207.3L535.8 221.8A183 183 0 0 0 523.3 219.1Z" class="hot"/>
+<path class="ld lh" d="M533.5 202.8L708 59.2H714"/>
+<text class="n nh" x="718" y="64.5" text-anchor="start">凝聚态物理</text>
+<a href="#s-sci-1-5"><rect class="chip" x="801.0" y="50.0" width="88" height="18.4" rx="4"/><text class="ct" x="845.0" y="64.0" text-anchor="middle">1.6 室温超导</text></a>
+<path d="M542.9 208.2A198 198 0 0 1 556.1 212.4L551.1 226.5A183 183 0 0 0 538.9 222.7Z" class="b"/>
+<path class="ld" d="M550.4 207.3L708 79.8H714"/>
+<text class="n" x="718" y="85.0" text-anchor="start">天文学与天体物理</text>
+<path d="M559.3 213.5A198 198 0 0 1 572.1 218.8L565.9 232.5A183 183 0 0 0 554.1 227.6Z" class="hot"/>
+<path class="ld lh" d="M566.9 213.3L708 100.2H714"/>
+<text class="n nh" x="718" y="105.5" text-anchor="start">量子计算与量子通讯</text>
+<a href="#s-sci-1-qc"><rect class="chip" x="861.0" y="91.0" width="88" height="18.4" rx="4"/><text class="ct" x="905.0" y="105.0" text-anchor="middle">1.4 量子计算</text></a>
+<path d="M575.2 220.3A198 198 0 0 1 587.5 226.7L580.1 239.7A183 183 0 0 0 568.8 233.8Z" class="b"/>
+<path class="ld" d="M582.8 220.7L708 120.8H714"/>
+<text class="n" x="718" y="126.0" text-anchor="start">光学与激光物理</text>
+<path d="M590.5 228.4A198 198 0 0 1 602.1 235.8L593.7 248.2A183 183 0 0 0 582.9 241.3Z" class="b"/>
+<path class="ld" d="M598.0 229.5L708 141.2H714"/>
+<text class="n" x="718" y="146.6" text-anchor="start">精密测量与原子计时</text>
+<path d="M605.0 237.8A198 198 0 0 1 615.9 246.2L606.4 257.8A183 183 0 0 0 596.3 250.0Z" class="b"/>
+<path class="ld" d="M612.4 239.5L708 161.8H714"/>
+<text class="n" x="718" y="167.1" text-anchor="start">应用数学与复杂系统</text>
+<path d="M618.6 248.4A198 198 0 0 1 628.8 257.8L618.3 268.5A183 183 0 0 0 608.8 259.8Z" class="b"/>
+<path class="ld" d="M625.8 250.8L708 193.2H714"/>
+<text class="n" x="718" y="198.6" text-anchor="start">有机与无机基础化学</text>
+<path d="M631.2 260.2A198 198 0 0 1 640.6 270.4L629.2 280.2A183 183 0 0 0 620.5 270.7Z" class="b"/>
+<path class="ld" d="M638.2 263.2L708 213.8H714"/>
+<text class="n" x="718" y="219.1" text-anchor="start">分析与物理化学</text>
+<path d="M642.8 273.1A198 198 0 0 1 651.2 284.0L639.0 292.7A183 183 0 0 0 631.2 282.6Z" class="b"/>
+<path class="ld" d="M649.5 276.6L708 234.2H714"/>
+<text class="n" x="718" y="239.6" text-anchor="start">高分子与特种工程塑料</text>
+<path d="M653.2 286.9A198 198 0 0 1 660.6 298.5L647.7 306.1A183 183 0 0 0 640.8 295.3Z" class="b"/>
+<path class="ld" d="M659.5 291.0L708 254.8H714"/>
+<text class="n" x="718" y="260.1" text-anchor="start">金属材料与现代冶金</text>
+<path d="M662.3 301.5A198 198 0 0 1 668.7 313.8L655.2 320.2A183 183 0 0 0 649.3 308.9Z" class="b"/>
+<path class="ld" d="M668.3 306.2L708 275.2H714"/>
+<text class="n" x="718" y="280.6" text-anchor="start">先进陶瓷与特种玻璃</text>
+<path d="M670.2 316.9A198 198 0 0 1 675.5 329.7L661.4 334.9A183 183 0 0 0 656.5 323.1Z" class="b"/>
+<path class="ld" d="M675.7 322.1L708 295.8H714"/>
+<text class="n" x="718" y="301.1" text-anchor="start">纳米科技与超材料</text>
+<path d="M676.6 332.9A198 198 0 0 1 680.8 346.1L666.3 350.1A183 183 0 0 0 662.5 337.9Z" class="b"/>
+<path class="ld" d="M681.7 338.6L708 316.2H714"/>
+<text class="n" x="718" y="321.6" text-anchor="start">关键矿产与稀土冶炼</text>
+<path d="M681.7 349.4A198 198 0 0 1 684.7 362.9L669.9 365.7A183 183 0 0 0 667.2 353.2Z" class="b"/>
+<path class="ld" d="M686.2 355.5L708 336.8H714"/>
+<text class="n" x="718" y="342.1" text-anchor="start">石油化工与工业催化</text>
+<path d="M685.3 366.3A198 198 0 0 1 687.1 380.0L672.2 381.5A183 183 0 0 0 670.5 368.8Z" class="b"/>
+<path class="ld" d="M689.3 372.8L708 368.2H714"/>
+<text class="n" x="718" y="373.6" text-anchor="start">基因编辑与合成生物学</text>
+<path d="M687.4 383.5A198 198 0 0 1 688.0 397.3L673.0 397.4A183 183 0 0 0 672.4 384.6Z" class="hot"/>
+<path class="ld lh" d="M690.8 390.2L708 388.8H714"/>
+<text class="n nh" x="718" y="394.1" text-anchor="start">生物制药与创新疫苗</text>
+<a href="#s-sci-1-6"><rect class="chip" x="861.0" y="379.6" width="62" height="18.4" rx="4"/><text class="ct" x="892.0" y="393.4" text-anchor="middle">1.7 新药</text></a>
+<path d="M688.0 400.7A198 198 0 0 1 687.4 414.5L672.4 413.4A183 183 0 0 0 673.0 400.6Z" class="b"/>
+<path class="ld" d="M690.8 407.8L708 409.2H714"/>
+<text class="n" x="718" y="414.6" text-anchor="start">AI 制药与生物信息学</text>
+<path d="M687.1 418.0A198 198 0 0 1 685.3 431.7L670.5 429.2A183 183 0 0 0 672.2 416.5Z" class="b"/>
+<path class="ld" d="M689.3 425.2L708 429.8H714"/>
+<text class="n" x="718" y="435.1" text-anchor="start">肿瘤学与精准治疗</text>
+<path d="M684.7 435.1A198 198 0 0 1 681.7 448.6L667.2 444.8A183 183 0 0 0 669.9 432.3Z" class="b"/>
+<path class="ld" d="M686.2 442.5L708 450.2H714"/>
+<text class="n" x="718" y="455.6" text-anchor="start">免疫学与传染病防控</text>
+<path d="M680.8 451.9A198 198 0 0 1 676.6 465.1L662.5 460.1A183 183 0 0 0 666.3 447.9Z" class="b"/>
+<path class="ld" d="M681.7 459.4L708 470.8H714"/>
+<text class="n" x="718" y="476.1" text-anchor="start">神经科学与脑科学</text>
+<path d="M675.5 468.3A198 198 0 0 1 670.2 481.1L656.5 474.9A183 183 0 0 0 661.4 463.1Z" class="b"/>
+<path class="ld" d="M675.7 475.9L708 491.2H714"/>
+<text class="n" x="718" y="496.6" text-anchor="start">脑机接口与神经工程</text>
+<path d="M668.7 484.2A198 198 0 0 1 662.3 496.5L649.3 489.1A183 183 0 0 0 655.2 477.8Z" class="b"/>
+<path class="ld" d="M668.3 491.8L708 511.8H714"/>
+<text class="n" x="718" y="517.0" text-anchor="start">医学影像与高端医疗器械</text>
+<path d="M660.6 499.5A198 198 0 0 1 653.2 511.1L640.8 502.7A183 183 0 0 0 647.7 491.9Z" class="b"/>
+<path class="ld" d="M659.5 507.0L708 543.2H714"/>
+<text class="n" x="718" y="548.5" text-anchor="start">大气科学与气候变化</text>
+<path d="M651.2 514.0A198 198 0 0 1 642.8 524.9L631.2 515.4A183 183 0 0 0 639.0 505.3Z" class="b"/>
+<path class="ld" d="M649.5 521.4L708 563.8H714"/>
+<text class="n" x="718" y="569.0" text-anchor="start">地质、地震与地球深部</text>
+<path d="M640.6 527.6A198 198 0 0 1 631.2 537.8L620.5 527.3A183 183 0 0 0 629.2 517.8Z" class="b"/>
+<path class="ld" d="M638.2 534.8L708 584.2H714"/>
+<text class="n" x="718" y="589.5" text-anchor="start">极地科学与水资源工程</text>
+<path d="M628.8 540.2A198 198 0 0 1 618.6 549.6L608.8 538.2A183 183 0 0 0 618.3 529.5Z" class="b"/>
+<path class="ld" d="M625.8 547.2L708 604.8H714"/>
+<text class="n" x="718" y="610.0" text-anchor="start">碳捕集与环境工程</text>
+<path d="M615.9 551.8A198 198 0 0 1 605.0 560.2L596.3 548.0A183 183 0 0 0 606.4 540.2Z" class="g"/>
+<path class="ld" d="M612.4 558.5L708 636.2H714"/>
+<text class="n" x="718" y="641.5" text-anchor="start">人工智能与大模型</text>
+<path d="M602.1 562.2A198 198 0 0 1 590.5 569.6L582.9 556.7A183 183 0 0 0 593.7 549.8Z" class="g"/>
+<path class="ld" d="M598.0 568.5L708 656.8H714"/>
+<text class="n" x="718" y="662.0" text-anchor="start">计算机视觉与空间计算</text>
+<path d="M587.5 571.3A198 198 0 0 1 575.2 577.7L568.8 564.2A183 183 0 0 0 580.1 558.3Z" class="g"/>
+<path class="ld" d="M582.8 577.3L708 677.2H714"/>
+<text class="n" x="718" y="682.5" text-anchor="start">操作系统与基础软件</text>
+<path d="M572.1 579.2A198 198 0 0 1 559.3 584.5L554.1 570.4A183 183 0 0 0 565.9 565.5Z" class="g"/>
+<path class="ld" d="M566.9 584.7L708 697.8H714"/>
+<text class="n" x="718" y="703.0" text-anchor="start">云计算与数据中心</text>
+<path d="M556.1 585.6A198 198 0 0 1 542.9 589.8L538.9 575.3A183 183 0 0 0 551.1 571.5Z" class="g"/>
+<path class="ld" d="M550.4 590.7L708 718.2H714"/>
+<text class="n" x="718" y="723.5" text-anchor="start">工业软件与 EDA/CAD</text>
+<path d="M539.6 590.7A198 198 0 0 1 526.1 593.7L523.3 578.9A183 183 0 0 0 535.8 576.2Z" class="g"/>
+<path class="ld" d="M533.5 595.2L708 738.8H714"/>
+<text class="n" x="718" y="744.0" text-anchor="start">高性能计算与超算</text>
+<path d="M522.7 594.3A198 198 0 0 1 509.0 596.1L507.5 581.2A183 183 0 0 0 520.2 579.5Z" class="g"/>
+<path class="ld" d="M516.2 598.3L708 759.2H714"/>
+<text class="n" x="718" y="764.5" text-anchor="start">无线通讯与 5G/6G</text>
+<path d="M505.5 596.4A198 198 0 0 1 491.7 597.0L491.6 582.0A183 183 0 0 0 504.4 581.4Z" class="g"/>
+<path class="ld" d="M498.8 599.8L708 779.8H714"/>
+<text class="n" x="718" y="785.0" text-anchor="start">网络安全与密码学</text>
+<path d="M474.5 201.6A198 198 0 0 1 488.3 201.0L488.4 216.0A183 183 0 0 0 475.6 216.6Z" class="g"/>
+<path class="ld" d="M481.2 198.2L272 18.2H266"/>
+<text class="n" x="262" y="23.6" text-anchor="end">食品工程与生物制造</text>
+<path d="M457.3 203.7A198 198 0 0 1 471.0 201.9L472.5 216.8A183 183 0 0 0 459.8 218.5Z" class="g"/>
+<path class="ld" d="M463.8 199.7L272 38.8H266"/>
+<text class="n" x="262" y="44.0" text-anchor="end">现代畜牧与水产养殖</text>
+<path d="M440.4 207.3A198 198 0 0 1 453.9 204.3L456.7 219.1A183 183 0 0 0 444.2 221.8Z" class="g"/>
+<path class="ld" d="M446.5 202.8L272 59.2H266"/>
+<text class="n" x="262" y="64.5" text-anchor="end">精准农业与智慧农机</text>
+<path d="M423.9 212.4A198 198 0 0 1 437.1 208.2L441.1 222.7A183 183 0 0 0 428.9 226.5Z" class="g"/>
+<path class="ld" d="M429.6 207.3L272 79.8H266"/>
+<text class="n" x="262" y="85.0" text-anchor="end">作物育种与农业生物</text>
+<path d="M407.9 218.8A198 198 0 0 1 420.7 213.5L425.9 227.6A183 183 0 0 0 414.1 232.5Z" class="g"/>
+<path class="ld" d="M413.1 213.3L272 111.2H266"/>
+<text class="n" x="262" y="116.5" text-anchor="end">氢能、地热与长时储能</text>
+<path d="M392.5 226.7A198 198 0 0 1 404.8 220.3L411.2 233.8A183 183 0 0 0 399.9 239.7Z" class="hot"/>
+<path class="ld lh" d="M397.2 220.7L272 131.8H266"/>
+<text class="n nh" x="262" y="137.1" text-anchor="end">可控核聚变</text>
+<a href="#s-sci-1-4"><rect class="chip" x="104.0" y="122.5" width="75" height="18.4" rx="4"/><text class="ct" x="141.5" y="136.4" text-anchor="middle">1.5 核聚变</text></a>
+<path d="M377.9 235.8A198 198 0 0 1 389.5 228.4L397.1 241.3A183 183 0 0 0 386.3 248.2Z" class="g"/>
+<path class="ld" d="M382.0 229.5L272 152.2H266"/>
+<text class="n" x="262" y="157.6" text-anchor="end">先进核裂变与小型堆（SMR）</text>
+<path d="M364.1 246.2A198 198 0 0 1 375.0 237.8L383.7 250.0A183 183 0 0 0 373.6 257.8Z" class="g"/>
+<path class="ld" d="M367.6 239.5L272 172.8H266"/>
+<text class="n" x="262" y="178.1" text-anchor="end">特高压与智能电网</text>
+<path d="M351.2 257.8A198 198 0 0 1 361.4 248.4L371.2 259.8A183 183 0 0 0 361.7 268.5Z" class="g"/>
+<path class="ld" d="M354.2 250.8L272 193.2H266"/>
+<text class="n" x="262" y="198.6" text-anchor="end">风能与水力发电</text>
+<path d="M339.4 270.4A198 198 0 0 1 348.8 260.2L359.5 270.7A183 183 0 0 0 350.8 280.2Z" class="g"/>
+<path class="ld" d="M341.8 263.2L272 213.8H266"/>
+<text class="n" x="262" y="219.1" text-anchor="end">光伏与太阳能发电</text>
+<path d="M328.8 284.0A198 198 0 0 1 337.2 273.1L348.8 282.6A183 183 0 0 0 341.0 292.7Z" class="g"/>
+<path class="ld" d="M330.5 276.6L272 234.2H266"/>
+<text class="n" x="262" y="239.6" text-anchor="end">动力电池与电化学储能</text>
+<path d="M319.4 298.5A198 198 0 0 1 326.8 286.9L339.2 295.3A183 183 0 0 0 332.3 306.1Z" class="g"/>
+<path class="ld" d="M320.5 291.0L272 265.8H266"/>
+<text class="n" x="262" y="271.1" text-anchor="end">油气勘探与深水开采</text>
+<path d="M311.3 313.8A198 198 0 0 1 317.7 301.5L330.7 308.9A183 183 0 0 0 324.8 320.2Z" class="g"/>
+<path class="ld" d="M311.7 306.2L272 286.2H266"/>
+<text class="n" x="262" y="291.6" text-anchor="end">深海探测与海洋科学</text>
+<path d="M304.5 329.7A198 198 0 0 1 309.8 316.9L323.5 323.1A183 183 0 0 0 318.6 334.9Z" class="g"/>
+<path class="ld" d="M304.3 322.1L272 306.8H266"/>
+<text class="n" x="262" y="312.1" text-anchor="end">现代造船与海洋工程</text>
+<path d="M299.2 346.1A198 198 0 0 1 303.4 332.9L317.5 337.9A183 183 0 0 0 313.7 350.1Z" class="g"/>
+<path class="ld" d="M298.3 338.6L272 327.2H266"/>
+<text class="n" x="262" y="332.6" text-anchor="end">高速铁路与轨道交通</text>
+<path d="M295.3 362.9A198 198 0 0 1 298.3 349.4L312.8 353.2A183 183 0 0 0 310.1 365.7Z" class="g"/>
+<path class="ld" d="M293.8 355.5L272 347.8H266"/>
+<text class="n" x="262" y="353.1" text-anchor="end">新能源汽车与自动驾驶</text>
+<path d="M292.9 380.0A198 198 0 0 1 294.7 366.3L309.5 368.8A183 183 0 0 0 307.8 381.5Z" class="g"/>
+<path class="ld" d="M290.7 372.8L272 368.2H266"/>
+<text class="n" x="262" y="373.6" text-anchor="end">无人机与低空飞行系统</text>
+<path d="M292.0 397.3A198 198 0 0 1 292.6 383.5L307.6 384.6A183 183 0 0 0 307.0 397.4Z" class="g"/>
+<path class="ld" d="M289.2 390.2L272 388.8H266"/>
+<text class="n" x="262" y="394.1" text-anchor="end">大型民航客机与航空工程</text>
+<path d="M292.6 414.5A198 198 0 0 1 292.0 400.7L307.0 400.6A183 183 0 0 0 307.6 413.4Z" class="g"/>
+<path class="ld" d="M289.2 407.8L272 409.2H266"/>
+<text class="n" x="262" y="414.6" text-anchor="end">卫星导航与空间遥感</text>
+<path d="M294.7 431.7A198 198 0 0 1 292.9 418.0L307.8 416.5A183 183 0 0 0 309.5 429.2Z" class="g"/>
+<path class="ld" d="M290.7 425.2L272 429.8H266"/>
+<text class="n" x="262" y="435.1" text-anchor="end">航天发射与卫星联网</text>
+<path d="M298.3 448.6A198 198 0 0 1 295.3 435.1L310.1 432.3A183 183 0 0 0 312.8 444.8Z" class="g"/>
+<path class="ld" d="M293.8 442.5L272 461.2H266"/>
+<text class="n" x="262" y="466.6" text-anchor="end">现代采矿与深地资源</text>
+<path d="M303.4 465.1A198 198 0 0 1 299.2 451.9L313.7 447.9A183 183 0 0 0 317.5 460.1Z" class="g"/>
+<path class="ld" d="M298.3 459.4L272 481.8H266"/>
+<text class="n" x="262" y="487.1" text-anchor="end">超级土木与现代基建</text>
+<path d="M309.8 481.1A198 198 0 0 1 304.5 468.3L318.6 463.1A183 183 0 0 0 323.5 474.9Z" class="g"/>
+<path class="ld" d="M304.3 475.9L272 502.2H266"/>
+<text class="n" x="262" y="507.6" text-anchor="end">机械工程与热力学设备</text>
+<path d="M317.7 496.5A198 198 0 0 1 311.3 484.2L324.8 477.8A183 183 0 0 0 330.7 489.1Z" class="g"/>
+<path class="ld" d="M311.7 491.8L272 522.8H266"/>
+<text class="n" x="262" y="528.0" text-anchor="end">航空发动机与燃气轮机</text>
+<path d="M326.8 511.1A198 198 0 0 1 319.4 499.5L332.3 491.9A183 183 0 0 0 339.2 502.7Z" class="g"/>
+<path class="ld" d="M320.5 507.0L272 543.2H266"/>
+<text class="n" x="262" y="548.5" text-anchor="end">增材制造与 3D 打印</text>
+<path d="M337.2 524.9A198 198 0 0 1 328.8 514.0L341.0 505.3A183 183 0 0 0 348.8 515.4Z" class="g"/>
+<path class="ld" d="M330.5 521.4L272 563.8H266"/>
+<text class="n" x="262" y="569.0" text-anchor="end">工业自动化与智能控制</text>
+<path d="M348.8 537.8A198 198 0 0 1 339.4 527.6L350.8 517.8A183 183 0 0 0 359.5 527.3Z" class="g"/>
+<path class="ld" d="M341.8 534.8L272 584.2H266"/>
+<text class="n" x="262" y="589.5" text-anchor="end">高端数控机床与精密加工</text>
+<path d="M361.4 549.6A198 198 0 0 1 351.2 540.2L361.7 529.5A183 183 0 0 0 371.2 538.2Z" class="hot"/>
+<path class="ld lh" d="M354.2 547.2L272 604.8H266"/>
+<text class="n nh" x="262" y="610.0" text-anchor="end">工业机器人与具身智能</text>
+<a href="#s-sci-1-7"><rect class="chip" x="3.0" y="595.5" width="101" height="18.4" rx="4"/><text class="ct" x="53.5" y="609.5" text-anchor="middle">1.8 通用机器人</text></a>
+<path d="M375.0 560.2A198 198 0 0 1 364.1 551.8L373.6 540.2A183 183 0 0 0 383.7 548.0Z" class="g"/>
+<path class="ld" d="M367.6 558.5L272 636.2H266"/>
+<text class="n" x="262" y="641.5" text-anchor="end">射频微波与雷达工程</text>
+<path d="M389.5 569.6A198 198 0 0 1 377.9 562.2L386.3 549.8A183 183 0 0 0 397.1 556.7Z" class="g"/>
+<path class="ld" d="M382.0 568.5L272 656.8H266"/>
+<text class="n" x="262" y="662.0" text-anchor="end">电子化学品与半导体材料</text>
+<path d="M404.8 577.7A198 198 0 0 1 392.5 571.3L399.9 558.3A183 183 0 0 0 411.2 564.2Z" class="g"/>
+<path class="ld" d="M397.2 577.3L272 677.2H266"/>
+<text class="n" x="262" y="682.5" text-anchor="end">硅光子与光通信器件</text>
+<path d="M420.7 584.5A198 198 0 0 1 407.9 579.2L414.1 565.5A183 183 0 0 0 425.9 570.4Z" class="g"/>
+<path class="ld" d="M413.1 584.7L272 697.8H266"/>
+<text class="n" x="262" y="703.0" text-anchor="end">传感器与微机电（MEMS）</text>
+<path d="M437.1 589.8A198 198 0 0 1 423.9 585.6L428.9 571.5A183 183 0 0 0 441.1 575.3Z" class="g"/>
+<path class="ld" d="M429.6 590.7L272 718.2H266"/>
+<text class="n" x="262" y="723.5" text-anchor="end">显示技术与光电子</text>
+<path d="M453.9 593.7A198 198 0 0 1 440.4 590.7L444.2 576.2A183 183 0 0 0 456.7 578.9Z" class="g"/>
+<path class="ld" d="M446.5 595.2L272 738.8H266"/>
+<text class="n" x="262" y="744.0" text-anchor="end">先进封装与功率半导体</text>
+<path d="M471.0 596.1A198 198 0 0 1 457.3 594.3L459.8 579.5A183 183 0 0 0 472.5 581.2Z" class="g"/>
+<path class="ld" d="M463.8 598.3L272 759.2H266"/>
+<text class="n" x="262" y="764.5" text-anchor="end">光刻机与晶圆制造装备</text>
+<path d="M488.3 597.0A198 198 0 0 1 474.5 596.4L475.6 581.4A183 183 0 0 0 488.4 582.0Z" class="hot"/>
+<path class="ld lh" d="M481.2 599.8L272 779.8H266"/>
+<text class="n nh" x="262" y="785.0" text-anchor="end">芯片设计与集成电路</text>
+<a href="#s-sci-1-3"><rect class="chip" x="31.0" y="770.5" width="88" height="18.4" rx="4"/><text class="ct" x="75.0" y="784.5" text-anchor="middle">1.3 芯片能效</text></a>
+<path d="M490.0 313.0A86 86 0 0 1 545.3 464.9L529.9 446.5A62 62 0 0 0 490.0 337.0Z" class="b in"/><path d="M545.3 464.9A86 86 0 1 1 490.0 313.0L490.0 337.0A62 62 0 1 0 529.9 446.5Z" class="g in"/>
+<path id="sci-map-l" fill="none" d="M496.0 330.8A68.5 68.5 0 0 1 538.4 447.4"/><path id="sci-map-r" fill="none" d="M490.0 467.5A68.5 68.5 0 0 1 446.0 346.5"/>
 <text class="rg"><textPath href="#sci-map-l" startOffset="50%" text-anchor="middle">基础科学</textPath></text>
 <text class="rg"><textPath href="#sci-map-r" startOffset="50%" text-anchor="middle">工程技术</textPath></text>
-<text class="big" x="400" y="289.8" text-anchor="middle">72</text><text class="sm" x="400" y="306.8" text-anchor="middle">个细分领域</text>
+<text class="big" x="490" y="403.0" text-anchor="middle">72</text><text class="sm" x="490" y="423.0" text-anchor="middle">个细分领域</text>
 </svg>
