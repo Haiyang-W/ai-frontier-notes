@@ -531,13 +531,13 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <h1 id="part-5" class="part-title"><span>第一部分 · 前沿热点解读</span></h1>
 <p>这一部分跟进仍在快速变化的方向；从第二部分起，再系统讲解基础原理、技术报告和代码。每篇一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各篇的更新日期见标题下方。</p>
 <h2 id="sec-sci">ASI for Sci-Tech：用 AI 攻克最重要的科技问题<a class="anchor" href="#sec-sci" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-25">2026-12-25</time> · 约 28 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-26">2026-12-26</time> · 约 28 分钟</p>
 <p>2026 年 11 月和 12 月，黎曼猜想和 BSD 猜想（秩的部分）先后有了 AI 参与完成、经程序检查的证明（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>；<a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">OpenAI, 2026a</a>）。同一时期，暗物质仍没有确认的信号，聚变还没有向电网净送过一度电，进入临床试验的药仍有九成以上失败。AI 越来越强，最值得用在哪些问题上，这些问题又各自卡在哪里？</p>
 <p>ASI（Artificial Superintelligence，超级智能）一般指能力全面超过人类的 AI。本文关注它在科研中的形态：<strong>能连续工作数天到数周，自己提出假设、调用工具、做实验并修正方向的科研智能体</strong>。</p>
 
 <h3 id="s-sci-1">1 重要的科技问题<a class="anchor" href="#s-sci-1" aria-label="链接到本节">#</a></h3>
 <p>本文把科学技术细分为 72 个领域，归为十大门类（图 1）。<strong>其中四类属于基础科学，回答世界是什么样；六类属于工程技术，把认识变成芯片、机器、能源和粮食。</strong>两者互相推动：聚变等着更好的超导磁体和耐辐照材料，基础研究则离不开算力、探测器和精密仪器。</p>
-<figure class="viz wide"><svg id="sci-map" viewBox="0 0 980 1010.0" role="img" aria-label="72 个细分领域组成的圆环，分为十大门类。基础科学：数学与物理、化学材料与冶金、生命科学与医学、地球与环境科学；工程技术：人工智能计算与通信、半导体光电子与射频技术、机械制造土木与采矿工程、航空航天交通与海洋工程、能源与电力、农业与食品。八个重点问题及所属领域：数学属于数学；暗物质属于粒子物理与核物理；芯片能效属于芯片设计与集成电路；量子计算属于量子计算与量子通讯；核聚变属于可控核聚变；室温超导属于凝聚态物理；新药属于生物制药与创新疫苗；通用机器人属于工业机器人与具身智能">
+<figure class="viz wide"><svg id="sci-map" viewBox="0 0 980 1106.0" role="img" aria-label="72 个细分领域组成的圆环，分为十大门类。基础科学：数学与物理、化学材料与冶金、生命科学与医学、地球与环境科学；工程技术：人工智能计算与通信、半导体光电子与射频技术、机械制造土木与采矿工程、航空航天交通与海洋工程、能源与电力、农业与食品。当前最受关注的 12 个领域及代表问题：人工智能与大模型，大模型；芯片设计与集成电路，芯片能效；云计算与数据中心，数据中心；航天发射与卫星联网，低成本进入太空；工业机器人与具身智能，通用机器人；AI 制药与生物信息学，AI 制药；新能源汽车与自动驾驶，自动驾驶；动力电池与电化学储能，下一代电池；可控核聚变，核聚变；量子计算与量子通讯，量子计算；凝聚态物理，室温超导；肿瘤学与精准治疗，攻克癌症">
 <style>
 #sci-map text{font-family:var(--sans);fill:var(--text)}
 #sci-map .n{font-size:14px;fill-opacity:.82}
@@ -593,12 +593,12 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <path d="M419.5 211.4A206 206 0 0 1 490.0 199.0L490.0 301.0A104 104 0 0 0 454.4 307.3Z" class="g"/>
 <text class="k ks" x="461.7" y="241.2" text-anchor="middle">农业</text>
 <text class="k ks" x="461.7" y="257.7" text-anchor="middle">与食品</text>
-<path d="M492.4 179.0A226 226 0 0 1 507.3 179.7L506.3 193.6A212 212 0 0 0 492.2 193.0Z" class="hot"/>
-<path class="ld lh" d="M500.0 175.2L756 18.2H764"/>
-<text class="n nh" x="768" y="23.1" text-anchor="start">数学</text>
-<path d="M512.1 180.1A226 226 0 0 1 526.9 182.0L524.6 195.8A212 212 0 0 0 510.7 194.0Z" class="hot"/>
-<path class="ld lh" d="M520.0 177.0L756 38.8H764"/>
-<text class="n nh" x="768" y="43.6" text-anchor="start">粒子物理与核物理</text>
+<path d="M492.4 179.0A226 226 0 0 1 507.3 179.7L506.3 193.6A212 212 0 0 0 492.2 193.0Z" class="b"/>
+<path class="ld" d="M500.0 175.2L756 18.2H764"/>
+<text class="n" x="768" y="23.1" text-anchor="start">数学</text>
+<path d="M512.1 180.1A226 226 0 0 1 526.9 182.0L524.6 195.8A212 212 0 0 0 510.7 194.0Z" class="b"/>
+<path class="ld" d="M520.0 177.0L756 38.8H764"/>
+<text class="n" x="768" y="43.6" text-anchor="start">粒子物理与核物理</text>
 <path d="M531.6 182.9A226 226 0 0 1 546.2 186.1L542.7 199.7A212 212 0 0 0 529.0 196.6Z" class="hot"/>
 <path class="ld lh" d="M539.8 180.5L756 59.2H764"/>
 <text class="n nh" x="768" y="64.2" text-anchor="start">凝聚态物理</text>
@@ -644,15 +644,15 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <path d="M713.0 368.1A226 226 0 0 1 714.9 382.9L701.0 384.3A212 212 0 0 0 699.2 370.4Z" class="b"/>
 <path class="ld" d="M718.0 375.0L756 374.2H764"/>
 <text class="n" x="768" y="379.1" text-anchor="start">基因编辑与合成生物学</text>
-<path d="M715.3 387.7A226 226 0 0 1 716.0 402.6L702.0 402.8A212 212 0 0 0 701.4 388.7Z" class="hot"/>
-<path class="ld lh" d="M719.8 395.0L756 394.8H764"/>
-<text class="n nh" x="768" y="399.6" text-anchor="start">生物制药与创新疫苗</text>
-<path d="M716.0 407.4A226 226 0 0 1 715.3 422.3L701.4 421.3A212 212 0 0 0 702.0 407.2Z" class="b"/>
-<path class="ld" d="M719.8 415.0L756 415.2H764"/>
-<text class="n" x="768" y="420.1" text-anchor="start">AI 制药与生物信息学</text>
-<path d="M714.9 427.1A226 226 0 0 1 713.0 441.9L699.2 439.6A212 212 0 0 0 701.0 425.7Z" class="b"/>
-<path class="ld" d="M718.0 435.0L756 435.8H764"/>
-<text class="n" x="768" y="440.6" text-anchor="start">肿瘤学与精准治疗</text>
+<path d="M715.3 387.7A226 226 0 0 1 716.0 402.6L702.0 402.8A212 212 0 0 0 701.4 388.7Z" class="b"/>
+<path class="ld" d="M719.8 395.0L756 394.8H764"/>
+<text class="n" x="768" y="399.6" text-anchor="start">生物制药与创新疫苗</text>
+<path d="M716.0 407.4A226 226 0 0 1 715.3 422.3L701.4 421.3A212 212 0 0 0 702.0 407.2Z" class="hot"/>
+<path class="ld lh" d="M719.8 415.0L756 415.2H764"/>
+<text class="n nh" x="768" y="420.1" text-anchor="start">AI 制药与生物信息学</text>
+<path d="M714.9 427.1A226 226 0 0 1 713.0 441.9L699.2 439.6A212 212 0 0 0 701.0 425.7Z" class="hot"/>
+<path class="ld lh" d="M718.0 435.0L756 435.8H764"/>
+<text class="n nh" x="768" y="440.6" text-anchor="start">肿瘤学与精准治疗</text>
 <path d="M712.1 446.6A226 226 0 0 1 708.9 461.2L695.3 457.7A212 212 0 0 0 698.4 444.0Z" class="b"/>
 <path class="ld" d="M714.5 454.8L756 456.2H764"/>
 <text class="n" x="768" y="461.1" text-anchor="start">免疫学与传染病防控</text>
@@ -677,18 +677,18 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <path d="M648.1 566.5A226 226 0 0 1 637.1 576.6L628.0 566.0A212 212 0 0 0 638.3 556.5Z" class="b"/>
 <path class="ld" d="M645.4 574.6L756 613.8H764"/>
 <text class="n" x="768" y="618.6" text-anchor="start">碳捕集与环境工程</text>
-<path d="M633.4 579.6A226 226 0 0 1 621.6 588.8L613.4 577.4A212 212 0 0 0 624.6 568.8Z" class="g"/>
-<path class="ld" d="M630.0 587.5L756 648.2H764"/>
-<text class="n" x="768" y="653.1" text-anchor="start">人工智能与大模型</text>
+<path d="M633.4 579.6A226 226 0 0 1 621.6 588.8L613.4 577.4A212 212 0 0 0 624.6 568.8Z" class="hot"/>
+<path class="ld lh" d="M630.0 587.5L756 648.2H764"/>
+<text class="n nh" x="768" y="653.1" text-anchor="start">人工智能与大模型</text>
 <path d="M617.7 591.5A226 226 0 0 1 605.0 599.5L597.9 587.5A212 212 0 0 0 609.8 579.9Z" class="g"/>
 <path class="ld" d="M613.6 599.0L756 668.8H764"/>
 <text class="n" x="768" y="673.6" text-anchor="start">计算机视觉与空间计算</text>
 <path d="M600.9 601.9A226 226 0 0 1 587.7 608.8L581.6 596.2A212 212 0 0 0 594.1 589.7Z" class="g"/>
 <path class="ld" d="M596.2 609.0L756 689.2H764"/>
 <text class="n" x="768" y="694.1" text-anchor="start">操作系统与基础软件</text>
-<path d="M583.4 610.8A226 226 0 0 1 569.5 616.5L564.6 603.4A212 212 0 0 0 577.6 598.1Z" class="g"/>
-<path class="ld" d="M578.0 617.5L756 709.8H764"/>
-<text class="n" x="768" y="714.6" text-anchor="start">云计算与数据中心</text>
+<path d="M583.4 610.8A226 226 0 0 1 569.5 616.5L564.6 603.4A212 212 0 0 0 577.6 598.1Z" class="hot"/>
+<path class="ld lh" d="M578.0 617.5L756 709.8H764"/>
+<text class="n nh" x="768" y="714.6" text-anchor="start">云计算与数据中心</text>
 <path d="M565.1 618.2A226 226 0 0 1 550.8 622.7L547.0 609.2A212 212 0 0 0 560.4 605.0Z" class="g"/>
 <path class="ld" d="M559.2 624.4L756 730.2H764"/>
 <text class="n" x="768" y="735.1" text-anchor="start">工业软件与 EDA/CAD</text>
@@ -731,9 +731,9 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <path d="M318.4 257.9A226 226 0 0 1 328.5 246.9L338.5 256.7A212 212 0 0 0 329.0 267.0Z" class="g"/>
 <path class="ld" d="M320.4 249.6L224 216.8H216"/>
 <text class="n" x="212" y="221.7" text-anchor="end">光伏与太阳能发电</text>
-<path d="M306.2 273.4A226 226 0 0 1 315.4 261.6L326.2 270.4A212 212 0 0 0 317.6 281.6Z" class="g"/>
-<path class="ld" d="M307.5 265.0L224 237.2H216"/>
-<text class="n" x="212" y="242.2" text-anchor="end">动力电池与电化学储能</text>
+<path d="M306.2 273.4A226 226 0 0 1 315.4 261.6L326.2 270.4A212 212 0 0 0 317.6 281.6Z" class="hot"/>
+<path class="ld lh" d="M307.5 265.0L224 237.2H216"/>
+<text class="n nh" x="212" y="242.2" text-anchor="end">动力电池与电化学储能</text>
 <path d="M295.5 290.0A226 226 0 0 1 303.5 277.3L315.1 285.2A212 212 0 0 0 307.5 297.1Z" class="g"/>
 <path class="ld" d="M296.0 281.4L224 271.8H216"/>
 <text class="n" x="212" y="276.6" text-anchor="end">油气勘探与深水开采</text>
@@ -746,9 +746,9 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <path d="M272.3 344.2A226 226 0 0 1 276.8 329.9L290.0 334.6A212 212 0 0 0 285.8 348.0Z" class="g"/>
 <path class="ld" d="M270.6 335.8L224 333.2H216"/>
 <text class="n" x="212" y="338.1" text-anchor="end">高速铁路与轨道交通</text>
-<path d="M267.9 363.4A226 226 0 0 1 271.1 348.8L284.7 352.3A212 212 0 0 0 281.6 366.0Z" class="g"/>
-<path class="ld" d="M265.5 355.2L224 353.8H216"/>
-<text class="n" x="212" y="358.6" text-anchor="end">新能源汽车与自动驾驶</text>
+<path d="M267.9 363.4A226 226 0 0 1 271.1 348.8L284.7 352.3A212 212 0 0 0 281.6 366.0Z" class="hot"/>
+<path class="ld lh" d="M265.5 355.2L224 353.8H216"/>
+<text class="n nh" x="212" y="358.6" text-anchor="end">新能源汽车与自动驾驶</text>
 <path d="M265.1 382.9A226 226 0 0 1 267.0 368.1L280.8 370.4A212 212 0 0 0 279.0 384.3Z" class="g"/>
 <path class="ld" d="M262.0 375.0L224 374.2H216"/>
 <text class="n" x="212" y="379.1" text-anchor="end">无人机与低空飞行系统</text>
@@ -758,9 +758,9 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <path d="M264.7 422.3A226 226 0 0 1 264.0 407.4L278.0 407.2A212 212 0 0 0 278.6 421.3Z" class="g"/>
 <path class="ld" d="M260.2 415.0L224 415.2H216"/>
 <text class="n" x="212" y="420.1" text-anchor="end">卫星导航与空间遥感</text>
-<path d="M267.0 441.9A226 226 0 0 1 265.1 427.1L279.0 425.7A212 212 0 0 0 280.8 439.6Z" class="g"/>
-<path class="ld" d="M262.0 435.0L224 435.8H216"/>
-<text class="n" x="212" y="440.6" text-anchor="end">航天发射与卫星联网</text>
+<path d="M267.0 441.9A226 226 0 0 1 265.1 427.1L279.0 425.7A212 212 0 0 0 280.8 439.6Z" class="hot"/>
+<path class="ld lh" d="M262.0 435.0L224 435.8H216"/>
+<text class="n nh" x="212" y="440.6" text-anchor="end">航天发射与卫星联网</text>
 <path d="M271.1 461.2A226 226 0 0 1 267.9 446.6L281.6 444.0A212 212 0 0 0 284.7 457.7Z" class="g"/>
 <path class="ld" d="M265.5 454.8L224 470.2H216"/>
 <text class="n" x="212" y="475.1" text-anchor="end">现代采矿与深地资源</text>
@@ -814,16 +814,20 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <text class="rg"><textPath href="#sci-map-l" startOffset="50%" text-anchor="middle">基础科学</textPath></text>
 <text class="rg"><textPath href="#sci-map-r" startOffset="50%" text-anchor="middle">工程技术</textPath></text>
 <text class="big" x="490" y="409.0" text-anchor="middle">72</text><text class="sm" x="490" y="430.0" text-anchor="middle">个细分领域</text>
-<a href="#s-sci-1-1"><rect class="chip" x="1.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="17.0" y="855.0">1.1 数学</text><text class="cq" x="17.0" y="876.5">证明有了，理解还没有跟上</text><rect class="hot" x="17.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="32.0" y="897.3">数学</text></a>
-<a href="#s-sci-1-2"><rect class="chip" x="249.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="265.0" y="855.0">1.2 暗物质</text><text class="cq" x="265.0" y="876.5">弄清暗物质是什么</text><rect class="hot" x="265.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="280.0" y="897.3">粒子物理与核物理</text></a>
-<a href="#s-sci-1-3"><rect class="chip" x="497.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="513.0" y="855.0">1.3 芯片能效</text><text class="cq" x="513.0" y="876.5">能效追不上算力需求</text><rect class="hot" x="513.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="528.0" y="897.3">芯片设计与集成电路</text></a>
-<a href="#s-sci-1-qc"><rect class="chip" x="745.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="761.0" y="855.0">1.4 量子计算</text><text class="cq" x="761.0" y="876.5">先把错误率降下来</text><rect class="hot" x="761.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="776.0" y="897.3">量子计算与量子通讯</text></a>
-<a href="#s-sci-1-4"><rect class="chip" x="1.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="17.0" y="951.0">1.5 核聚变</text><text class="cq" x="17.0" y="972.5">让核聚变净发电</text><rect class="hot" x="17.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="32.0" y="993.3">可控核聚变</text></a>
-<a href="#s-sci-1-5"><rect class="chip" x="249.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="265.0" y="951.0">1.6 室温超导</text><text class="cq" x="265.0" y="972.5">常压室温下实现超导</text><rect class="hot" x="265.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="280.0" y="993.3">凝聚态物理</text></a>
-<a href="#s-sci-1-6"><rect class="chip" x="497.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="513.0" y="951.0">1.7 新药</text><text class="cq" x="513.0" y="972.5">提高临床成功率</text><rect class="hot" x="513.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="528.0" y="993.3">生物制药与创新疫苗</text></a>
-<a href="#s-sci-1-7"><rect class="chip" x="745.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="761.0" y="951.0">1.8 通用机器人</text><text class="cq" x="761.0" y="972.5">在陌生环境里可靠地干活</text><rect class="hot" x="761.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="776.0" y="993.3">工业机器人与具身智能</text></a>
-</svg><figcaption>图 1　十大门类和 72 个细分领域，橙色格是八个重点问题所属的领域，问题列在下方。（门类按主要作用粗分）</figcaption></figure>
-<p>下面展开其中八个。挑选时先看重要性，即影响多少人、解决后能否带动其他领域，再优先保留 AI 有机会实质推动的。每个方向只讲透一个代表问题。AI 研发自身也符合标准，已在<a href="#sec-rsi">《递归自我改进》一篇</a>讨论。</p>
+<rect class="chip" x="1.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="17.0" y="855.0">大模型</text><text class="cq" x="17.0" y="876.5">更可靠，能自主做研究</text><rect class="hot" x="17.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="32.0" y="897.3">人工智能与大模型</text>
+<a href="#s-sci-1-3"><rect class="chip" x="249.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="265.0" y="855.0">芯片能效</text><text class="cq" x="265.0" y="876.5">能效追不上算力需求</text><rect class="hot" x="265.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="280.0" y="897.3">芯片设计与集成电路</text><text class="cf" x="469.0" y="854.5" text-anchor="end">1.3 节</text></a>
+<rect class="chip" x="497.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="513.0" y="855.0">数据中心</text><text class="cq" x="513.0" y="876.5">突破供电和散热的限制</text><rect class="hot" x="513.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="528.0" y="897.3">云计算与数据中心</text>
+<rect class="chip" x="745.0" y="830.0" width="234.0" height="82" rx="7"/><text class="ct" x="761.0" y="855.0">低成本进入太空</text><text class="cq" x="761.0" y="876.5">让火箭完全重复使用</text><rect class="hot" x="761.5" y="888.5" width="8.5" height="8.5"/><text class="cf" x="776.0" y="897.3">航天发射与卫星联网</text>
+<a href="#s-sci-1-7"><rect class="chip" x="1.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="17.0" y="951.0">通用机器人</text><text class="cq" x="17.0" y="972.5">在陌生环境里可靠地干活</text><rect class="hot" x="17.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="32.0" y="993.3">工业机器人与具身智能</text><text class="cf" x="221.0" y="950.5" text-anchor="end">1.8 节</text></a>
+<a href="#s-sci-1-6"><rect class="chip" x="249.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="265.0" y="951.0">AI 制药</text><text class="cq" x="265.0" y="972.5">提高新药的临床成功率</text><rect class="hot" x="265.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="280.0" y="993.3">AI 制药与生物信息学</text><text class="cf" x="469.0" y="950.5" text-anchor="end">1.7 节</text></a>
+<rect class="chip" x="497.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="513.0" y="951.0">自动驾驶</text><text class="cq" x="513.0" y="972.5">在复杂路况下比人更安全</text><rect class="hot" x="513.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="528.0" y="993.3">新能源汽车与自动驾驶</text>
+<rect class="chip" x="745.0" y="926.0" width="234.0" height="82" rx="7"/><text class="ct" x="761.0" y="951.0">下一代电池</text><text class="cq" x="761.0" y="972.5">更安全、更便宜、更耐用</text><rect class="hot" x="761.5" y="984.5" width="8.5" height="8.5"/><text class="cf" x="776.0" y="993.3">动力电池与电化学储能</text>
+<a href="#s-sci-1-4"><rect class="chip" x="1.0" y="1022.0" width="234.0" height="82" rx="7"/><text class="ct" x="17.0" y="1047.0">核聚变</text><text class="cq" x="17.0" y="1068.5">让核聚变净发电</text><rect class="hot" x="17.5" y="1080.5" width="8.5" height="8.5"/><text class="cf" x="32.0" y="1089.3">可控核聚变</text><text class="cf" x="221.0" y="1046.5" text-anchor="end">1.5 节</text></a>
+<a href="#s-sci-1-qc"><rect class="chip" x="249.0" y="1022.0" width="234.0" height="82" rx="7"/><text class="ct" x="265.0" y="1047.0">量子计算</text><text class="cq" x="265.0" y="1068.5">先把错误率降下来</text><rect class="hot" x="265.5" y="1080.5" width="8.5" height="8.5"/><text class="cf" x="280.0" y="1089.3">量子计算与量子通讯</text><text class="cf" x="469.0" y="1046.5" text-anchor="end">1.4 节</text></a>
+<a href="#s-sci-1-5"><rect class="chip" x="497.0" y="1022.0" width="234.0" height="82" rx="7"/><text class="ct" x="513.0" y="1047.0">室温超导</text><text class="cq" x="513.0" y="1068.5">常压室温下实现超导</text><rect class="hot" x="513.5" y="1080.5" width="8.5" height="8.5"/><text class="cf" x="528.0" y="1089.3">凝聚态物理</text><text class="cf" x="717.0" y="1046.5" text-anchor="end">1.6 节</text></a>
+<rect class="chip" x="745.0" y="1022.0" width="234.0" height="82" rx="7"/><text class="ct" x="761.0" y="1047.0">攻克癌症</text><text class="cq" x="761.0" y="1068.5">更早发现，减少耐药和复发</text><rect class="hot" x="761.5" y="1080.5" width="8.5" height="8.5"/><text class="cf" x="776.0" y="1089.3">肿瘤学与精准治疗</text>
+</svg><figcaption>图 1　十大门类和 72 个细分领域，橙色格是当前最受关注的 12 个领域，代表问题列在下方。（按产业和科研热度挑选，属于定性判断）</figcaption></figure>
+<p>图中的 12 个领域反映的是热度，下面展开的八个问题则先看重要性，即影响多少人、解决后能否带动其他领域，再优先保留 AI 有机会实质推动的。其中六个来自这 12 个领域；数学和暗物质不在其中，但关系到科学的根基。每个方向只讲透一个代表问题。AI 研发自身也符合标准，已在<a href="#sec-rsi">《递归自我改进》一篇</a>讨论。</p>
 
 <h4 id="s-sci-1-1">1.1 数学：证明有了，理解还没有跟上<a class="anchor" href="#s-sci-1-1" aria-label="链接到本节">#</a></h4>
 <p><strong>数学是其他科学的语言，而它最难的一批问题正在从“能否证明”转向“能否理解”。</strong>克雷数学研究所 2000 年选出七个千禧年难题，至今正式认定解决的只有庞加莱猜想。2026 年 9 月，OpenAI 宣布解决了纳维–斯托克斯问题中带外力的情形（<a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；11 月 20 日，Levent Alpöge 与 Claude 合作，公布了黎曼猜想的 Lean 证明；12 月 19 日，OpenAI 公布了 BSD 猜想秩部分的证明。Lean 是证明检查程序，只要命题写得正确，通过检查就意味着推导没有漏洞。</p>
