@@ -35,6 +35,7 @@ const PARTS = [
     dir: 'src/llm-basics-part5', id: 'part-5',
     title: '第一部分 · 前沿热点解读', short: '前沿热点解读', toc: '第一部分 · 前沿热点解读',
     tocShort: { 1: 'GPT-Ada 与 Voyager', 2: 'Skydive', 3: 'RSI 递归自我改进', 4: 'Visual Coding' },
+    kmapShort: { 2: 'Skydive：实时操作电脑', 3: 'RSI：递归自我改进' },
     subToc: {
       1: {
         '1.1': 'Voyager 想做什么', '1.2': '加速数字研发', '1.3': '提升具身能力', '1.4': 'OpenAI 的方向',
@@ -92,6 +93,7 @@ const PARTS = [
     key: 'PART6', no: '六', dir: 'src/llm-basics-part6', id: 'part-6',
     title: '第六部分 · 代码仓解读', short: '代码仓解读', toc: '第六部分 · 代码仓解读',
     tocShort: { 1: 'Megatron-LM', 2: 'verl', 3: 'uni-agent' },
+    kmapShort: { 1: 'Megatron-LM：预训练', 2: 'verl：RL 训练框架', 3: 'uni-agent：Agent 训练' },
     subToc: {
       1: {
         '1.1': '仓库地图与调用链', '1.2': '用 spec 搭模型', '1.3': '张量并行与序列并行', '1.4': '进程组',
@@ -222,11 +224,13 @@ for (const P of PARTS) {
     '\n</ul></li>\n';
   page = replaceBetween(page, `<!-- ${P.key}-TOC:BEGIN -->`, `<!-- ${P.key}-TOC:END -->`, toc, ...P.tocAnchor);
 
-  // 3. Knowledge map.
+  // 3. Knowledge map. Every entry stays on one line in the narrowest card (about 164 px of text,
+  // 11 Chinese characters); the full title is the tooltip.
+  const kmapItem = (id, no, label, title) => `<li><a href="#${id}"${label === title ? '' : ` title="${title}"`}><b>${no}</b>${label}</a></li>`;
   const kmap =
     `<section class="kpart${P.hot ? ' hot' : ''}"><a class="khead" href="#${P.id}"><span class="kno">第${P.no}部分</span>${P.short}</a><ul>\n` +
-    chapters.map((c) => `<li><a href="#${c.id}"><b>${c.no}</b>${c.title}</a></li>`).join('\n') +
-    (outro ? `\n<li><a href="#${outro.id}"><b>·</b>${outro.title}</a></li>` : '') +
+    chapters.map((c) => kmapItem(c.id, c.no, P.kmapShort?.[c.no] || P.tocShort[c.no] || c.title, c.title)).join('\n') +
+    (outro ? '\n' + kmapItem(outro.id, '·', P.outroToc, outro.title) : '') +
     '\n</ul></section>\n';
   page = replaceBetween(page, `<!-- ${P.key}-KMAP:BEGIN -->`, `<!-- ${P.key}-KMAP:END -->`, kmap, ...P.kmapAnchor);
 
