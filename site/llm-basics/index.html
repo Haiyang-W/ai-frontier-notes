@@ -210,6 +210,8 @@ figure.viz figcaption{margin-top:8px;font-size:14px;color:var(--muted);line-heig
 .dirs>ul>li>ul>li+li::before{content:"代表";display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 6px;margin-right:8px;line-height:1.7}
 .nowrap1 td:first-child{white-space:nowrap}
 td.nw{white-space:nowrap}
+table.log{font-size:13.5px;min-width:720px}table.log th,table.log td{padding:6px 9px}table.log th:first-child,table.log td:first-child{padding-left:4px}table.log td:nth-child(4),table.log td:nth-child(5){color:var(--muted);font-size:12.5px}
+.log-note{font-size:13px;color:var(--muted);line-height:1.7}
 .booktabs caption{caption-side:top;text-align:center;font-size:13.5px;color:var(--muted);padding:0 0 8px}
 .booktabs td:first-child{font-weight:650;white-space:nowrap}
 .booktabs tr.sep td{border-top:1px solid var(--line)}
@@ -279,8 +281,8 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <!-- PART5-TOC:BEGIN -->
 <li class="toc-part"><a href="#part-5" title="第一部分 · 前沿热点解读">第一部分 · 前沿热点解读</a><ul>
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-sci" title="ASI for Sci-Tech：用 AI 攻克最重要的科技问题"><span class="tn">·</span><span class="tt">ASI for Sci-Tech</span></a><ul class="toc-sub">
-<li class="toc-sec"><a href="#s-sci-1" title="1 重要的科技问题"><span class="tn">1</span><span class="tt">重要的科技问题</span></a></li>
-<li class="toc-sec"><a href="#s-sci-2" title="2 现状：AI 已经做到哪一步"><span class="tn">2</span><span class="tt">现状：AI 已经做到哪一步</span></a></li>
+<li class="toc-sec"><a href="#s-sci-log" title="1 AI 攻克了哪些问题：2026 年的记录"><span class="tn">1</span><span class="tt">重要的科技问题</span></a></li>
+<li class="toc-sec"><a href="#s-sci-1" title="2 重要的科技问题"><span class="tn">2</span><span class="tt">现状：AI 已经做到哪一步</span></a></li>
 </ul></li>
 <li class="toc-ch has-sub"><button class="toc-tg" type="button" aria-label="展开小节" aria-expanded="false"></button><a href="#sec-ada" title="GPT-Ada 与 Voyager：加速科技研发，从数字到物理世界"><span class="tn">·</span><span class="tt">GPT-Ada 与 Voyager</span></a><ul class="toc-sub">
 <li class="toc-sec"><a href="#s-ada-1" title="1 Voyager 想做什么：用最强的模型打通全栈研发"><span class="tn">1</span><span class="tt">Voyager 想做什么</span></a></li>
@@ -460,7 +462,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 
 <h2 id="news">News<a class="anchor" href="#news" aria-label="链接到本节">#</a></h2>
 <ul class="news">
-<li><time datetime="2026-12-25">2026-12-25</time><span>更新前沿热点解读：<a href="#sec-sci">ASI for Sci-Tech</a>（重要科技问题与现状）、<a href="#sec-rsi">递归自我改进（RSI）</a>。</span></li>
+<li><time datetime="2026-12-25">2026-12-25</time><span>更新前沿热点解读：<a href="#sec-sci">ASI for Sci-Tech</a>（2026 年攻克记录与重要科技问题）、<a href="#sec-rsi">递归自我改进（RSI）</a>。</span></li>
 <li><time datetime="2026-12-23">2026-12-23</time><span>更新12月份前沿热点解读：<a href="#sec-ada">GPT-Ada 与 Voyager</a>、<a href="#sec-cu">Skydive</a>、<a href="#sec-vc">Visual Coding</a>。</span></li>
 <li><time datetime="2026-12-14">2026-12-14</time><span>更新技术报告解读：<a href="#sec-ds-27">DeepSeek</a>、<a href="#sec-ds-29">Kimi</a>、<a href="#sec-ds-30">GLM</a>、<a href="#sec-ds-31">Qwen</a>、<a href="#sec-ds-32">MiniMax</a> 五家的技术报告。</span></li>
 <li><time datetime="2026-12-10">2026-12-10</time><span>更新 LLM 基础：<a href="#part-1">模型与架构基础</a>、<a href="#part-2">数据与训练基础</a>、<a href="#part-3">Infra 基础</a>。</span></li>
@@ -534,12 +536,59 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <h1 id="part-5" class="part-title"><span>第一部分 · 前沿热点解读</span></h1>
 <p>这一部分跟进仍在快速变化的方向；从第二部分起，再系统讲解基础原理、技术报告和代码。每篇一个主题：先界定问题，再沿方法的演进讲代表工作，重点是它们共用的思路和尚未解决的问题。结论以写作时公开的论文和报告为准，各篇的更新日期见标题下方。</p>
 <h2 id="sec-sci">ASI for Sci-Tech：用 AI 攻克最重要的科技问题<a class="anchor" href="#sec-sci" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-26">2026-12-26</time> · 约 30 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-26">2026-12-26</time> · 约 24 分钟</p>
 <div class="vision"><p>科学技术是第一生产力，AI 要加速人类的生产力，把蛋糕做大。</p></div>
 <p>2026 年 11 月和 12 月，黎曼猜想和 BSD 猜想（秩的部分）先后有了 AI 参与完成、经程序检查的证明（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>；<a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">OpenAI, 2026a</a>）。同一时期，暗物质仍没有确认的信号，聚变还没有向电网净送过一度电，进入临床试验的药仍有九成以上失败。AI 越来越强，最值得用在哪些问题上，这些问题又各自卡在哪里？</p>
 <p>ASI（Artificial Superintelligence，超级智能）一般指能力全面超过人类的 AI。本文关注它在科研中的形态：<strong>能连续工作数天到数周，自己提出假设、调用工具、做实验并修正方向的科研智能体</strong>。</p>
 
-<h3 id="s-sci-1">1 重要的科技问题<a class="anchor" href="#s-sci-1" aria-label="链接到本节">#</a></h3>
+<h3 id="s-sci-log">1 AI 攻克了哪些问题：2026 年的记录<a class="anchor" href="#s-sci-log" aria-label="链接到本节">#</a></h3>
+<p><strong>2026 年，OpenAI、Anthropic 和 Google DeepMind 用 AI 取得的突破大多在数学，而且从 9 月起明显加快。</strong>下表按公布日期选出 37 项，其中 22 项属于数学（含理论计算机科学），25 项出现在 9 月以后。入选的条件是解决了一个此前未解的问题，或明显改进了已有的最好结果；只发布模型、工具或数据库的不计入。</p>
+<div class="table-wrap"><table class="log">
+<thead><tr><th>日期</th><th>机构</th><th>问题与结果</th><th>领域</th><th>核验情况</th></tr></thead>
+<tbody>
+<tr><td class="nw">1 月 29 日</td><td>DeepMind</td><td><a href="https://arxiv.org/abs/2601.22401" target="_blank" rel="noopener">埃尔德什问题</a>：筛查 700 个未解问题，自主解出 5 个</td><td class="nw">数学</td><td>专家评估</td></tr>
+<tr><td class="nw">2 月 5 日</td><td>OpenAI</td><td><a href="https://openai.com/index/gpt-5-lowers-protein-synthesis-cost/" target="_blank" rel="noopener">无细胞蛋白合成</a>：生产成本降低 40%</td><td class="nw">基因编辑与合成生物学</td><td>自动化实验室实测</td></tr>
+<tr><td class="nw">2 月 13 日</td><td>OpenAI</td><td><a href="https://openai.com/index/new-result-theoretical-physics/" target="_blank" rel="noopener">胶子散射振幅</a>：证明一类通常被当作零的振幅可以不为零，3 月推广到<a href="https://openai.com/index/extending-single-minus-amplitudes-to-gravitons/" target="_blank" rel="noopener">引力子</a></td><td class="nw">粒子物理与核物理</td><td>合作物理学家核对</td></tr>
+<tr><td class="nw">3 月 10 日</td><td>DeepMind</td><td><a href="https://arxiv.org/abs/2603.09172" target="_blank" rel="noopener">拉姆齐数</a>：改进 9 个经典拉姆齐数的下界</td><td class="nw">数学 · 组合</td><td>预印本</td></tr>
+<tr><td class="nw">5 月 20 日</td><td>OpenAI</td><td><a href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/" target="_blank" rel="noopener">平面单位距离猜想</a>：推翻埃尔德什 1946 年提出的猜想</td><td class="nw">数学 · 离散几何</td><td>外部数学家核对</td></tr>
+<tr><td class="nw">5 月 21 日</td><td>DeepMind</td><td><a href="https://arxiv.org/abs/2605.22763" target="_blank" rel="noopener">埃尔德什问题与数列猜想</a>：分别解决 9 个和 44 个</td><td class="nw">数学</td><td>Lean 通过</td></tr>
+<tr><td class="nw">6 月 17 日</td><td>OpenAI</td><td><a href="https://openai.com/index/ai-chemist-improves-reaction/" target="_blank" rel="noopener">Chan–Lam 偶联反应</a>：平均产率由 16.6% 升至 25.2%</td><td class="nw">有机与无机基础化学</td><td>化学家重复实验</td></tr>
+<tr><td class="nw">7 月 10 日</td><td>OpenAI</td><td><a href="https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_proof.pdf" target="_blank" rel="noopener">圈双覆盖猜想</a>：给出证明，猜想提出已约 50 年</td><td class="nw">数学 · 图论</td><td>数学家<a href="https://arxiv.org/abs/2607.16356" target="_blank" rel="noopener">撰文讲解</a></td></tr>
+<tr><td class="nw">7 月 19 日</td><td>Anthropic</td><td><a href="https://en.wikipedia.org/wiki/Jacobian_conjecture" target="_blank" rel="noopener">雅可比猜想</a>：给出三维反例，推翻三维及以上的情形</td><td class="nw">数学 · 代数几何</td><td>反例可直接验算</td></tr>
+<tr><td class="nw">7 月 28 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">HAWK 签名方案</a>：新攻击使这个抗量子候选方案的有效密钥长度减半</td><td class="nw">网络安全与密码学</td><td>外部学者确认</td></tr>
+<tr><td class="nw">8 月 1 日</td><td>OpenAI</td><td><a href="https://openai.com/index/ten-advances-in-mathematics/" target="_blank" rel="noopener">十个数学与理论计算机难题</a>：包括证明非 sofic 群存在</td><td class="nw">数学</td><td>Lean 通过</td></tr>
+<tr><td class="nw">8 月 10 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/riemann-zeta" target="_blank" rel="noopener">黎曼 ζ 函数的零点</a>：已证明落在临界线上的比例从 41.6% 提高到 67.2%</td><td class="nw">数学 · 数论</td><td>Lean 通过</td></tr>
+<tr><td class="nw">9 月 3 日</td><td>Google</td><td><a href="https://research.google/blog/a-connectomics-milestone-mapping-the-complete-male-fruit-fly-brain/" target="_blank" rel="noopener">雄性果蝇中枢神经连接图</a>：约 16.7 万个神经元，由 Janelia 主导，Google 负责 AI 重建</td><td class="nw">神经科学与脑科学</td><td>人工校对，Cell 发表</td></tr>
+<tr><td class="nw">9 月 4 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem" target="_blank" rel="noopener">费马大定理的形式化</a>：把 1994 年的人类证明首次完整写成机器可检查的形式</td><td class="nw">数学 · 数论</td><td>Lean 通过</td></tr>
+<tr><td class="nw">9 月 8 日</td><td>OpenAI</td><td><a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">纳维–斯托克斯问题</a>：证明在光滑外力下，流体会在有限时间内出现奇点</td><td class="nw">数学 · 偏微分方程</td><td>Lean 通过，优先权存争议</td></tr>
+<tr><td class="nw">9 月 23 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/claude-discovers-novel-enzyme-system" target="_blank" rel="noopener">噬菌体中的新酶系统 ART</a>：结构与 CRISPR 有相似之处，功能还不清楚</td><td class="nw">基因编辑与合成生物学</td><td>初步实验</td></tr>
+<tr><td class="nw">9 月 25 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/yes-claude-can-do-nine-loops" target="_blank" rel="noopener">九圈散射振幅</a>：首次在一个简化理论中算到这一步</td><td class="nw">粒子物理与核物理</td><td>领域专家核对</td></tr>
+<tr><td class="nw">10 月 5 日</td><td>DeepMind</td><td><a href="https://www.biorxiv.org/content/10.64898/2026.10.01.756017v1" target="_blank" rel="noopener">从头设计酶</a>：催化自然界没有的反应</td><td class="nw">基因编辑与合成生物学</td><td>实验测试，预印本</td></tr>
+<tr><td class="nw">10 月 6 日</td><td>OpenAI</td><td><a href="https://en.wikipedia.org/wiki/OpenAI_bulk_release_of_mathematical_papers" target="_blank" rel="noopener">722 篇数学手稿</a>：涉及约 370 个课题，包括 CM 型阿贝尔簇的有理霍奇猜想</td><td class="nw">数学</td><td>约 42% 有 Lean 证明，撤回 3 篇</td></tr>
+<tr><td class="nw">10 月 16 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/designing-efficient-quantum-circuits" target="_blank" rel="noopener">八类量子线路</a>：优于已发表的最好设计，部分节省一个数量级以上</td><td class="nw">量子计算与量子通讯</td><td>程序自动评测</td></tr>
+<tr><td class="nw">10 月 26 日</td><td>OpenAI、<br>Anthropic</td><td><a href="https://en.wikipedia.org/wiki/Exponential_time_hypothesis" target="_blank" rel="noopener">指数时间假设</a>：两家同日给出 3-SAT 的亚指数算法，推翻该假设</td><td class="nw">数学 · 计算复杂性</td><td>Lean 证明，审查中</td></tr>
+<tr><td class="nw">10 月 26 日</td><td>OpenAI</td><td><a href="https://github.com/openai/math/blob/main/history.md#october-26-2026" target="_blank" rel="noopener">波动方程的局部光滑猜想</a>：并由此推出挂谷猜想</td><td class="nw">数学 · 分析</td><td>有 Lean 证明</td></tr>
+<tr><td class="nw">11 月 4 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/investigating-vault-particles-with-claude" target="_blank" rel="noopener">穹窿体颗粒</a>：测出它在原核细胞中的首个结构</td><td class="nw">生命科学</td><td>实验测定，预印本</td></tr>
+<tr><td class="nw">11 月 10 日</td><td>DeepMind</td><td><a href="https://deepmind.google/blog/introducing-alphaproof-code/" target="_blank" rel="noopener">Signal 加密协议</a>：首次对实际代码的关键安全性质给出形式化证明</td><td class="nw">网络安全与密码学</td><td>Lean 通过</td></tr>
+<tr><td class="nw">11 月 17 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/claude-black-hole-physics" target="_blank" rel="noopener">两个黑洞物理问题</a>：包括补完 2003 年提出的霍金–佩奇相变计算</td><td class="nw">粒子物理与核物理</td><td>公司公布</td></tr>
+<tr><td class="nw">11 月 20 日</td><td>Anthropic</td><td><a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">黎曼猜想</a>：连同狄利克雷 L 函数的推广一起证明</td><td class="nw">数学 · 数论</td><td><a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/" target="_blank" rel="noopener">Lean 官方机构核验</a></td></tr>
+<tr><td class="nw">11 月 23 日</td><td>Anthropic、<br>OpenAI</td><td><a href="https://seas.harvard.edu/news/47-year-old-math-problem-was-solved-ai" target="_blank" rel="noopener">VP ≠ VNP</a>：证明 Valiant 1979 年的猜想，即 P 与 NP 问题的代数版本</td><td class="nw">数学 · 计算复杂性</td><td>Lean 证明，核对中</td></tr>
+<tr><td class="nw">11 月 23 日</td><td>DeepMind</td><td><a href="https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/" target="_blank" rel="noopener">聚变与化学模拟的量子线路</a>：其中聚变一项的计算成本降到原来的约 1/12</td><td class="nw">量子计算与量子通讯</td><td>Lean 通过</td></tr>
+<tr><td class="nw">11 月 24 日</td><td>OpenAI</td><td><a href="https://github.com/openai/math/blob/main/history.md#november-24-2026" target="_blank" rel="noopener">矩阵乘法与线性规划</a>：确定矩阵乘法指数为 9/4，给出线性规划的强多项式算法</td><td class="nw">数学 · 算法</td><td>部分结果有 Lean 证明</td></tr>
+<tr><td class="nw">12 月 2 日</td><td>Anthropic</td><td><a href="https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces" target="_blank" rel="noopener">不变子空间问题</a>：在希尔伯特空间上构造出反例</td><td class="nw">数学 · 泛函分析</td><td>Lean 证明，内部核对</td></tr>
+<tr><td class="nw">12 月 4 日</td><td>OpenAI</td><td><a href="https://github.com/openai/math/blob/main/history.md#december-4-2026" target="_blank" rel="noopener">四维光滑庞加莱猜想</a>：构造出反例；另一份用 Claude 写成的证明 7 日公布</td><td class="nw">数学 · 拓扑</td><td><a href="https://math.mit.edu/~drew/exotic4sphere/" target="_blank" rel="noopener">两份 Lean 证明均通过</a></td></tr>
+<tr><td class="nw">12 月 5 日</td><td>Anthropic、<br>OpenAI</td><td><a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">现用密码的数学弱点</a>：两家分别发现，细节未公开</td><td class="nw">网络安全与密码学</td><td>已报告美国政府</td></tr>
+<tr><td class="nw">12 月 8 日</td><td>Anthropic</td><td><a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data" target="_blank" rel="noopener">矮行星候选体</a>：多伦多大学博士生用 Claude 从公开巡天数据中找到</td><td class="nw">天文学与天体物理</td><td>MIT 团队独立发现</td></tr>
+<tr><td class="nw">12 月 12 日</td><td>OpenAI</td><td><a href="https://github.com/openai/math/blob/main/history.md#december-12-2026" target="_blank" rel="noopener">abc 猜想和沙努埃尔猜想</a>：Anthropic 的 Alpöge 等人 7 日已宣布用 Claude 得到 abc 等结果</td><td class="nw">数学 · 数论</td><td><a href="https://math.mit.edu/~drew/abc/" target="_blank" rel="noopener">abc 部分 Lean 通过</a></td></tr>
+<tr><td class="nw">12 月 14 日</td><td>OpenAI</td><td><a href="https://github.com/openai/math/blob/main/history.md#december-14-2026" target="_blank" rel="noopener">比尔猜想</a>：证明费马大定理的这一推广</td><td class="nw">数学 · 数论</td><td>预印本</td></tr>
+<tr><td class="nw">12 月 18 日</td><td>Google</td><td><a href="https://research.google/blog/mathematical-proof-discovery-with-gemini/" target="_blank" rel="noopener">整数分解与近似纳什均衡</a>：前者是 1992 年以来可证明速度的首次突破，实际仍慢于现有方法</td><td class="nw">数学 · 算法</td><td>专家或 Lean 核对</td></tr>
+<tr><td class="nw">12 月 19 日</td><td>OpenAI</td><td><a href="https://github.com/openai/math/blob/main/history.md#december-19-2026" target="_blank" rel="noopener">BSD 猜想的秩部分</a>：证明有理数域上的情形</td><td class="nw">数学 · 数论</td><td><a href="https://math.mit.edu/~drew/openai-bsd" target="_blank" rel="noopener">Lean 通过</a></td></tr>
+</tbody></table></div>
+<p class="log-note">日期均为 2026 年，按美国时间的公布日计；DeepMind 指 Google DeepMind，标为 Google 的两项来自 Google Research。领域沿用后文的 72 个细分领域，圆点后为分支，“生命科学”是例外，按门类标注。截至 2026 年 12 月 26 日。</p>
+<p><strong>公布不等于定论，核验情况的差别很大。</strong>“Lean 通过”表示程序确认推导没有漏洞，但命题本身是否写对，仍要由人判断。许多证明公布才几周，还没有经过同行评审；10 月 6 日那批论文次日就撤回 3 篇、修订 14 篇（<a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">OpenAI, 2026a</a>）。指数时间假设和 VP ≠ VNP 等结果由两家几乎同时公布，说明这些问题已进入多个前沿模型的能力范围。</p>
+<p><strong>数学以外的条目少，成果也更局部。</strong>化学和生物的几项，是提高一个反应的产率、降低一种工艺的成本，或发现一个功能未知的系统，还没有哪一项解决了整个领域的核心难题。这些领域每前进一步都要做实验，AI 的速度优势难以完全发挥。</p>
+
+<h3 id="s-sci-1">2 重要的科技问题<a class="anchor" href="#s-sci-1" aria-label="链接到本节">#</a></h3>
 <p>本文把科学技术细分为 72 个领域，归为十大门类，可以看作一棵简化的人类科技树（图 1）。<strong>其中 28 个领域属于基础科学，回答世界是什么样；44 个属于工程技术，把认识变成芯片、机器、能源和粮食。</strong></p>
 <figure class="viz wide"><svg id="sci-map" viewBox="0 0 980 810.0" role="img" aria-label="72 个细分领域组成的圆环，分为十大门类。基础科学 28 个：数学与物理、化学材料与冶金、生命科学与医学、地球与环境科学；工程技术 44 个：人工智能计算与通信、半导体光电子与射频技术、机械制造土木与采矿工程、航空航天交通与海洋工程、能源与电力、农业与食品。橙色格为重点方向：数学、粒子物理与核物理、凝聚态物理、天文学与天体物理、量子计算与量子通讯、人工智能与大模型、操作系统与基础软件、云计算与数据中心、无线通讯与 5G/6G、网络安全与密码学、芯片设计与集成电路、光刻机与晶圆制造装备、工业机器人与具身智能、航天发射与卫星联网、新能源汽车与自动驾驶、动力电池与电化学储能、可控核聚变、基因编辑与合成生物学、AI 制药与生物信息学、肿瘤学与精准治疗、神经科学与脑科学、脑机接口与神经工程、大气科学与气候变化">
 <style>
@@ -846,57 +895,57 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <rect class="bar v2" x="430.6" y="5.5" width="18" height="11" rx="3"/><text class="lg" x="454.6" y="16.0">有局部成果</text>
 <rect class="bar v3" x="541.6" y="5.5" width="18" height="11" rx="3"/><text class="lg" x="565.6" y="16.0">已进入应用</text>
 <rect class="bar v4" x="652.6" y="5.5" width="18" height="11" rx="3"/><text class="lg" x="676.6" y="16.0">已改变工作方式</text>
-<g class="w4"><a href="#s-sci-1-1"><rect class="chip v4" x="1.0" y="44.0" width="316.7" height="106" rx="9"/><rect class="bar v4" x="12.0" y="58.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="69.0">数学</text><text class="cq" x="28.0" y="90.0">证明有了，理解还没有跟上</text><path class="sep" d="M28.0 100.5H304.7"/><text class="cf" x="28.0" y="118.0">国家</text><text class="cf" x="28.0" y="138.5">机构</text><use href="#sci-f-us" x="64.0" y="107.5" width="18" height="12"/><rect class="fb" x="64.0" y="107.5" width="18" height="12"/><text class="co" x="86.5" y="118.0">美国</text><use href="#sci-f-fr" x="124.5" y="107.5" width="18" height="12"/><rect class="fb" x="124.5" y="107.5" width="18" height="12"/><text class="co" x="147.0" y="118.0">法国</text><use href="#sci-f-cn" x="185.0" y="107.5" width="18" height="12"/><rect class="fb" x="185.0" y="107.5" width="18" height="12"/><text class="co" x="207.5" y="118.0">中国</text><text class="co" x="64.0" y="138.5">OpenAI、Anthropic、IHES、普林斯顿</text><text class="cf" x="304.7" y="68.5" text-anchor="end">1.1 节</text></a></g>
+<g class="w4"><a href="#s-sci-1-1"><rect class="chip v4" x="1.0" y="44.0" width="316.7" height="106" rx="9"/><rect class="bar v4" x="12.0" y="58.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="69.0">数学</text><text class="cq" x="28.0" y="90.0">证明有了，理解还没有跟上</text><path class="sep" d="M28.0 100.5H304.7"/><text class="cf" x="28.0" y="118.0">国家</text><text class="cf" x="28.0" y="138.5">机构</text><use href="#sci-f-us" x="64.0" y="107.5" width="18" height="12"/><rect class="fb" x="64.0" y="107.5" width="18" height="12"/><text class="co" x="86.5" y="118.0">美国</text><use href="#sci-f-fr" x="124.5" y="107.5" width="18" height="12"/><rect class="fb" x="124.5" y="107.5" width="18" height="12"/><text class="co" x="147.0" y="118.0">法国</text><use href="#sci-f-cn" x="185.0" y="107.5" width="18" height="12"/><rect class="fb" x="185.0" y="107.5" width="18" height="12"/><text class="co" x="207.5" y="118.0">中国</text><text class="co" x="64.0" y="138.5">OpenAI、Anthropic、IHES、普林斯顿</text><text class="cf" x="304.7" y="68.5" text-anchor="end">2.1 节</text></a></g>
 <g class="w4"><rect class="chip v4" x="331.7" y="44.0" width="316.7" height="106" rx="9"/><rect class="bar v4" x="342.7" y="58.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="69.0">大模型<tspan class="cf" dx="9">人工智能与大模型</tspan></text><text class="cq" x="358.7" y="90.0">更可靠，能自主做研究</text><path class="sep" d="M358.7 100.5H635.3"/><text class="cf" x="358.7" y="118.0">国家</text><text class="cf" x="358.7" y="138.5">公司</text><use href="#sci-f-us" x="394.7" y="107.5" width="18" height="12"/><rect class="fb" x="394.7" y="107.5" width="18" height="12"/><text class="co" x="417.2" y="118.0">美国</text><use href="#sci-f-cn" x="455.2" y="107.5" width="18" height="12"/><rect class="fb" x="455.2" y="107.5" width="18" height="12"/><text class="co" x="477.7" y="118.0">中国</text><use href="#sci-f-fr" x="515.7" y="107.5" width="18" height="12"/><rect class="fb" x="515.7" y="107.5" width="18" height="12"/><text class="co" x="538.2" y="118.0">法国</text><text class="co" x="394.7" y="138.5">OpenAI、Anthropic、Google、DeepSeek</text></g>
 <g class="w4"><rect class="chip v4" x="662.3" y="44.0" width="316.7" height="106" rx="9"/><rect class="bar v4" x="673.3" y="58.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="69.0">网络安全与密码学</text><text class="cq" x="689.3" y="90.0">更快修补漏洞，抵御量子破解</text><path class="sep" d="M689.3 100.5H966.0"/><text class="cf" x="689.3" y="118.0">国家</text><text class="cf" x="689.3" y="138.5">机构</text><use href="#sci-f-us" x="725.3" y="107.5" width="18" height="12"/><rect class="fb" x="725.3" y="107.5" width="18" height="12"/><text class="co" x="747.8" y="118.0">美国</text><use href="#sci-f-cn" x="785.8" y="107.5" width="18" height="12"/><rect class="fb" x="785.8" y="107.5" width="18" height="12"/><text class="co" x="808.3" y="118.0">中国</text><use href="#sci-f-il" x="846.3" y="107.5" width="18" height="12"/><rect class="fb" x="846.3" y="107.5" width="18" height="12"/><text class="co" x="868.8" y="118.0">以色列</text><text class="co" x="725.3" y="138.5">Google、Anthropic、Palo Alto、NIST</text></g>
 <g class="w4"><rect class="chip v4" x="1.0" y="164.0" width="316.7" height="106" rx="9"/><rect class="bar v4" x="12.0" y="178.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="189.0">天气与气候<tspan class="cf" dx="9">大气科学与气候变化</tspan></text><text class="cq" x="28.0" y="210.0">更早、更准地预报极端天气</text><path class="sep" d="M28.0 220.5H304.7"/><text class="cf" x="28.0" y="238.0">国家</text><text class="cf" x="28.0" y="258.5">机构</text><use href="#sci-f-eur" x="64.0" y="227.5" width="18" height="12"/><rect class="fb" x="64.0" y="227.5" width="18" height="12"/><text class="co" x="86.5" y="238.0">欧洲</text><use href="#sci-f-us" x="124.5" y="227.5" width="18" height="12"/><rect class="fb" x="124.5" y="227.5" width="18" height="12"/><text class="co" x="147.0" y="238.0">美国</text><use href="#sci-f-cn" x="185.0" y="227.5" width="18" height="12"/><rect class="fb" x="185.0" y="227.5" width="18" height="12"/><text class="co" x="207.5" y="238.0">中国</text><text class="co" x="64.0" y="258.5">ECMWF、NOAA、英国气象局</text></g>
 <g class="w3"><rect class="chip v3" x="331.7" y="164.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="342.7" y="178.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="189.0">终端设备与操作系统<tspan class="cf" dx="9">操作系统与基础软件</tspan></text><text class="cq" x="358.7" y="210.0">让手机、电脑及其系统更智能、更安全</text><path class="sep" d="M358.7 220.5H635.3"/><text class="cf" x="358.7" y="238.0">国家</text><text class="cf" x="358.7" y="258.5">公司</text><use href="#sci-f-us" x="394.7" y="227.5" width="18" height="12"/><rect class="fb" x="394.7" y="227.5" width="18" height="12"/><text class="co" x="417.2" y="238.0">美国</text><use href="#sci-f-cn" x="455.2" y="227.5" width="18" height="12"/><rect class="fb" x="455.2" y="227.5" width="18" height="12"/><text class="co" x="477.7" y="238.0">中国</text><use href="#sci-f-kr" x="515.7" y="227.5" width="18" height="12"/><rect class="fb" x="515.7" y="227.5" width="18" height="12"/><text class="co" x="538.2" y="238.0">韩国</text><text class="co" x="394.7" y="258.5">Google、微软、苹果、华为、三星</text></g>
 <g class="w3"><rect class="chip v3" x="662.3" y="164.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="673.3" y="178.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="189.0">新能源汽车与自动驾驶</text><text class="cq" x="689.3" y="210.0">在复杂路况下比人更安全</text><path class="sep" d="M689.3 220.5H966.0"/><text class="cf" x="689.3" y="238.0">国家</text><text class="cf" x="689.3" y="258.5">公司</text><use href="#sci-f-cn" x="725.3" y="227.5" width="18" height="12"/><rect class="fb" x="725.3" y="227.5" width="18" height="12"/><text class="co" x="747.8" y="238.0">中国</text><use href="#sci-f-us" x="785.8" y="227.5" width="18" height="12"/><rect class="fb" x="785.8" y="227.5" width="18" height="12"/><text class="co" x="808.3" y="238.0">美国</text><use href="#sci-f-de" x="846.3" y="227.5" width="18" height="12"/><rect class="fb" x="846.3" y="227.5" width="18" height="12"/><text class="co" x="868.8" y="238.0">德国</text><text class="co" x="725.3" y="258.5">比亚迪、特斯拉、华为</text></g>
 <g class="w3"><rect class="chip v3" x="1.0" y="284.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="12.0" y="298.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="309.0">算力中心<tspan class="cf" dx="9">云计算与数据中心</tspan></text><text class="cq" x="28.0" y="330.0">让 GPU 集群更高效、更省电</text><path class="sep" d="M28.0 340.5H304.7"/><text class="cf" x="28.0" y="358.0">国家</text><text class="cf" x="28.0" y="378.5">公司</text><use href="#sci-f-us" x="64.0" y="347.5" width="18" height="12"/><rect class="fb" x="64.0" y="347.5" width="18" height="12"/><text class="co" x="86.5" y="358.0">美国</text><use href="#sci-f-cn" x="124.5" y="347.5" width="18" height="12"/><rect class="fb" x="124.5" y="347.5" width="18" height="12"/><text class="co" x="147.0" y="358.0">中国</text><use href="#sci-f-eu" x="185.0" y="347.5" width="18" height="12"/><rect class="fb" x="185.0" y="347.5" width="18" height="12"/><text class="co" x="207.5" y="358.0">欧盟</text><text class="co" x="64.0" y="378.5">亚马逊、微软、Google</text></g>
-<g class="w3"><a href="#s-sci-1-3"><rect class="chip v3" x="331.7" y="284.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="342.7" y="298.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="309.0">芯片<tspan class="cf" dx="9">芯片设计与集成电路</tspan></text><text class="cq" x="358.7" y="330.0">能效追不上算力需求</text><path class="sep" d="M358.7 340.5H635.3"/><text class="cf" x="358.7" y="358.0">国家</text><text class="cf" x="358.7" y="378.5">公司</text><use href="#sci-f-us" x="394.7" y="347.5" width="18" height="12"/><rect class="fb" x="394.7" y="347.5" width="18" height="12"/><text class="co" x="417.2" y="358.0">美国</text><use href="#sci-f-cn" x="455.2" y="347.5" width="18" height="12"/><rect class="fb" x="455.2" y="347.5" width="18" height="12"/><text class="co" x="477.7" y="358.0">中国</text><use href="#sci-f-kr" x="515.7" y="347.5" width="18" height="12"/><rect class="fb" x="515.7" y="347.5" width="18" height="12"/><text class="co" x="538.2" y="358.0">韩国</text><text class="co" x="394.7" y="378.5">英伟达、台积电、三星、华为</text><text class="cf" x="635.3" y="308.5" text-anchor="end">1.3 节</text></a></g>
-<g class="w3"><a href="#s-sci-1-7"><rect class="chip v3" x="662.3" y="284.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="673.3" y="298.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="309.0">通用机器人<tspan class="cf" dx="9">工业机器人与具身智能</tspan></text><text class="cq" x="689.3" y="330.0">在陌生环境里可靠地干活</text><path class="sep" d="M689.3 340.5H966.0"/><text class="cf" x="689.3" y="358.0">国家</text><text class="cf" x="689.3" y="378.5">公司</text><use href="#sci-f-us" x="725.3" y="347.5" width="18" height="12"/><rect class="fb" x="725.3" y="347.5" width="18" height="12"/><text class="co" x="747.8" y="358.0">美国</text><use href="#sci-f-cn" x="785.8" y="347.5" width="18" height="12"/><rect class="fb" x="785.8" y="347.5" width="18" height="12"/><text class="co" x="808.3" y="358.0">中国</text><use href="#sci-f-jp" x="846.3" y="347.5" width="18" height="12"/><rect class="fb" x="846.3" y="347.5" width="18" height="12"/><text class="co" x="868.8" y="358.0">日本</text><text class="co" x="725.3" y="378.5">OpenAI、宇树、Figure、PI</text><text class="cf" x="966.0" y="308.5" text-anchor="end">1.8 节</text></a></g>
-<g class="w3"><a href="#s-sci-1-6"><rect class="chip v3" x="1.0" y="404.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="12.0" y="418.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="429.0">AI 制药<tspan class="cf" dx="9">AI 制药与生物信息学</tspan></text><text class="cq" x="28.0" y="450.0">提高新药的临床成功率</text><path class="sep" d="M28.0 460.5H304.7"/><text class="cf" x="28.0" y="478.0">国家</text><text class="cf" x="28.0" y="498.5">机构</text><use href="#sci-f-us" x="64.0" y="467.5" width="18" height="12"/><rect class="fb" x="64.0" y="467.5" width="18" height="12"/><text class="co" x="86.5" y="478.0">美国</text><use href="#sci-f-cn" x="124.5" y="467.5" width="18" height="12"/><rect class="fb" x="124.5" y="467.5" width="18" height="12"/><text class="co" x="147.0" y="478.0">中国</text><use href="#sci-f-gb" x="185.0" y="467.5" width="18" height="12"/><rect class="fb" x="185.0" y="467.5" width="18" height="12"/><text class="co" x="207.5" y="478.0">英国</text><text class="co" x="64.0" y="498.5">英矽智能、Isomorphic、华盛顿大学</text><text class="cf" x="304.7" y="428.5" text-anchor="end">1.7 节</text></a></g>
+<g class="w3"><a href="#s-sci-1-3"><rect class="chip v3" x="331.7" y="284.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="342.7" y="298.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="309.0">芯片<tspan class="cf" dx="9">芯片设计与集成电路</tspan></text><text class="cq" x="358.7" y="330.0">能效追不上算力需求</text><path class="sep" d="M358.7 340.5H635.3"/><text class="cf" x="358.7" y="358.0">国家</text><text class="cf" x="358.7" y="378.5">公司</text><use href="#sci-f-us" x="394.7" y="347.5" width="18" height="12"/><rect class="fb" x="394.7" y="347.5" width="18" height="12"/><text class="co" x="417.2" y="358.0">美国</text><use href="#sci-f-cn" x="455.2" y="347.5" width="18" height="12"/><rect class="fb" x="455.2" y="347.5" width="18" height="12"/><text class="co" x="477.7" y="358.0">中国</text><use href="#sci-f-kr" x="515.7" y="347.5" width="18" height="12"/><rect class="fb" x="515.7" y="347.5" width="18" height="12"/><text class="co" x="538.2" y="358.0">韩国</text><text class="co" x="394.7" y="378.5">英伟达、台积电、三星、华为</text><text class="cf" x="635.3" y="308.5" text-anchor="end">2.3 节</text></a></g>
+<g class="w3"><a href="#s-sci-1-7"><rect class="chip v3" x="662.3" y="284.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="673.3" y="298.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="309.0">通用机器人<tspan class="cf" dx="9">工业机器人与具身智能</tspan></text><text class="cq" x="689.3" y="330.0">在陌生环境里可靠地干活</text><path class="sep" d="M689.3 340.5H966.0"/><text class="cf" x="689.3" y="358.0">国家</text><text class="cf" x="689.3" y="378.5">公司</text><use href="#sci-f-us" x="725.3" y="347.5" width="18" height="12"/><rect class="fb" x="725.3" y="347.5" width="18" height="12"/><text class="co" x="747.8" y="358.0">美国</text><use href="#sci-f-cn" x="785.8" y="347.5" width="18" height="12"/><rect class="fb" x="785.8" y="347.5" width="18" height="12"/><text class="co" x="808.3" y="358.0">中国</text><use href="#sci-f-jp" x="846.3" y="347.5" width="18" height="12"/><rect class="fb" x="846.3" y="347.5" width="18" height="12"/><text class="co" x="868.8" y="358.0">日本</text><text class="co" x="725.3" y="378.5">OpenAI、宇树、Figure、PI</text><text class="cf" x="966.0" y="308.5" text-anchor="end">2.8 节</text></a></g>
+<g class="w3"><a href="#s-sci-1-6"><rect class="chip v3" x="1.0" y="404.0" width="316.7" height="106" rx="9"/><rect class="bar v3" x="12.0" y="418.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="429.0">AI 制药<tspan class="cf" dx="9">AI 制药与生物信息学</tspan></text><text class="cq" x="28.0" y="450.0">提高新药的临床成功率</text><path class="sep" d="M28.0 460.5H304.7"/><text class="cf" x="28.0" y="478.0">国家</text><text class="cf" x="28.0" y="498.5">机构</text><use href="#sci-f-us" x="64.0" y="467.5" width="18" height="12"/><rect class="fb" x="64.0" y="467.5" width="18" height="12"/><text class="co" x="86.5" y="478.0">美国</text><use href="#sci-f-cn" x="124.5" y="467.5" width="18" height="12"/><rect class="fb" x="124.5" y="467.5" width="18" height="12"/><text class="co" x="147.0" y="478.0">中国</text><use href="#sci-f-gb" x="185.0" y="467.5" width="18" height="12"/><rect class="fb" x="185.0" y="467.5" width="18" height="12"/><text class="co" x="207.5" y="478.0">英国</text><text class="co" x="64.0" y="498.5">英矽智能、Isomorphic、华盛顿大学</text><text class="cf" x="304.7" y="428.5" text-anchor="end">2.7 节</text></a></g>
 <g class="w2"><rect class="chip v2" x="331.7" y="404.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="342.7" y="418.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="429.0">无线通讯<tspan class="cf" dx="9">无线通讯与 5G/6G</tspan></text><text class="cq" x="358.7" y="450.0">让 6G 更省电，并连通卫星</text><path class="sep" d="M358.7 460.5H635.3"/><text class="cf" x="358.7" y="478.0">国家</text><text class="cf" x="358.7" y="498.5">公司</text><use href="#sci-f-cn" x="394.7" y="467.5" width="18" height="12"/><rect class="fb" x="394.7" y="467.5" width="18" height="12"/><text class="co" x="417.2" y="478.0">中国</text><use href="#sci-f-eu" x="455.2" y="467.5" width="18" height="12"/><rect class="fb" x="455.2" y="467.5" width="18" height="12"/><text class="co" x="477.7" y="478.0">欧盟</text><use href="#sci-f-us" x="515.7" y="467.5" width="18" height="12"/><rect class="fb" x="515.7" y="467.5" width="18" height="12"/><text class="co" x="538.2" y="478.0">美国</text><text class="co" x="394.7" y="498.5">华为、爱立信、诺基亚、高通</text></g>
 <g class="w2"><rect class="chip v2" x="662.3" y="404.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="673.3" y="418.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="429.0">固态电池<tspan class="cf" dx="9">动力电池与电化学储能</tspan></text><text class="cq" x="689.3" y="450.0">更安全、能量更高，并能量产</text><path class="sep" d="M689.3 460.5H966.0"/><text class="cf" x="689.3" y="478.0">国家</text><text class="cf" x="689.3" y="498.5">公司</text><use href="#sci-f-jp" x="725.3" y="467.5" width="18" height="12"/><rect class="fb" x="725.3" y="467.5" width="18" height="12"/><text class="co" x="747.8" y="478.0">日本</text><use href="#sci-f-cn" x="785.8" y="467.5" width="18" height="12"/><rect class="fb" x="785.8" y="467.5" width="18" height="12"/><text class="co" x="808.3" y="478.0">中国</text><use href="#sci-f-kr" x="846.3" y="467.5" width="18" height="12"/><rect class="fb" x="846.3" y="467.5" width="18" height="12"/><text class="co" x="868.8" y="478.0">韩国</text><text class="co" x="725.3" y="498.5">丰田、三星 SDI、宁德时代</text></g>
 <g class="w2"><rect class="chip v2" x="1.0" y="524.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="12.0" y="538.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="549.0">基因编辑<tspan class="cf" dx="9">基因编辑与合成生物学</tspan></text><text class="cq" x="28.0" y="570.0">准确改写基因，并送到指定组织</text><path class="sep" d="M28.0 580.5H304.7"/><text class="cf" x="28.0" y="598.0">国家</text><text class="cf" x="28.0" y="618.5">机构</text><use href="#sci-f-us" x="64.0" y="587.5" width="18" height="12"/><rect class="fb" x="64.0" y="587.5" width="18" height="12"/><text class="co" x="86.5" y="598.0">美国</text><use href="#sci-f-cn" x="124.5" y="587.5" width="18" height="12"/><rect class="fb" x="124.5" y="587.5" width="18" height="12"/><text class="co" x="147.0" y="598.0">中国</text><use href="#sci-f-gb" x="185.0" y="587.5" width="18" height="12"/><rect class="fb" x="185.0" y="587.5" width="18" height="12"/><text class="co" x="207.5" y="598.0">英国</text><text class="co" x="64.0" y="618.5">博德研究所、Intellia、CRISPR Tx</text></g>
-<g class="w2"><a href="#s-sci-1-qc"><rect class="chip v2" x="331.7" y="524.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="342.7" y="538.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="549.0">量子计算<tspan class="cf" dx="9">量子计算与量子通讯</tspan></text><text class="cq" x="358.7" y="570.0">先把错误率降下来</text><path class="sep" d="M358.7 580.5H635.3"/><text class="cf" x="358.7" y="598.0">国家</text><text class="cf" x="358.7" y="618.5">机构</text><use href="#sci-f-us" x="394.7" y="587.5" width="18" height="12"/><rect class="fb" x="394.7" y="587.5" width="18" height="12"/><text class="co" x="417.2" y="598.0">美国</text><use href="#sci-f-cn" x="455.2" y="587.5" width="18" height="12"/><rect class="fb" x="455.2" y="587.5" width="18" height="12"/><text class="co" x="477.7" y="598.0">中国</text><use href="#sci-f-gb" x="515.7" y="587.5" width="18" height="12"/><rect class="fb" x="515.7" y="587.5" width="18" height="12"/><text class="co" x="538.2" y="598.0">英国</text><text class="co" style="font-size:11.8px" x="394.7" y="618.5">Google、Quantinuum、IBM、哈佛、中科大</text><text class="cf" x="635.3" y="548.5" text-anchor="end">1.4 节</text></a></g>
+<g class="w2"><a href="#s-sci-1-qc"><rect class="chip v2" x="331.7" y="524.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="342.7" y="538.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="549.0">量子计算<tspan class="cf" dx="9">量子计算与量子通讯</tspan></text><text class="cq" x="358.7" y="570.0">先把错误率降下来</text><path class="sep" d="M358.7 580.5H635.3"/><text class="cf" x="358.7" y="598.0">国家</text><text class="cf" x="358.7" y="618.5">机构</text><use href="#sci-f-us" x="394.7" y="587.5" width="18" height="12"/><rect class="fb" x="394.7" y="587.5" width="18" height="12"/><text class="co" x="417.2" y="598.0">美国</text><use href="#sci-f-cn" x="455.2" y="587.5" width="18" height="12"/><rect class="fb" x="455.2" y="587.5" width="18" height="12"/><text class="co" x="477.7" y="598.0">中国</text><use href="#sci-f-gb" x="515.7" y="587.5" width="18" height="12"/><rect class="fb" x="515.7" y="587.5" width="18" height="12"/><text class="co" x="538.2" y="598.0">英国</text><text class="co" style="font-size:11.8px" x="394.7" y="618.5">Google、Quantinuum、IBM、哈佛、中科大</text><text class="cf" x="635.3" y="548.5" text-anchor="end">2.4 节</text></a></g>
 <g class="w2"><rect class="chip v2" x="662.3" y="524.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="673.3" y="538.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="549.0">光刻机<tspan class="cf" dx="9">光刻机与晶圆制造装备</tspan></text><text class="cq" x="689.3" y="570.0">把电路刻得更细、更快、更便宜</text><path class="sep" d="M689.3 580.5H966.0"/><text class="cf" x="689.3" y="598.0">国家</text><text class="cf" x="689.3" y="618.5">公司</text><use href="#sci-f-nl" x="725.3" y="587.5" width="18" height="12"/><rect class="fb" x="725.3" y="587.5" width="18" height="12"/><text class="co" x="747.8" y="598.0">荷兰</text><use href="#sci-f-jp" x="785.8" y="587.5" width="18" height="12"/><rect class="fb" x="785.8" y="587.5" width="18" height="12"/><text class="co" x="808.3" y="598.0">日本</text><use href="#sci-f-us" x="846.3" y="587.5" width="18" height="12"/><rect class="fb" x="846.3" y="587.5" width="18" height="12"/><text class="co" x="868.8" y="598.0">美国</text><text class="co" x="725.3" y="618.5">ASML、尼康、佳能</text></g>
 <g class="w2"><rect class="chip v2" x="1.0" y="644.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="12.0" y="658.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="669.0">攻克癌症<tspan class="cf" dx="9">肿瘤学与精准治疗</tspan></text><text class="cq" x="28.0" y="690.0">更早发现，减少耐药和复发</text><path class="sep" d="M28.0 700.5H304.7"/><text class="cf" x="28.0" y="718.0">国家</text><text class="cf" x="28.0" y="738.5">机构</text><use href="#sci-f-us" x="64.0" y="707.5" width="18" height="12"/><rect class="fb" x="64.0" y="707.5" width="18" height="12"/><text class="co" x="86.5" y="718.0">美国</text><use href="#sci-f-cn" x="124.5" y="707.5" width="18" height="12"/><rect class="fb" x="124.5" y="707.5" width="18" height="12"/><text class="co" x="147.0" y="718.0">中国</text><use href="#sci-f-gb" x="185.0" y="707.5" width="18" height="12"/><rect class="fb" x="185.0" y="707.5" width="18" height="12"/><text class="co" x="207.5" y="718.0">英国</text><text class="co" x="64.0" y="738.5">默沙东、Revolution、MD 安德森</text></g>
 <g class="w1"><rect class="chip v1" x="331.7" y="644.0" width="316.7" height="106" rx="9"/><rect class="bar v1" x="342.7" y="658.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="669.0">航天<tspan class="cf" dx="9">航天发射与卫星联网</tspan></text><text class="cq" x="358.7" y="690.0">火箭完全复用，降低发射成本</text><path class="sep" d="M358.7 700.5H635.3"/><text class="cf" x="358.7" y="718.0">国家</text><text class="cf" x="358.7" y="738.5">公司</text><use href="#sci-f-us" x="394.7" y="707.5" width="18" height="12"/><rect class="fb" x="394.7" y="707.5" width="18" height="12"/><text class="co" x="417.2" y="718.0">美国</text><use href="#sci-f-cn" x="455.2" y="707.5" width="18" height="12"/><rect class="fb" x="455.2" y="707.5" width="18" height="12"/><text class="co" x="477.7" y="718.0">中国</text><use href="#sci-f-ru" x="515.7" y="707.5" width="18" height="12"/><rect class="fb" x="515.7" y="707.5" width="18" height="12"/><text class="co" x="538.2" y="718.0">俄罗斯</text><text class="co" x="394.7" y="738.5">SpaceX、航天科技、Rocket Lab</text></g>
-<g class="w2"><a href="#s-sci-1-5"><rect class="chip v2" x="662.3" y="644.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="673.3" y="658.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="669.0">室温超导<tspan class="cf" dx="9">凝聚态物理</tspan></text><text class="cq" x="689.3" y="690.0">常压室温下实现超导</text><path class="sep" d="M689.3 700.5H966.0"/><text class="cf" x="689.3" y="718.0">国家</text><text class="cf" x="689.3" y="738.5">机构</text><use href="#sci-f-us" x="725.3" y="707.5" width="18" height="12"/><rect class="fb" x="725.3" y="707.5" width="18" height="12"/><text class="co" x="747.8" y="718.0">美国</text><use href="#sci-f-cn" x="785.8" y="707.5" width="18" height="12"/><rect class="fb" x="785.8" y="707.5" width="18" height="12"/><text class="co" x="808.3" y="718.0">中国</text><use href="#sci-f-de" x="846.3" y="707.5" width="18" height="12"/><rect class="fb" x="846.3" y="707.5" width="18" height="12"/><text class="co" x="868.8" y="718.0">德国</text><text class="co" x="725.3" y="738.5">休斯敦大学、吉林大学、马普化学所</text><text class="cf" x="966.0" y="668.5" text-anchor="end">1.6 节</text></a></g>
-<g class="w2"><a href="#s-sci-1-4"><rect class="chip v2" x="1.0" y="764.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="12.0" y="778.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="789.0">可控核聚变</text><text class="cq" x="28.0" y="810.0">让核聚变净发电</text><path class="sep" d="M28.0 820.5H304.7"/><text class="cf" x="28.0" y="838.0">国家</text><text class="cf" x="28.0" y="858.5">机构</text><use href="#sci-f-us" x="64.0" y="827.5" width="18" height="12"/><rect class="fb" x="64.0" y="827.5" width="18" height="12"/><text class="co" x="86.5" y="838.0">美国</text><use href="#sci-f-cn" x="124.5" y="827.5" width="18" height="12"/><rect class="fb" x="124.5" y="827.5" width="18" height="12"/><text class="co" x="147.0" y="838.0">中国</text><use href="#sci-f-eu" x="185.0" y="827.5" width="18" height="12"/><rect class="fb" x="185.0" y="827.5" width="18" height="12"/><text class="co" x="207.5" y="838.0">欧盟</text><text class="co" x="64.0" y="858.5">利弗莫尔、CFS、中科院等离子体所</text><text class="cf" x="304.7" y="788.5" text-anchor="end">1.5 节</text></a></g>
+<g class="w2"><a href="#s-sci-1-5"><rect class="chip v2" x="662.3" y="644.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="673.3" y="658.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="669.0">室温超导<tspan class="cf" dx="9">凝聚态物理</tspan></text><text class="cq" x="689.3" y="690.0">常压室温下实现超导</text><path class="sep" d="M689.3 700.5H966.0"/><text class="cf" x="689.3" y="718.0">国家</text><text class="cf" x="689.3" y="738.5">机构</text><use href="#sci-f-us" x="725.3" y="707.5" width="18" height="12"/><rect class="fb" x="725.3" y="707.5" width="18" height="12"/><text class="co" x="747.8" y="718.0">美国</text><use href="#sci-f-cn" x="785.8" y="707.5" width="18" height="12"/><rect class="fb" x="785.8" y="707.5" width="18" height="12"/><text class="co" x="808.3" y="718.0">中国</text><use href="#sci-f-de" x="846.3" y="707.5" width="18" height="12"/><rect class="fb" x="846.3" y="707.5" width="18" height="12"/><text class="co" x="868.8" y="718.0">德国</text><text class="co" x="725.3" y="738.5">休斯敦大学、吉林大学、马普化学所</text><text class="cf" x="966.0" y="668.5" text-anchor="end">2.6 节</text></a></g>
+<g class="w2"><a href="#s-sci-1-4"><rect class="chip v2" x="1.0" y="764.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="12.0" y="778.0" width="4" height="78" rx="2"/><text class="ct" x="28.0" y="789.0">可控核聚变</text><text class="cq" x="28.0" y="810.0">让核聚变净发电</text><path class="sep" d="M28.0 820.5H304.7"/><text class="cf" x="28.0" y="838.0">国家</text><text class="cf" x="28.0" y="858.5">机构</text><use href="#sci-f-us" x="64.0" y="827.5" width="18" height="12"/><rect class="fb" x="64.0" y="827.5" width="18" height="12"/><text class="co" x="86.5" y="838.0">美国</text><use href="#sci-f-cn" x="124.5" y="827.5" width="18" height="12"/><rect class="fb" x="124.5" y="827.5" width="18" height="12"/><text class="co" x="147.0" y="838.0">中国</text><use href="#sci-f-eu" x="185.0" y="827.5" width="18" height="12"/><rect class="fb" x="185.0" y="827.5" width="18" height="12"/><text class="co" x="207.5" y="838.0">欧盟</text><text class="co" x="64.0" y="858.5">利弗莫尔、CFS、中科院等离子体所</text><text class="cf" x="304.7" y="788.5" text-anchor="end">2.5 节</text></a></g>
 <g class="w2"><rect class="chip v2" x="331.7" y="764.0" width="316.7" height="106" rx="9"/><rect class="bar v2" x="342.7" y="778.0" width="4" height="78" rx="2"/><text class="ct" x="358.7" y="789.0">脑科学与脑机接口<tspan class="cf" dx="9">对应两个领域</tspan></text><text class="cq" x="358.7" y="810.0">弄清大脑如何工作，帮瘫痪者恢复行动</text><path class="sep" d="M358.7 820.5H635.3"/><text class="cf" x="358.7" y="838.0">国家</text><text class="cf" x="358.7" y="858.5">机构</text><use href="#sci-f-us" x="394.7" y="827.5" width="18" height="12"/><rect class="fb" x="394.7" y="827.5" width="18" height="12"/><text class="co" x="417.2" y="838.0">美国</text><use href="#sci-f-cn" x="455.2" y="827.5" width="18" height="12"/><rect class="fb" x="455.2" y="827.5" width="18" height="12"/><text class="co" x="477.7" y="838.0">中国</text><use href="#sci-f-gb" x="515.7" y="827.5" width="18" height="12"/><rect class="fb" x="515.7" y="827.5" width="18" height="12"/><text class="co" x="538.2" y="838.0">英国</text><text class="co" x="394.7" y="858.5">Neuralink、博睿康、艾伦研究所</text></g>
-<g class="w1"><a href="#s-sci-1-2"><rect class="chip v1" x="662.3" y="764.0" width="316.7" height="106" rx="9"/><rect class="bar v1" x="673.3" y="778.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="789.0">暗物质与暗能量<tspan class="cf" dx="9">对应两个领域</tspan></text><text class="cq" x="689.3" y="810.0">弄清宇宙中看不见的 95% 是什么</text><path class="sep" d="M689.3 820.5H966.0"/><text class="cf" x="689.3" y="838.0">国家</text><text class="cf" x="689.3" y="858.5">实验</text><use href="#sci-f-us" x="725.3" y="827.5" width="18" height="12"/><rect class="fb" x="725.3" y="827.5" width="18" height="12"/><text class="co" x="747.8" y="838.0">美国</text><use href="#sci-f-eu" x="785.8" y="827.5" width="18" height="12"/><rect class="fb" x="785.8" y="827.5" width="18" height="12"/><text class="co" x="808.3" y="838.0">欧盟</text><use href="#sci-f-cn" x="846.3" y="827.5" width="18" height="12"/><rect class="fb" x="846.3" y="827.5" width="18" height="12"/><text class="co" x="868.8" y="838.0">中国</text><text class="co" x="725.3" y="858.5">LZ、XENONnT、PandaX、DESI、Euclid</text><text class="cf" x="966.0" y="788.5" text-anchor="end">1.2 节</text></a></g>
+<g class="w1"><a href="#s-sci-1-2"><rect class="chip v1" x="662.3" y="764.0" width="316.7" height="106" rx="9"/><rect class="bar v1" x="673.3" y="778.0" width="4" height="78" rx="2"/><text class="ct" x="689.3" y="789.0">暗物质与暗能量<tspan class="cf" dx="9">对应两个领域</tspan></text><text class="cq" x="689.3" y="810.0">弄清宇宙中看不见的 95% 是什么</text><path class="sep" d="M689.3 820.5H966.0"/><text class="cf" x="689.3" y="838.0">国家</text><text class="cf" x="689.3" y="858.5">实验</text><use href="#sci-f-us" x="725.3" y="827.5" width="18" height="12"/><rect class="fb" x="725.3" y="827.5" width="18" height="12"/><text class="co" x="747.8" y="838.0">美国</text><use href="#sci-f-eu" x="785.8" y="827.5" width="18" height="12"/><rect class="fb" x="785.8" y="827.5" width="18" height="12"/><text class="co" x="808.3" y="838.0">欧盟</text><use href="#sci-f-cn" x="846.3" y="827.5" width="18" height="12"/><rect class="fb" x="846.3" y="827.5" width="18" height="12"/><text class="co" x="868.8" y="838.0">中国</text><text class="co" x="725.3" y="858.5">LZ、XENONnT、PandaX、DESI、Euclid</text><text class="cf" x="966.0" y="788.5" text-anchor="end">2.2 节</text></a></g>
 </svg><figcaption>图 2　21 个重点方向，按预计的 AI 攻克先后从左到右、从上到下排列，颜色越深，AI 已带来的改变越大。国家（欧盟、欧洲按整体计）和机构各自排列，互不对应；PI 即 Physical Intelligence，IHES 即法国高等科学研究所。（综合成果、近期势头和产业份额的定性判断，截至 2026 年 12 月）</figcaption></figure>
 <p><strong>颜色和顺序大体一致：AI 最先改变的，是结果容易检验的领域。</strong>数学证明可以交给程序检查，天气预报每天都有实况对照；越往后，越要等实验、装置和患者。航天排得靠后，不是因为火箭复用遥远，而是它主要靠工程试飞，AI 的作用还小。</p>
 <p>下面展开其中八个。挑选时先看重要性，即影响多少人、解决后能否带动其他领域，再优先保留 AI 有机会实质推动的。每个方向只讲透一个代表问题。AI 研发自身也符合标准，已在<a href="#sec-rsi">《递归自我改进》一篇</a>讨论。</p>
 
-<h4 id="s-sci-1-1">1.1 数学：证明有了，理解还没有跟上<a class="anchor" href="#s-sci-1-1" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-1">2.1 数学：证明有了，理解还没有跟上<a class="anchor" href="#s-sci-1-1" aria-label="链接到本节">#</a></h4>
 <p><strong>数学是其他科学的语言，而它最难的一批问题正在从“能否证明”转向“能否理解”。</strong>克雷数学研究所 2000 年选出七个千禧年难题，至今正式认定解决的只有庞加莱猜想。2026 年 9 月，OpenAI 宣布解决了纳维–斯托克斯问题中带外力的情形（<a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；11 月 20 日，Levent Alpöge 与 Claude 合作，公布了黎曼猜想的 Lean 证明；12 月 19 日，OpenAI 公布了 BSD 猜想秩部分的证明。Lean 是证明检查程序，只要命题写得正确，通过检查就意味着推导没有漏洞。</p>
 <p>但是，通过检查不代表有人看懂。黎曼猜想的这份证明有 17.5 万个模块，源码里没有一行注释（<a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland, 2026a</a>），Alpöge 自己也说，直接展开只会得到一份庞大而无法阅读的文档。数学家已经组织协作，从中提炼人能读懂的证明（<a href="https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/" target="_blank" rel="noopener">Sahay et al., 2026</a>）。克雷研究所的评价是，从公布证明到形成严格的人类理解，路途必定艰辛（<a href="https://www.claymath.org/news/millennium-prize-problems-update-2/" target="_blank" rel="noopener">Clay, 2026a</a>）。</p>
 <p>这一步很重要，因为难题的价值大多在于求解时产生的新方法，看不懂就难以用到别处。<strong>所以，真正的解决是人能讲清证明为什么成立，并用其中的方法解出新问题。</strong>此外，P vs NP、霍奇猜想和杨–米尔斯质量间隙仍列为未解决（<a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Clay, 2026b</a>）。</p>
 
-<h4 id="s-sci-1-2">1.2 基本规律：暗物质是什么<a class="anchor" href="#s-sci-1-2" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-2">2.2 基本规律：暗物质是什么<a class="anchor" href="#s-sci-1-2" aria-label="链接到本节">#</a></h4>
 <p><strong>人类已知的普通物质只占宇宙的约 5%，暗物质约占 27%，其余是暗能量（<a href="https://science.nasa.gov/dark-matter/" target="_blank" rel="noopener">NASA</a>）。</strong>暗物质不发光，只通过引力显出存在：没有它，就很难解释星系的旋转和宇宙结构的形成。弄清它是什么，很可能要改写粒子物理的标准模型。</p>
 <p>难点在于信号极弱，而且不知道该找什么，候选粒子的质量跨越几十个数量级。目前最灵敏的一类实验把数吨液氙放到地下，等暗物质粒子偶尔撞上氙原子核。LUX-ZEPLIN（LZ）用 7 吨液氙积累了 4.2 吨·年的数据，没有发现超出本底的信号（<a href="https://arxiv.org/abs/2410.17036" target="_blank" rel="noopener">LZ, 2025a</a>）。探测器继续变灵敏，又会遇到新的干扰：LZ 已经以 4.5σ 的显著性看到太阳中微子（<a href="https://arxiv.org/abs/2512.08065" target="_blank" rel="noopener">LZ, 2025b</a>），它们留下的痕迹与较轻的暗物质粒子几乎一样。2026 年 9 月，LZ 报告了一个 248 keV 的可疑事件，但全局显著性只有 2.6σ（<a href="https://arxiv.org/abs/2609.02823" target="_blank" rel="noopener">LZ, 2026</a>），离通常要求的 5σ 还远。</p>
 <p><strong>算得上解决，需要多个采用不同材料的实验看到一致的信号，并测出粒子的质量和相互作用强度。</strong>同类的大问题还有暗能量的本质、物质为什么多于反物质，以及如何统一引力与量子力学。</p>
 
-<h4 id="s-sci-1-3">1.3 芯片：能效追不上算力需求<a class="anchor" href="#s-sci-1-3" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-3">2.3 芯片：能效追不上算力需求<a class="anchor" href="#s-sci-1-3" aria-label="链接到本节">#</a></h4>
 <p><strong>算力是 AI 和科学计算的共同底座，它的增长正越来越受制于电力。</strong>2020 年以来，前沿语言模型的训练算力每年增长约 5 倍（<a href="https://epoch.ai/trends" target="_blank" rel="noopener">Epoch AI, 2026</a>），领先 AI 芯片的能效每年只提高约 40%（<a href="https://epoch.ai/data-insights/ml-hardware-energy-efficiency" target="_blank" rel="noopener">Rahman, 2024</a>）。两者相除，每年约有 3.6 倍的缺口，只能靠更多芯片、更多电和更长的训练时间来补。国际能源署（IEA）估计，数据中心 2024 年用电约 415 TWh，占全球的 1.5%，基准情景下 2030 年将升到约 945 TWh（<a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener">IEA, 2025</a>）。</p>
 <p>能效变慢有两个原因。一是晶体管缩小的红利变少：过去晶体管越小越省电，单位面积的功耗基本不变，这条规律（Dennard scaling）从 2007 年起明显放缓，到 2012 年几乎消失（<a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">Hennessy &amp; Patterson, 2019</a>）。二是搬数据比计算更费电：在 45 nm 工艺下，从 DRAM 读一个 64 位数的能耗，是做一次加法的 512 倍（<a href="https://arxiv.org/abs/1602.04183" target="_blank" rel="noopener">Pedram et al., 2016</a>）。HBM 和先进封装缩短了搬运距离，但没有消除这个差距（见第四部分第 1 章）。</p>
 <p><strong>算得上解决，是能效的提升重新跟上需求，而不是靠更大的芯片和更多的电。</strong>可能的方向包括三维堆叠、存内计算、光互连和新器件。同类问题还有极紫外光刻等制造装备，以及芯片设计的验证。</p>
 
-<h4 id="s-sci-1-qc">1.4 量子计算：先把错误率降下来<a class="anchor" href="#s-sci-1-qc" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-qc">2.4 量子计算：先把错误率降下来<a class="anchor" href="#s-sci-1-qc" aria-label="链接到本节">#</a></h4>
 <p><strong>量子计算机有望算清经典计算机难以精确模拟的分子和材料，也可能破解现有的公钥密码，但今天的机器出错太多。</strong>据估计，模拟固氮酶中的关键结构 FeMoCo，需要约 400 万个物理量子比特运行近四天（<a href="https://arxiv.org/abs/2011.03494" target="_blank" rel="noopener">Lee et al., 2021</a>）；破解一个 2048 位的 RSA 密钥，要连续执行十亿次量级的逻辑门（<a href="https://arxiv.org/abs/2611.08907" target="_blank" rel="noopener">Sharma &amp; Lau, 2026</a>）。而现有五台大型装置的双比特门，错误率中位数约为千分之四（<a href="https://arxiv.org/abs/2610.10490" target="_blank" rel="noopener">Nasir &amp; Ahmad, 2026</a>）。</p>
 <p>出路是纠错，也就是用许多物理比特共同保护一个逻辑比特。只有物理错误率低于某个阈值，增加比特才会让错误变少。Google 的 Willow 芯片做到了这一点：纠错码每扩大一级，逻辑错误率约降为一半。但它用 101 个比特保护的一个逻辑比特，每轮纠错仍有 0.143% 的概率出错（<a href="https://arxiv.org/abs/2408.13687" target="_blank" rel="noopener">Google Quantum AI, 2025</a>），而且只演示了保存信息，还没有用来计算。哈佛大学等团队则用最多 448 个中性原子，分别演示了通用容错计算所需的主要部件（<a href="https://arxiv.org/abs/2506.20661" target="_blank" rel="noopener">Bluvstein et al., 2025</a>）。</p>
 <p>算法和纠错码也在降低门槛。破解 RSA-2048 所需的物理比特，2019 年估计为 2,000 万个，2025 年降到 100 万以下（<a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">Gidney, 2025</a>），2026 年的一个方案只要约 12 万个，但要运行一个月（<a href="https://arxiv.org/abs/2609.21249" target="_blank" rel="noopener">Webster et al., 2026</a>）。这些估计都假设错误率为千分之一，比前面的实测中位数更低。<strong>算得上解决，是数百到数千个逻辑比特能长时间可靠运行，并解出一个有实际价值、经典计算机算不了的问题。</strong>同类问题还有量子通信、量子传感，以及把现有密码换成抗量子攻击的新算法。</p>
 
-<h4 id="s-sci-1-4">1.5 能源：让核聚变净发电<a class="anchor" href="#s-sci-1-4" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-4">2.5 能源：让核聚变净发电<a class="anchor" href="#s-sci-1-4" aria-label="链接到本节">#</a></h4>
 <p><strong>聚变的吸引力在于燃料极省、不排放二氧化碳，也不受天气影响。</strong>最容易实现的是氘氚聚变：氘可以从海水中提取，1 GW 聚变功率运行一整年只消耗约 56 kg 氚（<a href="https://fti.neep.wisc.edu/fti.neep.wisc.edu/pdf/fdm1330.pdf" target="_blank" rel="noopener">El-Guebaly &amp; Malang, 2008</a>）。如果成功，AI、工业和海水淡化等高耗能需求都会有新的电力来源。</p>
 <p>聚变反应本身已经实现，难在变成电站。美国国家点火装置（NIF）2025 年用 2.08 MJ 激光得到 8.6 MJ 聚变能，靶增益超过 4（<a href="https://lasers.llnl.gov/science/achieving-fusion-ignition" target="_blank" rel="noopener">LLNL, 2026</a>）；但每次打靶要从电网取约 300 MJ（<a href="https://physicstoday.aip.org/news/national-ignition-facility-surpasses-long-awaited-fusion-milestone" target="_blank" rel="noopener">Physics Today, 2022</a>），产出只有它的约 3%。磁约束路线的国际项目 ITER 计划 2039 年开始氘氚运行，2044 年才达到 10 倍的等离子体增益（<a href="https://conferences.iaea.org/event/392/papers/35583/files/13455-Manuscript_P.Barabaschi.ITER.FEC%202025.v4.pdf" target="_blank" rel="noopener">Barabaschi, 2025</a>），而且它不发电。</p>
 <p>从增益到电站，还要过两关。<strong>一是材料</strong>：聚变产生的 14 MeV 中子会持续损伤反应堆内壁，专门模拟这种环境的测试装置 IFMIF-DONES 还在建设（<a href="https://ifmif-dones.es/fusion-energy/about-ifmif-dones/" target="_blank" rel="noopener">IFMIF-DONES, 2026</a>）。<strong>二是燃料</strong>：氚在自然界极少，电站必须用中子轰击锂来自己生产，每消耗一个氚至少要补回一个。2025 年 MIT 首次完整测量了这个比值，小型实验只有约 0.00036（<a href="https://www.psfc.mit.edu/resources/news/baby-fusion-fuel/" target="_blank" rel="noopener">MIT PSFC, 2025</a>），全尺寸的包层还没有验证过。<strong>算得上解决，是电站能连续运行、净输出电力、自己供应氚，而且电价有竞争力。</strong>同类问题还有长时储能和高比例新能源电网的稳定。</p>
 
-<h4 id="s-sci-1-5">1.6 材料：常压室温超导<a class="anchor" href="#s-sci-1-5" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-5">2.6 材料：常压室温超导<a class="anchor" href="#s-sci-1-5" aria-label="链接到本节">#</a></h4>
 <p><strong>超导体没有电阻，能承载很大的电流并产生强磁场，但今天的超导体都要冷却才能工作。</strong>如果常温常压下就能超导，受益的不只是输电（美国电网的输配损耗约为 5%，<a href="https://www.eia.gov/tools/faqs/faq.php?id=105&amp;t=3" target="_blank" rel="noopener">EIA, 2023</a>），更有聚变磁体、核磁共振、电机和量子器件。</p>
 <p>目前，高温和常压还不能兼得（图 3）。常压纪录是 2026 年 3 月公布的 151 K（约 −122 °C）：研究者先对铜氧化物 Hg1223 加压，再在低温下迅速卸压，把高压下的状态保留下来，超过了 1993 年以来的 133 K（<a href="https://physics.aps.org/articles/v19/37" target="_blank" rel="noopener">Deng et al., 2026</a>）。另一条路线是富氢材料，2026 年 12 月，三个团队同时报告镧钪氢化物在约 270 K 开始超导，但需要约 200 GPa 以上，相当于两百万个大气压（<a href="https://www.nature.com/articles/s41586-026-11438-y" target="_blank" rel="noopener">Song et al., 2026</a>；<a href="https://www.nature.com/articles/s41586-026-11367-w" target="_blank" rel="noopener">Du et al., 2026</a>；<a href="https://www.nature.com/articles/s41586-026-11437-z" target="_blank" rel="noopener">Wu et al., 2026</a>）。</p>
 <figure class="viz"><svg id="sci-sc" viewBox="0 0 720 306" role="img" aria-label="横轴压力，纵轴超导转变温度。常压下最高 151 K，富氢材料在 170 到 250 GPa 下达到 250 到 267 K，常压室温的目标区还是空白">
@@ -953,7 +1002,7 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 </svg><figcaption>图 3　左上角的目标区仍是空白：常压材料温度不够高，接近室温的材料离不开超高压。（温度为各文报告的最高起始转变温度，LaH₁₀ 取自 <a href="https://arxiv.org/abs/1812.01561" target="_blank" rel="noopener">Drozdov et al., 2019</a>；La–Sc–H 取自 Du et al.，合成压力为 240–260 GPa，图中画在 250 GPa）</figcaption></figure>
 <p>富氢材料的机理较清楚，可以先算出候选再合成，镧钪氢化物就是这样找到的（<a href="https://arxiv.org/abs/2510.01273" target="_blank" rel="noopener">Song et al., 2025</a>）；铜氧化物的电子为什么能在较高温度下配对，1986 年发现至今没有公认的解释（<a href="https://www.physics.umd.edu/courses/Phys798C/AnlageFall25/Observations%20about%20Cuprate%20Superconductors.pdf" target="_blank" rel="noopener">Anlage</a>），也就难以按原理设计。验证同样困难：2023 年的 LK-99 曾被称为室温超导体，几周内就被多个实验室否定（<a href="https://www.nature.com/articles/d41586-023-02585-7" target="_blank" rel="noopener">Garisto, 2023</a>）。<strong>算得上解决，是在常温常压下同时测到零电阻和完全抗磁，由多个团队独立重复，还能做成线材。</strong>同类问题还有电池电解质、工业催化剂和碳捕集材料，它们都要在巨大的组合空间里寻找，再跨过从实验室到量产的门槛。</p>
 
-<h4 id="s-sci-1-6">1.7 疾病：提高新药的临床成功率<a class="anchor" href="#s-sci-1-6" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-6">2.7 疾病：提高新药的临床成功率<a class="anchor" href="#s-sci-1-6" aria-label="链接到本节">#</a></h4>
 <p><strong>心血管疾病每年夺走约 1,980 万人的生命（2022 年），癌症近 1,000 万（2024 年）（<a href="https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)" target="_blank" rel="noopener">WHO, 2025</a>；<a href="https://www.who.int/news-room/fact-sheets/detail/cancer" target="_blank" rel="noopener">WHO, 2026</a>），而新药研发又慢又容易失败。</strong>2011 到 2020 年间，进入一期临床的候选药最终获批的只有 7.9%，从一期走到获批平均要 10.5 年（<a href="https://go.bio.org/rs/490-EHZ-999/images/ClinicalDevelopmentSuccessRates2011_2020.pdf" target="_blank" rel="noopener">BIO et al., 2021</a>）。</p>
 <figure class="viz"><svg id="sci-dr" viewBox="0 0 720 188" role="img" aria-label="100 个进入一期的候选药，通过一期剩 52 个，通过二期剩 15 个，通过三期剩 8.7 个，最终获批 7.9 个">
 <style>
@@ -998,12 +1047,12 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <p>失败集中在二期（图 4），原因多半是<strong>对疾病的理解不够，药做出来了，却没有打中真正起作用的环节。</strong>一项统计把 40%–50% 的临床失败归因于疗效不足，约 30% 归因于毒性（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9293739/" target="_blank" rel="noopener">Sun et al., 2022</a>）。细胞和动物实验有效，不代表在人身上有效；疾病机理越不清楚，差距越大，阿尔茨海默病的药物在 2002 到 2012 年间失败率高达 99.6%（<a href="https://alzres.biomedcentral.com/articles/10.1186/alzrt269" target="_blank" rel="noopener">Cummings et al., 2014</a>）。反过来，靶点有人类遗传学证据支持时，成功率是没有时的 2.6 倍（<a href="https://www.nature.com/articles/s41586-024-07316-0" target="_blank" rel="noopener">Minikel et al., 2024</a>）。</p>
 <p><strong>算得上解决，是在进入临床之前就能较准确地预测一种药对人是否有效、是否安全，让二期不再是最大的关口。</strong>这需要从分子、细胞到人体的可靠模型，也需要更快的临床试验。同类问题还有衰老的机理、大脑如何工作，以及对新发传染病的快速响应。</p>
 
-<h4 id="s-sci-1-7">1.8 机器人：在陌生环境里可靠地干活<a class="anchor" href="#s-sci-1-7" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-7">2.8 机器人：在陌生环境里可靠地干活<a class="anchor" href="#s-sci-1-7" aria-label="链接到本节">#</a></h4>
 <p><strong>机器人决定了 AI 能不能走出屏幕，也决定了实验和制造能不能自动化。</strong>2025 年，全球工厂里运行的工业机器人已达 500 万台（<a href="https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally" target="_blank" rel="noopener">IFR, 2026</a>），但大多在固定位置重复编好的动作。换一个房间、换一种物体还能干活，才是通用操作。</p>
 <p>差距主要在泛化和可靠性。2026 年 9 月，Figure 让人形机器人进入 30 个没见过的家庭，收拾客厅、叠毛巾和铺床，完整完成的比例是 56%（<a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Figure, 2026</a>）。这是公司自己的测试，已属少见的大范围实测，但近一半的失败率离日常使用还很远。</p>
 <p>一个重要原因是数据。训练视觉语言模型的互联网图文，人要花约 10 万年才能看完；已报告的最大机器人操作数据集，时长只有约 1 年（<a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Goldberg, 2025</a>）。互联网视频虽多，却没有记录关节怎样动、手上用了多大力。仿真、人类视频和通用基模都在尝试补上这个缺口（见<a href="#s-ada-3">《GPT-Ada 与 Voyager》一篇的具身部分</a>）。<strong>算得上解决，是机器人在没见过的环境里连续完成多步任务，成功率接近工业标准，出错时也不伤人。</strong>同类问题还有灵巧手、触觉和自动驾驶。</p>
 
-<h4 id="s-sci-1-8">1.9 共同的瓶颈：理解、方案、验证和制造<a class="anchor" href="#s-sci-1-8" aria-label="链接到本节">#</a></h4>
+<h4 id="s-sci-1-8">2.9 共同的瓶颈：理解、方案、验证和制造<a class="anchor" href="#s-sci-1-8" aria-label="链接到本节">#</a></h4>
 <p>八个问题看似无关，卡住的地方却可以归为四步：弄懂原理、找到方案、验证对错、造出来并用起来（图 5）。</p>
 <figure class="viz"><svg id="sci-gap" viewBox="0 0 720 325" role="img" aria-label="八个问题在理解、方案、验证、制造四步上的主要和次要瓶颈：数学卡在理解，暗物质卡在验证，芯片、量子计算和聚变卡在制造，室温超导卡在理解和方案，新药卡在理解和验证，机器人卡在方案">
 <style>
@@ -1097,226 +1146,6 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <p><strong>找方案最容易用算力加速，但它很少是唯一的瓶颈。</strong>数学的变化最快，正是因为验证可以交给程序，几乎不受物理世界限制。其他问题的验证要等探测器积累数据、等装置建成、等患者随访，AI 想得再快也要排队。假设一项研究有 80% 的时间花在实验和建造上，即使思考快 100 倍，整体也只快约 1.25 倍。</p>
 <p>所以，判断 AI 能给一个领域带来多大加速，不能只看模型有多聪明，<strong class="hl-o">还要看验证能不能变快：能否用可靠的仿真代替部分实验，能否让自动化实验室全天运转，能否更早发现错误的方向。</strong>数学则提醒了另一面：验证变快之后，人的理解会成为新的瓶颈。</p>
 
-<h3 id="s-sci-2">2 现状：AI 已经做到哪一步<a class="anchor" href="#s-sci-2" aria-label="链接到本节">#</a></h3>
-<p><strong>AI 在一个领域进展多快，很大程度上取决于结果由谁来判对错。</strong>数学证明可以交给程序检查，新药却要等患者的反应。按验证发生的地方，AI 参与的科研可以分为四层（图 6）。暗物质主要受限于探测器，这里不展开。</p>
-<figure class="viz"><svg id="sci-ly" viewBox="0 0 720 246" role="img" aria-label="AI 参与科研的四层：数字层由程序判对错，受限于算力；模拟层先预测再测量，受限于样品合成与测量；实验室层看仪器读数，受限于试剂、仪器和人手；物理世界层看患者和真实环境，受限于随访时间与安全要求">
-<style>
-#sci-ly text{font-family:var(--sans);fill:var(--text)}
-#sci-ly .h{font-size:14px;font-weight:700}
-#sci-ly .t{font-size:13px;font-weight:600;text-anchor:middle}
-#sci-ly .s{font-size:12px;fill:var(--muted);text-anchor:middle}
-#sci-ly .l{font-size:12.5px}
-#sci-ly .gr{stroke:var(--line);stroke-width:1}
-#sci-ly .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
-#sci-ly .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
-#sci-ly .bd{fill:#2f74c6}
-#sci-ly .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
-#sci-ly .yd{fill:#c29300}
-#sci-ly .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
-#sci-ly .od{fill:#e06a17}
-#sci-ly .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
-#sci-ly .gd{fill:#279160}
-#sci-ly .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
-#sci-ly .pd{fill:#7a52c2}
-</style>
-<text class="l" x="4" y="78" style="font-weight:600">谁判对错</text>
-<text class="l" x="4" y="132" style="font-weight:600">受限于</text>
-<text class="l" x="4" y="178" style="font-weight:600">对应问题</text>
-<rect class="b" x="68" y="6" width="156" height="194" rx="8"/>
-<text class="t" x="146.0" y="32" style="font-size:14.5px;font-weight:700">数字层</text>
-<line class="gr" x1="80" x2="212" y1="46" y2="46"/>
-<text class="l" x="146.0" y="69" style="text-anchor:middle">证明检查程序</text>
-<text class="l" x="146.0" y="88" style="text-anchor:middle">软件测试与仿真</text>
-<line class="gr" x1="80" x2="212" y1="106" y2="106"/>
-<text class="l" x="146.0" y="132" style="text-anchor:middle">算力</text>
-<line class="gr" x1="80" x2="212" y1="150" y2="150"/>
-<text class="t" x="146.0" y="178">数学、芯片设计</text>
-<rect class="p" x="232" y="6" width="156" height="194" rx="8"/>
-<text class="t" x="310.0" y="32" style="font-size:14.5px;font-weight:700">模拟层</text>
-<line class="gr" x1="244" x2="376" y1="46" y2="46"/>
-<text class="l" x="310.0" y="69" style="text-anchor:middle">先由计算预测</text>
-<text class="l" x="310.0" y="88" style="text-anchor:middle">再合成、测量确认</text>
-<line class="gr" x1="244" x2="376" y1="106" y2="106"/>
-<text class="l" x="310.0" y="132" style="text-anchor:middle">样品合成与测量</text>
-<line class="gr" x1="244" x2="376" y1="150" y2="150"/>
-<text class="t" x="310.0" y="178">室温超导、聚变控制</text>
-<rect class="y" x="396" y="6" width="156" height="194" rx="8"/>
-<text class="t" x="474.0" y="32" style="font-size:14.5px;font-weight:700">实验室层</text>
-<line class="gr" x1="408" x2="540" y1="46" y2="46"/>
-<text class="l" x="474.0" y="69" style="text-anchor:middle">仪器读数</text>
-<text class="l" x="474.0" y="88" style="text-anchor:middle">对照与重复实验</text>
-<line class="gr" x1="408" x2="540" y1="106" y2="106"/>
-<text class="l" x="474.0" y="132" style="text-anchor:middle">试剂、仪器和人手</text>
-<line class="gr" x1="408" x2="540" y1="150" y2="150"/>
-<text class="t" x="474.0" y="178">药物分子、化学反应</text>
-<rect class="o" x="560" y="6" width="156" height="194" rx="8"/>
-<text class="t" x="638.0" y="32" style="font-size:14.5px;font-weight:700">物理世界层</text>
-<line class="gr" x1="572" x2="704" y1="46" y2="46"/>
-<text class="l" x="638.0" y="69" style="text-anchor:middle">患者的疗效与安全</text>
-<text class="l" x="638.0" y="88" style="text-anchor:middle">真实环境中的成功率</text>
-<line class="gr" x1="572" x2="704" y1="106" y2="106"/>
-<text class="l" x="638.0" y="132" style="text-anchor:middle">随访时间与安全要求</text>
-<line class="gr" x1="572" x2="704" y1="150" y2="150"/>
-<text class="t" x="638.0" y="178">新药临床、机器人</text>
-<line x1="68" x2="707" y1="218" y2="218" style="stroke:var(--text);stroke-opacity:.65;stroke-width:1.4"/><path d="M706 213.5 L716 218 L706 222.5 Z" style="fill:var(--text);fill-opacity:.65"/>
-<text class="l" x="392.0" y="238" style="text-anchor:middle">越往右，一轮验证越慢、越贵</text>
-</svg><figcaption>图 6　按验证发生的地方分层。同一个问题可以跨层，例如新药的分子在实验室里筛选，疗效要到患者身上检验。</figcaption></figure>
-
-<h4 id="s-sci-2-1">2.1 数字层：AI 已能参与完成顶级难题<a class="anchor" href="#s-sci-2-1" aria-label="链接到本节">#</a></h4>
-<p><strong>黎曼猜想的证明由人和 AI 反复推进约六周得到，人定方向，AI 补上关键的技术推导。</strong>Alpöge 的出发点是函数域上的 Stepanov 方法，那里的黎曼猜想早已证明。他先在简化情形里找到两个想法，再把问题引到与之相似的情形。方法搬到整数上时，缺少一个对应“重数”的量，Claude 建议用一长串 theta 提升来代替，并给出了所需的长度。Alpöge 说，接近终点时 Claude 已远远超过自己，其中一些部分他至今并不熟悉（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>）。</p>
-<p>验证几乎全由程序完成。原始证明约 1,737 万行，公布五天后，Anthropic 的研究者又与 Claude 一起给出了约 11 万行的精简版。MIT 的 Andrew Sutherland 用多个独立的检查程序核对，全部通过，精简版完整编译一次只要约半小时（<a href="https://math.mit.edu/~drew/shortgrh/" target="_blank" rel="noopener">Sutherland, 2026b</a>）。</p>
-<p>还缺的是理解。精简版的说明写明，它只通过了机器检查，还没有数学家通读（<a href="https://github.com/lsernau/grh-lean" target="_blank" rel="noopener">Sernau, 2026</a>）。一篇预印本检查了其中 58 个步骤，每一步都用到了已有文献中的技术，有 48 步的完整推理能在早先的工作里找到先例（<a href="https://arxiv.org/abs/2612.00887" target="_blank" rel="noopener">Askianakis, 2026</a>）。<strong>由此推测，AI 在这里的优势主要是熟悉许多分支，能把分散的工具接到一起</strong>，而单个数学家很难同时精通这些分支。</p>
-<p>人的参与还可以更少。2026 年 10 月，OpenAI 一次公布 377 项数学结果，几乎都来自对模型的一次简单提问（<a href="https://www.quantamagazine.org/updates/transformation/a-claimed-proof-of-the-riemann-hypothesis/" target="_blank" rel="noopener">Quanta, 2026</a>）；12 月的 BSD 证明也通过了全部 48 项独立检查（<a href="https://math.mit.edu/~drew/openai-bsd/" target="_blank" rel="noopener">Sutherland, 2026c</a>）。芯片设计和软件优化同属这一层，仿真和测试可以自动给出反馈，具体进展见<a href="#s-ada-2">《GPT-Ada 与 Voyager》一篇的数字研发部分</a>。</p>
-
-<h4 id="s-sci-2-2">2.2 模拟层：预测能缩小范围，测量才能定论<a class="anchor" href="#s-sci-2-2" aria-label="链接到本节">#</a></h4>
-<p><strong>在材料领域，AI 已经能从大量晶体中挑出值得合成的少数几个，但离室温超导还很远。</strong>2026 年 12 月，康奈尔大学等团队在 Nature Materials 上报告了超导体 PtPb₃Bi。他们用已知超导体的晶体结构和转变温度训练模型 GP-Tc，再用它预测约 18.5 万种已知晶体。为了便于合成，研究者排除了有毒、难表征的元素和过于复杂的成分，留下 173 个候选，从中选出 PtPb₃Bi。模型预测它在 2.93 K 超导，普林斯顿大学的化学家合成后测得 2.98 K（<a href="https://arxiv.org/abs/2510.07373" target="_blank" rel="noopener">Lesser et al., 2026</a>）。</p>
-<p>两个数字几乎相同，却不能说明模型有这么准：它给这个预测标出的不确定度是 ±5.03 K，比预测值本身还大。<strong>更有意义的是，它挑中了一种此前没人知道会超导的材料。</strong>顺着这个线索，普林斯顿团队又在同一结构的三种化合物中测到超导，转变温度为 3.4–4.9 K（<a href="https://aimi.cornell.edu/ai-mi-supported-study-confirms-superconductivity-across-a-family-built/" target="_blank" rel="noopener">Verbitsky et al., 2026</a>）。</p>
-<p>模型还列出了 1,032 种转变温度可能超过 10 K 的材料，其中 SrNiO₂ 的预测值为 51.5 K，都有待实验检验。即使预测成立，也仍低于 151 K 的常压纪录。这类模型从已知材料中学习，能否找到机理全新的超导体，目前没有证据。</p>
-<p>同一层的其他工作也显示，预测和实物之间有距离。DeepMind 的 GNoME 预测了 220 万个比已知材料更稳定的晶体结构，论文发表时有 736 个已被他人独立合成（<a href="https://www.nature.com/articles/s41586-023-06735-9" target="_blank" rel="noopener">Merchant et al., 2023</a>）；但两位材料学家审查后认为，几乎没有证据表明其中有同时满足新颖、可信、有用的化合物（<a href="https://pubs.acs.org/doi/10.1021/acs.chemmater.4c00643" target="_blank" rel="noopener">Cheetham &amp; Seshadri, 2024</a>）。聚变控制走得更远一些：强化学习控制器已在瑞士 TCV 装置上维持多种等离子体形状（<a href="https://www.nature.com/articles/s41586-021-04301-9" target="_blank" rel="noopener">Degrave et al., 2022</a>），也在美国 DIII-D 装置上降低了撕裂不稳定性的风险（<a href="https://www.nature.com/articles/s41586-024-07024-9" target="_blank" rel="noopener">Seo et al., 2024</a>）。它们解决的是控制，第 1.5 节所说的材料和氚自持仍要靠实验。</p>
-<p>量子计算也有类似的分工。纠错时，需要另一个程序根据测量信号实时推断哪里出了错。DeepMind 的 AlphaQubit 2 用神经网络做这件事，每轮不到 1 微秒，在同类实时方法中准确率领先，不过在较大的纠错码上主要靠模拟噪声来检验（<a href="https://arxiv.org/abs/2512.07737" target="_blank" rel="noopener">Senior et al., 2025</a>）。AI 能提高纠错的效率，比特本身的错误率仍要靠硬件降低。</p>
-
-<h4 id="s-sci-2-3">2.3 实验室层：AI 能根据实验结果改进设计<a class="anchor" href="#s-sci-2-3" aria-label="链接到本节">#</a></h4>
-<p><strong>生物和化学实验没有现成的检查程序，AI 必须从带噪声的读数中学习，这一步已经在短周期实验中跑通。</strong>Google 2026 年 10 月的工作选用适配体，即能与特定蛋白结合的短链 DNA，因为它合成快、成本低：一轮约 10 天，每个候选不超过 3 美元。智能体每轮设计约 1,000 个候选，读取实验结果，再设计下一轮（<a href="https://arxiv.org/abs/2610.24806" target="_blank" rel="noopener">Cutts et al., 2026</a>）。</p>
-<figure class="viz"><svg id="sci-ap" viewBox="0 0 720 238" role="img" aria-label="三轮实验的命中率：α-凝血酶从 0.0% 到 26.0% 再到 42.1%；肌红蛋白从 10.2% 降到 3.7%，再升到 33.5%">
-<style>
-#sci-ap text{font-family:var(--sans);fill:var(--text)}
-#sci-ap .h{font-size:14px;font-weight:700}
-#sci-ap .t{font-size:13px;font-weight:600;text-anchor:middle}
-#sci-ap .s{font-size:12px;fill:var(--muted);text-anchor:middle}
-#sci-ap .l{font-size:12.5px}
-#sci-ap .gr{stroke:var(--line);stroke-width:1}
-#sci-ap .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
-#sci-ap .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
-#sci-ap .bd{fill:#2f74c6}
-#sci-ap .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
-#sci-ap .yd{fill:#c29300}
-#sci-ap .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
-#sci-ap .od{fill:#e06a17}
-#sci-ap .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
-#sci-ap .gd{fill:#279160}
-#sci-ap .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
-#sci-ap .pd{fill:#7a52c2}
-</style>
-<text class="t" x="198" y="20" style="font-size:14px;font-weight:700">α-凝血酶</text>
-<line class="gr" x1="52" x2="344" y1="196.0" y2="196.0"/>
-<text class="s" x="46" y="200.0" style="text-anchor:end">0%</text>
-<line class="gr" x1="52" x2="344" y1="133.6" y2="133.6"/>
-<text class="s" x="46" y="137.6" style="text-anchor:end">20%</text>
-<line class="gr" x1="52" x2="344" y1="71.2" y2="71.2"/>
-<text class="s" x="46" y="75.2" style="text-anchor:end">40%</text>
-<text class="t" x="102" y="189.0" style="font-weight:700">0.0%</text>
-<text class="l" x="102" y="214" style="text-anchor:middle">第 1 轮</text>
-<text class="s" x="102" y="231">0/167</text>
-<rect class="b" x="171" y="114.9" width="54" height="81.1" rx="3" style="fill-opacity:.25"/>
-<text class="t" x="198" y="107.9" style="font-weight:700">26.0%</text>
-<text class="l" x="198" y="214" style="text-anchor:middle">第 2 轮</text>
-<text class="s" x="198" y="231">54/208</text>
-<rect class="b" x="267" y="64.6" width="54" height="131.4" rx="3" style="fill-opacity:.25"/>
-<text class="t" x="294" y="57.6" style="font-weight:700">42.1%</text>
-<text class="l" x="294" y="214" style="text-anchor:middle">第 3 轮</text>
-<text class="s" x="294" y="231">131/311</text>
-<text class="t" x="558" y="20" style="font-size:14px;font-weight:700">肌红蛋白</text>
-<line class="gr" x1="412" x2="704" y1="196.0" y2="196.0"/>
-<text class="s" x="406" y="200.0" style="text-anchor:end">0%</text>
-<line class="gr" x1="412" x2="704" y1="133.6" y2="133.6"/>
-<text class="s" x="406" y="137.6" style="text-anchor:end">20%</text>
-<line class="gr" x1="412" x2="704" y1="71.2" y2="71.2"/>
-<text class="s" x="406" y="75.2" style="text-anchor:end">40%</text>
-<rect class="o" x="435" y="164.2" width="54" height="31.8" rx="3" style="fill-opacity:.25"/>
-<text class="t" x="462" y="157.2" style="font-weight:700">10.2%</text>
-<text class="l" x="462" y="214" style="text-anchor:middle">第 1 轮</text>
-<text class="s" x="462" y="231">20/196</text>
-<rect class="o" x="531" y="184.5" width="54" height="11.5" rx="3" style="fill-opacity:.25"/>
-<text class="t" x="558" y="177.5" style="font-weight:700">3.7%</text>
-<text class="l" x="558" y="214" style="text-anchor:middle">第 2 轮</text>
-<text class="s" x="558" y="231">9/244</text>
-<rect class="o" x="627" y="91.5" width="54" height="104.5" rx="3" style="fill-opacity:.25"/>
-<text class="t" x="654" y="84.5" style="font-weight:700">33.5%</text>
-<text class="l" x="654" y="214" style="text-anchor:middle">第 3 轮</text>
-<text class="s" x="654" y="231">184/549</text>
-</svg><figcaption>图 7　新设计候选的命中率，柱下为命中数与检测数，随机序列对照每轮都是 0%。肌红蛋白在第 2 轮回落，原因是候选粘上了其他蛋白。（数据来自 Cutts et al., 2026）</figcaption></figure>
-<p>过程中的两次失败更能说明问题。针对 α-凝血酶的第一轮设计全部落空，因为两端固定的引物序列干扰了折叠；智能体改了结构，命中率随后升到 42.1%（图 7）。针对肌红蛋白的第二轮，智能体一味追求结合力，选出的多是会粘上各种蛋白的序列，对目标蛋白的特异性从 75.0% 跌到 19.1%。它从数据中自行找出原因，第三轮恢复到 72.4%。<strong>现有的结构预测模型在这个任务上接近随机猜测，真正起作用的是实验反馈。</strong></p>
-<p>不过，这个闭环里动手的仍是人：结合、扩增和测序都由研究人员完成。Google 另有一套让智能体操作移液机器人的系统，目前只用染料水溶液做过测试，还没有接入上述流程（<a href="https://research.google/blog/grounding-ai-agents-in-biological-reality-building-blocks-for-autonomous-wet-labs/" target="_blank" rel="noopener">Rao et al., 2026</a>）。论文也没有设置不给反馈的对照组，因此无法分清提升有多少来自 AI 的推理。从零设计的分子结合力还偏弱，离药物很远。</p>
-<p>由机器人执行实验的例子也已出现。OpenAI 把 GPT-5.4 接入 Molecule.one 的自动化实验室，改进一种常用于制药的偶联反应，跑了 10,080 次反应，平均产率从 16.6% 升到 25.2%；人负责从排名靠前的方案中选出四个，并在常规规模下复核，14 组底物中有 11 组产率提高（<a href="https://openai.com/index/ai-chemist-improves-reaction/" target="_blank" rel="noopener">OpenAI, 2026c</a>）。Lila Sciences 的量子点平台九个月完成 2.9 万次实验，每天约 200 次，人工约 10 次；目标、边界和试剂仍由人准备（<a href="https://www.lila.ai/news/building-the-ai-nanoscientist" target="_blank" rel="noopener">Steimle, 2026</a>）。</p>
-
-<h4 id="s-sci-2-4">2.4 物理世界层：AI 缩短了前期，临床仍要按部就班<a class="anchor" href="#s-sci-2-4" aria-label="链接到本节">#</a></h4>
-<p><strong>AI 参与发现的药已经进入三期临床，但还没有证明它能提高最终的成功率。</strong>走得较远的是英矽智能的 rentosertib，用于治疗特发性肺纤维化，这种病会让肺逐渐变硬，确诊后中位生存期只有三到四年。AI 先预测出 TNIK 这个靶点，再生成抑制它的小分子，从发现靶点到确定临床前候选药约用了 18 个月（<a href="https://www.nature.com/articles/s41587-024-02143-0" target="_blank" rel="noopener">Ren et al., 2025</a>）。</p>
-<p>之后就要按临床的节奏走。二期 a 阶段纳入 71 名患者，用药 12 周，最高剂量组的肺活量平均增加，安慰剂组下降（图 8）。这是积极的信号，但每组不到 20 人，试验的主要终点是安全性而非疗效，最高剂量组 18 人中有 6 人提前停药（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12353801/" target="_blank" rel="noopener">Xu et al., 2025</a>）。三期于 2026 年 9 月开始给药，计划纳入 320 人，每人治疗 52 周（<a href="https://www.prnewswire.com/news-releases/insilico-medicine-doses-first-patient-in-genesis-ipf-3-the-worlds-first-phase-iii-trial-of-a-generative-ai-driven-innovative-drug-302873749.html" target="_blank" rel="noopener">Insilico, 2026</a>）。<strong>AI 可以让分子设计变快，却不能让 52 周的疗效提前出现。</strong></p>
-<figure class="viz"><svg id="sci-fv" viewBox="0 0 720 172" role="img" aria-label="60 mg 组用力肺活量平均增加 98.4 mL，95% 置信区间 10.9 到 185.9；安慰剂组平均减少 20.3 mL，95% 置信区间 −116.1 到 75.6">
-<style>
-#sci-fv text{font-family:var(--sans);fill:var(--text)}
-#sci-fv .h{font-size:14px;font-weight:700}
-#sci-fv .t{font-size:13px;font-weight:600;text-anchor:middle}
-#sci-fv .s{font-size:12px;fill:var(--muted);text-anchor:middle}
-#sci-fv .l{font-size:12.5px}
-#sci-fv .gr{stroke:var(--line);stroke-width:1}
-#sci-fv .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
-#sci-fv .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
-#sci-fv .bd{fill:#2f74c6}
-#sci-fv .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
-#sci-fv .yd{fill:#c29300}
-#sci-fv .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
-#sci-fv .od{fill:#e06a17}
-#sci-fv .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
-#sci-fv .gd{fill:#279160}
-#sci-fv .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
-#sci-fv .pd{fill:#7a52c2}
-</style>
-<line class="gr" x1="190.0" x2="190.0" y1="12" y2="124"/>
-<text class="s" x="190.0" y="142">−150</text>
-<line class="gr" x1="261.4" x2="261.4" y1="12" y2="124"/>
-<text class="s" x="261.4" y="142">−100</text>
-<line class="gr" x1="332.9" x2="332.9" y1="12" y2="124"/>
-<text class="s" x="332.9" y="142">−50</text>
-<line class="gr" x1="404.3" x2="404.3" y1="12" y2="124"/>
-<text class="s" x="404.3" y="142">0</text>
-<line class="gr" x1="475.7" x2="475.7" y1="12" y2="124"/>
-<text class="s" x="475.7" y="142">+50</text>
-<line class="gr" x1="547.1" x2="547.1" y1="12" y2="124"/>
-<text class="s" x="547.1" y="142">+100</text>
-<line class="gr" x1="618.6" x2="618.6" y1="12" y2="124"/>
-<text class="s" x="618.6" y="142">+150</text>
-<line class="gr" x1="690.0" x2="690.0" y1="12" y2="124"/>
-<text class="s" x="690.0" y="142">+200</text>
-<line x1="404.3" x2="404.3" y1="12" y2="124" style="stroke:var(--text);stroke-opacity:.6;stroke-width:1.4"/>
-<text class="l" x="176" y="43" style="text-anchor:end;font-weight:600">60 mg，每日一次</text>
-<text class="s" x="176" y="60" style="text-anchor:end">18 人</text>
-<line x1="419.9" x2="669.9" y1="44" y2="44" style="stroke:#279160;stroke-width:2.2"/><line x1="419.9" x2="419.9" y1="38" y2="50" style="stroke:#279160;stroke-width:2.2"/><line x1="669.9" x2="669.9" y1="38" y2="50" style="stroke:#279160;stroke-width:2.2"/>
-<circle class="gd" cx="544.9" cy="44" r="6"/>
-<text class="t" x="544.9" y="31" style="font-weight:700">+98.4</text>
-<text class="l" x="176" y="95" style="text-anchor:end;font-weight:600">安慰剂</text>
-<text class="s" x="176" y="112" style="text-anchor:end">17 人</text>
-<line x1="238.4" x2="512.3" y1="96" y2="96" style="stroke:#7a52c2;stroke-width:2.2"/><line x1="238.4" x2="238.4" y1="90" y2="102" style="stroke:#7a52c2;stroke-width:2.2"/><line x1="512.3" x2="512.3" y1="90" y2="102" style="stroke:#7a52c2;stroke-width:2.2"/>
-<circle class="pd" cx="375.3" cy="96" r="6"/>
-<text class="t" x="375.3" y="83" style="font-weight:700">−20.3</text>
-<text class="l" x="440.0" y="164" style="text-anchor:middle">12 周后用力肺活量（FVC）的平均变化（mL）</text>
-</svg><figcaption>图 8　rentosertib 二期 a 阶段的肺功能变化，横线为 95% 置信区间。区间很宽，说明疗效大小还不确定，需要更大的三期来回答。（数据来自 Xu et al., 2025）</figcaption></figure>
-<p>整体数据也支持这个判断。一项对 AI 原生药企管线的统计显示，AI 发现的分子一期成功率为 80%–90%，高于历史平均；二期约为 40%，与历史平均相当，而且样本有限（<a href="https://pubmed.ncbi.nlm.nih.gov/38692505/" target="_blank" rel="noopener">Jayatunga et al., 2024</a>）。一期主要看安全性，二期才看疗效。<strong>由此推测，AI 目前更擅长设计出合格的分子，对疾病机理的判断还没有明显变准</strong>，而后者正是第 1.7 节所说的主要瓶颈。</p>
-<p>离上市更近的是武田的 zasocitinib，它已完成两项三期试验并获得 FDA 优先审评，预计 2027 年第一季度有结果（<a href="https://www.takeda.com/newsroom/newsreleases/2026/fda-priority-review-zasocitinib-psoriasis/" target="_blank" rel="noopener">Takeda, 2026</a>）。不过，它主要靠基于物理的计算方法优化而来（<a href="https://pubs.acs.org/doi/10.1021/acs.jmedchem.3c00600" target="_blank" rel="noopener">Leit et al., 2023</a>），不宜算作生成式 AI 的成果。机器人同在这一层，最新的家庭实测成功率为 56%（第 1.8 节）。</p>
-
-<h4 id="s-sci-2-5">2.5 各家的路线：通用模型、专用模型和自建实验室<a class="anchor" href="#s-sci-2-5" aria-label="链接到本节">#</a></h4>
-<p>各家都想把 AI 用于科研，侧重却不同，大致有三条路线：</p>
-<ul>
-<li><strong>通用模型接工具</strong>：OpenAI 和 Anthropic 以通用模型为主，连接数据库、代码和合作方的实验室。OpenAI 另有面向生命科学的 GPT-Rosalind（<a href="https://openai.com/science/" target="_blank" rel="noopener">OpenAI, 2026d</a>）。Anthropic 让数千个 Claude 智能体分析公开的基因组和蛋白质数据，得到数万个候选发现（<a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">Anthropic, 2026</a>）。</li>
-<li><strong>按领域训练专用模型</strong>：Google DeepMind 沿着 AlphaFold 的路子，2026 年 11 月发布了预测基因调控的 AlphaGenome 2（<a href="https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/" target="_blank" rel="noopener">Google DeepMind, 2026</a>），同时也用 Gemini 做科研智能体。Isomorphic Labs 用自研模型做药，称首批内部项目正在走向临床（<a href="https://www.isomorphiclabs.com/" target="_blank" rel="noopener">Isomorphic Labs, 2026</a>）。</li>
-<li><strong>自建自动化实验室</strong>：Periodic Labs 和 Lila Sciences 用自己的实验数据训练或改进模型。Periodic 用实验室数据继续训练了一个万亿参数的模型，称它分析 X 射线衍射结果的能力超过 GPT-6 Astra（<a href="https://periodic.com/news/building-labs-that-learn" target="_blank" rel="noopener">Periodic Labs, 2026</a>）。</li>
-</ul>
-<p>三条路线正在靠拢，因为它们遇到了同一个限制：<strong>提出想法已经很便宜，验证想法仍然很贵。</strong>Anthropic 从数万个候选中只挑出几百个公开，自己的实验室目前为其中四个找到了初步证据，其余的要靠最高 1 亿美元的资助，请外部科学家来验证。</p>
-
-<h4 id="s-sci-2-6">2.6 现在到了哪一步<a class="anchor" href="#s-sci-2-6" aria-label="链接到本节">#</a></h4>
-<p>把四个案例放在一起，可以看出人的工作在各层并不相同。</p>
-<div class="table-wrap"><table>
-<thead><tr><th>案例</th><th>AI 做了什么</th><th>人做了什么</th><th>谁来验证</th><th>一轮验证的耗时</th></tr></thead>
-<tbody>
-<tr><td>黎曼猜想</td><td>关键推导，写出 Lean 证明</td><td>选方法、定方向</td><td>证明检查程序</td><td>约半小时（精简版编译）</td></tr>
-<tr><td>超导体 PtPb₃Bi</td><td>从约 18.5 万种晶体中预测</td><td>设筛选条件，合成并测量</td><td>电阻与磁化率测量</td><td>论文未说明</td></tr>
-<tr><td>适配体设计</td><td>设计候选、分析数据、修正方案</td><td>定目标，做湿实验</td><td>结合实验与测序</td><td>约 10 天</td></tr>
-<tr><td>rentosertib</td><td>找靶点、生成分子</td><td>临床前研究和临床试验</td><td>患者的临床试验</td><td>三期每人治疗 52 周</td></tr>
-</tbody></table></div>
-<p><strong>总的来说，AI 在数字层已经能产出顶级成果，在模拟层能帮助缩小搜索范围，在实验室层能跑通短周期的闭环，在物理世界层还只加快了前期。</strong>四个案例都有人参与，而且人都负责选择问题。没有一个案例是从选题到验证全程自主完成的。</p>
-<p>这些成果也要打些折扣。许多数字来自公司自己的测试，缺少独立重复；失败的尝试很少公开，读者看到的多是成功案例。执行实验的能力也还不稳定：在一项涵盖 45 个模拟实验的基准中，表现最好的智能体只完成了 26 个，有些试验操作都对，却漏掉了回答科学问题所需的观测（<a href="https://arxiv.org/abs/2612.35038" target="_blank" rel="noopener">Fu et al., 2026</a>）。</p>
-<p><strong class="hl-o">因此，现阶段最缺的不是更多的想法，而是更快、更可靠的验证。</strong>验证能力如何扩大，人和 AI 的分工会怎样变化，将在本文后续的“未来趋势”部分讨论。</p>
-
 <h4>参考文献</h4>
 <ol type="1">
 <li>Alpöge, L. <a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Remark（黎曼猜想证明的说明）</a>. 2026.</li>
@@ -1366,34 +1195,6 @@ footer{max-width:800px;margin:80px auto 0;padding-top:24px;border-top:1px solid 
 <li>IFR. <a href="https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally" target="_blank" rel="noopener">Five Million Robots Now Operate in Factories Globally</a>. 2026.</li>
 <li>Figure. <a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Helix 2.5: Zero-Shot 30-Home Generalization</a>. 2026.</li>
 <li>Goldberg, K. <a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Good old-fashioned engineering can close the 100,000-year “data gap” in robotics</a>. Science Robotics 10, eaea7390, 2025.</li>
-<li>Quanta Magazine. <a href="https://www.quantamagazine.org/updates/transformation/a-claimed-proof-of-the-riemann-hypothesis/" target="_blank" rel="noopener">A claimed proof of the Riemann hypothesis</a>. 2026.</li>
-<li>Sutherland, A. <a href="https://math.mit.edu/~drew/shortgrh/" target="_blank" rel="noopener">Shorter Lean proof of RH and GRH for Dirichlet L-functions: verification files</a>. MIT，2026b.</li>
-<li>Sernau, L. <a href="https://github.com/lsernau/grh-lean" target="_blank" rel="noopener">GRH for Dirichlet L-functions, in Lean 4</a>. GitHub，2026.</li>
-<li>Askianakis, L. <a href="https://arxiv.org/abs/2612.00887" target="_blank" rel="noopener">Recombining earlier mathematics in an AI-assisted proof: The Alpöge-Claude Lean proof of the Riemann hypothesis</a>. arXiv:2612.00887, 2026.</li>
-<li>Sutherland, A. <a href="https://math.mit.edu/~drew/openai-bsd/" target="_blank" rel="noopener">Lean exports of OpenAI’s proofs of weak BSD and related results</a>. MIT，2026c.</li>
-<li>Lesser, O., et al. <a href="https://arxiv.org/abs/2510.07373" target="_blank" rel="noopener">Electron-affinity difference distributions as an organizing principle for superconductivity and the discovery of PtPb3Bi</a>. Nature Materials, 2026. arXiv:2510.07373.</li>
-<li>Verbitsky, L., Merino, A., Lee, S. B., et al. <a href="https://aimi.cornell.edu/ai-mi-supported-study-confirms-superconductivity-across-a-family-built/" target="_blank" rel="noopener">Superconductors in the PtPb3Bi Structure Type</a>. Chemistry of Materials, 2026（链接为 AI-MI 的介绍）.</li>
-<li>Merchant, A., Batzner, S., Schoenholz, S. S., et al. <a href="https://www.nature.com/articles/s41586-023-06735-9" target="_blank" rel="noopener">Scaling deep learning for materials discovery</a>. Nature, 2023.</li>
-<li>Cheetham, A. K., Seshadri, R. <a href="https://pubs.acs.org/doi/10.1021/acs.chemmater.4c00643" target="_blank" rel="noopener">Artificial Intelligence Driving Materials Discovery? Perspective on the Article: Scaling Deep Learning for Materials Discovery</a>. Chemistry of Materials, 2024.</li>
-<li>Degrave, J., Felici, F., Buchli, J., et al. <a href="https://www.nature.com/articles/s41586-021-04301-9" target="_blank" rel="noopener">Magnetic control of tokamak plasmas through deep reinforcement learning</a>. Nature, 2022.</li>
-<li>Seo, J., Kim, S., Jalalvand, A., et al. <a href="https://www.nature.com/articles/s41586-024-07024-9" target="_blank" rel="noopener">Avoiding fusion plasma tearing instability with deep reinforcement learning</a>. Nature, 2024.</li>
-<li>Senior, A. W., Edlich, T., Heras, F. J. H., et al. <a href="https://arxiv.org/abs/2512.07737" target="_blank" rel="noopener">A scalable and real-time neural decoder for topological quantum codes</a>. arXiv:2512.07737, 2025.</li>
-<li>Cutts, Z., et al. <a href="https://arxiv.org/abs/2610.24806" target="_blank" rel="noopener">Aptamers as a sandbox for lab-in-the-loop agentic molecular discovery</a>. arXiv:2610.24806, 2026.</li>
-<li>Rao, P., Sirkovic, P., Pawlosky, A. <a href="https://research.google/blog/grounding-ai-agents-in-biological-reality-building-blocks-for-autonomous-wet-labs/" target="_blank" rel="noopener">Grounding AI agents in biological reality: Building blocks for autonomous wet labs</a>. Google Research 博客，2026.</li>
-<li>OpenAI. <a href="https://openai.com/index/ai-chemist-improves-reaction/" target="_blank" rel="noopener">A near-autonomous AI chemist improves a challenging reaction in medicinal chemistry</a>. 官方博客，2026c.</li>
-<li>Steimle, B. <a href="https://www.lila.ai/news/building-the-ai-nanoscientist" target="_blank" rel="noopener">An autonomous cycle of scientific discovery: Building the AI NanoScientist</a>. Lila Sciences，2026.</li>
-<li>Ren, F., et al. <a href="https://www.nature.com/articles/s41587-024-02143-0" target="_blank" rel="noopener">A small-molecule TNIK inhibitor targets fibrosis in preclinical and clinical models</a>. Nature Biotechnology 43, 2025.</li>
-<li>Xu, Z., et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12353801/" target="_blank" rel="noopener">A generative AI-discovered TNIK inhibitor for idiopathic pulmonary fibrosis: a randomized phase 2a trial</a>. Nature Medicine, 2025.</li>
-<li>Insilico Medicine. <a href="https://www.prnewswire.com/news-releases/insilico-medicine-doses-first-patient-in-genesis-ipf-3-the-worlds-first-phase-iii-trial-of-a-generative-ai-driven-innovative-drug-302873749.html" target="_blank" rel="noopener">Insilico Medicine Doses First Patient in GENESIS-IPF-3</a>. 2026.</li>
-<li>Jayatunga, M., Ayers, M., Bruens, L., et al. <a href="https://pubmed.ncbi.nlm.nih.gov/38692505/" target="_blank" rel="noopener">How successful are AI-discovered drugs in clinical trials? A first analysis and emerging lessons</a>. Drug Discovery Today 29, 104009, 2024.</li>
-<li>Takeda. <a href="https://www.takeda.com/newsroom/newsreleases/2026/fda-priority-review-zasocitinib-psoriasis/" target="_blank" rel="noopener">U.S. FDA Accepts New Drug Application Under Priority Review for Takeda’s Zasocitinib in Moderate-to-Severe Plaque Psoriasis</a>. 2026.</li>
-<li>Leit, S., Greenwood, J., Carriero, S., et al. <a href="https://pubs.acs.org/doi/10.1021/acs.jmedchem.3c00600" target="_blank" rel="noopener">Discovery of a Potent and Selective Tyrosine Kinase 2 Inhibitor: TAK-279</a>. Journal of Medicinal Chemistry, 2023.</li>
-<li>OpenAI. <a href="https://openai.com/science/" target="_blank" rel="noopener">AI for Scientific Research and Discovery</a>. 2026d.</li>
-<li>Anthropic. <a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">Claude Conjectures</a>. 2026.</li>
-<li>Google DeepMind. <a href="https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/" target="_blank" rel="noopener">AlphaGenome 2: Deciphering how cells read DNA to better understand disease</a>. 2026.</li>
-<li>Isomorphic Labs. <a href="https://www.isomorphiclabs.com/" target="_blank" rel="noopener">Isomorphic Labs 官网</a>. 2026.</li>
-<li>Periodic Labs. <a href="https://periodic.com/news/building-labs-that-learn" target="_blank" rel="noopener">Building Labs that Learn</a>. 2026.</li>
-<li>Fu, Y., et al. <a href="https://arxiv.org/abs/2612.35038" target="_blank" rel="noopener">Measuring progress in embodied AI for autonomous scientific experimentation</a>. arXiv:2612.35038, 2026.</li>
 </ol>
 <hr />
 <h2 id="sec-ada">GPT-Ada 与 Voyager：加速科技研发，从数字到物理世界<a class="anchor" href="#sec-ada" aria-label="链接到本节">#</a></h2>
