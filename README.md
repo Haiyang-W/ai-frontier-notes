@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/ai-frontier-banner-v4.png" width="100%" alt="攀登 AGI：山脚摆着翻开的书和一摞书，背书包的学习者抱着书，沿山路走向插着 AGI 路牌的山顶" />
+<img src="assets/banner.webp" width="100%" alt="攀登 AGI：山脚摆着翻开的书和一摞书，背书包的学习者抱着书，沿山路走向插着 AGI 路牌的山顶" />
 
 <h1>AI Frontier Notes</h1>
 
@@ -22,7 +22,7 @@
 ## News
 
 <table>
-<tr><th align="left">日期</th><th align="left">内容</th></tr>
+<tr><th align="left" width="120">日期</th><th align="left" width="720">内容</th></tr>
 <tr><td nowrap>2026-12-25</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">递归自我改进（RSI）</a></td></tr>
 <tr><td nowrap>2026-12-23</td><td>更新 12 月份前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada">GPT-Ada 与 Voyager</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu">Skydive</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc">Visual Coding</a></td></tr>
 <tr><td nowrap>2026-12-14</td><td>更新技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-27">DeepSeek</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-29">Kimi</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30">GLM</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31">Qwen</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32">MiniMax</a> 五家的技术报告</td></tr>
@@ -32,7 +32,7 @@
 
 ## 内容总览
 
-两篇博客由浅入深分为四层：数学打底，原理讲清模型、训练与 Infra，实践解读技术报告和代码仓，前沿跟进最新进展。
+两篇博客由浅入深，分为数学、原理、实践、前沿四层，可以自下而上系统学习，也可以直接从感兴趣的主题读起。
 
 <p align="center">
   <picture>
