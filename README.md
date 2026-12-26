@@ -7,8 +7,8 @@
 <p><strong>AI for Good，让我们一起和 AI 变得更强。</strong></p>
 
 <p>
-  <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/"><img src="https://img.shields.io/badge/%E5%8D%9A%E5%AE%A2-%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E7%9A%84%E6%95%B0%E5%AD%A6-2563EB?style=flat-square" alt="博客：机器学习的数学" /></a>
   <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/"><img src="https://img.shields.io/badge/%E5%8D%9A%E5%AE%A2-LLM%20%E5%9F%BA%E7%A1%80-C2410C?style=flat-square" alt="博客：LLM 基础" /></a>
+  <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/"><img src="https://img.shields.io/badge/%E5%8D%9A%E5%AE%A2-%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E7%9A%84%E6%95%B0%E5%AD%A6-2563EB?style=flat-square" alt="博客：机器学习的数学" /></a>
   <a href="https://haiyang-w.github.io/"><img src="https://img.shields.io/badge/%E4%B8%AA%E4%BA%BA%E4%B8%BB%E9%A1%B5-Haiyang%20Wang-0F766E?style=flat-square" alt="个人主页" /></a>
   <a href="https://github.com/Haiyang-W"><img src="https://img.shields.io/badge/GitHub-Haiyang--W-24292F?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
 </p>
@@ -21,10 +21,6 @@
 
 ## News
 
-**[机器学习的数学](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/)**
-
-- **2026-12-10**　发布《Mathematics for Machine Learning》学习笔记，共 12 章。
-
 **[LLM 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/)**
 
 - **2026-12-25**　更新前沿热点解读：[递归自我改进（RSI）](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi)。
@@ -32,16 +28,11 @@
 - **2026-12-14**　更新技术报告解读：[DeepSeek](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-27)、[Kimi](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-29)、[GLM](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30)、[Qwen](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31)、[MiniMax](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32) 五家的技术报告。
 - **2026-12-10**　更新 LLM 基础：[模型与架构基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-1)、[数据与训练基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-2)、[Infra 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-3)。
 
+**[机器学习的数学](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/)**
+
+- **2026-12-10**　发布《Mathematics for Machine Learning》学习笔记，共 12 章。
+
 ## 内容导航
-
-### [机器学习的数学](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/)
-
-从线性方程组走到支持向量机，逐章精读《Mathematics for Machine Learning》。每个概念按“直观含义 → 具体算例 → 正式定义 → 计算方法”展开，并标注与机器学习的联系和常见误区。
-
-| 主题 | 章节 |
-| :--- | :--- |
-| **数学基础** | [线性代数](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-1) · [解析几何](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-2) · [矩阵分解](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-3) · [向量微积分](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-4) · [概率与分布](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-5) · [连续优化](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-6) |
-| **机器学习** | [模型与数据](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-7) · [线性回归](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-8) · [主成分分析](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-9) · [高斯混合模型](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-10) · [支持向量机](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-11) |
 
 ### [LLM 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/)
 
@@ -90,3 +81,12 @@
 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-34">verl：RL 训练框架</a> ·
 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cr-35">uni-agent：Agent 训练</a></td></tr>
 </table>
+
+### [机器学习的数学](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/)
+
+从线性方程组走到支持向量机，逐章精读《Mathematics for Machine Learning》。每个概念按“直观含义 → 具体算例 → 正式定义 → 计算方法”展开，并标注与机器学习的联系和常见误区。
+
+| 主题 | 章节 |
+| :--- | :--- |
+| **数学基础** | [线性代数](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-1) · [解析几何](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-2) · [矩阵分解](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-3) · [向量微积分](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-4) · [概率与分布](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-5) · [连续优化](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-6) |
+| **机器学习** | [模型与数据](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-7) · [线性回归](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-8) · [主成分分析](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-9) · [高斯混合模型](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-10) · [支持向量机](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/#chap-11) |
