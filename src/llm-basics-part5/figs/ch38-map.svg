@@ -1,4 +1,4 @@
-<svg id="sci-map" viewBox="0 0 720 394" role="img" aria-label="十大门类分三层：基础科学包括数学与物理、化学材料与冶金、生命科学与医学、地球与环境；使能技术包括 AI 计算与通信、半导体与光电子、机械制造与土木；应用领域包括能源与电力、航天交通与海洋、农业与食品。七个重点问题是数学、暗物质、室温超导、新药、芯片能效、通用机器人和核聚变">
+<svg id="sci-map" viewBox="0 0 720 376" role="img" aria-label="十大门类分两类：基础科学包括数学与物理、化学材料与冶金、生命科学与医学、地球与环境；工程技术包括 AI 计算与通信、半导体与光电子、机械制造与土木、能源与电力、航天交通与海洋、农业与食品。七个重点问题是数学、暗物质、室温超导、新药、芯片能效、通用机器人和核聚变">
 <style>
 #sci-map text{font-family:var(--sans);fill:var(--text)}
 #sci-map .h{font-size:14px;font-weight:700}
@@ -45,40 +45,37 @@
 <text class="t" x="634.8" y="35">地球与环境（4）</text>
 <text class="s" x="634.8" y="54">气候、地震</text>
 <text class="s" x="634.8" y="71">水资源、碳捕集</text>
-<rect class="p" x="4" y="136" width="712" height="122" rx="10" style="fill-opacity:.05"/>
-<text class="t" x="50" y="194.0" style="font-size:14px;font-weight:700">使能技术</text>
-<text class="s" x="50" y="213.0">用什么去做</text>
-<rect class="p" x="98.0" y="145" width="198.0" height="104" rx="6"/>
+<rect class="g" x="4" y="136" width="712" height="234" rx="10" style="fill-opacity:.05"/>
+<text class="t" x="50" y="250.0" style="font-size:14px;font-weight:700">工程技术</text>
+<text class="s" x="50" y="269.0">怎样造出来用</text>
+<rect class="g" x="98.0" y="145" width="198.0" height="104" rx="6"/>
 <text class="t" x="197.0" y="165">AI、计算与通信（8）</text>
 <text class="s" x="197.0" y="184">大模型、超算</text>
 <text class="s" x="197.0" y="201">软件、6G、安全</text>
-<rect class="p" x="304.0" y="145" width="198.0" height="104" rx="6"/>
+<rect class="g" x="304.0" y="145" width="198.0" height="104" rx="6"/>
 <text class="t" x="403.0" y="165">半导体与光电子（8）</text>
 <text class="s" x="403.0" y="184">芯片设计、光刻</text>
 <text class="s" x="403.0" y="201">封装、硅光</text>
 <rect class="o" x="370.0" y="216" width="66.0" height="24" rx="12" style="fill-opacity:.22"/>
 <text class="t" x="403.0" y="232.5" style="font-size:12.5px">芯片能效</text>
-<rect class="p" x="510.0" y="145" width="198.0" height="104" rx="6"/>
+<rect class="g" x="510.0" y="145" width="198.0" height="104" rx="6"/>
 <text class="t" x="609.0" y="165">机械制造与土木（8）</text>
 <text class="s" x="609.0" y="184">机器人、机床</text>
 <text class="s" x="609.0" y="201">航空发动机、基建</text>
 <rect class="o" x="569.8" y="216" width="78.5" height="24" rx="12" style="fill-opacity:.22"/>
 <text class="t" x="609.0" y="232.5" style="font-size:12.5px">通用机器人</text>
-<rect class="g" x="4" y="266" width="712" height="122" rx="10" style="fill-opacity:.05"/>
-<text class="t" x="50" y="324.0" style="font-size:14px;font-weight:700">应用领域</text>
-<text class="s" x="50" y="343.0">做成什么</text>
-<rect class="g" x="98.0" y="275" width="198.0" height="104" rx="6"/>
-<text class="t" x="197.0" y="295">能源与电力（7）</text>
-<text class="s" x="197.0" y="314">电池、光伏、电网</text>
-<text class="s" x="197.0" y="331">核裂变、核聚变</text>
-<rect class="o" x="170.2" y="346" width="53.5" height="24" rx="12" style="fill-opacity:.22"/>
-<text class="t" x="197.0" y="362.5" style="font-size:12.5px">核聚变</text>
-<rect class="g" x="304.0" y="275" width="198.0" height="104" rx="6"/>
-<text class="t" x="403.0" y="295">航天、交通与海洋（9）</text>
-<text class="s" x="403.0" y="314">航天、民航、汽车</text>
-<text class="s" x="403.0" y="331">高铁、造船、深海</text>
-<rect class="g" x="510.0" y="275" width="198.0" height="104" rx="6"/>
-<text class="t" x="609.0" y="295">农业与食品（4）</text>
-<text class="s" x="609.0" y="314">育种、智慧农机</text>
-<text class="s" x="609.0" y="331">畜牧、生物制造</text>
+<rect class="g" x="98.0" y="257" width="198.0" height="104" rx="6"/>
+<text class="t" x="197.0" y="277">能源与电力（7）</text>
+<text class="s" x="197.0" y="296">电池、光伏、电网</text>
+<text class="s" x="197.0" y="313">核裂变、核聚变</text>
+<rect class="o" x="170.2" y="328" width="53.5" height="24" rx="12" style="fill-opacity:.22"/>
+<text class="t" x="197.0" y="344.5" style="font-size:12.5px">核聚变</text>
+<rect class="g" x="304.0" y="257" width="198.0" height="104" rx="6"/>
+<text class="t" x="403.0" y="277">航天、交通与海洋（9）</text>
+<text class="s" x="403.0" y="296">航天、民航、汽车</text>
+<text class="s" x="403.0" y="313">高铁、造船、深海</text>
+<rect class="g" x="510.0" y="257" width="198.0" height="104" rx="6"/>
+<text class="t" x="609.0" y="277">农业与食品（4）</text>
+<text class="s" x="609.0" y="296">育种、智慧农机</text>
+<text class="s" x="609.0" y="313">畜牧、生物制造</text>
 </svg>
