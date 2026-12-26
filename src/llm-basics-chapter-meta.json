@@ -105,7 +105,7 @@
  },
  "sec-ada": {
   "date": "2026-12-23",
-  "fingerprint": "01d81efbd085d2f3"
+  "fingerprint": "bd4d3c838a766cf2"
  },
  "sec-cr-33": {
   "date": "2026-12-14",
@@ -157,7 +157,7 @@
  },
  "sec-rsi": {
   "date": "2026-12-25",
-  "fingerprint": "3076b99b0df68dfe"
+  "fingerprint": "187f9d19cdf86e33"
  },
  "sec-sglang": {
   "date": "2026-12-18",
@@ -165,6 +165,6 @@
  },
  "sec-vc": {
   "date": "2026-12-21",
-  "fingerprint": "dea90378902ace93"
+  "fingerprint": "be4d1173c9de1a2d"
  }
 }
