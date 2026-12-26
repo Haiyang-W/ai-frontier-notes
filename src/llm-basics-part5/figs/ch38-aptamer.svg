@@ -1,0 +1,58 @@
+<svg id="sci-ap" viewBox="0 0 720 238" role="img" aria-label="三轮实验的命中率：α-凝血酶从 0.0% 到 26.0% 再到 42.1%；肌红蛋白从 10.2% 降到 3.7%，再升到 33.5%">
+<style>
+#sci-ap text{font-family:var(--sans);fill:var(--text)}
+#sci-ap .h{font-size:14px;font-weight:700}
+#sci-ap .t{font-size:13px;font-weight:600;text-anchor:middle}
+#sci-ap .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#sci-ap .l{font-size:12.5px}
+#sci-ap .gr{stroke:var(--line);stroke-width:1}
+#sci-ap .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#sci-ap .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-ap .bd{fill:#2f74c6}
+#sci-ap .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
+#sci-ap .yd{fill:#c29300}
+#sci-ap .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
+#sci-ap .od{fill:#e06a17}
+#sci-ap .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
+#sci-ap .gd{fill:#279160}
+#sci-ap .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
+#sci-ap .pd{fill:#7a52c2}
+</style>
+<text class="t" x="198" y="20" style="font-size:14px;font-weight:700">α-凝血酶</text>
+<line class="gr" x1="52" x2="344" y1="196.0" y2="196.0"/>
+<text class="s" x="46" y="200.0" style="text-anchor:end">0%</text>
+<line class="gr" x1="52" x2="344" y1="133.6" y2="133.6"/>
+<text class="s" x="46" y="137.6" style="text-anchor:end">20%</text>
+<line class="gr" x1="52" x2="344" y1="71.2" y2="71.2"/>
+<text class="s" x="46" y="75.2" style="text-anchor:end">40%</text>
+<text class="t" x="102" y="189.0" style="font-weight:700">0.0%</text>
+<text class="l" x="102" y="214" style="text-anchor:middle">第 1 轮</text>
+<text class="s" x="102" y="231">0/167</text>
+<rect class="b" x="171" y="114.9" width="54" height="81.1" rx="3" style="fill-opacity:.25"/>
+<text class="t" x="198" y="107.9" style="font-weight:700">26.0%</text>
+<text class="l" x="198" y="214" style="text-anchor:middle">第 2 轮</text>
+<text class="s" x="198" y="231">54/208</text>
+<rect class="b" x="267" y="64.6" width="54" height="131.4" rx="3" style="fill-opacity:.25"/>
+<text class="t" x="294" y="57.6" style="font-weight:700">42.1%</text>
+<text class="l" x="294" y="214" style="text-anchor:middle">第 3 轮</text>
+<text class="s" x="294" y="231">131/311</text>
+<text class="t" x="558" y="20" style="font-size:14px;font-weight:700">肌红蛋白</text>
+<line class="gr" x1="412" x2="704" y1="196.0" y2="196.0"/>
+<text class="s" x="406" y="200.0" style="text-anchor:end">0%</text>
+<line class="gr" x1="412" x2="704" y1="133.6" y2="133.6"/>
+<text class="s" x="406" y="137.6" style="text-anchor:end">20%</text>
+<line class="gr" x1="412" x2="704" y1="71.2" y2="71.2"/>
+<text class="s" x="406" y="75.2" style="text-anchor:end">40%</text>
+<rect class="o" x="435" y="164.2" width="54" height="31.8" rx="3" style="fill-opacity:.25"/>
+<text class="t" x="462" y="157.2" style="font-weight:700">10.2%</text>
+<text class="l" x="462" y="214" style="text-anchor:middle">第 1 轮</text>
+<text class="s" x="462" y="231">20/196</text>
+<rect class="o" x="531" y="184.5" width="54" height="11.5" rx="3" style="fill-opacity:.25"/>
+<text class="t" x="558" y="177.5" style="font-weight:700">3.7%</text>
+<text class="l" x="558" y="214" style="text-anchor:middle">第 2 轮</text>
+<text class="s" x="558" y="231">9/244</text>
+<rect class="o" x="627" y="91.5" width="54" height="104.5" rx="3" style="fill-opacity:.25"/>
+<text class="t" x="654" y="84.5" style="font-weight:700">33.5%</text>
+<text class="l" x="654" y="214" style="text-anchor:middle">第 3 轮</text>
+<text class="s" x="654" y="231">184/549</text>
+</svg>

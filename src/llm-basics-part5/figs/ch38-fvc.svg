@@ -1,0 +1,49 @@
+<svg id="sci-fv" viewBox="0 0 720 172" role="img" aria-label="60 mg 组用力肺活量平均增加 98.4 mL，95% 置信区间 10.9 到 185.9；安慰剂组平均减少 20.3 mL，95% 置信区间 −116.1 到 75.6">
+<style>
+#sci-fv text{font-family:var(--sans);fill:var(--text)}
+#sci-fv .h{font-size:14px;font-weight:700}
+#sci-fv .t{font-size:13px;font-weight:600;text-anchor:middle}
+#sci-fv .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#sci-fv .l{font-size:12.5px}
+#sci-fv .gr{stroke:var(--line);stroke-width:1}
+#sci-fv .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#sci-fv .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-fv .bd{fill:#2f74c6}
+#sci-fv .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
+#sci-fv .yd{fill:#c29300}
+#sci-fv .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
+#sci-fv .od{fill:#e06a17}
+#sci-fv .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
+#sci-fv .gd{fill:#279160}
+#sci-fv .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
+#sci-fv .pd{fill:#7a52c2}
+</style>
+<line class="gr" x1="190.0" x2="190.0" y1="12" y2="124"/>
+<text class="s" x="190.0" y="142">−150</text>
+<line class="gr" x1="261.4" x2="261.4" y1="12" y2="124"/>
+<text class="s" x="261.4" y="142">−100</text>
+<line class="gr" x1="332.9" x2="332.9" y1="12" y2="124"/>
+<text class="s" x="332.9" y="142">−50</text>
+<line class="gr" x1="404.3" x2="404.3" y1="12" y2="124"/>
+<text class="s" x="404.3" y="142">0</text>
+<line class="gr" x1="475.7" x2="475.7" y1="12" y2="124"/>
+<text class="s" x="475.7" y="142">+50</text>
+<line class="gr" x1="547.1" x2="547.1" y1="12" y2="124"/>
+<text class="s" x="547.1" y="142">+100</text>
+<line class="gr" x1="618.6" x2="618.6" y1="12" y2="124"/>
+<text class="s" x="618.6" y="142">+150</text>
+<line class="gr" x1="690.0" x2="690.0" y1="12" y2="124"/>
+<text class="s" x="690.0" y="142">+200</text>
+<line x1="404.3" x2="404.3" y1="12" y2="124" style="stroke:var(--text);stroke-opacity:.6;stroke-width:1.4"/>
+<text class="l" x="176" y="43" style="text-anchor:end;font-weight:600">60 mg，每日一次</text>
+<text class="s" x="176" y="60" style="text-anchor:end">18 人</text>
+<line x1="419.9" x2="669.9" y1="44" y2="44" style="stroke:#279160;stroke-width:2.2"/><line x1="419.9" x2="419.9" y1="38" y2="50" style="stroke:#279160;stroke-width:2.2"/><line x1="669.9" x2="669.9" y1="38" y2="50" style="stroke:#279160;stroke-width:2.2"/>
+<circle class="gd" cx="544.9" cy="44" r="6"/>
+<text class="t" x="544.9" y="31" style="font-weight:700">+98.4</text>
+<text class="l" x="176" y="95" style="text-anchor:end;font-weight:600">安慰剂</text>
+<text class="s" x="176" y="112" style="text-anchor:end">17 人</text>
+<line x1="238.4" x2="512.3" y1="96" y2="96" style="stroke:#7a52c2;stroke-width:2.2"/><line x1="238.4" x2="238.4" y1="90" y2="102" style="stroke:#7a52c2;stroke-width:2.2"/><line x1="512.3" x2="512.3" y1="90" y2="102" style="stroke:#7a52c2;stroke-width:2.2"/>
+<circle class="pd" cx="375.3" cy="96" r="6"/>
+<text class="t" x="375.3" y="83" style="font-weight:700">−20.3</text>
+<text class="l" x="440.0" y="164" style="text-anchor:middle">12 周后用力肺活量（FVC）的平均变化（mL）</text>
+</svg>

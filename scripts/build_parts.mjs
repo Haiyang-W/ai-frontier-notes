@@ -42,7 +42,7 @@ const PARTS = [
     articles: [
       {
         file: 'ch38', toc: 'ASI for Sci-Tech', kmap: 'ASI for Sci-Tech',
-        sub: { 1: '重要的科技问题' },
+        sub: { 1: '重要的科技问题', 2: '现状：AI 已经做到哪一步' },
       },
       {
         file: 'ch36', toc: 'GPT-Ada 与 Voyager',

@@ -1,0 +1,62 @@
+<svg id="sci-ly" viewBox="0 0 720 246" role="img" aria-label="AI 参与科研的四层：数字层由程序判对错，受限于算力；模拟层先预测再测量，受限于样品合成与测量；实验室层看仪器读数，受限于试剂、仪器和人手；物理世界层看患者和真实环境，受限于随访时间与安全要求">
+<style>
+#sci-ly text{font-family:var(--sans);fill:var(--text)}
+#sci-ly .h{font-size:14px;font-weight:700}
+#sci-ly .t{font-size:13px;font-weight:600;text-anchor:middle}
+#sci-ly .s{font-size:12px;fill:var(--muted);text-anchor:middle}
+#sci-ly .l{font-size:12.5px}
+#sci-ly .gr{stroke:var(--line);stroke-width:1}
+#sci-ly .ax{stroke:var(--muted);stroke-width:1;opacity:.6;fill:none}
+#sci-ly .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-ly .bd{fill:#2f74c6}
+#sci-ly .y{fill:#d9a400;fill-opacity:.13;stroke:#c29300;stroke-width:1.4}
+#sci-ly .yd{fill:#c29300}
+#sci-ly .o{fill:#ef7d2d;fill-opacity:.13;stroke:#e06a17;stroke-width:1.4}
+#sci-ly .od{fill:#e06a17}
+#sci-ly .g{fill:#2fa36b;fill-opacity:.13;stroke:#279160;stroke-width:1.4}
+#sci-ly .gd{fill:#279160}
+#sci-ly .p{fill:#8b63d1;fill-opacity:.13;stroke:#7a52c2;stroke-width:1.4}
+#sci-ly .pd{fill:#7a52c2}
+</style>
+<text class="l" x="4" y="78" style="font-weight:600">谁判对错</text>
+<text class="l" x="4" y="132" style="font-weight:600">受限于</text>
+<text class="l" x="4" y="178" style="font-weight:600">对应问题</text>
+<rect class="b" x="68" y="6" width="156" height="194" rx="8"/>
+<text class="t" x="146.0" y="32" style="font-size:14.5px;font-weight:700">数字层</text>
+<line class="gr" x1="80" x2="212" y1="46" y2="46"/>
+<text class="l" x="146.0" y="69" style="text-anchor:middle">证明检查程序</text>
+<text class="l" x="146.0" y="88" style="text-anchor:middle">软件测试与仿真</text>
+<line class="gr" x1="80" x2="212" y1="106" y2="106"/>
+<text class="l" x="146.0" y="132" style="text-anchor:middle">算力</text>
+<line class="gr" x1="80" x2="212" y1="150" y2="150"/>
+<text class="t" x="146.0" y="178">数学、芯片设计</text>
+<rect class="p" x="232" y="6" width="156" height="194" rx="8"/>
+<text class="t" x="310.0" y="32" style="font-size:14.5px;font-weight:700">模拟层</text>
+<line class="gr" x1="244" x2="376" y1="46" y2="46"/>
+<text class="l" x="310.0" y="69" style="text-anchor:middle">先由计算预测</text>
+<text class="l" x="310.0" y="88" style="text-anchor:middle">再合成、测量确认</text>
+<line class="gr" x1="244" x2="376" y1="106" y2="106"/>
+<text class="l" x="310.0" y="132" style="text-anchor:middle">样品合成与测量</text>
+<line class="gr" x1="244" x2="376" y1="150" y2="150"/>
+<text class="t" x="310.0" y="178">室温超导、聚变控制</text>
+<rect class="y" x="396" y="6" width="156" height="194" rx="8"/>
+<text class="t" x="474.0" y="32" style="font-size:14.5px;font-weight:700">实验室层</text>
+<line class="gr" x1="408" x2="540" y1="46" y2="46"/>
+<text class="l" x="474.0" y="69" style="text-anchor:middle">仪器读数</text>
+<text class="l" x="474.0" y="88" style="text-anchor:middle">对照与重复实验</text>
+<line class="gr" x1="408" x2="540" y1="106" y2="106"/>
+<text class="l" x="474.0" y="132" style="text-anchor:middle">试剂、仪器和人手</text>
+<line class="gr" x1="408" x2="540" y1="150" y2="150"/>
+<text class="t" x="474.0" y="178">药物分子、化学反应</text>
+<rect class="o" x="560" y="6" width="156" height="194" rx="8"/>
+<text class="t" x="638.0" y="32" style="font-size:14.5px;font-weight:700">物理世界层</text>
+<line class="gr" x1="572" x2="704" y1="46" y2="46"/>
+<text class="l" x="638.0" y="69" style="text-anchor:middle">患者的疗效与安全</text>
+<text class="l" x="638.0" y="88" style="text-anchor:middle">真实环境中的成功率</text>
+<line class="gr" x1="572" x2="704" y1="106" y2="106"/>
+<text class="l" x="638.0" y="132" style="text-anchor:middle">随访时间与安全要求</text>
+<line class="gr" x1="572" x2="704" y1="150" y2="150"/>
+<text class="t" x="638.0" y="178">新药临床、机器人</text>
+<line x1="68" x2="707" y1="218" y2="218" style="stroke:var(--text);stroke-opacity:.65;stroke-width:1.4"/><path d="M706 213.5 L716 218 L706 222.5 Z" style="fill:var(--text);fill-opacity:.65"/>
+<text class="l" x="392.0" y="238" style="text-anchor:middle">越往右，一轮验证越慢、越贵</text>
+</svg>

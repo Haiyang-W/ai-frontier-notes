@@ -9,7 +9,7 @@
 
 <h4 id="s-sci-1-1">1.1 数学：证明有了，理解还没有跟上</h4>
 <p><strong>数学是其他科学的语言，而它最难的一批问题正在从“能否证明”转向“能否理解”。</strong>克雷数学研究所 2000 年选出七个千禧年难题，至今正式认定解决的只有庞加莱猜想。2026 年 9 月，OpenAI 宣布解决了纳维–斯托克斯问题中带外力的情形（<a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">OpenAI, 2026b</a>）；11 月 20 日，Levent Alpöge 与 Claude 合作，公布了黎曼猜想的 Lean 证明；12 月 19 日，OpenAI 公布了 BSD 猜想秩部分的证明。Lean 是证明检查程序，只要命题写得正确，通过检查就意味着推导没有漏洞。</p>
-<p>但是，通过检查不代表有人看懂。黎曼猜想的这份证明有 17.5 万个模块，源码里没有一行注释（<a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland, 2026</a>），Alpöge 自己也说，直接展开只会得到一份庞大而无法阅读的文档。数学家已经组织协作，从中提炼人能读懂的证明（<a href="https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/" target="_blank" rel="noopener">Sahay et al., 2026</a>）。克雷研究所的评价是，从公布证明到形成严格的人类理解，路途必定艰辛（<a href="https://www.claymath.org/news/millennium-prize-problems-update-2/" target="_blank" rel="noopener">Clay, 2026a</a>）。</p>
+<p>但是，通过检查不代表有人看懂。黎曼猜想的这份证明有 17.5 万个模块，源码里没有一行注释（<a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland, 2026a</a>），Alpöge 自己也说，直接展开只会得到一份庞大而无法阅读的文档。数学家已经组织协作，从中提炼人能读懂的证明（<a href="https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/" target="_blank" rel="noopener">Sahay et al., 2026</a>）。克雷研究所的评价是，从公布证明到形成严格的人类理解，路途必定艰辛（<a href="https://www.claymath.org/news/millennium-prize-problems-update-2/" target="_blank" rel="noopener">Clay, 2026a</a>）。</p>
 <p>这一步很重要，因为难题的价值大多在于求解时产生的新方法，看不懂就难以用到别处。<strong>所以，真正的解决是人能讲清证明为什么成立，并用其中的方法解出新问题。</strong>此外，P vs NP、霍奇猜想和杨–米尔斯质量间隙仍列为未解决（<a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Clay, 2026b</a>）。</p>
 
 <h4 id="s-sci-1-2">1.2 基本规律：暗物质是什么</h4>
@@ -49,14 +49,66 @@
 <figure class="viz"><!-- FIG:ch38-gap --><figcaption>图 4　七个问题各自卡在哪一步，深色是主要瓶颈，浅色是次要瓶颈。（根据前文归纳，属于定性判断）</figcaption></figure>
 <p><strong>找方案最容易用算力加速，但它很少是唯一的瓶颈。</strong>数学的变化最快，正是因为验证可以交给程序，几乎不受物理世界限制。其他问题的验证要等探测器积累数据、等装置建成、等患者随访，AI 想得再快也要排队。假设一项研究有 80% 的时间花在实验和建造上，即使思考快 100 倍，整体也只快约 1.25 倍。</p>
 <p>所以，判断 AI 能给一个领域带来多大加速，不能只看模型有多聪明，<strong class="hl-o">还要看验证能不能变快：能否用可靠的仿真代替部分实验，能否让自动化实验室全天运转，能否更早发现错误的方向。</strong>数学则提醒了另一面：验证变快之后，人的理解会成为新的瓶颈。</p>
-<p>AI 在这些问题上已经做到哪一步，接下来会走向哪里，将在本文后续更新中讨论。</p>
+
+<h3 id="s-sci-2">2 现状：AI 已经做到哪一步</h3>
+<p><strong>AI 在一个领域进展多快，很大程度上取决于结果由谁来判对错。</strong>数学证明可以交给程序检查，新药却要等患者的反应。按验证发生的地方，AI 参与的科研可以分为四层（图 5）。暗物质主要受限于探测器，这里不展开。</p>
+<figure class="viz"><!-- FIG:ch38-layers --><figcaption>图 5　按验证发生的地方分层。同一个问题可以跨层，例如新药的分子在实验室里筛选，疗效要到患者身上检验。</figcaption></figure>
+
+<h4 id="s-sci-2-1">2.1 数字层：AI 已能参与完成顶级难题</h4>
+<p><strong>黎曼猜想的证明由人和 AI 反复推进约六周得到，人定方向，AI 补上关键的技术推导。</strong>Alpöge 的出发点是函数域上的 Stepanov 方法，那里的黎曼猜想早已证明。他先在简化情形里找到两个想法，再把问题引到与之相似的情形。方法搬到整数上时，缺少一个对应“重数”的量，Claude 建议用一长串 theta 提升来代替，并给出了所需的长度。Alpöge 说，接近终点时 Claude 已远远超过自己，其中一些部分他至今并不熟悉（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>）。</p>
+<p>验证几乎全由程序完成。原始证明约 1,737 万行，公布五天后，Anthropic 的研究者又与 Claude 一起给出了约 11 万行的精简版。MIT 的 Andrew Sutherland 用多个独立的检查程序核对，全部通过，精简版完整编译一次只要约半小时（<a href="https://math.mit.edu/~drew/shortgrh/" target="_blank" rel="noopener">Sutherland, 2026b</a>）。</p>
+<p>还缺的是理解。精简版的说明写明，它只通过了机器检查，还没有数学家通读（<a href="https://github.com/lsernau/grh-lean" target="_blank" rel="noopener">Sernau, 2026</a>）。一篇预印本检查了其中 58 个步骤，每一步都用到了已有文献中的技术，有 48 步的完整推理能在早先的工作里找到先例（<a href="https://arxiv.org/abs/2612.00887" target="_blank" rel="noopener">Askianakis, 2026</a>）。<strong>由此推测，AI 在这里的优势主要是熟悉许多分支，能把分散的工具接到一起</strong>，而单个数学家很难同时精通这些分支。</p>
+<p>人的参与还可以更少。2026 年 10 月，OpenAI 一次公布 377 项数学结果，几乎都来自对模型的一次简单提问（<a href="https://www.quantamagazine.org/updates/transformation/a-claimed-proof-of-the-riemann-hypothesis/" target="_blank" rel="noopener">Quanta, 2026</a>）；12 月的 BSD 证明也通过了全部 48 项独立检查（<a href="https://math.mit.edu/~drew/openai-bsd/" target="_blank" rel="noopener">Sutherland, 2026c</a>）。芯片设计和软件优化同属这一层，仿真和测试可以自动给出反馈，具体进展见<a href="#s-ada-2">《GPT-Ada 与 Voyager》一篇的数字研发部分</a>。</p>
+
+<h4 id="s-sci-2-2">2.2 模拟层：预测能缩小范围，测量才能定论</h4>
+<p><strong>在材料领域，AI 已经能从大量晶体中挑出值得合成的少数几个，但离室温超导还很远。</strong>2026 年 12 月，康奈尔大学等团队在 Nature Materials 上报告了超导体 PtPb₃Bi。他们用已知超导体的晶体结构和转变温度训练模型 GP-Tc，再用它预测约 18.5 万种已知晶体。为了便于合成，研究者排除了有毒、难表征的元素和过于复杂的成分，留下 173 个候选，从中选出 PtPb₃Bi。模型预测它在 2.93 K 超导，普林斯顿大学的化学家合成后测得 2.98 K（<a href="https://arxiv.org/abs/2510.07373" target="_blank" rel="noopener">Lesser et al., 2026</a>）。</p>
+<p>两个数字几乎相同，却不能说明模型有这么准：它给这个预测标出的不确定度是 ±5.03 K，比预测值本身还大。<strong>更有意义的是，它挑中了一种此前没人知道会超导的材料。</strong>顺着这个线索，普林斯顿团队又在同一结构的三种化合物中测到超导，转变温度为 3.4–4.9 K（<a href="https://aimi.cornell.edu/ai-mi-supported-study-confirms-superconductivity-across-a-family-built/" target="_blank" rel="noopener">Verbitsky et al., 2026</a>）。</p>
+<p>模型还列出了 1,032 种转变温度可能超过 10 K 的材料，其中 SrNiO₂ 的预测值为 51.5 K，都有待实验检验。即使预测成立，也仍低于 151 K 的常压纪录。这类模型从已知材料中学习，能否找到机理全新的超导体，目前没有证据。</p>
+<p>同一层的其他工作也显示，预测和实物之间有距离。DeepMind 的 GNoME 预测了 220 万个比已知材料更稳定的晶体结构，论文发表时有 736 个已被他人独立合成（<a href="https://www.nature.com/articles/s41586-023-06735-9" target="_blank" rel="noopener">Merchant et al., 2023</a>）；但两位材料学家审查后认为，几乎没有证据表明其中有同时满足新颖、可信、有用的化合物（<a href="https://pubs.acs.org/doi/10.1021/acs.chemmater.4c00643" target="_blank" rel="noopener">Cheetham &amp; Seshadri, 2024</a>）。聚变控制走得更远一些：强化学习控制器已在瑞士 TCV 装置上维持多种等离子体形状（<a href="https://www.nature.com/articles/s41586-021-04301-9" target="_blank" rel="noopener">Degrave et al., 2022</a>），也在美国 DIII-D 装置上降低了撕裂不稳定性的风险（<a href="https://www.nature.com/articles/s41586-024-07024-9" target="_blank" rel="noopener">Seo et al., 2024</a>）。它们解决的是控制，第 1.4 节所说的材料和氚自持仍要靠实验。</p>
+
+<h4 id="s-sci-2-3">2.3 实验室层：AI 能根据实验结果改进设计</h4>
+<p><strong>生物和化学实验没有现成的检查程序，AI 必须从带噪声的读数中学习，这一步已经在短周期实验中跑通。</strong>Google 2026 年 10 月的工作选用适配体，即能与特定蛋白结合的短链 DNA，因为它合成快、成本低：一轮约 10 天，每个候选不超过 3 美元。智能体每轮设计约 1,000 个候选，读取实验结果，再设计下一轮（<a href="https://arxiv.org/abs/2610.24806" target="_blank" rel="noopener">Cutts et al., 2026</a>）。</p>
+<figure class="viz"><!-- FIG:ch38-aptamer --><figcaption>图 6　新设计候选的命中率，柱下为命中数与检测数，随机序列对照每轮都是 0%。肌红蛋白在第 2 轮回落，原因是候选粘上了其他蛋白。（数据来自 Cutts et al., 2026）</figcaption></figure>
+<p>过程中的两次失败更能说明问题。针对 α-凝血酶的第一轮设计全部落空，因为两端固定的引物序列干扰了折叠；智能体改了结构，命中率随后升到 42.1%（图 6）。针对肌红蛋白的第二轮，智能体一味追求结合力，选出的多是会粘上各种蛋白的序列，对目标蛋白的特异性从 75.0% 跌到 19.1%。它从数据中自行找出原因，第三轮恢复到 72.4%。<strong>现有的结构预测模型在这个任务上接近随机猜测，真正起作用的是实验反馈。</strong></p>
+<p>不过，这个闭环里动手的仍是人：结合、扩增和测序都由研究人员完成。Google 另有一套让智能体操作移液机器人的系统，目前只用染料水溶液做过测试，还没有接入上述流程（<a href="https://research.google/blog/grounding-ai-agents-in-biological-reality-building-blocks-for-autonomous-wet-labs/" target="_blank" rel="noopener">Rao et al., 2026</a>）。论文也没有设置不给反馈的对照组，因此无法分清提升有多少来自 AI 的推理。从零设计的分子结合力还偏弱，离药物很远。</p>
+<p>由机器人执行实验的例子也已出现。OpenAI 把 GPT-5.4 接入 Molecule.one 的自动化实验室，改进一种常用于制药的偶联反应，跑了 10,080 次反应，平均产率从 16.6% 升到 25.2%；人负责从排名靠前的方案中选出四个，并在常规规模下复核，14 组底物中有 11 组产率提高（<a href="https://openai.com/index/ai-chemist-improves-reaction/" target="_blank" rel="noopener">OpenAI, 2026c</a>）。Lila Sciences 的量子点平台九个月完成 2.9 万次实验，每天约 200 次，人工约 10 次；目标、边界和试剂仍由人准备（<a href="https://www.lila.ai/news/building-the-ai-nanoscientist" target="_blank" rel="noopener">Steimle, 2026</a>）。</p>
+
+<h4 id="s-sci-2-4">2.4 物理世界层：AI 缩短了前期，临床仍要按部就班</h4>
+<p><strong>AI 参与发现的药已经进入三期临床，但还没有证明它能提高最终的成功率。</strong>走得较远的是英矽智能的 rentosertib，用于治疗特发性肺纤维化，这种病会让肺逐渐变硬，确诊后中位生存期只有三到四年。AI 先预测出 TNIK 这个靶点，再生成抑制它的小分子，从发现靶点到确定临床前候选药约用了 18 个月（<a href="https://www.nature.com/articles/s41587-024-02143-0" target="_blank" rel="noopener">Ren et al., 2025</a>）。</p>
+<p>之后就要按临床的节奏走。二期 a 阶段纳入 71 名患者，用药 12 周，最高剂量组的肺活量平均增加，安慰剂组下降（图 7）。这是积极的信号，但每组不到 20 人，试验的主要终点是安全性而非疗效，最高剂量组 18 人中有 6 人提前停药（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12353801/" target="_blank" rel="noopener">Xu et al., 2025</a>）。三期于 2026 年 9 月开始给药，计划纳入 320 人，每人治疗 52 周（<a href="https://www.prnewswire.com/news-releases/insilico-medicine-doses-first-patient-in-genesis-ipf-3-the-worlds-first-phase-iii-trial-of-a-generative-ai-driven-innovative-drug-302873749.html" target="_blank" rel="noopener">Insilico, 2026</a>）。<strong>AI 可以让分子设计变快，却不能让 52 周的疗效提前出现。</strong></p>
+<figure class="viz"><!-- FIG:ch38-fvc --><figcaption>图 7　rentosertib 二期 a 阶段的肺功能变化，横线为 95% 置信区间。区间很宽，说明疗效大小还不确定，需要更大的三期来回答。（数据来自 Xu et al., 2025）</figcaption></figure>
+<p>整体数据也支持这个判断。一项对 AI 原生药企管线的统计显示，AI 发现的分子一期成功率为 80%–90%，高于历史平均；二期约为 40%，与历史平均相当，而且样本有限（<a href="https://pubmed.ncbi.nlm.nih.gov/38692505/" target="_blank" rel="noopener">Jayatunga et al., 2024</a>）。一期主要看安全性，二期才看疗效。<strong>由此推测，AI 目前更擅长设计出合格的分子，对疾病机理的判断还没有明显变准</strong>，而后者正是第 1.6 节所说的主要瓶颈。</p>
+<p>离上市更近的是武田的 zasocitinib，它已完成两项三期试验并获得 FDA 优先审评，预计 2027 年第一季度有结果（<a href="https://www.takeda.com/newsroom/newsreleases/2026/fda-priority-review-zasocitinib-psoriasis/" target="_blank" rel="noopener">Takeda, 2026</a>）。不过，它主要靠基于物理的计算方法优化而来（<a href="https://pubs.acs.org/doi/10.1021/acs.jmedchem.3c00600" target="_blank" rel="noopener">Leit et al., 2023</a>），不宜算作生成式 AI 的成果。机器人同在这一层，最新的家庭实测成功率为 56%（第 1.7 节）。</p>
+
+<h4 id="s-sci-2-5">2.5 各家的路线：通用模型、专用模型和自建实验室</h4>
+<p>各家都想把 AI 用于科研，侧重却不同，大致有三条路线：</p>
+<ul>
+<li><strong>通用模型接工具</strong>：OpenAI 和 Anthropic 以通用模型为主，连接数据库、代码和合作方的实验室。OpenAI 另有面向生命科学的 GPT-Rosalind（<a href="https://openai.com/science/" target="_blank" rel="noopener">OpenAI, 2026d</a>）。Anthropic 让数千个 Claude 智能体分析公开的基因组和蛋白质数据，得到数万个候选发现（<a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">Anthropic, 2026</a>）。</li>
+<li><strong>按领域训练专用模型</strong>：Google DeepMind 沿着 AlphaFold 的路子，2026 年 11 月发布了预测基因调控的 AlphaGenome 2（<a href="https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/" target="_blank" rel="noopener">Google DeepMind, 2026</a>），同时也用 Gemini 做科研智能体。Isomorphic Labs 用自研模型做药，称首批内部项目正在走向临床（<a href="https://www.isomorphiclabs.com/" target="_blank" rel="noopener">Isomorphic Labs, 2026</a>）。</li>
+<li><strong>自建自动化实验室</strong>：Periodic Labs 和 Lila Sciences 用自己的实验数据训练或改进模型。Periodic 用实验室数据继续训练了一个万亿参数的模型，称它分析 X 射线衍射结果的能力超过 GPT-6 Astra（<a href="https://periodic.com/news/building-labs-that-learn" target="_blank" rel="noopener">Periodic Labs, 2026</a>）。</li>
+</ul>
+<p>三条路线正在靠拢，因为它们遇到了同一个限制：<strong>提出想法已经很便宜，验证想法仍然很贵。</strong>Anthropic 从数万个候选中只挑出几百个公开，自己的实验室目前为其中四个找到了初步证据，其余的要靠最高 1 亿美元的资助，请外部科学家来验证。</p>
+
+<h4 id="s-sci-2-6">2.6 现在到了哪一步</h4>
+<p>把四个案例放在一起，可以看出人的工作在各层并不相同。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>案例</th><th>AI 做了什么</th><th>人做了什么</th><th>谁来验证</th><th>一轮验证的耗时</th></tr></thead>
+<tbody>
+<tr><td>黎曼猜想</td><td>关键推导，写出 Lean 证明</td><td>选方法、定方向</td><td>证明检查程序</td><td>约半小时（精简版编译）</td></tr>
+<tr><td>超导体 PtPb₃Bi</td><td>从约 18.5 万种晶体中预测</td><td>设筛选条件，合成并测量</td><td>电阻与磁化率测量</td><td>论文未说明</td></tr>
+<tr><td>适配体设计</td><td>设计候选、分析数据、修正方案</td><td>定目标，做湿实验</td><td>结合实验与测序</td><td>约 10 天</td></tr>
+<tr><td>rentosertib</td><td>找靶点、生成分子</td><td>临床前研究和临床试验</td><td>患者的临床试验</td><td>三期每人治疗 52 周</td></tr>
+</tbody></table></div>
+<p><strong>总的来说，AI 在数字层已经能产出顶级成果，在模拟层能帮助缩小搜索范围，在实验室层能跑通短周期的闭环，在物理世界层还只加快了前期。</strong>四个案例都有人参与，而且人都负责选择问题。没有一个案例是从选题到验证全程自主完成的。</p>
+<p>这些成果也要打些折扣。许多数字来自公司自己的测试，缺少独立重复；失败的尝试很少公开，读者看到的多是成功案例。执行实验的能力也还不稳定：在一项涵盖 45 个模拟实验的基准中，表现最好的智能体只完成了 26 个，有些试验操作都对，却漏掉了回答科学问题所需的观测（<a href="https://arxiv.org/abs/2612.35038" target="_blank" rel="noopener">Fu et al., 2026</a>）。</p>
+<p><strong class="hl-o">因此，现阶段最缺的不是更多的想法，而是更快、更可靠的验证。</strong>验证能力如何扩大，人和 AI 的分工会怎样变化，将在本文后续的“未来趋势”部分讨论。</p>
 
 <h4>参考文献</h4>
 <ol type="1">
 <li>Alpöge, L. <a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Remark（黎曼猜想证明的说明）</a>. 2026.</li>
 <li>OpenAI. <a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">openai/math: History</a>. GitHub，2026a.</li>
 <li>OpenAI. <a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">纳维–斯托克斯问题的结果公告</a>. 官方博客，2026b.</li>
-<li>Sutherland, A. <a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">GRH 的 Lean 证明核验页</a>. MIT，2026.</li>
+<li>Sutherland, A. <a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">GRH 的 Lean 证明核验页</a>. MIT，2026a.</li>
 <li>Sahay, A., Sawin, W., Silberman, L. <a href="https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/" target="_blank" rel="noopener">G.R.H. Polymath</a>. What's new（Terence Tao 博客），2026.</li>
 <li>Clay Mathematics Institute. <a href="https://www.claymath.org/news/millennium-prize-problems-update-2/" target="_blank" rel="noopener">Millennium Prize Problems Update</a>. 2026a.</li>
 <li>Clay Mathematics Institute. <a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">The Millennium Prize Problems</a>. 2026b.</li>
@@ -93,4 +145,31 @@
 <li>IFR. <a href="https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally" target="_blank" rel="noopener">Five Million Robots Now Operate in Factories Globally</a>. 2026.</li>
 <li>Figure. <a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Helix 2.5: Zero-Shot 30-Home Generalization</a>. 2026.</li>
 <li>Goldberg, K. <a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Good old-fashioned engineering can close the 100,000-year “data gap” in robotics</a>. Science Robotics 10, eaea7390, 2025.</li>
+<li>Quanta Magazine. <a href="https://www.quantamagazine.org/updates/transformation/a-claimed-proof-of-the-riemann-hypothesis/" target="_blank" rel="noopener">A claimed proof of the Riemann hypothesis</a>. 2026.</li>
+<li>Sutherland, A. <a href="https://math.mit.edu/~drew/shortgrh/" target="_blank" rel="noopener">Shorter Lean proof of RH and GRH for Dirichlet L-functions: verification files</a>. MIT，2026b.</li>
+<li>Sernau, L. <a href="https://github.com/lsernau/grh-lean" target="_blank" rel="noopener">GRH for Dirichlet L-functions, in Lean 4</a>. GitHub，2026.</li>
+<li>Askianakis, L. <a href="https://arxiv.org/abs/2612.00887" target="_blank" rel="noopener">Recombining earlier mathematics in an AI-assisted proof: The Alpöge-Claude Lean proof of the Riemann hypothesis</a>. arXiv:2612.00887, 2026.</li>
+<li>Sutherland, A. <a href="https://math.mit.edu/~drew/openai-bsd/" target="_blank" rel="noopener">Lean exports of OpenAI’s proofs of weak BSD and related results</a>. MIT，2026c.</li>
+<li>Lesser, O., et al. <a href="https://arxiv.org/abs/2510.07373" target="_blank" rel="noopener">Electron-affinity difference distributions as an organizing principle for superconductivity and the discovery of PtPb3Bi</a>. Nature Materials, 2026. arXiv:2510.07373.</li>
+<li>Verbitsky, L., Merino, A., Lee, S. B., et al. <a href="https://aimi.cornell.edu/ai-mi-supported-study-confirms-superconductivity-across-a-family-built/" target="_blank" rel="noopener">Superconductors in the PtPb3Bi Structure Type</a>. Chemistry of Materials, 2026（链接为 AI-MI 的介绍）.</li>
+<li>Merchant, A., Batzner, S., Schoenholz, S. S., et al. <a href="https://www.nature.com/articles/s41586-023-06735-9" target="_blank" rel="noopener">Scaling deep learning for materials discovery</a>. Nature, 2023.</li>
+<li>Cheetham, A. K., Seshadri, R. <a href="https://pubs.acs.org/doi/10.1021/acs.chemmater.4c00643" target="_blank" rel="noopener">Artificial Intelligence Driving Materials Discovery? Perspective on the Article: Scaling Deep Learning for Materials Discovery</a>. Chemistry of Materials, 2024.</li>
+<li>Degrave, J., Felici, F., Buchli, J., et al. <a href="https://www.nature.com/articles/s41586-021-04301-9" target="_blank" rel="noopener">Magnetic control of tokamak plasmas through deep reinforcement learning</a>. Nature, 2022.</li>
+<li>Seo, J., Kim, S., Jalalvand, A., et al. <a href="https://www.nature.com/articles/s41586-024-07024-9" target="_blank" rel="noopener">Avoiding fusion plasma tearing instability with deep reinforcement learning</a>. Nature, 2024.</li>
+<li>Cutts, Z., et al. <a href="https://arxiv.org/abs/2610.24806" target="_blank" rel="noopener">Aptamers as a sandbox for lab-in-the-loop agentic molecular discovery</a>. arXiv:2610.24806, 2026.</li>
+<li>Rao, P., Sirkovic, P., Pawlosky, A. <a href="https://research.google/blog/grounding-ai-agents-in-biological-reality-building-blocks-for-autonomous-wet-labs/" target="_blank" rel="noopener">Grounding AI agents in biological reality: Building blocks for autonomous wet labs</a>. Google Research 博客，2026.</li>
+<li>OpenAI. <a href="https://openai.com/index/ai-chemist-improves-reaction/" target="_blank" rel="noopener">A near-autonomous AI chemist improves a challenging reaction in medicinal chemistry</a>. 官方博客，2026c.</li>
+<li>Steimle, B. <a href="https://www.lila.ai/news/building-the-ai-nanoscientist" target="_blank" rel="noopener">An autonomous cycle of scientific discovery: Building the AI NanoScientist</a>. Lila Sciences，2026.</li>
+<li>Ren, F., et al. <a href="https://www.nature.com/articles/s41587-024-02143-0" target="_blank" rel="noopener">A small-molecule TNIK inhibitor targets fibrosis in preclinical and clinical models</a>. Nature Biotechnology 43, 2025.</li>
+<li>Xu, Z., et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12353801/" target="_blank" rel="noopener">A generative AI-discovered TNIK inhibitor for idiopathic pulmonary fibrosis: a randomized phase 2a trial</a>. Nature Medicine, 2025.</li>
+<li>Insilico Medicine. <a href="https://www.prnewswire.com/news-releases/insilico-medicine-doses-first-patient-in-genesis-ipf-3-the-worlds-first-phase-iii-trial-of-a-generative-ai-driven-innovative-drug-302873749.html" target="_blank" rel="noopener">Insilico Medicine Doses First Patient in GENESIS-IPF-3</a>. 2026.</li>
+<li>Jayatunga, M., Ayers, M., Bruens, L., et al. <a href="https://pubmed.ncbi.nlm.nih.gov/38692505/" target="_blank" rel="noopener">How successful are AI-discovered drugs in clinical trials? A first analysis and emerging lessons</a>. Drug Discovery Today 29, 104009, 2024.</li>
+<li>Takeda. <a href="https://www.takeda.com/newsroom/newsreleases/2026/fda-priority-review-zasocitinib-psoriasis/" target="_blank" rel="noopener">U.S. FDA Accepts New Drug Application Under Priority Review for Takeda’s Zasocitinib in Moderate-to-Severe Plaque Psoriasis</a>. 2026.</li>
+<li>Leit, S., Greenwood, J., Carriero, S., et al. <a href="https://pubs.acs.org/doi/10.1021/acs.jmedchem.3c00600" target="_blank" rel="noopener">Discovery of a Potent and Selective Tyrosine Kinase 2 Inhibitor: TAK-279</a>. Journal of Medicinal Chemistry, 2023.</li>
+<li>OpenAI. <a href="https://openai.com/science/" target="_blank" rel="noopener">AI for Scientific Research and Discovery</a>. 2026d.</li>
+<li>Anthropic. <a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">Claude Conjectures</a>. 2026.</li>
+<li>Google DeepMind. <a href="https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/" target="_blank" rel="noopener">AlphaGenome 2: Deciphering how cells read DNA to better understand disease</a>. 2026.</li>
+<li>Isomorphic Labs. <a href="https://www.isomorphiclabs.com/" target="_blank" rel="noopener">Isomorphic Labs 官网</a>. 2026.</li>
+<li>Periodic Labs. <a href="https://periodic.com/news/building-labs-that-learn" target="_blank" rel="noopener">Building Labs that Learn</a>. 2026.</li>
+<li>Fu, Y., et al. <a href="https://arxiv.org/abs/2612.35038" target="_blank" rel="noopener">Measuring progress in embodied AI for autonomous scientific experimentation</a>. arXiv:2612.35038, 2026.</li>
 </ol>
