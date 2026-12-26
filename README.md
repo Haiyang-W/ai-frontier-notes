@@ -35,10 +35,7 @@
 两篇博客由浅入深，分为数学、原理、实践、前沿四层，可以自下而上系统学习，也可以直接从感兴趣的主题读起。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg" />
-    <img src="assets/overview-light.svg" width="100%" alt="内容总览，自下而上四层。数学：机器学习的数学；原理：模型与架构基础、数据与训练基础、Infra 基础；实践：技术报告解读、代码仓解读；前沿：前沿热点解读" />
-  </picture>
+  <img src="assets/overview.svg" width="100%" alt="自下而上的四层学习路径。数学对应《机器学习的数学》全 12 章。原理对应《LLM 基础》第二至第四部分，涵盖模型与架构、数据与训练、Infra。实践对应第五、六部分，解读技术报告和代码仓。前沿对应第一部分，解读前沿热点。" />
 </p>
 
 ## 目录
