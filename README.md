@@ -4,13 +4,13 @@
 
 <h1>AI Frontier Notes</h1>
 
-<p><strong>AI for Good，让我们一起和 AI 变得更强。</strong></p>
+<p><em>AI for Good，让我们一起和 AI 变得更强。</em></p>
 
 <p>
-  <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/"><img src="https://img.shields.io/badge/%E5%8D%9A%E5%AE%A2-LLM%20%E5%9F%BA%E7%A1%80-C2410C?style=flat-square" alt="博客：LLM 基础" /></a>
-  <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/"><img src="https://img.shields.io/badge/%E5%8D%9A%E5%AE%A2-%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E7%9A%84%E6%95%B0%E5%AD%A6-2563EB?style=flat-square" alt="博客：机器学习的数学" /></a>
-  <a href="https://haiyang-w.github.io/"><img src="https://img.shields.io/badge/%E4%B8%AA%E4%BA%BA%E4%B8%BB%E9%A1%B5-Haiyang%20Wang-0F766E?style=flat-square" alt="个人主页" /></a>
-  <a href="https://github.com/Haiyang-W"><img src="https://img.shields.io/badge/GitHub-Haiyang--W-24292F?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+  <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/"><strong>LLM 基础</strong></a> &nbsp;|&nbsp;
+  <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/"><strong>机器学习的数学</strong></a> &nbsp;|&nbsp;
+  <a href="https://haiyang-w.github.io/"><strong>个人主页</strong></a> &nbsp;|&nbsp;
+  <a href="https://github.com/Haiyang-W"><strong>GitHub</strong></a>
 </p>
 
 </div>
@@ -21,18 +21,27 @@
 
 ## News
 
-**[LLM 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/)**
+<table>
+<tr><th align="left">日期</th><th align="left">内容</th></tr>
+<tr><td nowrap>2026-12-25</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">递归自我改进（RSI）</a></td></tr>
+<tr><td nowrap>2026-12-23</td><td>更新 12 月份前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada">GPT-Ada 与 Voyager</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu">Skydive</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc">Visual Coding</a></td></tr>
+<tr><td nowrap>2026-12-14</td><td>更新技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-27">DeepSeek</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-29">Kimi</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30">GLM</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31">Qwen</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32">MiniMax</a> 五家的技术报告</td></tr>
+<tr><td nowrap>2026-12-10</td><td>发布 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/">LLM 基础</a>：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-1">模型与架构基础</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-2">数据与训练基础</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-3">Infra 基础</a></td></tr>
+<tr><td nowrap>2026-12-10</td><td>发布 <a href="https://haiyang-w.github.io/ai-frontier-notes/mml-notes/">机器学习的数学</a>：《Mathematics for Machine Learning》学习笔记，共 12 章</td></tr>
+</table>
 
-- **2026-12-25**　更新前沿热点解读：[递归自我改进（RSI）](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi)。
-- **2026-12-23**　更新 12 月份前沿热点解读：[GPT-Ada 与 Voyager](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada)、[Skydive](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu)、[Visual Coding](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc)。
-- **2026-12-14**　更新技术报告解读：[DeepSeek](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-27)、[Kimi](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-29)、[GLM](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30)、[Qwen](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31)、[MiniMax](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32) 五家的技术报告。
-- **2026-12-10**　更新 LLM 基础：[模型与架构基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-1)、[数据与训练基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-2)、[Infra 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#part-3)。
+## 内容总览
 
-**[机器学习的数学](https://haiyang-w.github.io/ai-frontier-notes/mml-notes/)**
+两篇博客由浅入深分为四层：数学打底，原理讲清模型、训练与 Infra，实践解读技术报告和代码仓，前沿跟进最新进展。
 
-- **2026-12-10**　发布《Mathematics for Machine Learning》学习笔记，共 12 章。
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg" />
+    <img src="assets/overview-light.svg" width="100%" alt="内容总览，自下而上四层。数学：机器学习的数学；原理：模型与架构基础、数据与训练基础、Infra 基础；实践：技术报告解读、代码仓解读；前沿：前沿热点解读" />
+  </picture>
+</p>
 
-## 内容导航
+## 目录
 
 ### [LLM 基础](https://haiyang-w.github.io/ai-frontier-notes/llm-basics/)
 
@@ -154,3 +163,17 @@
 </td>
 </tr>
 </table>
+
+## 引用
+
+如果这些内容对你的工作有帮助，可以这样引用：
+
+```bibtex
+@misc{wang2026llmbasics,
+  title  = {LLM 基础},
+  author = {Wang, Haiyang},
+  year   = {2026},
+  month  = {Dec},
+  url    = {https://haiyang-w.github.io/ai-frontier-notes/llm-basics/}
+}
+```
