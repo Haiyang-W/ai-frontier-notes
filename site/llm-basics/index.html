@@ -2978,10 +2978,10 @@ for (let f = 0; f &lt; 90; f++) {
 </svg><figcaption>图 5　AI 的安全能力逐级上升，修补却没有同步。绿色越淡，离补上越远，属于定性判断。（36% 为开源扫描工具的数据，43 天为各类企业的中位数，来源见正文）</figcaption></figure>
 <p><span class="ask">还差什么？</span><strong>漏洞找得快了，修补没有跟上。</strong>Anthropic 的开源扫描工具两个月报告的高危漏洞，只修了 36%（<a href="https://www.anthropic.com/research/oss-scanner-dec-2026" target="_blank" rel="noopener">Anthropic, 2026c</a>），核实和测试仍要靠人；资源充足的大公司暂时跟得上（<a href="https://arxiv.org/abs/2611.06629" target="_blank" rel="noopener">Mosk, 2026</a>）。<strong>真正的解决，是漏洞在被利用之前就补上，密码在被攻破之前就换完。</strong></p>
 
-<h4 id="s-sci-1-chip">2.3 芯片：AI 已能设计电路，还不能独立做出整颗芯片<a class="anchor" href="#s-sci-1-chip" aria-label="链接到本节">#</a></h4>
-<p><span class="ask">是什么？</span><strong>芯片把几十亿个晶体管做在一小块硅片上，所有计算都在上面进行。</strong>做一颗芯片大致分四步：设计电路，排成版图，工厂制造，封装测试（图 6）。</p>
-<p><strong>设计电路定的是怎么连，排成版图定的是放在哪。</strong>电路由逻辑门组成，每个门用几个晶体管完成一次最简单的运算。设计电路时，只确定用哪些门、门和门怎么连；排版图时，再给每个门安排位置，给每条线安排路径。同一个电路可以有不同的排法，连线越短，通常越快、越省电。</p>
-<figure class="viz"><svg id="sci-flow" viewBox="0 0 720 286" role="img" aria-label="芯片制作的四步：设计电路，决定用哪些逻辑门、怎么连；排成版图，决定每个门放在哪、线怎么走；工厂制造，把版图刻到硅片上；封装测试，切成单颗、装壳并检查。前两步在电脑里完成，后两步在工厂里完成，中间的交接叫流片">
+<h4 id="s-sci-1-chip">2.3 芯片：AI 已能完成局部设计，还不能独立做出整颗芯片<a class="anchor" href="#s-sci-1-chip" aria-label="链接到本节">#</a></h4>
+<p><span class="ask">是什么？</span><strong>芯片把数十亿个晶体管集成在一小块硅片上，是一切计算的硬件基础。</strong>从设计到出厂分四步：电路设计、版图设计、晶圆制造和封装测试（图 6）。</p>
+<p>电路由逻辑门组成，每个门用几个晶体管完成一次基本运算。<strong>电路设计确定用哪些门、怎样连接；版图设计确定每个门的位置和每条线的走向。</strong>同一个电路可以有多种版图，连线越短，通常越快、越省电。</p>
+<figure class="viz"><svg id="sci-flow" viewBox="0 0 720 286" role="img" aria-label="芯片制作的四步：电路设计，决定用哪些逻辑门、怎么连；版图设计，决定每个门放在哪、线怎么走；晶圆制造，把版图刻到硅片上；封装测试，切成单颗、装壳并检查。前两步在电脑里完成，后两步在工厂里完成，中间的交接叫流片">
 <style>
 #sci-flow text{font-family:var(--sans);fill:var(--text)}
 #sci-flow .h{font-size:14px;font-weight:700}
@@ -3004,9 +3004,9 @@ for (let f = 0; f &lt; 90; f++) {
 </style>
 <text class="g" x="174.5" y="16">在电脑里完成</text><text class="g" x="545.5" y="16">在工厂里完成</text>
 <text class="g" x="360" y="16" style="fill:#cf6a20">流片</text><line class="t" x1="360" y1="24" x2="360" y2="282"/>
-<rect class="p" x="1" y="28" width="161.5" height="210" rx="5"/><text class="h" x="13" y="50">1　设计电路</text><text class="l" x="13" y="180">用哪些逻辑门、</text><text class="l" x="13" y="199">门和门怎么连</text><text class="d" x="13" y="224">得到：门的连接关系</text>
-<rect class="p" x="186.5" y="28" width="161.5" height="210" rx="5"/><text class="h" x="198.5" y="50">2　排成版图</text><text class="l" x="198.5" y="180">每个门放在哪、</text><text class="l" x="198.5" y="199">连线走哪条路</text><text class="d" x="198.5" y="224">得到：给工厂的图纸</text>
-<rect class="p" x="372" y="28" width="161.5" height="210" rx="5"/><text class="h" x="384" y="50">3　工厂制造</text><text class="l" x="384" y="180">按版图把电路一层层</text><text class="l" x="384" y="199">刻到硅片上</text><text class="d" x="384" y="224">得到：晶圆，含许多颗</text>
+<rect class="p" x="1" y="28" width="161.5" height="210" rx="5"/><text class="h" x="13" y="50">1　电路设计</text><text class="l" x="13" y="180">用哪些逻辑门、</text><text class="l" x="13" y="199">门和门怎么连</text><text class="d" x="13" y="224">得到：门的连接关系</text>
+<rect class="p" x="186.5" y="28" width="161.5" height="210" rx="5"/><text class="h" x="198.5" y="50">2　版图设计</text><text class="l" x="198.5" y="180">每个门放在哪、</text><text class="l" x="198.5" y="199">连线走哪条路</text><text class="d" x="198.5" y="224">得到：给工厂的图纸</text>
+<rect class="p" x="372" y="28" width="161.5" height="210" rx="5"/><text class="h" x="384" y="50">3　晶圆制造</text><text class="l" x="384" y="180">按版图把电路一层层</text><text class="l" x="384" y="199">刻到硅片上</text><text class="d" x="384" y="224">得到：晶圆，含许多颗</text>
 <rect class="p" x="557.5" y="28" width="161.5" height="210" rx="5"/><text class="h" x="569.5" y="50">4　封装测试</text><text class="l" x="569.5" y="180">切成单颗、装上外壳，</text><text class="l" x="569.5" y="199">逐颗测试</text><text class="d" x="569.5" y="224">得到：成品芯片</text>
 <path class="w" d="M167.5 133h13m-5 -5l5 5l-5 5"/>
 <path class="w" d="M538.5 133h13m-5 -5l5 5l-5 5"/>
@@ -3022,47 +3022,65 @@ for (let f = 0; f &lt; 90; f++) {
 <g transform="translate(557.5,64)"><path class="q" d="M60 19v-7M60 75v7M52.75 27h-7M108.75 27h7M70 19v-7M70 75v7M52.75 37h-7M108.75 37h7M80 19v-7M80 75v7M52.75 47h-7M108.75 47h7M90 19v-7M90 75v7M52.75 57h-7M108.75 57h7M100 19v-7M100 75v7M52.75 67h-7M108.75 67h7"/><rect class="q" x="52.75" y="19" width="56" height="56" rx="4"/><rect class="x" x="67.75" y="34" width="26" height="26"/></g>
 <rect class="u" x="1" y="250" width="347" height="30" rx="5"/><text class="m" x="174.5" y="269.5">反复验证，发现错误可以直接改</text>
 <rect class="o" x="372" y="250" width="347" height="30" rx="5"/><text class="m" x="545.5" y="269.5">发现错误要回头改设计，再花钱重新制造</text>
-</svg><figcaption>图 6　芯片制作的四步。前两格画的是同一个小电路，它把 a、b 两个一位二进制数相加：左边只有连接关系，右边有了实际位置，灰块是周围的其他门。（示意图，未按比例）</figcaption></figure>
-<p>版图交给工厂首次试制，叫流片。一次可能花掉数千万美元，出了错就得修改后重来（<a href="https://arxiv.org/abs/2603.08716" target="_blank" rel="noopener">Verkor, 2026</a>）。</p>
-<p><span class="ask">社会意义？</span><strong>芯片决定算力有多强、多贵。</strong>手机、汽车和 AI 都离不开它，2026 年全球销售额预计达 1.8 万亿美元，比上年翻一倍多（<a href="https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/" target="_blank" rel="noopener">SIA, 2026</a>）。</p>
-<p><span class="ask">现状？</span><strong>需求涨得太快，能效和设计都跟不上，流片成功率低。</strong>前沿语言模型的训练算力每年增长约 5 倍，GPU 的能效每年只提高约 34%（<a href="https://epoch.ai/trends" target="_blank" rel="noopener">Epoch AI, 2026</a>），缺口要靠更多芯片和更多电来补。过去晶体管越小越省电，这个规律到 2012 年已基本失效（<a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">Hennessy &amp; Patterson, 2019</a>）。</p>
-<p>设计也越来越难。一颗先进芯片要数百人做 18–36 个月，花费超过 4 亿美元（Verkor, 2026）。其中约一半时间用于验证，也就是检查设计有没有错；即便如此，2026 年只有 5% 的受访者首次流片就成功，两年前是 14.4%（<a href="https://verificationacademy.com/topics/planning-measurement-and-analysis/2026-siemens-eda-and-wilson-research-group-functional-verification-study/" target="_blank" rel="noopener">Siemens, 2026</a>）。</p>
-<p><span class="ask">AI 能做什么？</span><strong>替工程师大量试错：改电路、排版图、查错误。</strong>面积、速度和功耗都能用软件估算，AI 改完就知道好坏，可以反复尝试。设计变快变便宜，就能为更多任务定制省电的芯片。制造则要在真实产线上试，反馈慢得多。</p>
-<p><span class="ask">AI 做到哪一步？</span><strong>设计走得最远，制造刚开始用，封装多在研究阶段（图 7）。</strong></p>
-<figure class="viz"><svg id="sci-chip" viewBox="0 0 720 316" role="img" aria-label="AI 在芯片制作四步中的进展与展望。已做到：设计电路，改动已用进真实芯片；排成版图，已用于多代 TPU；工厂制造，已用来检查晶圆缺陷；封装测试，多在研究阶段。展望：设计上从需求到版图全部自主完成；制造上 AI 自己做实验、更快调好工艺；封装上机器人参与组装、自动追查缺陷来源">
+</svg><figcaption>图 6　芯片制作的四步。前两格是同一个小电路，它把 a、b 两个一位二进制数相加：左边只有连接关系，右边有了实际位置，灰块是周围的其他门。（示意图，未按比例）</figcaption></figure>
+<p>版图首次交给工厂试制，称为流片。流片之前，错误可以在电脑里修改；流片之后，就要改设计、重新制造，而一次流片可能花费数千万美元（<a href="https://arxiv.org/abs/2603.08716" target="_blank" rel="noopener">Verkor, 2026</a>）。</p>
+<p><span class="ask">社会意义？</span><strong>芯片决定算力的上限和成本。</strong>手机、汽车和数据中心都离不开它，2026 年全球销售额预计达 1.8 万亿美元，是上年的两倍多（<a href="https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/" target="_blank" rel="noopener">SIA, 2026</a>）。</p>
+<p><span class="ask">现状？</span><strong>需求涨得太快，能效和设计都跟不上，流片成功率低。</strong>过去晶体管每缩小一代，单位面积的功耗基本不变，性能可以持续提升；到 2012 年前后，这条规律（登纳德缩放）基本失效（<a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">Hennessy &amp; Patterson, 2019</a>）。如今 GPU 的能效每年提高约 34%，前沿语言模型的训练算力却每年增长约 5 倍（<a href="https://epoch.ai/trends" target="_blank" rel="noopener">Epoch AI, 2026</a>）。</p>
+<p>设计也越来越贵。一颗先进芯片需要数百人投入 18–36 个月，成本超过 4 亿美元（Verkor, 2026）。约一半的项目时间用于验证，即检查设计是否符合要求。尽管如此，2026 年只有 5% 的受访者报告首次流片成功，2024 年是 14.4%（<a href="https://verificationacademy.com/topics/planning-measurement-and-analysis/2026-siemens-eda-and-wilson-research-group-functional-verification-study/" target="_blank" rel="noopener">Siemens, 2026</a>）。</p>
+<p><span class="ask">AI 能做什么？</span><strong>在大量候选方案中快速搜索，并用软件自动检验。</strong>一个模块的电路和版图有海量组合，工程师只能尝试很少一部分。功能是否正确可以仿真，面积、速度和功耗可以估算，AI 因此能反复修改、反复检验。制造和封装也要搜索，例如调整加工参数，但结果须在真实产线上测量，反馈慢得多。</p>
+<p><span class="ask">AI 做到哪一步？</span><strong>部分局部任务已投入使用，更完整的任务还停在模拟阶段（图 7）。</strong></p>
+<figure class="viz"><svg id="sci-chip" viewBox="0 0 720 309" role="img" aria-label="AI 在芯片各环节的成熟度。投入使用：模块布局、晶圆缺陷识别；实物验证：电路优化；计算机模拟：处理器核心设计、工艺参数调优、受热翘曲预测；尚未实现：整颗芯片自主设计、自主工艺实验、机器人组装与维护">
 <style>
-#sci-chip text{font-family:var(--sans);fill:var(--text)}
-#sci-chip .h{font-size:14px;font-weight:700}
-#sci-chip .l{font-size:12.5px}
-#sci-chip .g{font-size:12.5px;font-weight:600;text-anchor:end}
-#sci-chip .t{font-size:12.5px;font-weight:600;text-anchor:middle}
-#sci-chip .m{font-size:12.5px;text-anchor:middle}
-#sci-chip .b{fill:#3b82d6;stroke:#2f74c6;stroke-width:1.4}
-#sci-chip .n{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
-#sci-chip .u{fill:#2fa36b;fill-opacity:.2;stroke:#279160;stroke-width:1.2}
-#sci-chip .o{fill:#e8833a;fill-opacity:.16;stroke:#cf6a20;stroke-width:1.2}
+#sci-chip text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
+#sci-chip .g{font-size:13.5px;font-weight:700}
+#sci-chip .c{font-weight:600;text-anchor:middle}
+#sci-chip .k{font-weight:600}
+#sci-chip .d{fill:var(--muted);font-size:12px}
+#sci-chip .r{stroke:var(--text);stroke-width:1.2}
+#sci-chip .s{stroke:var(--muted);stroke-opacity:.45;stroke-width:.8}
+#sci-chip .v{stroke:var(--muted);stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 3}
+#sci-chip .b{fill:#3b82d6;fill-opacity:.62}
+#sci-chip .n{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
 </style>
-<text class="t" x="234" y="16">在电脑里完成</text><text class="t" x="561.5" y="16">在工厂里完成</text>
-<text class="g" x="64" y="98">已做到</text><text class="g" x="64" y="217">展望</text><text class="g" x="64" y="291">试错一轮</text>
-<rect class="b" x="76" y="28" width="152" height="118" rx="5" style="fill-opacity:0.32"/><text class="h" x="88" y="52">设计电路</text><text class="l" x="88" y="78">改动已用进真实芯片；</text><text class="l" x="88" y="97">64 位处理器核心</text><text class="l" x="88" y="116">只在仿真中验证</text>
-<rect class="b" x="240" y="28" width="152" height="118" rx="5" style="fill-opacity:0.32"/><text class="h" x="252" y="52">排成版图</text><text class="l" x="252" y="78">几小时排好芯片模块，</text><text class="l" x="252" y="97">已用于多代 TPU</text>
-<rect class="b" x="404" y="28" width="152" height="118" rx="5" style="fill-opacity:0.13"/><text class="h" x="416" y="52">工厂制造</text><text class="l" x="416" y="78">检查晶圆缺陷，</text><text class="l" x="416" y="97">台积电已使用；</text><text class="l" x="416" y="116">调工艺多靠模拟</text>
-<rect class="b" x="568" y="28" width="151" height="118" rx="5" style="fill-opacity:0.03"/><text class="h" x="580" y="52">封装测试</text><text class="l" x="580" y="78">预测封装受热变形，</text><text class="l" x="580" y="97">多在研究阶段</text>
-<rect class="n" x="76" y="180" width="316" height="66" rx="5"/><text class="l" x="88" y="208">从提出需求到交出版图，全部自主完成，</text><text class="l" x="88" y="227">并且一次流片成功</text>
-<rect class="n" x="404" y="180" width="152" height="66" rx="5"/><text class="l" x="416" y="208">AI 自己做实验，</text><text class="l" x="416" y="227">更快调好新工艺</text>
-<rect class="n" x="568" y="180" width="151" height="66" rx="5"/><text class="l" x="580" y="208">机器人参与组装，</text><text class="l" x="580" y="227">自动追查缺陷来源</text>
-<path d="M152 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<path d="M316 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<path d="M480 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<path d="M643.5 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<rect class="u" x="76" y="272" width="316" height="30" rx="5"/><text class="m" x="234" y="291.5">在电脑里试，快的只要几分钟</text>
-<rect class="o" x="404" y="272" width="315" height="30" rx="5"/><text class="m" x="561.5" y="291.5">在真实产线上试，慢的要几个月</text>
-</svg><figcaption>图 7　AI 在芯片制作四步中的进展与展望。越往右，试错越慢，AI 进展越少；蓝色越深，落地越多。（定性判断）</figcaption></figure>
-<p><strong>排版图和改电路，已经用进真实芯片。</strong>谷歌的 AlphaChip 几小时就能排好原本要数周的版图，已用于多代 TPU（<a href="https://deepmind.google/blog/how-alphachip-transformed-computer-chip-design/" target="_blank" rel="noopener">Goldie &amp; Mirhoseini, 2024</a>），不过它是否胜过传统方法仍<a href="https://en.wikipedia.org/wiki/AlphaChip_(controversy)" target="_blank" rel="noopener">有争议</a>。OpenAI 用模型改进自研芯片 Jalapeño，两个计算单元的面积缩小约 13% 和 10%，已在实物上验证；AMD 也把模型的部分改动放进了送厂制造的设计（<a href="https://openai.com/index/advancing-chip-design-with-our-models/" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</p>
-<p><strong>设计处理器核心，还停在仿真阶段。</strong>3 月，Verkor 的 AI 用 12 小时做出一个小型核心的版图（Verkor, 2026）。12 月，OpenAI 的 GPT-Ada 只看文字要求，就写出 64 位处理器核心的电路，估算性能平均是参照核心的 5 倍，并在仿真中启动了 Linux（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>）。但这类核心早有公开的设计可以参考，OpenAI 也没有公布版图、功耗和流片结果（<a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/" target="_blank" rel="noopener">Burke, 2026</a>）。</p>
-<p><strong>制造和封装，AI 还只是帮手。</strong>台积电已用 AI 看图检查晶圆上的纳米级缺陷（<a href="https://finance.yahoo.com/sectors/technology/articles/nvidia-tsmc-bring-ai-fabs-050000824.html" target="_blank" rel="noopener">NVIDIA, 2026</a>）。调工艺参数多靠模拟：一项研究让工程师先粗调、算法再细调，成本比只靠人低一半（<a href="https://www.nature.com/articles/s41586-023-05773-7" target="_blank" rel="noopener">Kanarik et al., 2023</a>）。封装方面，AI 能快速预测芯片受热后的变形（<a href="https://arxiv.org/abs/2603.18581" target="_blank" rel="noopener">Lu et al., 2026</a>），也还没走出研究阶段。</p>
-<p><span class="ask">还差什么？</span><strong>整颗芯片要做得出来，能效要追上需求，制造和封装也要跟上。</strong>Jalapeño 从初步设计到流片只用了九个月，但版图等后段工作由博通完成（Burke, 2026），AI 只参与了其中一部分。AI 已用到真实芯片上的改进多在一成左右，补不上每年数倍的缺口，还要靠新器件、三维堆叠和更短的数据搬运。</p>
-<p><strong>设计变快之后，瓶颈会移到制造和封装。</strong>先进封装已经紧缺，台积电称产能不足正在限制客户的增长（<a href="https://www.investing.com/news/transcripts/earnings-call-transcript-tsmc-lifts-2026-outlook-as-ai-demand-stays-hot-in-q2-2026-93CH-4794777" target="_blank" rel="noopener">TSMC, 2026</a>）。制造的试错也很慢：据 Rapidus 称，2nm 芯片在工厂走一轮通常要 120 天（<a href="https://bits-chips.com/article/rapidus-bets-on-ultra-fast-cycle-time-at-2nm/" target="_blank" rel="noopener">van Gerven, 2025</a>）。往后看，AI 可以自己提方案，让自动化设备做实验，再根据结果改进，更快调好新工艺；设备维护和组装，则可能逐步交给机器人。但加工本身需要时间，这一步会比设计慢。<strong>真正的解决，是 AI 设计的整颗芯片一次流片成功，造得出、供得上，能效重新追上需求。</strong></p>
+<line class="r" x1="1" y1="2" x2="719" y2="2"/>
+<text class="c" x="257.0" y="22">计算机模拟</text>
+<text class="c" x="375.0" y="22">实物验证</text>
+<text class="c" x="493.0" y="22">投入使用</text>
+<text class="k" x="58" y="22">任务</text><text class="k" x="572" y="22">代表</text><line class="s" x1="1" y1="33" x2="719" y2="33" style="stroke-opacity:.9"/>
+<line class="v" x1="198" y1="33" x2="198" y2="306"/>
+<line class="v" x1="316" y1="33" x2="316" y2="306"/>
+<line class="v" x1="434" y1="33" x2="434" y2="306"/>
+<line class="v" x1="552" y1="33" x2="552" y2="306"/>
+<text class="g" x="8" y="56.5">设计</text>
+<text x="58" y="56">模块布局</text>
+<rect class="b" x="198" y="45" width="354" height="13" rx="2"/><text class="d" x="572" y="56">谷歌多代 TPU</text>
+<text x="58" y="83">电路优化</text>
+<rect class="b" x="198" y="72" width="236" height="13" rx="2"/><text class="d" x="572" y="83">OpenAI Jalapeño</text>
+<text x="58" y="110">处理器核心设计</text>
+<rect class="b" x="198" y="99" width="118" height="13" rx="2"/><text class="d" x="572" y="110">Verkor、OpenAI</text>
+<text x="58" y="137">整颗芯片自主设计</text>
+<rect class="n" x="198" y="126" width="354" height="13" rx="2"/><text class="d" x="572" y="137">展望，尚未实现</text>
+<line class="s" x1="1" y1="151" x2="719" y2="151"/>
+<text class="g" x="8" y="174.5">制造</text>
+<text x="58" y="174">晶圆缺陷识别</text>
+<rect class="b" x="198" y="163" width="354" height="13" rx="2"/><text class="d" x="572" y="174">台积电</text>
+<text x="58" y="201">工艺参数调优</text>
+<rect class="b" x="198" y="190" width="118" height="13" rx="2"/><text class="d" x="572" y="201">泛林</text>
+<text x="58" y="228">自主工艺实验</text>
+<rect class="n" x="198" y="217" width="354" height="13" rx="2"/><text class="d" x="572" y="228">展望，尚未实现</text>
+<line class="s" x1="1" y1="242" x2="719" y2="242"/>
+<text class="g" x="8" y="265.5">封装</text>
+<text x="58" y="265">受热翘曲预测</text>
+<rect class="b" x="198" y="254" width="118" height="13" rx="2"/><text class="d" x="572" y="265">加州大学河滨分校</text>
+<text x="58" y="292">机器人组装与维护</text>
+<rect class="n" x="198" y="281" width="354" height="13" rx="2"/><text class="d" x="572" y="292">展望，尚未实现</text>
+<line class="r" x1="1" y1="306" x2="719" y2="306"/>
+</svg><figcaption>图 7　AI 在芯片各环节的成熟度。横条越长，离实际应用越近；虚线框是还没有实现的目标。（根据公开资料判断）</figcaption></figure>
+<p><strong>设计：从优化模块，走向设计处理器核心。</strong>谷歌的 AlphaChip 用数小时完成原本需要数周的模块布局，已用于多代 TPU（<a href="https://deepmind.google/blog/how-alphachip-transformed-computer-chip-design/" target="_blank" rel="noopener">Goldie &amp; Mirhoseini, 2024</a>），但它是否优于传统方法仍<a href="https://en.wikipedia.org/wiki/AlphaChip_(controversy)" target="_blank" rel="noopener">有争议</a>。OpenAI 用模型优化自研芯片 Jalapeño，两个计算单元的面积分别缩小约 13% 和 10%，并通过了实物验证（<a href="https://openai.com/index/advancing-chip-design-with-our-models/" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</p>
+<p>处理器核心更完整，但还没有流片。Verkor 的智能体用 12 小时，把一份 219 个词的需求变成了小型处理器的版图（Verkor, 2026）。OpenAI 的 GPT-Ada 设计出 64 位处理器核心，在仿真中启动了 Linux，估算吞吐量平均是参照核心的 5 倍（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>）；版图、功耗和流片结果都没有公布（<a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/" target="_blank" rel="noopener">Burke, 2026</a>）。</p>
+<p><strong>制造和封装：目前以辅助为主。</strong>台积电用视觉 AI 识别晶圆上的纳米级缺陷（<a href="https://finance.yahoo.com/sectors/technology/articles/nvidia-tsmc-bring-ai-fabs-050000824.html" target="_blank" rel="noopener">NVIDIA, 2026</a>）。工艺调优的证据主要来自模拟：工程师先粗调、算法再细调，达到目标的成本比只靠人低一半（<a href="https://www.nature.com/articles/s41586-023-05773-7" target="_blank" rel="noopener">Kanarik et al., 2023</a>）。在封装中，神经网络可以快速预测芯片受热后的翘曲（<a href="https://arxiv.org/abs/2603.18581" target="_blank" rel="noopener">Lu et al., 2026</a>），目前仍属研究。</p>
+<p><span class="ask">还差什么？</span><strong>把局部能力连成完整流程，再延伸到工厂。</strong>Jalapeño 从初步设计到流片只用了九个月，但版图等后段工作由博通完成（Burke, 2026），AI 还没有独立走完全程。已在实物上验证的改进约为一成，也不足以弥补能效缺口，还需要新器件、三维堆叠和更短的数据搬运。</p>
+<p><strong>展望：设计提速之后，瓶颈会转移到制造和封装。</strong>先进封装的产能已经不足，台积电称这正在限制客户的增长（<a href="https://www.investing.com/news/transcripts/earnings-call-transcript-tsmc-lifts-2026-outlook-as-ai-demand-stays-hot-in-q2-2026-93CH-4794777" target="_blank" rel="noopener">TSMC, 2026</a>）；据 Rapidus 称，2nm 晶圆在工厂走完一轮通常要 120 天（<a href="https://bits-chips.com/article/rapidus-bets-on-ultra-fast-cycle-time-at-2nm/" target="_blank" rel="noopener">van Gerven, 2025</a>）。下一步是由 AI 提出工艺方案，自动化设备完成实验，再根据测量结果改进；设备维护和封装组装，可能逐步交给机器人。加工时间难以省去，这部分的进展会慢于设计。<strong>真正的解决，是 AI 设计的芯片一次流片成功，并能按需制造出来，能效的提升重新追上需求。</strong></p>
 
 <h4 id="s-sci-1-dc">2.4 算力中心：AI 能省算力，供电没有跟上<a class="anchor" href="#s-sci-1-dc" aria-label="链接到本节">#</a></h4>
 <p><span class="ask">是什么？</span><strong>算力中心把成千上万块芯片连成一台大计算机，用来训练和运行 AI。</strong>它可以分成四层：供电，制冷，把任务分给芯片的调度，以及在芯片上运行的程序。</p>
@@ -3141,10 +3159,10 @@ for (let f = 0; f &lt; 90; f++) {
 <li>Anthropic, OpenAI. <a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Joint statement from Anthropic and OpenAI on recent advances in cryptography</a>. 2026.</li>
 <li>Google DeepMind. <a href="https://deepmind.google/blog/introducing-alphaproof-code/" target="_blank" rel="noopener">Introducing AlphaProof Code: a breakthrough in verifying complex software at depth</a>. 2026.</li>
 <li>Mosk, T. <a href="https://arxiv.org/abs/2611.06629" target="_blank" rel="noopener">Does Frontier AI Strengthen Cyber Defense? Evidence from Project Glasswing</a>. arXiv:2611.06629, 2026.</li>
-<li>Semiconductor Industry Association (SIA). <a href="https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/" target="_blank" rel="noopener">Global Semiconductor Sales Increase 5.9% Month-to-Month in October</a>. 2026.</li>
-<li>Epoch AI. <a href="https://epoch.ai/trends" target="_blank" rel="noopener">Trends in Artificial Intelligence</a>. 2026.</li>
-<li>Hennessy, J. L., Patterson, D. A. <a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">A New Golden Age for Computer Architecture</a>. Communications of the ACM, 2019.</li>
 <li>Krishna, R., Krishna, S., Chin, D. (Verkor). <a href="https://arxiv.org/abs/2603.08716" target="_blank" rel="noopener">Design Conductor: An agent autonomously builds a 1.5 GHz Linux-capable RISC-V CPU</a>. arXiv:2603.08716, 2026.</li>
+<li>Semiconductor Industry Association (SIA). <a href="https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/" target="_blank" rel="noopener">Global Semiconductor Sales Increase 5.9% Month-to-Month in October</a>. 2026.</li>
+<li>Hennessy, J. L., Patterson, D. A. <a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">A New Golden Age for Computer Architecture</a>. Communications of the ACM, 2019.</li>
+<li>Epoch AI. <a href="https://epoch.ai/trends" target="_blank" rel="noopener">Trends in Artificial Intelligence</a>. 2026.</li>
 <li>Siemens EDA, Wilson Research Group. <a href="https://verificationacademy.com/topics/planning-measurement-and-analysis/2026-siemens-eda-and-wilson-research-group-functional-verification-study/" target="_blank" rel="noopener">2026 Functional Verification Study</a>. Verification Academy，2026.</li>
 <li>Goldie, A., Mirhoseini, A. <a href="https://deepmind.google/blog/how-alphachip-transformed-computer-chip-design/" target="_blank" rel="noopener">How AlphaChip transformed computer chip design</a>. Google DeepMind，2024.</li>
 <li>OpenAI. <a href="https://openai.com/index/advancing-chip-design-with-our-models/" target="_blank" rel="noopener">Advancing chip design with OpenAI models</a>. 官方博客，2026d.</li>

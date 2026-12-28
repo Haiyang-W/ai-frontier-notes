@@ -1,29 +1,47 @@
-<svg id="sci-chip" viewBox="0 0 720 316" role="img" aria-label="AI 在芯片制作四步中的进展与展望。已做到：设计电路，改动已用进真实芯片；排成版图，已用于多代 TPU；工厂制造，已用来检查晶圆缺陷；封装测试，多在研究阶段。展望：设计上从需求到版图全部自主完成；制造上 AI 自己做实验、更快调好工艺；封装上机器人参与组装、自动追查缺陷来源">
+<svg id="sci-chip" viewBox="0 0 720 309" role="img" aria-label="AI 在芯片各环节的成熟度。投入使用：模块布局、晶圆缺陷识别；实物验证：电路优化；计算机模拟：处理器核心设计、工艺参数调优、受热翘曲预测；尚未实现：整颗芯片自主设计、自主工艺实验、机器人组装与维护">
 <style>
-#sci-chip text{font-family:var(--sans);fill:var(--text)}
-#sci-chip .h{font-size:14px;font-weight:700}
-#sci-chip .l{font-size:12.5px}
-#sci-chip .g{font-size:12.5px;font-weight:600;text-anchor:end}
-#sci-chip .t{font-size:12.5px;font-weight:600;text-anchor:middle}
-#sci-chip .m{font-size:12.5px;text-anchor:middle}
-#sci-chip .b{fill:#3b82d6;stroke:#2f74c6;stroke-width:1.4}
-#sci-chip .n{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
-#sci-chip .u{fill:#2fa36b;fill-opacity:.2;stroke:#279160;stroke-width:1.2}
-#sci-chip .o{fill:#e8833a;fill-opacity:.16;stroke:#cf6a20;stroke-width:1.2}
+#sci-chip text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
+#sci-chip .g{font-size:13.5px;font-weight:700}
+#sci-chip .c{font-weight:600;text-anchor:middle}
+#sci-chip .k{font-weight:600}
+#sci-chip .d{fill:var(--muted);font-size:12px}
+#sci-chip .r{stroke:var(--text);stroke-width:1.2}
+#sci-chip .s{stroke:var(--muted);stroke-opacity:.45;stroke-width:.8}
+#sci-chip .v{stroke:var(--muted);stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 3}
+#sci-chip .b{fill:#3b82d6;fill-opacity:.62}
+#sci-chip .n{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
 </style>
-<text class="t" x="234" y="16">在电脑里完成</text><text class="t" x="561.5" y="16">在工厂里完成</text>
-<text class="g" x="64" y="98">已做到</text><text class="g" x="64" y="217">展望</text><text class="g" x="64" y="291">试错一轮</text>
-<rect class="b" x="76" y="28" width="152" height="118" rx="5" style="fill-opacity:0.32"/><text class="h" x="88" y="52">设计电路</text><text class="l" x="88" y="78">改动已用进真实芯片；</text><text class="l" x="88" y="97">64 位处理器核心</text><text class="l" x="88" y="116">只在仿真中验证</text>
-<rect class="b" x="240" y="28" width="152" height="118" rx="5" style="fill-opacity:0.32"/><text class="h" x="252" y="52">排成版图</text><text class="l" x="252" y="78">几小时排好芯片模块，</text><text class="l" x="252" y="97">已用于多代 TPU</text>
-<rect class="b" x="404" y="28" width="152" height="118" rx="5" style="fill-opacity:0.13"/><text class="h" x="416" y="52">工厂制造</text><text class="l" x="416" y="78">检查晶圆缺陷，</text><text class="l" x="416" y="97">台积电已使用；</text><text class="l" x="416" y="116">调工艺多靠模拟</text>
-<rect class="b" x="568" y="28" width="151" height="118" rx="5" style="fill-opacity:0.03"/><text class="h" x="580" y="52">封装测试</text><text class="l" x="580" y="78">预测封装受热变形，</text><text class="l" x="580" y="97">多在研究阶段</text>
-<rect class="n" x="76" y="180" width="316" height="66" rx="5"/><text class="l" x="88" y="208">从提出需求到交出版图，全部自主完成，</text><text class="l" x="88" y="227">并且一次流片成功</text>
-<rect class="n" x="404" y="180" width="152" height="66" rx="5"/><text class="l" x="416" y="208">AI 自己做实验，</text><text class="l" x="416" y="227">更快调好新工艺</text>
-<rect class="n" x="568" y="180" width="151" height="66" rx="5"/><text class="l" x="580" y="208">机器人参与组装，</text><text class="l" x="580" y="227">自动追查缺陷来源</text>
-<path d="M152 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<path d="M316 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<path d="M480 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<path d="M643.5 152v20m-5 -5l5 5l5 -5" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
-<rect class="u" x="76" y="272" width="316" height="30" rx="5"/><text class="m" x="234" y="291.5">在电脑里试，快的只要几分钟</text>
-<rect class="o" x="404" y="272" width="315" height="30" rx="5"/><text class="m" x="561.5" y="291.5">在真实产线上试，慢的要几个月</text>
+<line class="r" x1="1" y1="2" x2="719" y2="2"/>
+<text class="c" x="257.0" y="22">计算机模拟</text>
+<text class="c" x="375.0" y="22">实物验证</text>
+<text class="c" x="493.0" y="22">投入使用</text>
+<text class="k" x="58" y="22">任务</text><text class="k" x="572" y="22">代表</text><line class="s" x1="1" y1="33" x2="719" y2="33" style="stroke-opacity:.9"/>
+<line class="v" x1="198" y1="33" x2="198" y2="306"/>
+<line class="v" x1="316" y1="33" x2="316" y2="306"/>
+<line class="v" x1="434" y1="33" x2="434" y2="306"/>
+<line class="v" x1="552" y1="33" x2="552" y2="306"/>
+<text class="g" x="8" y="56.5">设计</text>
+<text x="58" y="56">模块布局</text>
+<rect class="b" x="198" y="45" width="354" height="13" rx="2"/><text class="d" x="572" y="56">谷歌多代 TPU</text>
+<text x="58" y="83">电路优化</text>
+<rect class="b" x="198" y="72" width="236" height="13" rx="2"/><text class="d" x="572" y="83">OpenAI Jalapeño</text>
+<text x="58" y="110">处理器核心设计</text>
+<rect class="b" x="198" y="99" width="118" height="13" rx="2"/><text class="d" x="572" y="110">Verkor、OpenAI</text>
+<text x="58" y="137">整颗芯片自主设计</text>
+<rect class="n" x="198" y="126" width="354" height="13" rx="2"/><text class="d" x="572" y="137">展望，尚未实现</text>
+<line class="s" x1="1" y1="151" x2="719" y2="151"/>
+<text class="g" x="8" y="174.5">制造</text>
+<text x="58" y="174">晶圆缺陷识别</text>
+<rect class="b" x="198" y="163" width="354" height="13" rx="2"/><text class="d" x="572" y="174">台积电</text>
+<text x="58" y="201">工艺参数调优</text>
+<rect class="b" x="198" y="190" width="118" height="13" rx="2"/><text class="d" x="572" y="201">泛林</text>
+<text x="58" y="228">自主工艺实验</text>
+<rect class="n" x="198" y="217" width="354" height="13" rx="2"/><text class="d" x="572" y="228">展望，尚未实现</text>
+<line class="s" x1="1" y1="242" x2="719" y2="242"/>
+<text class="g" x="8" y="265.5">封装</text>
+<text x="58" y="265">受热翘曲预测</text>
+<rect class="b" x="198" y="254" width="118" height="13" rx="2"/><text class="d" x="572" y="265">加州大学河滨分校</text>
+<text x="58" y="292">机器人组装与维护</text>
+<rect class="n" x="198" y="281" width="354" height="13" rx="2"/><text class="d" x="572" y="292">展望，尚未实现</text>
+<line class="r" x1="1" y1="306" x2="719" y2="306"/>
 </svg>
