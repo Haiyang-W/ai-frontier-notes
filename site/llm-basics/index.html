@@ -85,6 +85,8 @@ article h1.part-title span{display:block}
 article h2{font-family:var(--serif);font-size:27px;line-height:1.35;margin:64px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 article h3{font-size:20px;margin:40px 0 10px;line-height:1.45}
 article h4{font-size:17px;margin:28px 0 8px}
+article h5.ask{font-size:15.5px;font-weight:600;color:var(--accent);margin:22px 0 6px;break-after:avoid}
+article h5.ask+p{margin-top:0}
 article h4.subpart{font-size:21px;margin:60px 0 20px;padding:14px 18px;background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:8px;color:var(--accent);display:flex;align-items:baseline;gap:12px}
 article h4.subpart .sp-range{font-size:14px;font-weight:500;color:var(--muted)}
 .anchor{opacity:0;margin-left:8px;font-weight:400;color:var(--muted);font-size:.8em}
@@ -2478,7 +2480,7 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-sci">ASI for Sci-Tech：用 AI 攻克最重要的科技问题（未完成）<a class="anchor" href="#sec-sci" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-28">2026-12-28</time> · 约 26 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-28">2026-12-28</time> · 约 27 分钟</p>
 <div class="vision"><p>科学技术是第一生产力，AI 要加速人类的生产力，把蛋糕做大。</p></div>
 <p>2026 年 11 月和 12 月，黎曼猜想和 BSD 猜想（秩的部分）先后有了 AI 参与完成、经程序检查的证明（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>；<a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">OpenAI, 2026a</a>）。同一时期，暗物质仍没有确认的信号，聚变还没有向电网净送过一度电，进入临床试验的药仍有九成以上失败。AI 越来越强，最值得用在哪些问题上，这些问题又各自卡在哪里？</p>
 <p>ASI（Artificial Superintelligence，超级智能）一般指能力全面超过人类的 AI。本文关注它在科研中的形态：<strong>能连续工作数天到数周，自己提出假设、调用工具、做实验并修正方向的科研智能体</strong>。</p>
@@ -2897,10 +2899,17 @@ for (let f = 0; f &lt; 90; f++) {
 <p><strong>颜色和顺序大体一致：AI 最先改变的，是结果容易检验的领域。</strong>数学证明可以交给程序检查，天气预报每天都有实况对照；越往后，越要等实验、装置和患者。航天排得靠后，不是因为火箭复用遥远，而是它主要靠工程试飞，AI 的作用还小。</p>
 
 <h4 id="s-sci-1-1">2.1 数学与计算理论：AI 能解难题、建理论，人的理解没有跟上<a class="anchor" href="#s-sci-1-1" aria-label="链接到本节">#</a></h4>
-<p><strong>数学研究数量、结构、空间和变化，计算理论（即理论计算机科学，TCS）研究哪些问题能用计算机求解、最快要多久，两者都靠证明确立结论。</strong>它们的回报来得晚，却影响很广：素数研究了两千多年，1977 年才成为 RSA 加密的基础（<a href="https://doi.org/10.1145/359340.359342" target="_blank" rel="noopener">Rivest et al., 1978</a>）；AI 也建立在线性代数、概率和最优化之上。2024 年，英国 15% 的劳动者从事数学科学类职业，直接贡献了全国 19% 的增加值（<a href="https://www.lms.ac.uk/news/acad-math-sci-updated-report-sep25" target="_blank" rel="noopener">AcadMathSci, 2025</a>）。</p>
+<h5 class="ask">数学与计算理论是什么？</h5>
+<p><strong>数学研究数量、结构、空间和变化，计算理论（即理论计算机科学，TCS）研究哪些问题能用计算机求解、最快要多久，两者都靠证明确立结论。</strong>素数怎样分布属于前者，最短路线要算多久属于后者。</p>
+<h5 class="ask">有什么社会意义？</h5>
+<p><strong>它们的回报来得晚，却影响很广。</strong>素数研究了两千多年，1977 年才成为 RSA 加密的基础（<a href="https://doi.org/10.1145/359340.359342" target="_blank" rel="noopener">Rivest et al., 1978</a>）；AI 也建立在线性代数、概率和最优化之上。2024 年，英国 15% 的劳动者从事数学科学类职业，直接贡献了全国 19% 的增加值（<a href="https://www.lms.ac.uk/news/acad-math-sci-updated-report-sep25" target="_blank" rel="noopener">AcadMathSci, 2025</a>）。</p>
+<h5 class="ask">现状如何？</h5>
 <p><strong>最难的一批问题，到 2026 年才集中松动。</strong>七个千禧年难题中，正式认定解决的只有庞加莱猜想，AI 又给出了三个的解答。黎曼猜想（素数怎样分布）和 BSD 猜想的秩部分（一类三次方程有多少有理数解），证明已通过 Lean 程序检查和第三方复核（<a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland, 2026a</a>；<a href="https://math.mit.edu/~drew/openai-bsd/" target="_blank" rel="noopener">2026b</a>）；纳维–斯托克斯问题（流体会不会在有限时间内失控）解决的是带外力的情形，无外力的仍待核验（<a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">OpenAI, 2026b</a>；<a href="https://github.com/tristanbuckmaster/navier-stokes" target="_blank" rel="noopener">Alpöge &amp; Buckmaster, 2026</a>）。</p>
 <p>计算理论的中心问题 P vs NP，即答案容易检验的问题是否也容易求解，仍未解决（<a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Clay, 2026</a>）。但与它密切相关的<strong>指数时间假设</strong>已被 AI 推翻，数百甚至上千个以它为前提的结论要重新评估，密码学也受到波及（<a href="https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/" target="_blank" rel="noopener">Klarreich, 2026</a>）。</p>
+<h5 class="ask">AI 能做什么？</h5>
 <p><strong>靠人做研究慢在三处，AI 正好能补上。</strong>分支太细，很难有人同时熟悉相距很远的方向，AI 则能跨方向借用工具。证明太长，人难以逐步核对，AI 可以把它写成 Lean 代码交给程序检查，费马大定理的完整形式化只用了 11 天（<a href="https://www.acadmathsci.org.uk/wp-content/uploads/2026/10/Mathematical_Sciences_AI_AcadMathsSci_Oct2026_preprint_final.docx.pdf" target="_blank" rel="noopener">AcadMathSci, 2026</a>）。试错太贵，常常要投入数年，而 OpenAI 让模型尝试了约 4,000 个问题，平均每项成果只用约三小时 ChatGPT Pro 的算力（<a href="https://github.com/openai/math" target="_blank" rel="noopener">OpenAI, 2026c</a>）。</p>
+<h5 class="ask">AI 做到哪一步了？</h5>
+<p><strong>不到两年半，AI 从竞赛题走到了新理论（图 4）。</strong>前两级的题目要么有标准答案，要么少有人认真做过；第三级才是学界长期攻不下的问题，AI 起初多是找到反例，到 10 月已以证明为主（AcadMathSci, 2026）。</p>
 <figure class="viz"><svg id="sci-math" viewBox="0 0 720 300" role="img" aria-label="AI 的数学能力分四级上升：竞赛题（2024 到 2026 年），冷门问题（2026 年 1 月起），著名猜想（2026 年 5 月起），新理论（2026 年 12 月）；人的理解依次为有标准答案、专家可逐题核对、正在整理可读证明、刚开始消化">
 <style>
 #sci-math text{font-family:var(--sans);fill:var(--text)}
@@ -2932,16 +2941,23 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="u" x="404" y="258" width="152" height="30" rx="5" style="fill-opacity:.12"/><text class="m" x="480" y="277.5">正在整理可读证明</text>
 <rect class="u" x="568" y="258" width="151" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="643.5" y="277.5">刚开始消化</text>
 </svg><figcaption>图 4　AI 的数学能力逐级上升，人的理解逐级变浅。绿色越淡，理解得越少，属于定性判断。（IMO 即国际数学奥林匹克，得分取自 <a href="https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/" target="_blank" rel="noopener">DeepMind, 2024</a>、<a href="https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/" target="_blank" rel="noopener">2025</a> 和 <a href="https://techxplore.com/news/2026-07-ai-humans-score-math-contest.html" target="_blank" rel="noopener">AFP, 2026</a>，其中 2026 年的满分由华为和小红书公布；其余见第 1 节的表）</figcaption></figure>
-<p><strong>不到两年半，AI 从竞赛题走到了新理论（图 4）。</strong>前两级的题目要么有标准答案，要么少有人认真做过；第三级才是学界长期攻不下的问题，AI 起初多是找到反例，到 10 月已以证明为主（AcadMathSci, 2026）。</p>
 <p><strong>第四级的意义最大。</strong>12 月，OpenAI 的模型提出<strong>算术张量几何</strong>（arithmetic tensor geometry），把计算理论中衡量信息传递代价的方法用到数论。思路是反证：假设猜想不成立，就会推出要传递的信息超过理论上限。OpenAI 对 abc 猜想和 BSD 猜想秩部分的证明都用到了它。它建立在前人的张量研究之上，但数论学家 Samit Dasgupta 认为功劳主要属于 AI，称之为“最高水平的理论构建”（<a href="https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/" target="_blank" rel="noopener">Kakaes, 2026</a>）。</p>
+<h5 class="ask">还差什么？</h5>
 <p><strong>跟不上的是人的理解。</strong>黎曼猜想的证明精简后仍有约 7.6 万行代码（<a href="https://math.mit.edu/~drew/shortgrh/" target="_blank" rel="noopener">Sutherland, 2026c</a>）；BSD 秩部分的手稿长 896 页，专家还来不及细读，Dasgupta 也坦言还不理解算术张量几何（Kakaes, 2026）。审核也吃紧：9 月 arXiv 数学论文比一年前多约 75%，10 月六份期刊因来稿过多暂停收稿（AcadMathSci, 2026）。</p>
 <p><strong>选题也还要靠人。</strong>AI 能提出猜想并排序，但什么问题值得研究，还没有可靠的衡量办法（AcadMathSci, 2026）。难题的价值大多在于求解时产生的新方法，数学家因此正协作整理黎曼猜想的可读证明（<a href="https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/" target="_blank" rel="noopener">Sahay et al., 2026</a>）。<strong>真正的解决，是人能讲清证明为什么成立，并用其中的方法解出新问题。</strong></p>
 
 <h4 id="s-sci-1-sec">2.2 网络安全与密码学：AI 找漏洞已很快，修补没有跟上<a class="anchor" href="#s-sci-1-sec" aria-label="链接到本节">#</a></h4>
-<p><strong>网络安全防止软件、网络和数据被入侵，密码学用数学难题给信息上锁，是最底层的防线。</strong>一处失守就可能波及全国：2024 年，美国医疗结算公司 Change Healthcare 遭勒索攻击，约 1.9 亿人的数据可能外泄，母公司当年花费 31 亿美元（<a href="https://www.healthcaredive.com/news/change-healthcare-cyberattack-affects-190-million-unitedhealth/738351/" target="_blank" rel="noopener">Parduhn, 2025</a>）。2025 年，美国 FBI 收到的网络犯罪（含诈骗）报案损失达 209 亿美元，约为 2020 年的五倍（<a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf" target="_blank" rel="noopener">FBI, 2026</a>）。</p>
-<p><strong>防守一直比进攻慢。</strong>进攻只需一个漏洞，防守却要尽量补上全部。据 Mandiant 估计，漏洞平均在补丁发布前 7 天就已被利用（<a href="https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026/" target="_blank" rel="noopener">Mandiant, 2026</a>）。企业修补的中位时间却从 32 天延长到 43 天，漏洞已是数据泄露的头号入口（<a href="https://www.tenable.com/blog/key-findings-from-the-verizon-dbir-2026" target="_blank" rel="noopener">Verizon, 2026</a>）。</p>
-<p><strong>密码则到了换代的时候。</strong>RSA 等现用公钥密码挡不住未来的大型量子计算机，美国 2024 年发布抗量子密码标准，原定 2035 年前基本完成迁移（<a href="https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf" target="_blank" rel="noopener">NIST, 2024</a>）。攻击者可以先存下密文，将来再破解，所以换得越晚，泄露越多。Cloudflare 的真人流量已有 73% 采用抗量子加密（<a href="https://blog.cloudflare.com/pq-is-still-safe/" target="_blank" rel="noopener">Cloudflare, 2026a</a>），但验证网站身份的抗量子证书还没有浏览器支持（<a href="https://blog.cloudflare.com/pq-your-domain/" target="_blank" rel="noopener">2026b</a>）。</p>
-<p><strong>安全工作慢在三处，AI 都能补上一部分。</strong>代码太多，人读不完，AI 可以逐个项目扫描。补丁费工，AI 可以连同修复方案一起提交，Anthropic 的开源扫描工具有 84% 的报告附带补丁（<a href="https://www.anthropic.com/research/oss-scanner-dec-2026" target="_blank" rel="noopener">Anthropic, 2026a</a>）。测试只能发现错误，不能保证没有错误，AI 可以证明代码满足写明的安全要求。</p>
+<h5 class="ask">网络安全与密码学是什么？</h5>
+<p><strong>网络安全防止软件、网络和数据被入侵，密码学用数学难题给信息上锁。</strong>前者是一场赛跑：软件难免有漏洞，攻击者找到就能闯入，防守者要抢先找到并修补。后者是底层防线：网银和聊天都靠它保密、验明身份，难题一旦被解开，锁就失效，只能换新的。</p>
+<h5 class="ask">有什么社会意义？</h5>
+<p><strong>各行各业都运行在软件和网络上，一处失守就可能波及全国。</strong>2024 年，美国医疗结算公司 Change Healthcare 遭勒索攻击，约 1.9 亿人的数据可能外泄，母公司当年花费 31 亿美元（<a href="https://www.healthcaredive.com/news/change-healthcare-cyberattack-affects-190-million-unitedhealth/738351/" target="_blank" rel="noopener">Parduhn, 2025</a>）。2025 年，美国 FBI 收到的网络犯罪（含诈骗）报案损失达 209 亿美元，约为 2020 年的五倍（<a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf" target="_blank" rel="noopener">FBI, 2026</a>）。</p>
+<h5 class="ask">现状如何？</h5>
+<p><strong>软件这边，修补跑不过攻击。</strong>攻击只需一个漏洞，防守却要尽量补上全部。据 Mandiant 估计，漏洞平均在补丁发布前 7 天就已被利用（<a href="https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026/" target="_blank" rel="noopener">Mandiant, 2026</a>）。企业修补的中位时间却从 32 天延长到 43 天，漏洞已是数据泄露的头号入口（<a href="https://www.tenable.com/blog/key-findings-from-the-verizon-dbir-2026" target="_blank" rel="noopener">Verizon, 2026</a>）。</p>
+<p><strong>密码这边，旧锁到了换代的时候。</strong>RSA 等现用公钥密码挡不住未来的大型量子计算机，美国 2024 年发布抗量子密码标准，原定 2035 年前基本完成迁移（<a href="https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf" target="_blank" rel="noopener">NIST, 2024</a>）。攻击者可以先存下密文，将来再破解，所以换得越晚，泄露越多。更换已经开始：Cloudflare 的真人流量已有 73% 采用抗量子加密（<a href="https://blog.cloudflare.com/pq-is-still-safe/" target="_blank" rel="noopener">Cloudflare, 2026a</a>），但验证网站身份的抗量子证书还没有浏览器支持（<a href="https://blog.cloudflare.com/pq-your-domain/" target="_blank" rel="noopener">2026b</a>）。</p>
+<h5 class="ask">AI 能做什么？</h5>
+<p><strong>AI 能帮防守方做三件事：找漏洞、写补丁、证明代码安全。</strong>代码太多，人读不完，AI 可以逐个项目扫描。补丁费工，AI 可以随报告附上，Anthropic 的开源扫描工具有 84% 的报告带有补丁（<a href="https://www.anthropic.com/research/oss-scanner-dec-2026" target="_blank" rel="noopener">Anthropic, 2026a</a>）。测试只能发现错误，不能保证没有错误，AI 可以证明代码满足写明的安全要求。但找漏洞的能力，攻击者同样能用。</p>
+<h5 class="ask">AI 做到哪一步了？</h5>
+<p><strong>2026 年，AI 的安全能力连上四级台阶（图 5）。</strong>前两级针对软件和网络，后两级针对密码和代码；前三级攻防都能用，第四级专用于防守。</p>
 <figure class="viz"><svg id="sci-sec" viewBox="0 0 720 300" role="img" aria-label="AI 的安全能力分四级上升：大量找漏洞（2026 年 4 月起），攻破网络（2026 年 4 月起），找密码弱点（2026 年 7 月起），证明代码安全（2026 年 11 月）；对应的修补进度依次为高危报告修了 36%、企业修补要 43 天、刚开始加速更换、只覆盖核心代码">
 <style>
 #sci-sec text{font-family:var(--sans);fill:var(--text)}
@@ -2972,11 +2988,12 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="u" x="240" y="258" width="152" height="30" rx="5" style="fill-opacity:.27"/><text class="m" x="316" y="277.5">企业修补要 43 天</text>
 <rect class="u" x="404" y="258" width="152" height="30" rx="5" style="fill-opacity:.12"/><text class="m" x="480" y="277.5">刚开始加速更换</text>
 <rect class="u" x="568" y="258" width="151" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="643.5" y="277.5">只覆盖核心代码</text>
-</svg><figcaption>图 5　AI 的安全能力逐级上升，修补却没有同步。蓝色能力攻防都能用，橙色专用于防守；绿色越淡，离补上越远，属于定性判断。（36% 为开源扫描工具的数据，43 天为各类企业的中位数，来源见正文）</figcaption></figure>
-<p><strong>2026 年，AI 从找漏洞走到了攻破整个网络（图 5）。</strong>4 月起，Anthropic 与约 50 家伙伴用 Claude Mythos Preview，一个月就找到一万多个高危漏洞（<a href="https://www.anthropic.com/research/glasswing-initial-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。12 月，英国 AI 安全研究所（AISI）公布，OpenAI 的两个模型自主攻破了一个按最佳实践加固的模拟企业网络，最快只用 5 小时 18 分钟；但模型的安全限制已关闭，网络无人值守，起点也已能接触部分内部系统（<a href="https://www.aisi.gov.uk/blog/gpt-6-astra-and-gpt-6-2-astra-solve-zero-energy-our-hardest-cyber-range-to-date" target="_blank" rel="noopener">AISI, 2026a</a>）。真实攻击也已出现：美国网络安全局（CISA）处置了多起使用 AI 自主攻击框架的事件，手法没变，速度更快、目标更多（<a href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434989d" target="_blank" rel="noopener">CISA, 2026</a>）。</p>
-<p><strong>在密码学上，AI 能找到专家漏掉的数学弱点，也能证明代码安全。</strong>抗量子签名方案 HAWK 经过两轮专家评审，Mythos 用 60 小时就把它的有效密钥长度减半（<a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">Anthropic, 2026c</a>），方案随后<a href="https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures" target="_blank" rel="noopener">撤回</a>。12 月，Anthropic 和 OpenAI 称各自发现了现用密码的弱点，细节未公开，外界无法核验（<a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Anthropic &amp; OpenAI, 2026</a>）；美国国家安全局已要求国家安全系统立即迁移（<a href="https://www.csoonline.com/article/4256210/nsa-urges-immediate-post-quantum-shift-after-ai-labs-report-cryptography-breakthroughs.html" target="_blank" rel="noopener">CSO, 2026</a>）。防守一侧，DeepMind 用四周证明了 Signal 加密协议实际代码的关键安全性质，以往要专家做好几年（<a href="https://deepmind.google/blog/introducing-alphaproof-code/" target="_blank" rel="noopener">DeepMind, 2026</a>）。</p>
-<p><strong>跟不上的是修补，开源软件尤其明显。</strong>Anthropic 的扫描工具两个月发出 85,077 份报告，只修了 25%，高危的也只修了 36%；AI 写的补丁合并时，只有 17% 被原样采用（Anthropic, 2026a）。核实和测试仍要靠人，维护者忙不过来。资源充足的公司暂时跟得上：最早用上 Mythos 的美国大公司，披露的漏洞增加了一倍多，已披露漏洞的修复没有变慢，被利用的比例反而下降（<a href="https://arxiv.org/abs/2611.06629" target="_blank" rel="noopener">Mosk, 2026</a>）。</p>
-<p><strong>留给防守方的时间也有限。</strong>开放权重模型的攻击能力只比最前沿落后约 4–7 个月，而且安全限制可以去掉（<a href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener">AISI, 2026b</a>）。形式化证明只保证写明的性质，漏写的要求仍要靠人发现。<strong>真正的解决，是漏洞在被利用之前就补上，关键代码在发布之前就证明安全，密码在被攻破之前就换完。</strong></p>
+</svg><figcaption>图 5　AI 的安全能力逐级上升，修补却没有同步。绿色越淡，离补上越远，属于定性判断。（36% 为开源扫描工具的数据，43 天为各类企业的中位数，来源见正文）</figcaption></figure>
+<p><strong>对软件和网络，AI 已从找漏洞走到攻破整个网络。</strong>4 月起，Anthropic 与约 50 家伙伴用 Claude Mythos Preview，一个月就找到一万多个高危漏洞（<a href="https://www.anthropic.com/research/glasswing-initial-update" target="_blank" rel="noopener">Anthropic, 2026b</a>）。12 月，英国 AI 安全研究所（AISI）公布，OpenAI 的两个模型自主攻破了一个按最佳实践加固的模拟企业网络；但模型的安全限制已关闭，网络无人值守，起点也已能接触部分内部系统（<a href="https://www.aisi.gov.uk/blog/gpt-6-astra-and-gpt-6-2-astra-solve-zero-energy-our-hardest-cyber-range-to-date" target="_blank" rel="noopener">AISI, 2026a</a>）。真实攻击也已出现：美国网络安全局（CISA）处置了多起使用 AI 自主攻击框架的事件，手法没变，速度更快、目标更多（<a href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434989d" target="_blank" rel="noopener">CISA, 2026</a>）。</p>
+<p><strong>对密码，AI 既能找到专家漏掉的弱点，也能证明代码安全。</strong>抗量子签名方案 HAWK 经过两轮专家评审，Mythos 用 60 小时就把它的有效密钥长度减半（<a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">Anthropic, 2026c</a>），方案随后<a href="https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures" target="_blank" rel="noopener">撤回</a>。12 月，Anthropic 和 OpenAI 称各自发现了现用密码的弱点，细节未公开，外界无法核验（<a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Anthropic &amp; OpenAI, 2026</a>）；美国国家安全局已要求国家安全系统立即迁移（<a href="https://www.csoonline.com/article/4256210/nsa-urges-immediate-post-quantum-shift-after-ai-labs-report-cryptography-breakthroughs.html" target="_blank" rel="noopener">CSO, 2026</a>）。防守一侧，DeepMind 用四周证明了 Signal 加密协议实际代码的关键安全性质，以往要专家做好几年，不过目前只覆盖核心代码（<a href="https://deepmind.google/blog/introducing-alphaproof-code/" target="_blank" rel="noopener">DeepMind, 2026</a>）。</p>
+<h5 class="ask">还差什么？</h5>
+<p><strong>漏洞找得快了，修补却没有跟上，开源软件尤其明显。</strong>Anthropic 的扫描工具两个月发出 85,077 份报告，只修了 25%，高危的也只修了 36%；AI 写的补丁合并时，只有 17% 被原样采用（Anthropic, 2026a）。核实和测试仍要靠人，维护者忙不过来。资源充足的公司暂时跟得上：最早用上 Mythos 的美国大公司，披露的漏洞增加了一倍多，已披露漏洞的修复没有变慢，被利用的比例反而下降（<a href="https://arxiv.org/abs/2611.06629" target="_blank" rel="noopener">Mosk, 2026</a>）。</p>
+<p><strong>留给防守方的时间也有限。</strong>开放权重模型的攻击能力只比最前沿落后约 4–7 个月，而且安全限制可以去掉（<a href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener">AISI, 2026b</a>）。这几个月的领先，就是防守方抢修的窗口。<strong>真正的解决，是漏洞在被利用之前就补上，关键代码在发布之前就证明安全，密码在被攻破之前就换完。</strong></p>
 
 <h4>参考文献</h4>
 <ol type="1">
