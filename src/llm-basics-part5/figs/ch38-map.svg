@@ -1,4 +1,4 @@
-<svg id="sci-map" viewBox="0 0 940 868" role="img" aria-label="73 个细分领域组成的放射状圆环。基础科学 29 个，工程技术 44 个，十大门类为数学与物理（8 个）；化学、材料与冶金（9 个）；生命科学与医学（8 个）；地球与环境科学（4 个）；农业与食品（4 个）；能源与电力（7 个）；机械制造、土木与采矿工程（8 个）；航空航天、交通与海洋工程（9 个）；半导体、光电子与射频技术（8 个）；人工智能、计算与通信（8 个）。实色格是 23 个重点领域：数学、粒子物理与核物理、凝聚态物理、天文学与天体物理、量子计算与量子通讯、基因编辑与合成生物学、AI 制药与生物信息学、肿瘤学与精准治疗、神经科学与脑科学、脑机接口与神经工程、大气科学与气候变化、动力电池与电化学储能、可控核聚变、工业机器人与具身智能、航天发射与卫星联网、新能源汽车与自动驾驶、光刻机与晶圆制造装备、芯片设计与集成电路、网络安全与密码学、无线通讯与 5G/6G、云计算与数据中心、操作系统与基础软件、人工智能与大模型">
+<svg id="sci-map" viewBox="0 0 940 868" role="img" aria-label="73 个细分领域组成的放射状圆环。基础科学 29 个，工程技术 44 个，十大门类为数学与物理（8 个）；化学、材料与冶金（9 个）；生命科学与医学（8 个）；地球与环境科学（4 个）；农业与食品（4 个）；能源与电力（7 个）；机械制造、土木与采矿工程（8 个）；航空航天、交通与海洋工程（9 个）；半导体、光电子与射频技术（8 个）；人工智能、计算与通信（8 个）。实色格是 26 个重点领域：数学、粒子物理与核物理、凝聚态物理、天文学与天体物理、量子计算与量子通讯、计算材料学、基因编辑与合成生物学、AI 制药与生物信息学、肿瘤学与精准治疗、神经科学与脑科学、脑机接口与神经工程、大气科学与气候变化、动力电池与电化学储能、可控核聚变、工业机器人与具身智能、航天发射与卫星联网、无人机与低空飞行系统、新能源汽车与自动驾驶、先进封装与存储芯片、光刻机与晶圆制造装备、芯片设计与集成电路、网络安全与密码学、无线通讯与 5G/6G、云计算与数据中心、操作系统与基础软件、人工智能与大模型">
 <style>
 #sci-map text{font-family:var(--sans);fill:var(--text)}
 #sci-map .cat{fill:var(--c);fill-opacity:.15}#sci-map .half{fill:var(--c);fill-opacity:.26}
@@ -30,15 +30,15 @@
 <path class="f" d="M616.19 192.17A264 264 0 0 1 631.40 203.08L608.03 233.05A226 226 0 0 0 595.29 223.91Z"/>
 <text class="tf" transform="translate(630.30 188.55) rotate(-54.34)" y="4.6" text-anchor="start">应用数学与复杂系统</text>
 </g>
-<g style="--c:#4c74cf"><path class="cat" d="M610.24 242.49A220 220 0 0 1 688.18 383.72L577.00 397.36A108 108 0 0 0 539.43 329.27Z"><title>化学、材料与冶金：9 个领域，其中重点 0 个</title></path>
+<g style="--c:#4c74cf"><path class="cat" d="M610.24 242.49A220 220 0 0 1 688.18 383.72L577.00 397.36A108 108 0 0 0 539.43 329.27Z"><title>化学、材料与冶金：9 个领域，其中重点 1 个</title></path>
 <text class="cn" x="615.3" y="327.4" style="font-size:15px">化学、材料</text>
 <text class="cn" x="615.3" y="346.9" style="font-size:15px">与冶金</text>
 <path class="f" d="M642.26 211.95A264 264 0 0 1 656.01 224.66L629.12 251.51A226 226 0 0 0 617.60 240.86Z"/>
 <text class="tf" transform="translate(656.72 210.11) rotate(-47.24)" y="4.6" text-anchor="start">有机与无机基础化学</text>
 <path class="f" d="M657.71 226.36A264 264 0 0 1 670.40 240.14L641.44 264.74A226 226 0 0 0 630.81 253.21Z"/>
 <text class="tf" transform="translate(672.27 225.68) rotate(-42.65)" y="4.6" text-anchor="start">分析与物理化学</text>
-<path class="f" d="M671.95 241.96A264 264 0 0 1 683.50 256.71L652.66 278.92A226 226 0 0 0 642.99 266.57Z"/>
-<text class="tf" transform="translate(686.51 242.45) rotate(-38.06)" y="4.6" text-anchor="start">计算材料学</text>
+<path class="k" d="M671.95 241.96A264 264 0 0 1 683.50 256.71L652.66 278.92A226 226 0 0 0 642.99 266.57Z"/>
+<text class="tk" transform="translate(686.51 242.45) rotate(-38.06)" y="4.6" text-anchor="start">计算材料学</text>
 <path class="f" d="M684.90 258.66A264 264 0 0 1 695.23 274.28L662.72 293.95A226 226 0 0 0 654.07 280.87Z"/>
 <text class="tf" transform="translate(699.38 260.31) rotate(-33.48)" y="4.6" text-anchor="start">高分子与特种工程塑料</text>
 <path class="f" d="M696.47 276.33A264 264 0 0 1 705.52 292.73L671.54 309.74A226 226 0 0 0 663.96 296.01Z"/>
@@ -135,7 +135,7 @@
 <path class="f" d="M261.41 573.82A264 264 0 0 1 250.46 558.63L282.16 537.66A226 226 0 0 0 291.33 550.39Z"/>
 <text class="tf" transform="translate(246.88 572.75) rotate(324.23)" y="4.6" text-anchor="end">现代采矿与深地资源</text>
 </g>
-<g style="--c:#6f9f3c"><path class="cat" d="M283.08 528.01A220 220 0 0 1 254.18 369.31L363.91 391.79A108 108 0 0 0 377.84 468.30Z"><title>航空航天、交通与海洋工程：9 个领域，其中重点 2 个</title></path>
+<g style="--c:#6f9f3c"><path class="cat" d="M283.08 528.01A220 220 0 0 1 254.18 369.31L363.91 391.79A108 108 0 0 0 377.84 468.30Z"><title>航空航天、交通与海洋工程：9 个领域，其中重点 3 个</title></path>
 <text class="cn" x="309.7" y="427.6" style="font-size:15px">航空航天、</text>
 <text class="cn" x="306.7" y="447.1" style="font-size:15px">交通与</text>
 <text class="cn" x="306.7" y="466.6" style="font-size:15px">海洋工程</text>
@@ -145,8 +145,8 @@
 <text class="tf" transform="translate(218.92 524.19) rotate(335.92)" y="4.6" text-anchor="end">卫星导航与空间遥感</text>
 <path class="f" d="M224.41 508.85A264 264 0 0 1 218.16 491.20L254.46 479.97A226 226 0 0 0 259.70 494.75Z"/>
 <text class="tf" transform="translate(210.76 503.75) rotate(340.51)" y="4.6" text-anchor="end">大型民航客机与航空工程</text>
-<path class="f" d="M217.45 488.91A264 264 0 0 1 212.63 470.81L249.72 462.51A226 226 0 0 0 253.75 477.67Z"/>
-<text class="tf" transform="translate(204.25 482.73) rotate(345.10)" y="4.6" text-anchor="end">无人机与低空飞行系统</text>
+<path class="k" d="M217.45 488.91A264 264 0 0 1 212.63 470.81L249.72 462.51A226 226 0 0 0 253.75 477.67Z"/>
+<text class="tk" transform="translate(204.25 482.73) rotate(345.10)" y="4.6" text-anchor="end">无人机与低空飞行系统</text>
 <path class="k" d="M212.11 468.47A264 264 0 0 1 208.76 450.05L246.38 444.74A226 226 0 0 0 249.19 460.17Z"/>
 <text class="tk" transform="translate(199.45 461.26) rotate(349.68)" y="4.6" text-anchor="end">新能源汽车与自动驾驶</text>
 <path class="f" d="M208.42 447.67A264 264 0 0 1 206.55 429.04L244.48 426.76A226 226 0 0 0 246.05 442.36Z"/>
@@ -158,7 +158,7 @@
 <path class="f" d="M207.44 384.44A264 264 0 0 1 210.06 365.89L247.44 372.70A226 226 0 0 0 245.25 388.23Z"/>
 <text class="tf" transform="translate(197.69 373.61) rotate(368.03)" y="4.6" text-anchor="end">油气勘探与深水开采</text>
 </g>
-<g style="--c:#2f9e68"><path class="cat" d="M254.78 366.37A220 220 0 0 1 329.76 242.49L400.57 329.27A108 108 0 0 0 364.51 388.85Z"><title>半导体、光电子与射频技术：8 个领域，其中重点 2 个</title></path>
+<g style="--c:#2f9e68"><path class="cat" d="M254.78 366.37A220 220 0 0 1 329.76 242.49L400.57 329.27A108 108 0 0 0 364.51 388.85Z"><title>半导体、光电子与射频技术：8 个领域，其中重点 3 个</title></path>
 <text class="cn" x="331.0" y="311.9" style="font-size:15px">半导体、</text>
 <text class="cn" x="328.0" y="331.4" style="font-size:15px">光电子与</text>
 <text class="cn" x="328.0" y="350.9" style="font-size:15px">射频技术</text>
@@ -172,8 +172,8 @@
 <text class="tf" transform="translate(229.23 279.13) rotate(388.89)" y="4.6" text-anchor="end">传感器与微机电（MEMS）</text>
 <path class="f" d="M244.77 274.28A264 264 0 0 1 255.10 258.66L285.93 280.87A226 226 0 0 0 277.28 293.95Z"/>
 <text class="tf" transform="translate(240.62 260.31) rotate(393.48)" y="4.6" text-anchor="end">显示技术与光电子</text>
-<path class="f" d="M256.50 256.71A264 264 0 0 1 268.05 241.96L297.01 266.57A226 226 0 0 0 287.34 278.92Z"/>
-<text class="tf" transform="translate(253.49 242.45) rotate(398.06)" y="4.6" text-anchor="end">先进封装与功率半导体</text>
+<path class="k" d="M256.50 256.71A264 264 0 0 1 268.05 241.96L297.01 266.57A226 226 0 0 0 287.34 278.92Z"/>
+<text class="tk" transform="translate(253.49 242.45) rotate(398.06)" y="4.6" text-anchor="end">先进封装与存储芯片</text>
 <path class="k" d="M269.60 240.14A264 264 0 0 1 282.29 226.36L309.19 253.21A226 226 0 0 0 298.56 264.74Z"/>
 <text class="tk" transform="translate(267.73 225.68) rotate(402.65)" y="4.6" text-anchor="end">光刻机与晶圆制造装备</text>
 <path class="k" d="M283.99 224.66A264 264 0 0 1 297.74 211.95L322.40 240.86A226 226 0 0 0 310.88 251.51Z"/>
@@ -202,5 +202,5 @@
 <path class="half" style="--c:#5570cc" d="M471.50 310.01A102 102 0 0 1 532.46 492.64L513.24 467.05A70 70 0 0 0 471.50 342.02Z"/><path id="sci-arc1" d="M479.3 331.3A81.2 81.2 0 0 1 525.9 470.9" fill="none"/><text class="hn"><textPath href="#sci-arc1" startOffset="50%">基础科学 29</textPath></text>
 <path class="half" style="--c:#6b9c4a" d="M530.06 494.44A102 102 0 1 1 468.50 310.01L468.50 342.02A70 70 0 1 0 510.84 468.85Z"/><path id="sci-arc2" d="M460.7 492.7A81.2 81.2 0 0 1 414.1 353.1" fill="none"/><text class="hn"><textPath href="#sci-arc2" startOffset="50%">工程技术 44</textPath></text>
 <text class="num" x="470.0" y="418">73</text><text class="sub" x="470.0" y="439">个细分领域</text>
-<g style="--c:#4c74cf"><rect class="k" x="18" y="823" width="14" height="14" rx="3"/><text class="lg" x="40" y="835">重点领域（23 个）</text><rect class="f" x="18" y="845" width="14" height="14" rx="3"/><text class="lg" x="40" y="857">其他领域</text></g>
+<g style="--c:#4c74cf"><rect class="k" x="18" y="823" width="14" height="14" rx="3"/><text class="lg" x="40" y="835">重点领域（26 个）</text><rect class="f" x="18" y="845" width="14" height="14" rx="3"/><text class="lg" x="40" y="857">其他领域</text></g>
 </svg>
