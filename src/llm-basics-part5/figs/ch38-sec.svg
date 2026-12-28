@@ -1,0 +1,31 @@
+<svg id="sci-sec" viewBox="0 0 720 300" role="img" aria-label="AI 的安全能力分四级上升：大量找漏洞（2026 年 4 月起），攻破网络（2026 年 4 月起），找密码弱点（2026 年 7 月起），证明代码安全（2026 年 11 月）；对应的修补进度依次为高危报告修了 36%、企业修补要 43 天、刚开始加速更换、只覆盖核心代码">
+<style>
+#sci-sec text{font-family:var(--sans);fill:var(--text)}
+#sci-sec .h{font-size:14px;font-weight:700}
+#sci-sec .d{font-size:12px;fill:var(--muted)}
+#sci-sec .l{font-size:12.5px}
+#sci-sec .g{font-size:12.5px;font-weight:600;text-anchor:end}
+#sci-sec .m{font-size:12.5px;text-anchor:middle}
+#sci-sec .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-sec .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#sci-sec .u{fill:#2fa36b;stroke:#279160;stroke-width:1.2}
+</style>
+<text class="g" x="64" y="198">AI 做到的</text>
+<text class="g" x="64" y="277">修补进度</text>
+<rect class="b" x="76" y="142" width="152" height="98" rx="5"/>
+<text class="h" x="88" y="165">大量找漏洞</text><text class="d" x="88" y="184">2026 年 4 月起</text>
+<text class="l" x="88" y="207">约 50 家机构一个月</text><text class="l" x="88" y="226">找到上万个高危漏洞</text>
+<rect class="b" x="240" y="104" width="152" height="136" rx="5"/>
+<text class="h" x="252" y="127">攻破网络</text><text class="d" x="252" y="146">2026 年 4 月起</text>
+<text class="l" x="252" y="169">4 月：弱防护模拟网络</text><text class="l" x="252" y="188">12 月：加固模拟网络</text>
+<rect class="b" x="404" y="66" width="152" height="174" rx="5"/>
+<text class="h" x="416" y="89">找密码弱点</text><text class="d" x="416" y="108">2026 年 7 月起</text>
+<text class="l" x="416" y="131">HAWK 候选方案：</text><text class="l" x="416" y="150">有效密钥长度减半</text><text class="l" x="416" y="169">现用密码：发现弱点，</text><text class="l" x="416" y="188">细节未公开</text>
+<rect class="o" x="568" y="28" width="151" height="212" rx="5"/>
+<text class="h" x="580" y="51">证明代码安全</text><text class="d" x="580" y="70">2026 年 11 月</text>
+<text class="l" x="580" y="93">Signal 加密协议：</text><text class="l" x="580" y="112">四周证明实际代码</text><text class="l" x="580" y="131">的关键安全性质</text>
+<rect class="u" x="76" y="258" width="152" height="30" rx="5" style="fill-opacity:.42"/><text class="m" x="152" y="277.5">高危报告修了 36%</text>
+<rect class="u" x="240" y="258" width="152" height="30" rx="5" style="fill-opacity:.27"/><text class="m" x="316" y="277.5">企业修补要 43 天</text>
+<rect class="u" x="404" y="258" width="152" height="30" rx="5" style="fill-opacity:.12"/><text class="m" x="480" y="277.5">刚开始加速更换</text>
+<rect class="u" x="568" y="258" width="151" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="643.5" y="277.5">只覆盖核心代码</text>
+</svg>
