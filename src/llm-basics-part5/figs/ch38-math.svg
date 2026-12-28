@@ -1,0 +1,31 @@
+<svg id="sci-math" viewBox="0 0 720 300" role="img" aria-label="AI 的数学能力分四级上升：竞赛题（2024 到 2026 年），冷门问题（2026 年 1 月起），著名猜想（2026 年 5 月起），新理论（2026 年 12 月）；人的理解依次为有标准答案、专家可逐题核对、正在整理可读证明、刚开始消化">
+<style>
+#sci-math text{font-family:var(--sans);fill:var(--text)}
+#sci-math .h{font-size:14px;font-weight:700}
+#sci-math .d{font-size:12px;fill:var(--muted)}
+#sci-math .l{font-size:12.5px}
+#sci-math .g{font-size:12.5px;font-weight:600;text-anchor:end}
+#sci-math .m{font-size:12.5px;text-anchor:middle}
+#sci-math .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-math .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.4}
+#sci-math .u{fill:#2fa36b;stroke:#279160;stroke-width:1.2}
+</style>
+<text class="g" x="64" y="198">AI 做到的</text>
+<text class="g" x="64" y="277">人的理解</text>
+<rect class="b" x="76" y="142" width="152" height="98" rx="5"/>
+<text class="h" x="88" y="165">竞赛题</text><text class="d" x="88" y="184">2024–2026 年</text>
+<text class="l" x="88" y="207">IMO 得分（满分 42）</text><text class="l" x="88" y="226">28 → 35 → 42</text>
+<rect class="b" x="240" y="104" width="152" height="136" rx="5"/>
+<text class="h" x="252" y="127">冷门问题</text><text class="d" x="252" y="146">2026 年 1 月起</text>
+<text class="l" x="252" y="169">700 个埃尔德什问题，</text><text class="l" x="252" y="188">自主得到 4 个新结果</text>
+<rect class="b" x="404" y="66" width="152" height="174" rx="5"/>
+<text class="h" x="416" y="89">著名猜想</text><text class="d" x="416" y="108">2026 年 5 月起</text>
+<text class="l" x="416" y="131">单位距离猜想：反例</text><text class="l" x="416" y="150">黎曼猜想：证明</text><text class="l" x="416" y="169">BSD 猜想的秩：证明</text>
+<rect class="o" x="568" y="28" width="151" height="212" rx="5"/>
+<text class="h" x="580" y="51">新理论</text><text class="d" x="580" y="70">2026 年 12 月</text>
+<text class="l" x="580" y="93">算术张量几何，</text><text class="l" x="580" y="112">用来证明 abc、</text><text class="l" x="580" y="131">BSD 等猜想</text>
+<rect class="u" x="76" y="258" width="152" height="30" rx="5" style="fill-opacity:.42"/><text class="m" x="152" y="277.5">有标准答案</text>
+<rect class="u" x="240" y="258" width="152" height="30" rx="5" style="fill-opacity:.27"/><text class="m" x="316" y="277.5">专家可逐题核对</text>
+<rect class="u" x="404" y="258" width="152" height="30" rx="5" style="fill-opacity:.12"/><text class="m" x="480" y="277.5">正在整理可读证明</text>
+<rect class="u" x="568" y="258" width="151" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="643.5" y="277.5">刚开始消化</text>
+</svg>
