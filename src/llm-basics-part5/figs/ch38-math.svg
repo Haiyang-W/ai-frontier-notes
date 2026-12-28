@@ -20,7 +20,7 @@
 <text class="l" x="252" y="169">700 个埃尔德什问题，</text><text class="l" x="252" y="188">自主得到 4 个新结果</text>
 <rect class="b" x="404" y="66" width="152" height="174" rx="5"/>
 <text class="h" x="416" y="89">著名猜想</text><text class="d" x="416" y="108">2026 年 5 月起</text>
-<text class="l" x="416" y="131">单位距离猜想：反例</text><text class="l" x="416" y="150">黎曼猜想：证明</text><text class="l" x="416" y="169">BSD 猜想的秩：证明</text>
+<text class="l" x="416" y="131">单位距离猜想：反例</text><text class="l" x="416" y="150">黎曼猜想：证明</text><text class="l" x="416" y="169">BSD 猜想的秩：证明</text><text class="l" x="416" y="188">指数时间假设：推翻</text>
 <rect class="o" x="568" y="28" width="151" height="212" rx="5"/>
 <text class="h" x="580" y="51">新理论</text><text class="d" x="580" y="70">2026 年 12 月</text>
 <text class="l" x="580" y="93">算术张量几何，</text><text class="l" x="580" y="112">用来证明 abc、</text><text class="l" x="580" y="131">BSD 等猜想</text>
