@@ -1,0 +1,95 @@
+<svg id="sci-tally" viewBox="0 0 720 248" role="img" aria-label="2026 年各月 AI 成果的数量，按领域分行：共 51 项，数学 28 项，9 月起明显增多">
+<style>
+#sci-tally text{font-family:var(--sans);fill:var(--text)}
+#sci-tally .m{font-size:12px;fill:var(--muted);text-anchor:middle}
+#sci-tally .l{font-size:13px;font-weight:600}
+#sci-tally .s{font-size:12px;fill:var(--muted)}
+#sci-tally .n{font-size:13px;font-weight:600;text-anchor:middle}
+#sci-tally .gr{stroke:var(--line);stroke-width:1}
+#sci-tally rect{stroke:#2f74c6;stroke-width:1}
+#sci-tally .k3{fill:#2f74c6}#sci-tally .k2{fill:#2f74c6;fill-opacity:.42}#sci-tally .k1{fill:#2f74c6;fill-opacity:.08}
+</style>
+<text class="m" x="141.7" y="16">1 月</text>
+<text class="m" x="189.0" y="16">2 月</text>
+<text class="m" x="236.3" y="16">3 月</text>
+<text class="m" x="283.7" y="16">4 月</text>
+<text class="m" x="331.0" y="16">5 月</text>
+<text class="m" x="378.3" y="16">6 月</text>
+<text class="m" x="425.7" y="16">7 月</text>
+<text class="m" x="473.0" y="16">8 月</text>
+<text class="m" x="520.3" y="16">9 月</text>
+<text class="m" x="567.7" y="16">10 月</text>
+<text class="m" x="615.0" y="16">11 月</text>
+<text class="m" x="662.3" y="16">12 月</text>
+<text class="m" x="703" y="16">合计</text>
+<line class="gr" x1="0" x2="720" y1="30" y2="30"/>
+<text class="l" x="2" y="55.0">数学</text><text class="s" x="2" y="71.0">含理论计算机</text>
+<rect class="k1" x="135.7" y="52.0" width="12" height="12" rx="2.5"><title>1 月 29 日 埃尔德什问题（★）</title></rect>
+<rect class="k1" x="230.3" y="52.0" width="12" height="12" rx="2.5"><title>3 月 10 日 拉姆齐数（★）</title></rect>
+<rect class="k2" x="318.0" y="52.0" width="12" height="12" rx="2.5"><title>5 月 20 日 平面单位距离猜想（★★）</title></rect>
+<rect class="k1" x="332.0" y="52.0" width="12" height="12" rx="2.5"><title>5 月 21 日 埃尔德什问题与数列猜想（★）</title></rect>
+<rect class="k3" x="405.7" y="52.0" width="12" height="12" rx="2.5"><title>7 月 19 日 雅可比猜想（★★★）</title></rect>
+<rect class="k2" x="419.7" y="52.0" width="12" height="12" rx="2.5"><title>7 月 10 日 圈双覆盖猜想（★★）</title></rect>
+<rect class="k2" x="433.7" y="52.0" width="12" height="12" rx="2.5"><title>7 月 27 日 克鲁泽猜想（★★）</title></rect>
+<rect class="k2" x="453.0" y="52.0" width="12" height="12" rx="2.5"><title>8 月 1 日 十个数学与理论计算机难题（★★）</title></rect>
+<rect class="k2" x="467.0" y="52.0" width="12" height="12" rx="2.5"><title>8 月 10 日 黎曼 ζ 函数的零点（★★）</title></rect>
+<rect class="k2" x="481.0" y="52.0" width="12" height="12" rx="2.5"><title>8 月 23 日 霍普夫问题（★★）</title></rect>
+<rect class="k3" x="507.3" y="52.0" width="12" height="12" rx="2.5"><title>9 月 8 日 纳维–斯托克斯问题（★★★）</title></rect>
+<rect class="k2" x="521.3" y="52.0" width="12" height="12" rx="2.5"><title>9 月 4 日 费马大定理的形式化（★★）</title></rect>
+<rect class="k3" x="547.7" y="59.0" width="12" height="12" rx="2.5"><title>10 月 5 日 3SUM 与全源最短路（★★★）</title></rect>
+<rect class="k3" x="561.7" y="59.0" width="12" height="12" rx="2.5"><title>10 月 6 日 722 篇数学手稿（★★★）</title></rect>
+<rect class="k3" x="575.7" y="59.0" width="12" height="12" rx="2.5"><title>10 月 6 日 唯一博弈猜想（★★★）</title></rect>
+<rect class="k3" x="547.7" y="45.0" width="12" height="12" rx="2.5"><title>10 月 26 日 指数时间假设（★★★）</title></rect>
+<rect class="k3" x="561.7" y="45.0" width="12" height="12" rx="2.5"><title>10 月 26 日 波动方程的局部光滑猜想（★★★）</title></rect>
+<rect class="k3" x="595.0" y="59.0" width="12" height="12" rx="2.5"><title>11 月 20 日 黎曼猜想（★★★）</title></rect>
+<rect class="k3" x="609.0" y="59.0" width="12" height="12" rx="2.5"><title>11 月 23 日 VP ≠ VNP（★★★）</title></rect>
+<rect class="k3" x="623.0" y="59.0" width="12" height="12" rx="2.5"><title>11 月 24 日 矩阵乘法与线性规划（★★★）</title></rect>
+<rect class="k2" x="595.0" y="45.0" width="12" height="12" rx="2.5"><title>11 月 25 日 整数分解与近似纳什均衡（★★）</title></rect>
+<rect class="k3" x="642.3" y="66.0" width="12" height="12" rx="2.5"><title>12 月 4 日 四维光滑庞加莱猜想（★★★）</title></rect>
+<rect class="k3" x="656.3" y="66.0" width="12" height="12" rx="2.5"><title>12 月 7 日 41 个数论命题（★★★）</title></rect>
+<rect class="k3" x="670.3" y="66.0" width="12" height="12" rx="2.5"><title>12 月 12 日 abc 猜想和沙努埃尔猜想（★★★）</title></rect>
+<rect class="k3" x="642.3" y="52.0" width="12" height="12" rx="2.5"><title>12 月 19 日 BSD 猜想的秩部分（★★★）</title></rect>
+<rect class="k3" x="656.3" y="52.0" width="12" height="12" rx="2.5"><title>12 月 26 日 BSD 猜想的完整公式（★★★）</title></rect>
+<rect class="k2" x="670.3" y="52.0" width="12" height="12" rx="2.5"><title>12 月 2 日 不变子空间问题（★★）</title></rect>
+<rect class="k2" x="642.3" y="38.0" width="12" height="12" rx="2.5"><title>12 月 14 日 比尔猜想（★★）</title></rect>
+<text class="n" x="703" y="62.5">28</text>
+<line class="gr" x1="0" x2="720" y1="86" y2="86"/>
+<text class="l" x="2" y="105.5">物理与量子计算</text>
+<rect class="k1" x="183.0" y="95.0" width="12" height="12" rx="2.5"><title>2 月 13 日 胶子散射振幅（★）</title></rect>
+<rect class="k2" x="419.7" y="95.0" width="12" height="12" rx="2.5"><title>7 月 8 日 量子纠错的实时调控（★★）</title></rect>
+<rect class="k1" x="514.3" y="95.0" width="12" height="12" rx="2.5"><title>9 月 25 日 九圈散射振幅（★）</title></rect>
+<rect class="k3" x="554.7" y="95.0" width="12" height="12" rx="2.5"><title>10 月 26 日 杨–米尔斯理论的存在性（★★★）</title></rect>
+<rect class="k2" x="568.7" y="95.0" width="12" height="12" rx="2.5"><title>10 月 16 日 八类量子线路（★★）</title></rect>
+<rect class="k2" x="595.0" y="95.0" width="12" height="12" rx="2.5"><title>11 月 16 日 三维被动量子存储（★★）</title></rect>
+<rect class="k1" x="609.0" y="95.0" width="12" height="12" rx="2.5"><title>11 月 6 日 聚变与化学模拟的量子线路（★）</title></rect>
+<rect class="k1" x="623.0" y="95.0" width="12" height="12" rx="2.5"><title>11 月 17 日 两个黑洞物理问题（★）</title></rect>
+<rect class="k1" x="656.3" y="95.0" width="12" height="12" rx="2.5"><title>12 月 16 日 超导体 PtPb₃Bi（★）</title></rect>
+<text class="n" x="703" y="105.5">9</text>
+<line class="gr" x1="0" x2="720" y1="116" y2="116"/>
+<text class="l" x="2" y="134.0">生命科学、</text><text class="l" x="2" y="150.0">医学与化学</text>
+<rect class="k2" x="135.7" y="131.0" width="12" height="12" rx="2.5"><title>1 月 29 日 AI 辅助乳腺癌筛查（★★）</title></rect>
+<rect class="k1" x="183.0" y="131.0" width="12" height="12" rx="2.5"><title>2 月 5 日 无细胞蛋白合成（★）</title></rect>
+<rect class="k2" x="365.3" y="131.0" width="12" height="12" rx="2.5"><title>6 月 18 日 罕见病重新诊断（★★）</title></rect>
+<rect class="k1" x="379.3" y="131.0" width="12" height="12" rx="2.5"><title>6 月 17 日 Chan–Lam 偶联反应（★）</title></rect>
+<rect class="k2" x="467.0" y="131.0" width="12" height="12" rx="2.5"><title>8 月 6 日 AI 编写的噬菌体基因组（★★）</title></rect>
+<rect class="k2" x="507.3" y="131.0" width="12" height="12" rx="2.5"><title>9 月 3 日 雄性果蝇中枢神经连接图（★★）</title></rect>
+<rect class="k1" x="521.3" y="131.0" width="12" height="12" rx="2.5"><title>9 月 23 日 噬菌体中的新酶系统 ART（★）</title></rect>
+<rect class="k2" x="561.7" y="131.0" width="12" height="12" rx="2.5"><title>10 月 5 日 从头设计酶（★★）</title></rect>
+<rect class="k1" x="609.0" y="131.0" width="12" height="12" rx="2.5"><title>11 月 4 日 穹窿体颗粒（★）</title></rect>
+<text class="n" x="703" y="141.5">9</text>
+<line class="gr" x1="0" x2="720" y1="158" y2="158"/>
+<text class="l" x="2" y="177.5">网络安全</text>
+<rect class="k2" x="419.7" y="167.0" width="12" height="12" rx="2.5"><title>7 月 28 日 HAWK 签名方案（★★）</title></rect>
+<rect class="k3" x="602.0" y="167.0" width="12" height="12" rx="2.5"><title>11 月 30 日 格问题的量子算法（★★★）</title></rect>
+<rect class="k2" x="616.0" y="167.0" width="12" height="12" rx="2.5"><title>11 月 10 日 Signal 加密协议（★★）</title></rect>
+<rect class="k3" x="656.3" y="167.0" width="12" height="12" rx="2.5"><title>12 月 5 日 现用密码的数学弱点（★★★）</title></rect>
+<text class="n" x="703" y="177.5">4</text>
+<line class="gr" x1="0" x2="720" y1="188" y2="188"/>
+<text class="l" x="2" y="207.5">气象</text>
+<rect class="k3" x="467.0" y="197.0" width="12" height="12" rx="2.5"><title>8 月 6 日 热带气旋预报（★★★）</title></rect>
+<text class="n" x="703" y="207.5">1</text>
+<line class="gr" x1="0" x2="720" y1="218" y2="218"/>
+<rect class="k3" x="124" y="230" width="12" height="12" rx="2.5"/><text class="s" x="142" y="240">★★★ 改变一个领域</text>
+<rect class="k2" x="302" y="230" width="12" height="12" rx="2.5"/><text class="s" x="320" y="240">★★ 领域内的重大进展</text>
+<rect class="k1" x="480" y="230" width="12" height="12" rx="2.5"/><text class="s" x="498" y="240">★ 有价值的推进</text>
+</svg>
