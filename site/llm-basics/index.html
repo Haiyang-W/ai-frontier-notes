@@ -2479,7 +2479,7 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-sci">ASI for Sci-Tech：用 AI 攻克最重要的科技问题（未完成）<a class="anchor" href="#sec-sci" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-28">2026-12-28</time> · 约 31 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-28">2026-12-28</time> · 约 32 分钟</p>
 <div class="vision"><p>科学技术是第一生产力，AI 要加速人类的生产力，把蛋糕做大。</p></div>
 <p>2026 年 11 月和 12 月，黎曼猜想和 BSD 猜想（秩的部分）先后有了 AI 参与完成、经程序检查的证明（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>；<a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">OpenAI, 2026a</a>）。同一时期，暗物质仍没有确认的信号，聚变还没有向电网净送过一度电，进入临床试验的药仍有九成以上失败。AI 越来越强，最值得用在哪些问题上，这些问题又各自卡在哪里？</p>
 <p>ASI（Artificial Superintelligence，超级智能）一般指能力全面超过人类的 AI。本文关注它在科研中的形态：<strong>能连续工作数天到数周，自己提出假设、调用工具、做实验并修正方向的科研智能体</strong>。</p>
@@ -2979,12 +2979,56 @@ for (let f = 0; f &lt; 90; f++) {
 <p><span class="ask">还差什么？</span><strong>漏洞找得快了，修补没有跟上。</strong>Anthropic 的开源扫描工具两个月报告的高危漏洞，只修了 36%（<a href="https://www.anthropic.com/research/oss-scanner-dec-2026" target="_blank" rel="noopener">Anthropic, 2026c</a>），核实和测试仍要靠人；资源充足的大公司暂时跟得上（<a href="https://arxiv.org/abs/2611.06629" target="_blank" rel="noopener">Mosk, 2026</a>）。<strong>真正的解决，是漏洞在被利用之前就补上，密码在被攻破之前就换完。</strong></p>
 
 <h4 id="s-sci-1-chip">2.3 芯片：AI 已能设计电路，还不能独立做出整颗芯片<a class="anchor" href="#s-sci-1-chip" aria-label="链接到本节">#</a></h4>
-<p><span class="ask">是什么？</span><strong>芯片把几十亿个晶体管做在一小块硅片上，所有计算都在上面进行。</strong>做一颗芯片要过三关：设计电路，排成版图，送工厂制造。首次送厂试制叫流片，一次可能花掉数千万美元，出了错就得修改后重来（<a href="https://arxiv.org/abs/2603.08716" target="_blank" rel="noopener">Verkor, 2026</a>）。</p>
+<p><span class="ask">是什么？</span><strong>芯片把几十亿个晶体管做在一小块硅片上，所有计算都在上面进行。</strong>做一颗芯片大致分四步：设计电路，排成版图，工厂制造，封装测试（图 6）。</p>
+<p><strong>设计电路定的是怎么连，排成版图定的是放在哪。</strong>电路由逻辑门组成，每个门用几个晶体管完成一次最简单的运算。设计电路时，只确定用哪些门、门和门怎么连；排版图时，再给每个门安排位置，给每条线安排路径。同一个电路可以有不同的排法，连线越短，通常越快、越省电。</p>
+<figure class="viz"><svg id="sci-flow" viewBox="0 0 720 286" role="img" aria-label="芯片制作的四步：设计电路，决定用哪些逻辑门、怎么连；排成版图，决定每个门放在哪、线怎么走；工厂制造，把版图刻到硅片上；封装测试，切成单颗、装壳并检查。前两步在电脑里完成，后两步在工厂里完成，中间的交接叫流片">
+<style>
+#sci-flow text{font-family:var(--sans);fill:var(--text)}
+#sci-flow .h{font-size:14px;font-weight:700}
+#sci-flow .d{font-size:12px;fill:var(--muted)}
+#sci-flow .l{font-size:12.5px}
+#sci-flow .g{font-size:12.5px;font-weight:600;text-anchor:middle}
+#sci-flow .m{font-size:12.5px;text-anchor:middle}
+#sci-flow .s{font-size:11px}
+#sci-flow .c{font-size:11px;text-anchor:middle}
+#sci-flow .p{fill:none;stroke:var(--muted);stroke-opacity:.55;stroke-width:1.1}
+#sci-flow .w{fill:none;stroke:var(--text);stroke-width:1.3}
+#sci-flow .k{fill:var(--text)}
+#sci-flow .x{fill:#3b82d6;fill-opacity:.28;stroke:#2f74c6;stroke-width:1.3}
+#sci-flow .y{fill:#e8833a;fill-opacity:.30;stroke:#cf6a20;stroke-width:1.3}
+#sci-flow .e{fill:var(--muted);fill-opacity:.13}
+#sci-flow .q{fill:none;stroke:var(--muted);stroke-width:1.1}
+#sci-flow .t{stroke:#cf6a20;stroke-width:1.4;stroke-dasharray:4 3}
+#sci-flow .u{fill:#2fa36b;fill-opacity:.2;stroke:#279160;stroke-width:1.2}
+#sci-flow .o{fill:#e8833a;fill-opacity:.16;stroke:#cf6a20;stroke-width:1.2}
+</style>
+<text class="g" x="174.5" y="16">在电脑里完成</text><text class="g" x="545.5" y="16">在工厂里完成</text>
+<text class="g" x="360" y="16" style="fill:#cf6a20">流片</text><line class="t" x1="360" y1="24" x2="360" y2="282"/>
+<rect class="p" x="1" y="28" width="161.5" height="210" rx="5"/><text class="h" x="13" y="50">1　设计电路</text><text class="l" x="13" y="180">用哪些逻辑门、</text><text class="l" x="13" y="199">门和门怎么连</text><text class="d" x="13" y="224">得到：门的连接关系</text>
+<rect class="p" x="186.5" y="28" width="161.5" height="210" rx="5"/><text class="h" x="198.5" y="50">2　排成版图</text><text class="l" x="198.5" y="180">每个门放在哪、</text><text class="l" x="198.5" y="199">连线走哪条路</text><text class="d" x="198.5" y="224">得到：给工厂的图纸</text>
+<rect class="p" x="372" y="28" width="161.5" height="210" rx="5"/><text class="h" x="384" y="50">3　工厂制造</text><text class="l" x="384" y="180">按版图把电路一层层</text><text class="l" x="384" y="199">刻到硅片上</text><text class="d" x="384" y="224">得到：晶圆，含许多颗</text>
+<rect class="p" x="557.5" y="28" width="161.5" height="210" rx="5"/><text class="h" x="569.5" y="50">4　封装测试</text><text class="l" x="569.5" y="180">切成单颗、装上外壳，</text><text class="l" x="569.5" y="199">逐颗测试</text><text class="d" x="569.5" y="224">得到：成品芯片</text>
+<path class="w" d="M167.5 133h13m-5 -5l5 5l-5 5"/>
+<path class="w" d="M538.5 133h13m-5 -5l5 5l-5 5"/>
+<g transform="translate(1,64)"><text class="s" x="10" y="24">a</text><text class="s" x="10" y="38">b</text>
+<path class="w" d="M20 20H73M20 34H73M36 20V60H72M52 34V74H72M112 27H124M109 67H124"/><circle class="k" cx="36" cy="20" r="2.2"/><circle class="k" cx="52" cy="34" r="2.2"/>
+<path class="x" d="M70 12q8 15 0 30h14q18 -1 28 -15q-10 -14 -28 -15z"/><path class="w" style="stroke:#2f74c6" d="M65 12q8 15 0 30"/><path class="y" d="M72 52h22a15 15 0 0 1 0 30h-22z"/>
+<text class="c" x="90" y="31">异或</text><text class="c" x="89" y="71">与</text><text class="s" x="128" y="31">和</text><text class="s" x="128" y="71">进位</text></g>
+<g transform="translate(186.5,64)"><rect class="q" x="20" y="4" width="108" height="86" rx="2"/><rect class="e" x="24" y="12" width="16" height="20"/><rect class="e" x="102" y="12" width="22" height="20"/><rect class="e" x="24" y="36" width="28" height="20"/><rect class="e" x="56" y="36" width="18" height="20"/><rect class="e" x="78" y="36" width="34" height="20"/><rect class="e" x="24" y="60" width="10" height="20"/><rect class="e" x="68" y="60" width="26" height="20"/><rect class="e" x="98" y="60" width="26" height="20"/>
+<rect class="x" x="62" y="12" width="36" height="20"/><rect class="y" x="38" y="60" width="26" height="20"/>
+<path class="w" d="M16 42H50V17H62M27 42V65H38M16 50H56V27H62M33 50V75H38M98 22H128M64 70H128"/><circle class="k" cx="27" cy="42" r="2"/><circle class="k" cx="33" cy="50" r="2"/>
+<text class="c" x="80" y="26">异或</text><text class="c" x="51" y="74">与</text><text class="s" x="7" y="45">a</text><text class="s" x="7" y="56">b</text><text class="s" x="132" y="26">和</text><text class="s" x="132" y="74">进位</text></g>
+<g transform="translate(372,64)"><circle class="q" cx="80.75" cy="47" r="42"/><rect class="e" x="45.75" y="36" width="10" height="10"/><rect class="e" x="45.75" y="48" width="10" height="10"/><rect class="e" x="57.75" y="24" width="10" height="10"/><rect class="e" x="57.75" y="36" width="10" height="10"/><rect class="e" x="57.75" y="48" width="10" height="10"/><rect class="e" x="57.75" y="60" width="10" height="10"/><rect class="e" x="69.75" y="12" width="10" height="10"/><rect class="e" x="69.75" y="24" width="10" height="10"/><rect class="e" x="69.75" y="36" width="10" height="10"/><rect class="e" x="69.75" y="48" width="10" height="10"/><rect class="e" x="69.75" y="60" width="10" height="10"/><rect class="e" x="69.75" y="72" width="10" height="10"/><rect class="e" x="81.75" y="12" width="10" height="10"/><rect class="e" x="81.75" y="24" width="10" height="10"/><rect class="x" x="81.75" y="36" width="10" height="10"/><rect class="e" x="81.75" y="48" width="10" height="10"/><rect class="e" x="81.75" y="60" width="10" height="10"/><rect class="e" x="81.75" y="72" width="10" height="10"/><rect class="e" x="93.75" y="24" width="10" height="10"/><rect class="e" x="93.75" y="36" width="10" height="10"/><rect class="e" x="93.75" y="48" width="10" height="10"/><rect class="e" x="93.75" y="60" width="10" height="10"/><rect class="e" x="105.75" y="36" width="10" height="10"/><rect class="e" x="105.75" y="48" width="10" height="10"/></g>
+<g transform="translate(557.5,64)"><path class="q" d="M60 19v-7M60 75v7M52.75 27h-7M108.75 27h7M70 19v-7M70 75v7M52.75 37h-7M108.75 37h7M80 19v-7M80 75v7M52.75 47h-7M108.75 47h7M90 19v-7M90 75v7M52.75 57h-7M108.75 57h7M100 19v-7M100 75v7M52.75 67h-7M108.75 67h7"/><rect class="q" x="52.75" y="19" width="56" height="56" rx="4"/><rect class="x" x="67.75" y="34" width="26" height="26"/></g>
+<rect class="u" x="1" y="250" width="347" height="30" rx="5"/><text class="m" x="174.5" y="269.5">反复验证，发现错误可以直接改</text>
+<rect class="o" x="372" y="250" width="347" height="30" rx="5"/><text class="m" x="545.5" y="269.5">发现错误要回头改设计，再花钱重新制造</text>
+</svg><figcaption>图 6　芯片制作的四步。前两格画的是同一个小电路，它把 a、b 两个一位二进制数相加：左边只有连接关系，右边有了实际位置，灰块是周围的其他门。（示意图，未按比例）</figcaption></figure>
+<p>版图交给工厂首次试制，叫流片。一次可能花掉数千万美元，出了错就得修改后重来（<a href="https://arxiv.org/abs/2603.08716" target="_blank" rel="noopener">Verkor, 2026</a>）。</p>
 <p><span class="ask">社会意义？</span><strong>芯片决定算力有多强、多贵。</strong>手机、汽车和 AI 都离不开它，2026 年全球销售额预计达 1.8 万亿美元，比上年翻一倍多（<a href="https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/" target="_blank" rel="noopener">SIA, 2026</a>）。</p>
 <p><span class="ask">现状？</span><strong>需求涨得太快，能效和设计都跟不上。</strong>前沿语言模型的训练算力每年增长约 5 倍，GPU 的能效每年只提高约 34%（<a href="https://epoch.ai/trends" target="_blank" rel="noopener">Epoch AI, 2026</a>），缺口要靠更多芯片和更多电来补。过去晶体管越小越省电，这个规律到 2012 年已基本失效（<a href="https://cacm.acm.org/research/a-new-golden-age-for-computer-architecture/" target="_blank" rel="noopener">Hennessy &amp; Patterson, 2019</a>）。</p>
 <p>设计也越来越难。一颗先进芯片要数百人做 18–36 个月，花费超过 4 亿美元（Verkor, 2026）。其中约一半时间用于验证，也就是检查设计有没有错；即便如此，2026 年只有 5% 的受访者首次流片就成功，两年前是 14.4%（<a href="https://verificationacademy.com/topics/planning-measurement-and-analysis/2026-siemens-eda-and-wilson-research-group-functional-verification-study/" target="_blank" rel="noopener">Siemens, 2026</a>）。</p>
 <p><span class="ask">AI 能做什么？</span><strong>替工程师大量试错：改电路、排版图、查错误。</strong>面积、速度和功耗都能用软件估算，AI 改完就知道好坏，可以反复尝试。设计变快变便宜，就能为更多任务定制省电的芯片。制造则要在真实产线上试，反馈慢得多。</p>
-<p><span class="ask">AI 做到哪一步？</span><strong>AI 从排版图做起，到 2026 年已能设计完整的处理器核心（图 6）。</strong></p>
+<p><span class="ask">AI 做到哪一步？</span><strong>AI 从排版图做起，到 2026 年已能设计完整的处理器核心（图 7）。</strong></p>
 <figure class="viz"><svg id="sci-chip" viewBox="0 0 720 300" role="img" aria-label="AI 的芯片设计能力：排版图（2020 年起，已用于多代 TPU），改电路（2025 年起，实物已验证），设计处理器核心（2026 年，只有仿真），设计整颗芯片（尚未做到）">
 <style>
 #sci-chip text{font-family:var(--sans);fill:var(--text)}
@@ -3015,7 +3059,7 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="u" x="240" y="258" width="152" height="30" rx="5" style="fill-opacity:.27"/><text class="m" x="316" y="277.5">首批芯片已验证</text>
 <rect class="u" x="404" y="258" width="152" height="30" rx="5" style="fill-opacity:.08"/><text class="m" x="480" y="277.5">只有仿真</text>
 <rect class="u" x="568" y="258" width="151" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="643.5" y="277.5">还没有</text>
-</svg><figcaption>图 6　AI 设计的部分越来越完整，实物验证却越来越少。绿色越淡，离真实芯片越远，属于定性判断。（来源见正文）</figcaption></figure>
+</svg><figcaption>图 7　AI 设计的部分越来越完整，实物验证却越来越少。绿色越淡，离真实芯片越远，属于定性判断。（来源见正文）</figcaption></figure>
 <p><strong>排版图和改电路，已经用进真实芯片。</strong>谷歌的 AlphaChip 几小时就能排好原本要数周的版图，已用于多代 TPU（<a href="https://deepmind.google/blog/how-alphachip-transformed-computer-chip-design/" target="_blank" rel="noopener">Goldie &amp; Mirhoseini, 2024</a>），不过它是否胜过传统方法仍<a href="https://en.wikipedia.org/wiki/AlphaChip_(controversy)" target="_blank" rel="noopener">有争议</a>。OpenAI 用模型改进自研芯片 Jalapeño，两个计算单元的面积缩小约 13% 和 10%，已在实物上验证；AMD 也把模型的部分改动放进了送厂制造的设计（<a href="https://openai.com/index/advancing-chip-design-with-our-models/" target="_blank" rel="noopener">OpenAI, 2026d</a>）。</p>
 <p><strong>设计处理器核心，还停在仿真阶段。</strong>3 月，Verkor 的 AI 用 12 小时做出一个小型核心的版图（Verkor, 2026）。12 月，OpenAI 的 GPT-Ada 只看文字要求，就写出 64 位处理器核心的电路，估算性能平均是参照核心的 5 倍，并在仿真中启动了 Linux（<a href="https://openai.com/index/voyager/" target="_blank" rel="noopener">OpenAI, 2026e</a>）。但这类核心早有公开的设计可以参考，OpenAI 也没有公布版图、功耗和流片结果（<a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/" target="_blank" rel="noopener">Burke, 2026</a>）。</p>
 <p><span class="ask">还差什么？</span><strong>一是把整颗芯片做出来，二是让能效追上需求。</strong>Jalapeño 从初步设计到流片只用了九个月，但版图等后段工作由博通完成（Burke, 2026），AI 只参与了其中一部分。AI 已用到真实芯片上的改进多在一成左右，补不上每年数倍的缺口，还要靠新器件、三维堆叠和更短的数据搬运。<strong>真正的解决，是 AI 设计的整颗芯片一次流片成功，能效的提升重新追上需求。</strong></p>
@@ -3025,7 +3069,7 @@ for (let f = 0; f &lt; 90; f++) {
 <p><span class="ask">社会意义？</span><strong>AI、云服务和科学计算都靠它，它也成了用电大户。</strong>2025 年，全球数据中心用电约 485 TWh，约占全球发电量的 1.5%（<a href="https://ourworldindata.org/how-much-energy-do-data-centers-and-artificial-intelligence-use" target="_blank" rel="noopener">Ritchie, 2026</a>）。</p>
 <p><span class="ask">现状？</span><strong>规模越来越大，供电和故障成了瓶颈。</strong>2025 年，AI 数据中心的用电增长了 50%，电网和设备供应已经拖慢建设（<a href="https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary" target="_blank" rel="noopener">IEA, 2026</a>）；建一座吉瓦级数据中心约需两年（Epoch AI, 2026）。芯片越多，故障也越频繁：Meta 用约 1.6 万块 GPU 训练 Llama 3，54 天里意外中断 419 次（<a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">Llama Team, 2024</a>）。</p>
 <p><span class="ask">AI 能做什么？</span><strong>用同样的芯片和电，算出更多结果。</strong>程序快了多少、电省了多少，都能直接测量，AI 可以据此反复改进，不用等人评判。</p>
-<p><span class="ask">AI 做到哪一步？</span><strong>程序、调度和制冷，AI 都已用在大公司的生产系统里（图 7）。</strong>OpenAI 让 GPT-5.6 改写底层程序，连同其他优化，服务成本降低 20%（<a href="https://openai.com/index/gpt-5-6-frontier-intelligence-efficiency/" target="_blank" rel="noopener">OpenAI, 2026f</a>）；Meta 用 AI 改写程序，一个广告模型的推理吞吐提高 60% 以上（<a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/" target="_blank" rel="noopener">Meta, 2026</a>）。谷歌用 AI 改进调度，找回约 0.7% 的算力（<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/" target="_blank" rel="noopener">AlphaEvolve Team, 2025</a>）；更早让 AI 直接控制制冷，制冷能耗平均降低约 30%（<a href="https://deepmind.google/blog/safety-first-ai-for-autonomous-data-centre-cooling-and-industrial-control/" target="_blank" rel="noopener">Gamble &amp; Gao, 2018</a>）。</p>
+<p><span class="ask">AI 做到哪一步？</span><strong>程序、调度和制冷，AI 都已用在大公司的生产系统里（图 8）。</strong>OpenAI 让 GPT-5.6 改写底层程序，连同其他优化，服务成本降低 20%（<a href="https://openai.com/index/gpt-5-6-frontier-intelligence-efficiency/" target="_blank" rel="noopener">OpenAI, 2026f</a>）；Meta 用 AI 改写程序，一个广告模型的推理吞吐提高 60% 以上（<a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/" target="_blank" rel="noopener">Meta, 2026</a>）。谷歌用 AI 改进调度，找回约 0.7% 的算力（<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/" target="_blank" rel="noopener">AlphaEvolve Team, 2025</a>）；更早让 AI 直接控制制冷，制冷能耗平均降低约 30%（<a href="https://deepmind.google/blog/safety-first-ai-for-autonomous-data-centre-cooling-and-industrial-control/" target="_blank" rel="noopener">Gamble &amp; Gao, 2018</a>）。</p>
 <figure class="viz"><svg id="sci-dc" viewBox="0 0 720 244" role="img" aria-label="算力中心的四层和 AI 的作用：程序，服务成本降 20%，已在多家公司上线；调度，找回 0.7% 的算力，已在谷歌上线；制冷，制冷能耗平均降约 30%，已在谷歌上线；供电，建设以年计，AI 作用有限">
 <style>
 #sci-dc text{font-family:var(--sans);fill:var(--text)}
@@ -3051,7 +3095,7 @@ for (let f = 0; f &lt; 90; f++) {
 <rect class="n" x="1" y="190" width="206" height="44" rx="5"/><text class="h" x="14" y="217">供电</text><text class="d" x="56" y="217">接入电网、发电</text>
 <text class="l" x="232" y="217">电网和设备以年为单位建设，AI 难以直接提速</text>
 <rect class="u" x="560" y="197" width="159" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="639.5" y="216.5">作用有限</text>
-</svg><figcaption>图 7　算力中心的四层中，AI 已改进上面三层，最底下的供电仍是瓶颈。绿色越淡，落地越少，属于定性判断。（数字均由各公司公布，来源见正文）</figcaption></figure>
+</svg><figcaption>图 8　算力中心的四层中，AI 已改进上面三层，最底下的供电仍是瓶颈。绿色越淡，落地越少，属于定性判断。（数字均由各公司公布，来源见正文）</figcaption></figure>
 <p><span class="ask">还差什么？</span><strong>省下的算力赶不上需求，供电也快不起来。</strong>上面的成绩都由公司自己公布，多数只用于自家系统。电网、变压器和电厂要一年年建，AI 很难直接提速。<strong>真正的解决，是算力增长不再受供电限制，出了故障系统能自己恢复。</strong></p>
 
 <h4 id="s-sci-1-os">2.5 终端设备与操作系统：AI 会用电脑了，但还不够可靠<a class="anchor" href="#s-sci-1-os" aria-label="链接到本节">#</a></h4>
