@@ -1,0 +1,26 @@
+<svg id="sci-dc" viewBox="0 0 720 244" role="img" aria-label="算力中心的四层和 AI 的作用：程序，服务成本降 20%，已在多家公司上线；调度，找回 0.7% 的算力，已在谷歌上线；制冷，制冷能耗平均降约 30%，已在谷歌上线；供电，建设以年计，AI 作用有限">
+<style>
+#sci-dc text{font-family:var(--sans);fill:var(--text)}
+#sci-dc .h{font-size:14px;font-weight:700}
+#sci-dc .d{font-size:12px;fill:var(--muted)}
+#sci-dc .l{font-size:12.5px}
+#sci-dc .g{font-size:12.5px;font-weight:600}
+#sci-dc .m{font-size:12.5px;text-anchor:middle}
+#sci-dc .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-dc .n{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+#sci-dc .u{fill:#2fa36b;stroke:#279160;stroke-width:1.2}
+</style>
+<text class="g" x="2" y="16">四层</text><text class="g" x="232" y="16">AI 做到的</text><text class="g" x="560" y="16">落地情况</text>
+<rect class="b" x="1" y="28" width="206" height="44" rx="5"/><text class="h" x="14" y="55">程序</text><text class="d" x="56" y="55">在芯片上做计算</text>
+<text class="l" x="232" y="55">改写底层程序，连同其他优化，服务成本降 20%</text>
+<rect class="u" x="560" y="35" width="159" height="30" rx="5" style="fill-opacity:.42"/><text class="m" x="639.5" y="54.5">多家公司已上线</text>
+<rect class="b" x="1" y="82" width="206" height="44" rx="5"/><text class="h" x="14" y="109">调度</text><text class="d" x="56" y="109">把任务分给芯片</text>
+<text class="l" x="232" y="109">改进分配规则，找回约 0.7% 的闲置算力</text>
+<rect class="u" x="560" y="89" width="159" height="30" rx="5" style="fill-opacity:.27"/><text class="m" x="639.5" y="108.5">谷歌已上线</text>
+<rect class="b" x="1" y="136" width="206" height="44" rx="5"/><text class="h" x="14" y="163">制冷</text><text class="d" x="56" y="163">带走芯片的热量</text>
+<text class="l" x="232" y="163">直接控制制冷系统，制冷能耗平均降约 30%</text>
+<rect class="u" x="560" y="143" width="159" height="30" rx="5" style="fill-opacity:.27"/><text class="m" x="639.5" y="162.5">谷歌已上线</text>
+<rect class="n" x="1" y="190" width="206" height="44" rx="5"/><text class="h" x="14" y="217">供电</text><text class="d" x="56" y="217">接入电网、发电</text>
+<text class="l" x="232" y="217">电网和设备以年为单位建设，AI 难以直接提速</text>
+<rect class="u" x="560" y="197" width="159" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="639.5" y="216.5">作用有限</text>
+</svg>

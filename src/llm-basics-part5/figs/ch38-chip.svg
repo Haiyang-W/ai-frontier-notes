@@ -1,0 +1,31 @@
+<svg id="sci-chip" viewBox="0 0 720 300" role="img" aria-label="AI 的芯片设计能力：排版图（2020 年起，已用于多代 TPU），改电路（2025 年起，实物已验证），设计处理器核心（2026 年，只有仿真），设计整颗芯片（尚未做到）">
+<style>
+#sci-chip text{font-family:var(--sans);fill:var(--text)}
+#sci-chip .h{font-size:14px;font-weight:700}
+#sci-chip .d{font-size:12px;fill:var(--muted)}
+#sci-chip .l{font-size:12.5px}
+#sci-chip .g{font-size:12.5px;font-weight:600;text-anchor:end}
+#sci-chip .m{font-size:12.5px;text-anchor:middle}
+#sci-chip .b{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.4}
+#sci-chip .n{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+#sci-chip .u{fill:#2fa36b;stroke:#279160;stroke-width:1.2}
+</style>
+<text class="g" x="64" y="198">AI 做到的</text>
+<text class="g" x="64" y="277">实物验证</text>
+<rect class="b" x="76" y="142" width="152" height="98" rx="5"/>
+<text class="h" x="88" y="165">排版图</text><text class="d" x="88" y="184">2020 年起</text>
+<text class="l" x="88" y="207">AlphaChip：几小时</text><text class="l" x="88" y="226">排好芯片模块</text>
+<rect class="b" x="240" y="104" width="152" height="136" rx="5"/>
+<text class="h" x="252" y="127">改电路</text><text class="d" x="252" y="146">2025 年起</text>
+<text class="l" x="252" y="169">Jalapeño 芯片：两个</text><text class="l" x="252" y="188">计算单元的面积缩小</text><text class="l" x="252" y="207">约 13% 和 10%</text>
+<rect class="b" x="404" y="66" width="152" height="174" rx="5"/>
+<text class="h" x="416" y="89">设计处理器核心</text><text class="d" x="416" y="108">2026 年</text>
+<text class="l" x="416" y="131">3 月：小型核心，</text><text class="l" x="416" y="150">12 小时做到版图</text><text class="l" x="416" y="169">12 月：64 位核心，</text><text class="l" x="416" y="188">仿真中启动 Linux</text>
+<rect class="n" x="568" y="28" width="151" height="212" rx="5"/>
+<text class="h" x="580" y="51">设计整颗芯片</text><text class="d" x="580" y="70">尚未做到</text>
+<text class="l" x="580" y="93">独立完成设计、验证</text><text class="l" x="580" y="112">和版图，并且一次</text><text class="l" x="580" y="131">流片成功</text>
+<rect class="u" x="76" y="258" width="152" height="30" rx="5" style="fill-opacity:.42"/><text class="m" x="152" y="277.5">已用于多代 TPU</text>
+<rect class="u" x="240" y="258" width="152" height="30" rx="5" style="fill-opacity:.27"/><text class="m" x="316" y="277.5">首批芯片已验证</text>
+<rect class="u" x="404" y="258" width="152" height="30" rx="5" style="fill-opacity:.08"/><text class="m" x="480" y="277.5">只有仿真</text>
+<rect class="u" x="568" y="258" width="151" height="30" rx="5" style="fill-opacity:0;stroke-dasharray:4 3"/><text class="m" x="643.5" y="277.5">还没有</text>
+</svg>
