@@ -1,95 +1,79 @@
-<svg id="sci-tally" viewBox="0 0 720 248" role="img" aria-label="2026 年各月 AI 成果的数量，按领域分行：共 51 项，数学 28 项，9 月起明显增多">
+<svg id="sci-tally" viewBox="0 0 720 326" role="img" aria-label="2026 年 AI 成果的累计数量，按五个领域分线：年底数学 28 项，生命科学、医学与化学 9 项，物理与量子计算 9 项，网络安全 4 项，气象 1 项；9 月起数学明显变陡">
 <style>
+#sci-tally{--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;}
+[data-theme="dark"] #sci-tally{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;}
 #sci-tally text{font-family:var(--sans);fill:var(--text)}
-#sci-tally .m{font-size:12px;fill:var(--muted);text-anchor:middle}
-#sci-tally .l{font-size:13px;font-weight:600}
-#sci-tally .s{font-size:12px;fill:var(--muted)}
-#sci-tally .n{font-size:13px;font-weight:600;text-anchor:middle}
-#sci-tally .gr{stroke:var(--line);stroke-width:1}
-#sci-tally rect{stroke:#2f74c6;stroke-width:1}
-#sci-tally .k3{fill:#2f74c6}#sci-tally .k2{fill:#2f74c6;fill-opacity:.42}#sci-tally .k1{fill:#2f74c6;fill-opacity:.08}
+#sci-tally .t,#sci-tally .s{font-size:12px;fill:var(--muted)}
+#sci-tally .l{font-size:13px;font-weight:600}#sci-tally .v{font-weight:700}
+#sci-tally .gr{stroke:var(--line);stroke-width:1}#sci-tally .ax{stroke:var(--muted);stroke-width:1;opacity:.55}
+#sci-tally .band{fill:var(--muted);opacity:.08}
+#sci-tally .area{fill:var(--c1);opacity:.09}
+#sci-tally .ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#sci-tally .ld{fill:none;stroke:var(--muted);stroke-width:1;opacity:.45}
+#sci-tally .d{stroke:var(--card);stroke-width:1.6}#sci-tally .pt:hover .d{stroke:var(--text)}
+#sci-tally .ln.c1{stroke:var(--c1)}#sci-tally circle.c1{fill:var(--c1)}
+#sci-tally .ln.c2{stroke:var(--c2)}#sci-tally circle.c2{fill:var(--c2)}
+#sci-tally .ln.c3{stroke:var(--c3)}#sci-tally circle.c3{fill:var(--c3)}
+#sci-tally .ln.c4{stroke:var(--c4)}#sci-tally circle.c4{fill:var(--c4)}
+#sci-tally .ln.c5{stroke:var(--c5)}#sci-tally circle.c5{fill:var(--c5)}
 </style>
-<text class="m" x="141.7" y="16">1 月</text>
-<text class="m" x="189.0" y="16">2 月</text>
-<text class="m" x="236.3" y="16">3 月</text>
-<text class="m" x="283.7" y="16">4 月</text>
-<text class="m" x="331.0" y="16">5 月</text>
-<text class="m" x="378.3" y="16">6 月</text>
-<text class="m" x="425.7" y="16">7 月</text>
-<text class="m" x="473.0" y="16">8 月</text>
-<text class="m" x="520.3" y="16">9 月</text>
-<text class="m" x="567.7" y="16">10 月</text>
-<text class="m" x="615.0" y="16">11 月</text>
-<text class="m" x="662.3" y="16">12 月</text>
-<text class="m" x="703" y="16">合计</text>
-<line class="gr" x1="0" x2="720" y1="30" y2="30"/>
-<text class="l" x="2" y="55.0">数学</text><text class="s" x="2" y="71.0">含理论计算机</text>
-<rect class="k1" x="135.7" y="52.0" width="12" height="12" rx="2.5"><title>1 月 29 日 埃尔德什问题（★）</title></rect>
-<rect class="k1" x="230.3" y="52.0" width="12" height="12" rx="2.5"><title>3 月 10 日 拉姆齐数（★）</title></rect>
-<rect class="k2" x="318.0" y="52.0" width="12" height="12" rx="2.5"><title>5 月 20 日 平面单位距离猜想（★★）</title></rect>
-<rect class="k1" x="332.0" y="52.0" width="12" height="12" rx="2.5"><title>5 月 21 日 埃尔德什问题与数列猜想（★）</title></rect>
-<rect class="k3" x="405.7" y="52.0" width="12" height="12" rx="2.5"><title>7 月 19 日 雅可比猜想（★★★）</title></rect>
-<rect class="k2" x="419.7" y="52.0" width="12" height="12" rx="2.5"><title>7 月 10 日 圈双覆盖猜想（★★）</title></rect>
-<rect class="k2" x="433.7" y="52.0" width="12" height="12" rx="2.5"><title>7 月 27 日 克鲁泽猜想（★★）</title></rect>
-<rect class="k2" x="453.0" y="52.0" width="12" height="12" rx="2.5"><title>8 月 1 日 十个数学与理论计算机难题（★★）</title></rect>
-<rect class="k2" x="467.0" y="52.0" width="12" height="12" rx="2.5"><title>8 月 10 日 黎曼 ζ 函数的零点（★★）</title></rect>
-<rect class="k2" x="481.0" y="52.0" width="12" height="12" rx="2.5"><title>8 月 23 日 霍普夫问题（★★）</title></rect>
-<rect class="k3" x="507.3" y="52.0" width="12" height="12" rx="2.5"><title>9 月 8 日 纳维–斯托克斯问题（★★★）</title></rect>
-<rect class="k2" x="521.3" y="52.0" width="12" height="12" rx="2.5"><title>9 月 4 日 费马大定理的形式化（★★）</title></rect>
-<rect class="k3" x="547.7" y="59.0" width="12" height="12" rx="2.5"><title>10 月 5 日 3SUM 与全源最短路（★★★）</title></rect>
-<rect class="k3" x="561.7" y="59.0" width="12" height="12" rx="2.5"><title>10 月 6 日 722 篇数学手稿（★★★）</title></rect>
-<rect class="k3" x="575.7" y="59.0" width="12" height="12" rx="2.5"><title>10 月 6 日 唯一博弈猜想（★★★）</title></rect>
-<rect class="k3" x="547.7" y="45.0" width="12" height="12" rx="2.5"><title>10 月 26 日 指数时间假设（★★★）</title></rect>
-<rect class="k3" x="561.7" y="45.0" width="12" height="12" rx="2.5"><title>10 月 26 日 波动方程的局部光滑猜想（★★★）</title></rect>
-<rect class="k3" x="595.0" y="59.0" width="12" height="12" rx="2.5"><title>11 月 20 日 黎曼猜想（★★★）</title></rect>
-<rect class="k3" x="609.0" y="59.0" width="12" height="12" rx="2.5"><title>11 月 23 日 VP ≠ VNP（★★★）</title></rect>
-<rect class="k3" x="623.0" y="59.0" width="12" height="12" rx="2.5"><title>11 月 24 日 矩阵乘法与线性规划（★★★）</title></rect>
-<rect class="k2" x="595.0" y="45.0" width="12" height="12" rx="2.5"><title>11 月 25 日 整数分解与近似纳什均衡（★★）</title></rect>
-<rect class="k3" x="642.3" y="66.0" width="12" height="12" rx="2.5"><title>12 月 4 日 四维光滑庞加莱猜想（★★★）</title></rect>
-<rect class="k3" x="656.3" y="66.0" width="12" height="12" rx="2.5"><title>12 月 7 日 41 个数论命题（★★★）</title></rect>
-<rect class="k3" x="670.3" y="66.0" width="12" height="12" rx="2.5"><title>12 月 12 日 abc 猜想和沙努埃尔猜想（★★★）</title></rect>
-<rect class="k3" x="642.3" y="52.0" width="12" height="12" rx="2.5"><title>12 月 19 日 BSD 猜想的秩部分（★★★）</title></rect>
-<rect class="k3" x="656.3" y="52.0" width="12" height="12" rx="2.5"><title>12 月 26 日 BSD 猜想的完整公式（★★★）</title></rect>
-<rect class="k2" x="670.3" y="52.0" width="12" height="12" rx="2.5"><title>12 月 2 日 不变子空间问题（★★）</title></rect>
-<rect class="k2" x="642.3" y="38.0" width="12" height="12" rx="2.5"><title>12 月 14 日 比尔猜想（★★）</title></rect>
-<text class="n" x="703" y="62.5">28</text>
-<line class="gr" x1="0" x2="720" y1="86" y2="86"/>
-<text class="l" x="2" y="105.5">物理与量子计算</text>
-<rect class="k1" x="183.0" y="95.0" width="12" height="12" rx="2.5"><title>2 月 13 日 胶子散射振幅（★）</title></rect>
-<rect class="k2" x="419.7" y="95.0" width="12" height="12" rx="2.5"><title>7 月 8 日 量子纠错的实时调控（★★）</title></rect>
-<rect class="k1" x="514.3" y="95.0" width="12" height="12" rx="2.5"><title>9 月 25 日 九圈散射振幅（★）</title></rect>
-<rect class="k3" x="554.7" y="95.0" width="12" height="12" rx="2.5"><title>10 月 26 日 杨–米尔斯理论的存在性（★★★）</title></rect>
-<rect class="k2" x="568.7" y="95.0" width="12" height="12" rx="2.5"><title>10 月 16 日 八类量子线路（★★）</title></rect>
-<rect class="k2" x="595.0" y="95.0" width="12" height="12" rx="2.5"><title>11 月 16 日 三维被动量子存储（★★）</title></rect>
-<rect class="k1" x="609.0" y="95.0" width="12" height="12" rx="2.5"><title>11 月 6 日 聚变与化学模拟的量子线路（★）</title></rect>
-<rect class="k1" x="623.0" y="95.0" width="12" height="12" rx="2.5"><title>11 月 17 日 两个黑洞物理问题（★）</title></rect>
-<rect class="k1" x="656.3" y="95.0" width="12" height="12" rx="2.5"><title>12 月 16 日 超导体 PtPb₃Bi（★）</title></rect>
-<text class="n" x="703" y="105.5">9</text>
-<line class="gr" x1="0" x2="720" y1="116" y2="116"/>
-<text class="l" x="2" y="134.0">生命科学、</text><text class="l" x="2" y="150.0">医学与化学</text>
-<rect class="k2" x="135.7" y="131.0" width="12" height="12" rx="2.5"><title>1 月 29 日 AI 辅助乳腺癌筛查（★★）</title></rect>
-<rect class="k1" x="183.0" y="131.0" width="12" height="12" rx="2.5"><title>2 月 5 日 无细胞蛋白合成（★）</title></rect>
-<rect class="k2" x="365.3" y="131.0" width="12" height="12" rx="2.5"><title>6 月 18 日 罕见病重新诊断（★★）</title></rect>
-<rect class="k1" x="379.3" y="131.0" width="12" height="12" rx="2.5"><title>6 月 17 日 Chan–Lam 偶联反应（★）</title></rect>
-<rect class="k2" x="467.0" y="131.0" width="12" height="12" rx="2.5"><title>8 月 6 日 AI 编写的噬菌体基因组（★★）</title></rect>
-<rect class="k2" x="507.3" y="131.0" width="12" height="12" rx="2.5"><title>9 月 3 日 雄性果蝇中枢神经连接图（★★）</title></rect>
-<rect class="k1" x="521.3" y="131.0" width="12" height="12" rx="2.5"><title>9 月 23 日 噬菌体中的新酶系统 ART（★）</title></rect>
-<rect class="k2" x="561.7" y="131.0" width="12" height="12" rx="2.5"><title>10 月 5 日 从头设计酶（★★）</title></rect>
-<rect class="k1" x="609.0" y="131.0" width="12" height="12" rx="2.5"><title>11 月 4 日 穹窿体颗粒（★）</title></rect>
-<text class="n" x="703" y="141.5">9</text>
-<line class="gr" x1="0" x2="720" y1="158" y2="158"/>
-<text class="l" x="2" y="177.5">网络安全</text>
-<rect class="k2" x="419.7" y="167.0" width="12" height="12" rx="2.5"><title>7 月 28 日 HAWK 签名方案（★★）</title></rect>
-<rect class="k3" x="602.0" y="167.0" width="12" height="12" rx="2.5"><title>11 月 30 日 格问题的量子算法（★★★）</title></rect>
-<rect class="k2" x="616.0" y="167.0" width="12" height="12" rx="2.5"><title>11 月 10 日 Signal 加密协议（★★）</title></rect>
-<rect class="k3" x="656.3" y="167.0" width="12" height="12" rx="2.5"><title>12 月 5 日 现用密码的数学弱点（★★★）</title></rect>
-<text class="n" x="703" y="177.5">4</text>
-<line class="gr" x1="0" x2="720" y1="188" y2="188"/>
-<text class="l" x="2" y="207.5">气象</text>
-<rect class="k3" x="467.0" y="197.0" width="12" height="12" rx="2.5"><title>8 月 6 日 热带气旋预报（★★★）</title></rect>
-<text class="n" x="703" y="207.5">1</text>
-<line class="gr" x1="0" x2="720" y1="218" y2="218"/>
-<rect class="k3" x="124" y="230" width="12" height="12" rx="2.5"/><text class="s" x="142" y="240">★★★ 改变一个领域</text>
-<rect class="k2" x="302" y="230" width="12" height="12" rx="2.5"/><text class="s" x="320" y="240">★★ 领域内的重大进展</text>
-<rect class="k1" x="480" y="230" width="12" height="12" rx="2.5"/><text class="s" x="498" y="240">★ 有价值的推进</text>
+<rect class="band" x="383.5" y="34" width="164.5" height="266" rx="6"/>
+<text class="s" x="393.5" y="52">9–12 月新增 32 项</text>
+<text class="s" x="0" y="12">累计成果数量（项）</text>
+<line class="ax" x1="34" x2="548" y1="300.0" y2="300.0"/><text class="t" x="26" y="304.0" text-anchor="end">0</text>
+<line class="gr" x1="34" x2="548" y1="211.3" y2="211.3"/><text class="t" x="26" y="215.3" text-anchor="end">10</text>
+<line class="gr" x1="34" x2="548" y1="122.7" y2="122.7"/><text class="t" x="26" y="126.7" text-anchor="end">20</text>
+<line class="gr" x1="34" x2="548" y1="34.0" y2="34.0"/><text class="t" x="26" y="38.0" text-anchor="end">30</text>
+<text class="t" x="48.0" y="319" text-anchor="middle">1 月</text>
+<text class="t" x="92.7" y="319" text-anchor="middle">2 月</text>
+<text class="t" x="137.5" y="319" text-anchor="middle">3 月</text>
+<text class="t" x="182.2" y="319" text-anchor="middle">4 月</text>
+<text class="t" x="226.9" y="319" text-anchor="middle">5 月</text>
+<text class="t" x="271.6" y="319" text-anchor="middle">6 月</text>
+<text class="t" x="316.4" y="319" text-anchor="middle">7 月</text>
+<text class="t" x="361.1" y="319" text-anchor="middle">8 月</text>
+<text class="t" x="405.8" y="319" text-anchor="middle">9 月</text>
+<text class="t" x="450.5" y="319" text-anchor="middle">10 月</text>
+<text class="t" x="495.3" y="319" text-anchor="middle">11 月</text>
+<text class="t" x="540.0" y="319" text-anchor="middle">12 月</text>
+<path class="area" d="M48.0 300L48.0 291.1L92.7 291.1L137.5 282.3L182.2 282.3L226.9 264.5L271.6 264.5L316.4 237.9L361.1 211.3L405.8 193.6L450.5 149.3L495.3 113.8L540.0 51.7L540.0 300Z"/>
+<path class="ln c5" d="M316.4 300.0L361.1 291.1L405.8 291.1L450.5 291.1L495.3 291.1L540.0 291.1"/>
+<g class="pt"><circle class="d c5" cx="361.1" cy="291.1" r="4"/><circle cx="361.1" cy="291.1" r="11" fill="transparent"/><title>气象　8 月新增 1 项，累计 1 项&#10;热带气旋预报</title></g>
+<circle class="c5 key" cx="561" cy="291.6" r="4"/><text class="l" x="571" y="296.1">气象 <tspan class="v">1</tspan></text>
+<path class="ln c4" d="M271.6 300.0L316.4 291.1L361.1 291.1L405.8 291.1L450.5 291.1L495.3 273.4L540.0 264.5"/>
+<g class="pt"><circle class="d c4" cx="316.4" cy="291.1" r="4"/><circle cx="316.4" cy="291.1" r="11" fill="transparent"/><title>网络安全　7 月新增 1 项，累计 1 项&#10;HAWK 签名方案</title></g>
+<g class="pt"><circle class="d c4" cx="495.3" cy="273.4" r="4"/><circle cx="495.3" cy="273.4" r="11" fill="transparent"/><title>网络安全　11 月新增 2 项，累计 3 项&#10;Signal 加密协议、格问题的量子算法</title></g>
+<g class="pt"><circle class="d c4" cx="540.0" cy="264.5" r="4"/><circle cx="540.0" cy="264.5" r="11" fill="transparent"/><title>网络安全　12 月新增 1 项，累计 4 项&#10;现用密码的数学弱点</title></g>
+<circle class="c4 key" cx="561" cy="265.0" r="4"/><text class="l" x="571" y="269.5">网络安全 <tspan class="v">4</tspan></text>
+<path class="ln c3" d="M48.0 300.0L92.7 291.1L137.5 291.1L182.2 291.1L226.9 291.1L271.6 291.1L316.4 282.3L361.1 282.3L405.8 273.4L450.5 255.7L495.3 229.1L540.0 220.2"/>
+<g class="pt"><circle class="d c3" cx="92.7" cy="291.1" r="4"/><circle cx="92.7" cy="291.1" r="11" fill="transparent"/><title>物理与量子计算　2 月新增 1 项，累计 1 项&#10;胶子散射振幅</title></g>
+<g class="pt"><circle class="d c3" cx="316.4" cy="282.3" r="4"/><circle cx="316.4" cy="282.3" r="11" fill="transparent"/><title>物理与量子计算　7 月新增 1 项，累计 2 项&#10;量子纠错的实时调控</title></g>
+<g class="pt"><circle class="d c3" cx="405.8" cy="273.4" r="4"/><circle cx="405.8" cy="273.4" r="11" fill="transparent"/><title>物理与量子计算　9 月新增 1 项，累计 3 项&#10;九圈散射振幅</title></g>
+<g class="pt"><circle class="d c3" cx="450.5" cy="255.7" r="4"/><circle cx="450.5" cy="255.7" r="11" fill="transparent"/><title>物理与量子计算　10 月新增 2 项，累计 5 项&#10;八类量子线路、杨–米尔斯理论的存在性</title></g>
+<g class="pt"><circle class="d c3" cx="495.3" cy="229.1" r="4"/><circle cx="495.3" cy="229.1" r="11" fill="transparent"/><title>物理与量子计算　11 月新增 3 项，累计 8 项&#10;聚变与化学模拟的量子线路、三维被动量子存储、两个黑洞物理问题</title></g>
+<g class="pt"><circle class="d c3" cx="540.0" cy="220.2" r="4"/><circle cx="540.0" cy="220.2" r="11" fill="transparent"/><title>物理与量子计算　12 月新增 1 项，累计 9 项&#10;超导体 PtPb₃Bi</title></g>
+<path class="ld" d="M546 220.2L554 230.2"/>
+<circle class="c3 key" cx="561" cy="229.7" r="4"/><text class="l" x="571" y="234.2">物理与量子计算 <tspan class="v">9</tspan></text>
+<path class="ln c2" d="M48.0 291.1L92.7 282.3L137.5 282.3L182.2 282.3L226.9 282.3L271.6 264.5L316.4 264.5L361.1 255.7L405.8 237.9L450.5 229.1L495.3 220.2L540.0 220.2"/>
+<g class="pt"><circle class="d c2" cx="48.0" cy="291.1" r="4"/><circle cx="48.0" cy="291.1" r="11" fill="transparent"/><title>生命科学、医学与化学　1 月新增 1 项，累计 1 项&#10;AI 辅助乳腺癌筛查</title></g>
+<g class="pt"><circle class="d c2" cx="92.7" cy="282.3" r="4"/><circle cx="92.7" cy="282.3" r="11" fill="transparent"/><title>生命科学、医学与化学　2 月新增 1 项，累计 2 项&#10;无细胞蛋白合成</title></g>
+<g class="pt"><circle class="d c2" cx="271.6" cy="264.5" r="4"/><circle cx="271.6" cy="264.5" r="11" fill="transparent"/><title>生命科学、医学与化学　6 月新增 2 项，累计 4 项&#10;Chan–Lam 偶联反应、罕见病重新诊断</title></g>
+<g class="pt"><circle class="d c2" cx="361.1" cy="255.7" r="4"/><circle cx="361.1" cy="255.7" r="11" fill="transparent"/><title>生命科学、医学与化学　8 月新增 1 项，累计 5 项&#10;AI 编写的噬菌体基因组</title></g>
+<g class="pt"><circle class="d c2" cx="405.8" cy="237.9" r="4"/><circle cx="405.8" cy="237.9" r="11" fill="transparent"/><title>生命科学、医学与化学　9 月新增 2 项，累计 7 项&#10;雄性果蝇中枢神经连接图、噬菌体中的新酶系统 ART</title></g>
+<g class="pt"><circle class="d c2" cx="450.5" cy="229.1" r="4"/><circle cx="450.5" cy="229.1" r="11" fill="transparent"/><title>生命科学、医学与化学　10 月新增 1 项，累计 8 项&#10;从头设计酶</title></g>
+<g class="pt"><circle class="d c2" cx="495.3" cy="220.2" r="4"/><circle cx="495.3" cy="220.2" r="11" fill="transparent"/><title>生命科学、医学与化学　11 月新增 1 项，累计 9 项&#10;穹窿体颗粒</title></g>
+<path class="ld" d="M546 220.2L554 211.2"/>
+<circle class="c2 key" cx="561" cy="210.7" r="4"/><text class="l" x="571" y="215.2">生命科学、医学与化学 <tspan class="v">9</tspan></text>
+<path class="ln c1" d="M48.0 291.1L92.7 291.1L137.5 282.3L182.2 282.3L226.9 264.5L271.6 264.5L316.4 237.9L361.1 211.3L405.8 193.6L450.5 149.3L495.3 113.8L540.0 51.7"/>
+<g class="pt"><circle class="d c1" cx="48.0" cy="291.1" r="4"/><circle cx="48.0" cy="291.1" r="11" fill="transparent"/><title>数学　1 月新增 1 项，累计 1 项&#10;埃尔德什问题</title></g>
+<g class="pt"><circle class="d c1" cx="137.5" cy="282.3" r="4"/><circle cx="137.5" cy="282.3" r="11" fill="transparent"/><title>数学　3 月新增 1 项，累计 2 项&#10;拉姆齐数</title></g>
+<g class="pt"><circle class="d c1" cx="226.9" cy="264.5" r="4"/><circle cx="226.9" cy="264.5" r="11" fill="transparent"/><title>数学　5 月新增 2 项，累计 4 项&#10;平面单位距离猜想、埃尔德什问题与数列猜想</title></g>
+<g class="pt"><circle class="d c1" cx="316.4" cy="237.9" r="4"/><circle cx="316.4" cy="237.9" r="11" fill="transparent"/><title>数学　7 月新增 3 项，累计 7 项&#10;圈双覆盖猜想、雅可比猜想、克鲁泽猜想</title></g>
+<g class="pt"><circle class="d c1" cx="361.1" cy="211.3" r="4"/><circle cx="361.1" cy="211.3" r="11" fill="transparent"/><title>数学　8 月新增 3 项，累计 10 项&#10;十个数学与理论计算机难题、黎曼 ζ 函数的零点、霍普夫问题</title></g>
+<g class="pt"><circle class="d c1" cx="405.8" cy="193.6" r="4"/><circle cx="405.8" cy="193.6" r="11" fill="transparent"/><title>数学　9 月新增 2 项，累计 12 项&#10;费马大定理的形式化、纳维–斯托克斯问题</title></g>
+<g class="pt"><circle class="d c1" cx="450.5" cy="149.3" r="4"/><circle cx="450.5" cy="149.3" r="11" fill="transparent"/><title>数学　10 月新增 5 项，累计 17 项&#10;3SUM 与全源最短路、722 篇数学手稿、唯一博弈猜想、指数时间假设、波动方程的局部光滑猜想</title></g>
+<g class="pt"><circle class="d c1" cx="495.3" cy="113.8" r="4"/><circle cx="495.3" cy="113.8" r="11" fill="transparent"/><title>数学　11 月新增 4 项，累计 21 项&#10;黎曼猜想、VP ≠ VNP、矩阵乘法与线性规划、整数分解与近似纳什均衡</title></g>
+<g class="pt"><circle class="d c1" cx="540.0" cy="51.7" r="4"/><circle cx="540.0" cy="51.7" r="11" fill="transparent"/><title>数学　12 月新增 7 项，累计 28 项&#10;不变子空间问题、四维光滑庞加莱猜想、41 个数论命题、abc 猜想和沙努埃尔猜想、比尔猜想、BSD 猜想的秩部分、BSD 猜想的完整公式</title></g>
+<circle class="c1 key" cx="561" cy="51.2" r="4"/><text class="l" x="571" y="55.7">数学 <tspan class="v">28</tspan></text>
+<text class="s" x="571" y="71.7">含理论计算机</text>
 </svg>
