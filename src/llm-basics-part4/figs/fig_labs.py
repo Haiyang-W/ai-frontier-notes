@@ -74,20 +74,19 @@ f.text(20, 215, "在优化器更新之后执行，不改梯度和优化器状态
 f.save(out("kimi-qkclip"))
 
 # ---- GLM chapter: GLM-5 asynchronous agent RL ----
-f = Fig(720, 250, "GLM-5 的异步 Agent RL")
+f = Fig(720, 236, "GLM-5 的异步 Agent RL")
 f.box(20, 30, 170, 190, "", "soft")
-f.text(105, 52, "环境（1 万+ 个 SWE 仓库等）", "lab2", "middle")
+f.text(105, 52, "沙箱环境", "lab2", "middle")
 for i in range(4):
     f.box(40, 66 + i * 36, 130, 28, f"Agent 任务 {i+1}", "plain", cls="lab2", rx=5)
-f.box(250, 70, 170, 110, "Rollout 编排器", "s1", sub="1000+ 条轨迹并发")
-f.text(335, 160, "token 进、token 出网关", "lab2", "middle")
-f.box(490, 30, 210, 70, "推理引擎", "s3", sub="用稍旧的权重生成")
-f.box(490, 150, 210, 70, "训练器", "s2", sub="双边重要性采样 + 丢弃过旧样本")
+f.box(250, 70, 170, 110, "Rollout 编排器", "s1", sub="同时管理上千条轨迹")
+f.text(335, 160, "网关全程只传 token id", "lab2", "middle")
+f.box(490, 30, 210, 70, "推理引擎", "s3", sub="用略旧的权重生成轨迹")
+f.box(490, 150, 210, 70, "训练器", "s2", sub="屏蔽偏差大的 token，丢弃过旧样本")
 f.arrow(190, 125, 250, 125); f.arrow(250, 112, 190, 112)
 f.arrow(420, 100, 490, 70); f.arrow(420, 150, 490, 180)
 f.arrow(595, 150, 595, 100, dash=True)
-f.text(605, 130, "异步同步权重", "lab2")
-f.text(20, 242, "生成和训练互不等待：长轨迹不再拖住整个 batch，代价是样本略为 off-policy，需要修正。", "lab2")
+f.text(605, 130, "定期同步权重", "lab2")
 f.save(out("glm-asyncrl"))
 
 # ---- MiniMax chapter: attention choices ----

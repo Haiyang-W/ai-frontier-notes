@@ -93,24 +93,17 @@ f.text(20, 224, "K3：93 层分成 8 块，每层用一个可学习的查询向�
 f.save(out("kimi-attnres"))
 
 # ---------- GLM ----------
-hbars("glm-attn-ablation", "GLM 在 9B 模型上比较的高效注意力（RULER 128K）",
-      [("全注意力（基线）", 75.28, "s2"), ("滑动窗口交错", 44.93, "s1"),
-       ("搜索选层的滑动窗口", 69.59, "s1")],
-      0, 80, [0, 20, 40, 60, 80],
-      "把部分层换成滑动窗口，长上下文检索大幅下降；按搜索结果选择保留哪些层，仍差近 6 分。GLM-5 因此选了 DSA。", fmt="{:.2f}", lw=180, tfmt="{:g}")
-
-f = Fig(720, 210, "GLM-5 的后训练流水线")
-st = [("SFT", "交错思考、保留思考", "soft"), ("推理 RL", "GRPO + IcePop", "s1"),
-      ("Agent RL", "完全异步，1 万+ 环境", "s1"), ("通用 RL", "规则 + ORM + GRM", "s1")]
-for i, (a, b, k) in enumerate(st):
-    x = 20 + i * 178
-    f.box(x, 40, 150, 60, a, k, sub=b)
-    if i: f.arrow(x - 28, 70, x, 70)
-f.box(198, 130, 506, 40, "跨阶段在线蒸馏：以前面各阶段的最终模型为教师，拉回被后面阶段冲掉的能力", "s3", cls="lab2", rx=6)
-for i in range(1, 4):
-    f.arrow(95 + i * 178, 130, 95 + i * 178, 100, dash=True)
-f.text(20, 198, "顺序做多阶段 RL，后一阶段会让前一阶段的能力回退；在线蒸馏的优势项为 log(π_teacher / π_train)。", "lab2")
-f.save(out("glm-posttrain"))
+# change of RULER 128K relative to each model's own full-attention baseline (GLM-5 report, Tables 5 and 6)
+f = Fig(720, 206, "换用高效注意力后 RULER 128K 成绩相对全注意力基线的变化")
+ax = f.axes(230, 640, 10, 174, (-35, 0), (0, 5))
+ax.grid(xticks=[-30, -20, -10, 0], xfmt=lambda v: f"{v:g}".replace("-", "−"))
+for i, (n, v, k) in enumerate([("滑动窗口，隔层替换", -30.35, "s2"), ("Gated DeltaNet 线性注意力", -11.28, "s2"),
+                               ("SimpleGDN 线性注意力", -8.25, "s2"), ("滑动窗口，搜索选层", -5.69, "s2"), ("DSA，替换所有层", -0.35, "s1")]):
+    y = 18 + i * 32
+    f.text(220, y + 14, n, "lab2", "end")
+    f.raw(f'<rect class="{k}f" x="{ax.X(v):.1f}" y="{y}" width="{ax.X(0)-ax.X(v):.1f}" height="20" rx="3"/>')
+    f.text(650, y + 14, f"{v:.2f}".replace("-", "−"), "lab2")
+f.save(out("glm-attn-ablation"))
 
 # ---------- Qwen ----------
 f = Fig(720, 214, "门控注意力对注意力汇点和训练稳定性的影响")
