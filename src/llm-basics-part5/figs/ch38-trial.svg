@@ -1,0 +1,53 @@
+<svg id="sci-trial" viewBox="0 0 720 198" role="img" aria-label="2011 到 2020 年药物各阶段的通过比例：一期 52.0%，二期 28.9%，三期 57.8%，审批 90.6%；从一期到获批总成功率 7.9%，平均 10.5 年">
+<style>
+#sci-trial text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
+#sci-trial .g{font-size:13.5px;font-weight:700}
+#sci-trial .k{font-weight:600}
+#sci-trial .c{font-weight:600;text-anchor:middle}
+#sci-trial .m{text-anchor:middle}
+#sci-trial .e{text-anchor:end}
+#sci-trial .d{fill:var(--muted);font-size:12px}
+#sci-trial .r{stroke:var(--text);stroke-width:1.2}
+#sci-trial .s{stroke:var(--muted);stroke-opacity:.45;stroke-width:.8}
+#sci-trial .v{stroke:var(--muted);stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 3}
+#sci-trial .b{fill:#3b82d6;fill-opacity:.62}
+#sci-trial .n{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+#sci-trial .t{fill:var(--muted);fill-opacity:.1}
+#sci-trial .o{fill:#ef7d2d;fill-opacity:.75}
+</style>
+<line class="r" x1="1" y1="2" x2="719" y2="2"/>
+<text class="k" x="8" y="22">阶段</text>
+<text class="k" x="118" y="22">主要回答的问题</text>
+<text class="k" x="330" y="22">通过这一阶段的比例</text>
+<text class="k e" x="712" y="22">平均用时</text>
+<line class="s" x1="1" y1="33" x2="719" y2="33" style="stroke-opacity:.9"/>
+<text class="k" x="8" y="58">一期</text>
+<text x="118" y="58">安全吗，用多大剂量</text>
+<rect class="t" x="330" y="46" width="250" height="15" rx="2"/>
+<rect class="b" x="330" y="46" width="130.0" height="15" rx="2"/>
+<text x="590" y="58">52.0%</text>
+<text class="e" x="712" y="58">2.3 年</text>
+<text class="k" x="8" y="87">二期</text>
+<text x="118" y="87">对患者是否有效</text>
+<rect class="t" x="330" y="75" width="250" height="15" rx="2"/>
+<rect class="o" x="330" y="75" width="72.2" height="15" rx="2"/>
+<text class="k" x="590" y="87">28.9%</text>
+<text class="e" x="712" y="87">3.6 年</text>
+<text class="k" x="8" y="116">三期</text>
+<text x="118" y="116">更多患者中是否仍有效</text>
+<rect class="t" x="330" y="104" width="250" height="15" rx="2"/>
+<rect class="b" x="330" y="104" width="144.5" height="15" rx="2"/>
+<text x="590" y="116">57.8%</text>
+<text class="e" x="712" y="116">3.3 年</text>
+<text class="k" x="8" y="145">审批</text>
+<text x="118" y="145">证据是否足够上市</text>
+<rect class="t" x="330" y="133" width="250" height="15" rx="2"/>
+<rect class="b" x="330" y="133" width="226.5" height="15" rx="2"/>
+<text x="590" y="145">90.6%</text>
+<text class="e" x="712" y="145">1.3 年</text>
+<line class="s" x1="1" y1="162" x2="719" y2="162"/>
+<text class="k" x="8" y="183">从一期到获批</text>
+<text class="k" x="330" y="183">总成功率 7.9%</text>
+<text class="k e" x="712" y="183">10.5 年</text>
+<line class="r" x1="1" y1="195" x2="719" y2="195"/>
+</svg>

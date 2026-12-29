@@ -1,0 +1,47 @@
+<svg id="sci-robotstage" viewBox="0 0 720 218" role="img" aria-label="机器人各类体力活的成熟度。商业运营：搬运料箱；现场试点：钣金件上料、汽车零件配料；公开测试：包裹分拣、陌生家庭做家务；尚未实现：在陌生场所完成多种体力活">
+<style>
+#sci-robotstage text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
+#sci-robotstage .g{font-size:13.5px;font-weight:700}
+#sci-robotstage .k{font-weight:600}
+#sci-robotstage .c{font-weight:600;text-anchor:middle}
+#sci-robotstage .m{text-anchor:middle}
+#sci-robotstage .e{text-anchor:end}
+#sci-robotstage .d{fill:var(--muted);font-size:12px}
+#sci-robotstage .r{stroke:var(--text);stroke-width:1.2}
+#sci-robotstage .s{stroke:var(--muted);stroke-opacity:.45;stroke-width:.8}
+#sci-robotstage .v{stroke:var(--muted);stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 3}
+#sci-robotstage .b{fill:#3b82d6;fill-opacity:.62}
+#sci-robotstage .n{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+</style>
+<line class="r" x1="1" y1="2" x2="719" y2="2"/>
+<text class="c" x="231.0" y="22">公开测试</text>
+<text class="c" x="353.0" y="22">现场试点</text>
+<text class="c" x="475.0" y="22">商业运营</text>
+<text class="k" x="8" y="22">任务</text>
+<text class="k" x="552" y="22">代表</text>
+<line class="s" x1="1" y1="33" x2="719" y2="33" style="stroke-opacity:.9"/>
+<line class="v" x1="170" y1="33" x2="170" y2="215"/>
+<line class="v" x1="292" y1="33" x2="292" y2="215"/>
+<line class="v" x1="414" y1="33" x2="414" y2="215"/>
+<line class="v" x1="536" y1="33" x2="536" y2="215"/>
+<text x="8" y="56">搬运料箱</text>
+<rect class="b" x="170" y="45" width="366" height="13" rx="2"/>
+<text class="d" x="552" y="56">Agility，GXO 仓库</text>
+<text x="8" y="83">钣金件上料</text>
+<rect class="b" x="170" y="72" width="244" height="13" rx="2"/>
+<text class="d" x="552" y="83">Figure，宝马工厂</text>
+<text x="8" y="110">汽车零件配料</text>
+<rect class="b" x="170" y="99" width="244" height="13" rx="2"/>
+<text class="d" x="552" y="110">Apptronik，奔驰工厂</text>
+<text x="8" y="137">包裹分拣</text>
+<rect class="b" x="170" y="126" width="122" height="13" rx="2"/>
+<text class="d" x="552" y="137">Figure，连续 8 小时</text>
+<line class="s" x1="1" y1="151" x2="719" y2="151"/>
+<text x="8" y="174">陌生家庭做家务</text>
+<rect class="b" x="170" y="163" width="122" height="13" rx="2"/>
+<text class="d" x="552" y="174">Figure，成功率 56%</text>
+<text x="8" y="201">陌生场所的多种体力活</text>
+<rect class="n" x="170" y="190" width="366" height="13" rx="2"/>
+<text class="d" x="552" y="201">展望，尚未实现</text>
+<line class="r" x1="1" y1="215" x2="719" y2="215"/>
+</svg>
