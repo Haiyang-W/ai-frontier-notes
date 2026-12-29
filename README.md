@@ -23,6 +23,7 @@
 
 <table>
 <tr><th align="left" width="120">日期</th><th align="left" width="720">内容</th></tr>
+<tr><td nowrap>2026-12-29</td><td>新增技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-33">小米 MiMo</a>，并重写了第五部分的<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-guide">导读</a>和<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-outro">结语</a></td></tr>
 <tr><td nowrap>2026-12-26</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sci">ASI for Sci-Tech</a>（未完成）</td></tr>
 <tr><td nowrap>2026-12-25</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">递归自我改进（RSI）</a></td></tr>
 <tr><td nowrap>2026-12-23</td><td>更新 12 月份前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ada">GPT-Ada 与 Voyager</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-cu">Skydive</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-vc">Visual Coding</a></td></tr>
@@ -108,6 +109,7 @@
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-30">GLM 技术报告</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-31">Qwen 技术报告</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-32">MiniMax 技术报告</a></li>
+<li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-33">MiMo 技术报告</a></li>
 </ol>
 </td>
 <td width="280" valign="top">

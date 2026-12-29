@@ -376,17 +376,17 @@ for gi, (g, rows) in enumerate(groups):
 f.save(out("minimax-swa"))
 
 # ---------- outro: how fast each practice spread (month of the first model covered in this part that uses it) ----------
-LAB = {"D": ("DeepSeek", "#4d6bfe"), "K": ("Kimi", "#d9661a"), "G": ("GLM", "#2a9460"), "Q": ("Qwen", "#8b63d1"), "M": ("MiniMax", "#d6457a")}
+LAB = {"D": ("DeepSeek", "#4d6bfe"), "K": ("Kimi", "#d9661a"), "G": ("GLM", "#2a9460"), "Q": ("Qwen", "#8b63d1"), "M": ("MiniMax", "#d6457a"), "X": ("MiMo", "#b98200")}
 spread = [
     ("MLA", [("D", 2405, "V2"), ("K", 2502, "Moonlight"), ("G", 2602, "GLM-5")]),
-    ("偏置均衡负载", [("D", 2412, "V3"), ("K", 2502, "Moonlight"), ("G", 2507, "GLM-4.5"), ("M", 2510, "M2")]),
-    ("多 token 预测 MTP", [("D", 2412, "V3"), ("G", 2507, "GLM-4.5"), ("Q", 2509, "Qwen3-Next"), ("M", 2510, "M2"), ("K", 2607, "K3")]),
-    ("只看结果的推理 RL", [("D", 2501, "R1"), ("K", 2501, "k1.5"), ("Q", 2504, "Qwen3"), ("M", 2506, "M1"), ("G", 2507, "GLM-4.5")]),
+    ("偏置均衡负载", [("D", 2412, "V3"), ("K", 2502, "Moonlight"), ("G", 2507, "GLM-4.5"), ("M", 2510, "M2"), ("X", 2512, "MiMo-V2-Flash")]),
+    ("多 token 预测 MTP", [("D", 2412, "V3"), ("X", 2504, "MiMo-7B"), ("G", 2507, "GLM-4.5"), ("Q", 2509, "Qwen3-Next"), ("M", 2510, "M2"), ("K", 2607, "K3")]),
+    ("只看结果的推理 RL", [("D", 2501, "R1"), ("K", 2501, "k1.5"), ("Q", 2504, "Qwen3"), ("X", 2504, "MiMo-7B"), ("M", 2506, "M1"), ("G", 2507, "GLM-4.5")]),
     ("线性注意力混合", [("M", 2501, "MiniMax-01"), ("Q", 2509, "Qwen3-Next"), ("K", 2510, "Kimi Linear"), ("G", 2608, "GLM-5.3-Flash")]),
-    ("Muon", [("K", 2502, "Moonlight"), ("G", 2507, "GLM-4.5"), ("D", 2604, "V4"), ("Q", 2608, "Qwen3.8-Flash-Next"), ("M", 2612, "M4")]),
+    ("Muon", [("K", 2502, "Moonlight"), ("G", 2507, "GLM-4.5"), ("D", 2604, "V4"), ("Q", 2608, "Qwen3.8-Flash-Next"), ("X", 2609, "MiMo-V2.6"), ("M", 2612, "M4")]),
     ("稀疏注意力", [("D", 2509, "V3.2-Exp"), ("G", 2602, "GLM-5"), ("M", 2606, "M3"), ("Q", 2608, "Qwen3.8-Flash-Next")]),
     ("Muon 按头拆分", [("G", 2602, "GLM-5"), ("K", 2607, "K3"), ("Q", 2608, "Qwen3.8-Flash-Next"), ("D", 2609, "V4.1-Flash"), ("M", 2612, "M4")]),
-    ("多教师在线蒸馏", [("G", 2602, "GLM-5"), ("D", 2604, "V4"), ("K", 2607, "K3"), ("M", 2612, "M4")]),
+    ("多教师在线蒸馏", [("X", 2512, "MiMo-V2-Flash"), ("G", 2602, "GLM-5"), ("D", 2604, "V4"), ("K", 2607, "K3"), ("M", 2612, "M4")]),
     ("改造残差连接", [("D", 2604, "V4"), ("K", 2607, "K3"), ("G", 2608, "GLM-5.3-Flash"), ("Q", 2608, "Qwen3.8-Flash-Next")]),
     ("查表记忆", [("Q", 2608, "Qwen3.8-Flash-Next"), ("D", 2609, "V4.1-Flash")]),
 ]
@@ -394,9 +394,9 @@ mon = lambda ym: (ym // 100 - 24) * 12 + ym % 100 - 1  # months since 2024-01
 x0, x1, rh, y0 = 168, 700, 38, 46
 X = lambda ym: x0 + (mon(ym) - mon(2405)) / (mon(2612) - mon(2405)) * (x1 - x0)
 yb = y0 + rh * len(spread)
-f = Fig(720, yb + 26, "同一个做法在五家之间传开的时间：每行一个做法，圆点是各家首次用上它的月份")
+f = Fig(720, yb + 26, "同一个做法在六家之间传开的时间：每行一个做法，圆点是各家首次用上它的月份")
 for k, (c, (name, col)) in enumerate(LAB.items()):
-    lx = 172 + k * 104
+    lx = (172, 278, 356, 432, 512, 610)[k]
     f.raw(f'<circle cx="{lx}" cy="16" r="8.5" style="fill:{col}"/>')
     f.raw(f'<text x="{lx}" y="20" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:600">{c}</text>')
     f.text(lx + 14, 20, name, "lab2")
@@ -438,11 +438,14 @@ kept = [
            ("M2", "2025.10", 62 * 8 * 128 * 2, "退回全注意力"),
            ("M3", "2026.06", 68736, "头的组数减半，另存索引"),
            ("M4", "2026.12", 68 * (256 + 32), "全部头共用一份")]),
+    ("X", [("MiMo-7B", "2025.04", 36 * 8 * 128 * 2, "GQA"),
+           ("V2-Flash", "2025.12", 9 * 4 * (192 + 128), "5/6 的层改用滑动窗口"),
+           ("V2.6-Pro", "2026.09", 10 * 8 * (192 + 128), "6/7 的层改用滑动窗口")]),
 ]
 x0, x1, y0, rh, gap = 262, 540, 14, 21, 12
 X = lambda v: x0 + (math.log10(v) - 3) / (math.log10(2e5) - 3) * (x1 - x0)
 yb = y0 + rh * sum(len(r) for _, r in kept) + gap * (len(kept) - 1)
-f = Fig(720, yb + 26, "五家各代模型里，每个 token 在长期历史中留下多少个数，对数刻度：DeepSeek 从 194,560 降到 1,600，MiniMax M2 退回全注意力后一度回升到 126,976")
+f = Fig(720, yb + 26, "六家各代模型里，每个 token 在长期历史中留下多少个数，对数刻度：DeepSeek 从 194,560 降到 1,600，MiniMax M2 退回全注意力后一度回升到 126,976")
 for v, lab in ((1e3, "1 千"), (1e4, "1 万"), (1e5, "10 万")):
     f.raw(f'<line class="grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{y0-4}" y2="{yb+2}"/>')
     f.text(X(v), yb + 18, lab, "tick", "middle")
@@ -486,3 +489,113 @@ for i, (q, why, who) in enumerate(steps):
     f.text(66, y + 35, why, "lab2")
     f.text(560, y + 26, who, "lab2")
 f.save(out("outro-debug"))
+
+# ---------- MiMo ----------
+roadmap("mimo-roadmap", "MiMo 各版本的问题链：每一代补上的，都是下一次强化学习缺少的条件", [
+    ("7B、VL", "2025.04–06", "7B 稠密", ("小模型做强化学习", "效果为什么差"), ("预训练就放入推理数据", "一批回答只更新一次"), ("生成成了瓶颈", "不同任务互相拉扯")),
+    ("V2-Flash", "2025.12", "309B-A15B", ("长轨迹要便宜", "多领域要兼顾"), ("多数层只看 128 个 token", "分开教，再蒸馏合并"), ("知识面窄", "省下的存储没有兑现")),
+    ("V2-Pro、V2.5", "2026.03–07", "1.02T-A42B", ("让结构上的节省", "在部署中兑现"), ("改造缓存和调度", "命中率平均 93%"), "剩下的历史都在全局层"),
+    ("HySparse 两代", "2026.02–09", "80B-A3B 试验", ("全局层太少会掉分", "太多又存不下"), ("稀疏层借用全局层的", "打分和历史"), "还没有用到正式模型"),
+    ("V2.6", "2026.09", "1.02T-A42B", ("强化学习放大后", "评分和环境跟不上"), ("请评分者比较高下", "先堵漏洞，再训练"), "难以验证的任务只能靠示范"),
+], stages=["二", "三", "四", "四", "四"], skip=(3,))
+
+# Sliding window on a 32B dense model: change against full attention at two window sizes (Tables 2, 3 of 2601.02780)
+rows = [("MMLU", 1.0, 1.0), ("BBH", 1.4, 0.2), ("GSM-Infinite", 5.0, 4.9), ("NoLiMa", 1.5, -11.2), ("RULER-32k", 0.0, -4.7), ("MRCR", 1.9, -12.9)]
+note = ["知识问答", "综合推理", "长文中的数学题", "没有关键词的检索", "32K 检索", "多次出现的内容中找指定的一次"]
+top, rh, gap = 44, 44, 12
+yb = top + rh * len(rows) + gap
+f = Fig(720, yb + 28, "窗口取 128 时，六项评测都不低于全注意力；取 512 时，三项长上下文评测明显落后")
+X = lambda v: 520 + v * 19.5
+f.raw('<rect class="s1f" x="262" y="9" width="11" height="11" rx="2"/>'); f.text(279, 19, "窗口 128", "lab2")
+f.raw('<rect class="s2f" x="354" y="9" width="11" height="11" rx="2"/>'); f.text(371, 19, "窗口 512", "lab2")
+f.text(704, 19, "相对全注意力的变化（分）", "tick", "end")
+for v in (-12, -8, -4, 4, 8):
+    f.raw(f'<line class="grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top-8}" y2="{yb}"/>')
+    f.text(X(v), yb + 18, f"+{v}" if v > 0 else f"−{-v}", "tick", "middle")
+f.text(X(0), yb + 18, "0", "tick", "middle")
+for i, (n, a, b) in enumerate(rows):
+    y = top + i * rh + (gap if i > 1 else 0)
+    if i == 2:
+        f.raw(f'<line class="grid" x1="16" x2="704" y1="{y-gap/2-3}" y2="{y-gap/2-3}"/>')
+    f.text(16, y + 16, n, "lab2", weight=600)
+    f.text(16, y + 32, note[i], "tick")
+    for j, (v, c) in enumerate(((a, "s1"), (b, "s2"))):
+        yy = y + 4 + j * 17
+        w = abs(v) * 19.5
+        if v:
+            f.raw(f'<rect class="{c}f" x="{X(min(v, 0)):.1f}" y="{yy}" width="{w:.1f}" height="14" rx="2"/>')
+        lab = f"+{v:.1f}" if v > 0 else (f"−{-v:.1f}" if v < 0 else "0.0")
+        f.text(X(v) + (6 if v >= 0 else -6), yy + 11.5, lab, "tick", "start" if v >= 0 else "end")
+f.raw(f'<line class="axis" x1="{X(0)}" x2="{X(0)}" y1="{top-8}" y2="{yb}"/>')
+f.save(out("mimo-swa"))
+
+# MOPD on V2-Flash: student before and after, best teacher (Table 7 of 2601.02780)
+groups = [
+    ("教师由 RL 得到", [("HMMT 2025", 76.9, 82.6, 84.4), ("AIME 2025", 89.3, 93.9, 94.1), ("LiveCodeBench", 77.5, 82.6, 83.2),
+                    ("τ²-Bench", 75.9, 79.6, 80.3), ("SWE-bench Verified", 67.8, 74.2, 73.4)]),
+    ("教师由 SFT 得到", [("BrowseComp", 42.5, 51.7, 45.4)]),
+    ("没有专门的教师", [("GPQA", 84.9, None, 84.3), ("创意写作", 90.1, None, 86.2)]),
+]
+rh, gap, top = 30, 12, 42
+n = sum(len(r) for _, r in groups)
+yb = top + rh * n + gap * (len(groups) - 1)
+f = Fig(720, yb + 28, "合并前后学生与教师的成绩：由强化学习教师指导的五项都接近或超过教师，BrowseComp 只补上一小半差距，创意写作下降")
+X = lambda v: 262 + (v - 35) / 65 * 366
+ring = lambda x, y: f.raw(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" style="fill:var(--card);stroke:var(--s1);stroke-width:2"/>')
+dot = lambda x, y: f.raw(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.5" class="s1f"/>')
+bar = lambda x, y: f.raw(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y-10:.1f}" y2="{y+10:.1f}" style="stroke:var(--s2);stroke-width:3"/>')
+ring(262, 16); f.text(274, 20, "蒸馏前的学生", "lab2")
+dot(384, 16); f.text(396, 20, "蒸馏后的学生", "lab2")
+bar(506, 16); f.text(516, 20, "最好的教师", "lab2")
+f.text(700, 20, "教师得分", "tick", "end")
+for v in (40, 50, 60, 70, 80, 90, 100):
+    f.raw(f'<line class="grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top-6}" y2="{yb}"/>')
+    f.text(X(v), yb + 17, str(v), "tick", "middle")
+y = top
+for gi, (g, rows) in enumerate(groups):
+    if gi:
+        f.raw(f'<line class="grid" x1="16" x2="704" y1="{y-gap/2:.1f}" y2="{y-gap/2:.1f}"/>')
+    f.text(16, y + rh / 2 + 4, g, "tick")
+    for name, a, t, b in rows:
+        cy = y + rh / 2
+        f.text(248, cy + 4, name, "lab2", "end")
+        f.raw(f'<line x1="{X(a):.1f}" x2="{X(b):.1f}" y1="{cy}" y2="{cy}" style="stroke:var(--s1);stroke-width:2;opacity:.5"/>')
+        if t:
+            bar(X(t), cy)
+        ring(X(a), cy); dot(X(b), cy)
+        lo, hi = min(a, b), max(a, b)
+        if t and hi < t < hi + 7:
+            hi = t  # keep the number clear of the teacher mark
+        f.text(X(lo) - 11, cy + 4, f"{lo:.1f}", "tick", "end")
+        f.text(X(hi) + 11, cy + 4, f"{b:.1f}" if b >= a else f"{a:.1f}", "tick")
+        f.text(700, cy + 4, f"{t:.1f}" if t else "—", "tick", "end")
+        y += rh
+    y += gap
+f.save(out("mimo-mopd"))
+
+# Distilling long tasks: a full student rollout drifts away from what the teacher knows;
+# single turns continued from a finished trajectory do not (illustrative)
+f = Fig(720, 262, "学生从头写到尾时错误逐轮累积；从写好的轨迹中截断、只续写一轮时，每次都从教师熟悉的局面出发")
+bw, bh, step, x0 = 74, 30, 94, 150
+f.text(16, 22, "整条轨迹都由学生写", "lab")
+ops = (.16, .34, .55, .78, 1)
+for i in range(5):
+    x = x0 + i * step
+    f.raw(f'<rect x="{x}" y="38" width="{bw}" height="{bh}" rx="6" style="fill:var(--s2);fill-opacity:{ops[i]*.5:.2f};stroke:var(--s2);stroke-width:1.4"/>')
+    f.text(x + bw / 2, 57, f"第 {i+1} 轮", "lab2", "middle")
+    if i:
+        f.arrow(x - (step - bw), 53, x, 53)
+f.text(x0, 88, "前面的错误带到后面，局面离教师见过的越来越远，打分也越来越不可靠", "tick")
+f.raw('<line class="grid" x1="16" x2="704" y1="106" y2="106"/>')
+f.text(16, 130, "从写好的轨迹接着写", "lab")
+f.text(16, 165, "教师或示范", "lab2"); f.text(16, 219, "学生", "lab2")
+for i in range(5):
+    x = x0 + i * step
+    f.box(x, 146, bw, bh, f"第 {i+1} 轮", "s1", cls="lab2", rx=6)
+    if i:
+        f.arrow(x - (step - bw), 161, x, 161)
+    f.box(x, 200, bw, bh, f"第 {i+1} 轮", "s3", cls="lab2", rx=6)
+    if i:
+        f.arrow(x - step + bw - 6, 176, x + 6, 200)
+f.text(x0, 250, "每次只写一轮，写完由教师逐个 token 评价，下一轮仍从写好的历史接起", "tick")
+f.save(out("mimo-prefix"))

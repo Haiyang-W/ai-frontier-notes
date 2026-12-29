@@ -149,15 +149,19 @@
  },
  "sec-ds-32": {
   "date": "2026-12-29",
-  "fingerprint": "b56699a79e589635"
+  "fingerprint": "8d695cc76ef3789a"
+ },
+ "sec-ds-33": {
+  "date": "2026-12-29",
+  "fingerprint": "09519e69d906ba75"
  },
  "sec-ds-guide": {
   "date": "2026-12-29",
-  "fingerprint": "62a35ebe90154859"
+  "fingerprint": "c42c2b27d45ed83c"
  },
  "sec-ds-outro": {
   "date": "2026-12-29",
-  "fingerprint": "532336cfb7b1dea4"
+  "fingerprint": "16777c3c2dd66e1b"
  },
  "sec-rsi": {
   "date": "2026-12-25",

@@ -73,7 +73,7 @@ const PARTS = [
     title: '第五部分 · 技术报告解读', short: '技术报告解读', toc: '第五部分 · 技术报告解读',
     tocShort: {
       1: 'DeepSeek 技术报告', 2: 'DeepSeek 论文', 3: 'Kimi 技术报告', 4: 'GLM 技术报告',
-      5: 'Qwen 技术报告', 6: 'MiniMax 技术报告',
+      5: 'Qwen 技术报告', 6: 'MiniMax 技术报告', 7: 'MiMo 技术报告',
     },
     // Label after a section heading: its stage in the guide's timeline (图 五.1) and the release month.
     // Chapter 2 is arranged by topic, not by time, and has none. Same stages as the roadmap figures.
@@ -87,6 +87,8 @@ const PARTS = [
       '5.4': ['四', '2026.02–08'], '5.5': ['四', '2026.08–12'],
       '6.1': ['二', '2025.01–06'], '6.2': ['三', '2025.10'], '6.3': ['三四', '2025.12–2026.03'],
       '6.4': ['四', '2026.06–10'], '6.5': ['四', '2026.12'],
+      '7.1': ['二', '2025.04–06'], '7.2': ['三', '2025.12'], '7.3': ['四', '2026.03–07'],
+      '7.4': ['四', '2026.02–09'], '7.5': ['四', '2026.09'],
     },
     // Every chapter gets an expandable sub-list of its sections in the sidebar, with these short labels.
     subToc: {
@@ -106,6 +108,7 @@ const PARTS = [
       4: { '4.1': 'GLM-4.5', '4.2': 'GLM-5', '4.3': 'GLM-5.1 到 5.3', '4.4': '5.3-Flash 与 5.4' },
       5: { '5.1': 'Qwen2 与 Qwen2.5', '5.2': 'Qwen3', '5.3': 'Qwen3-Next', '5.4': 'Qwen3.5 到 3.8-Max', '5.5': '3.8-Flash-Next 与 Qwen4' },
       6: { '6.1': 'MiniMax-01 与 M1', '6.2': 'M2', '6.3': 'M2.1 到 M2.7', '6.4': 'M3：MSA', '6.5': 'M4' },
+      7: { '7.1': 'MiMo-7B 与 MiMo-VL', '7.2': 'MiMo-V2-Flash', '7.3': 'V2-Pro 与 V2.5', '7.4': 'HySparse 两代', '7.5': 'MiMo-V2.6' },
     },
     introToc: '导读：四个阶段', // intro.html opens with its own <h2>: a reading guide
     outroToc: '结语：横向对比',
