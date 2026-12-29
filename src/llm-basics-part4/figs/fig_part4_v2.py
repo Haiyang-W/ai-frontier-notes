@@ -83,8 +83,8 @@ def state(x, y, title, sub, shades):
             f.raw(f'<rect x="{x + c*36}" y="{y + r*22}" width="34" height="20" rx="2" class="s1f" style="opacity:{op}"/>')
     f.text(x + 110, y + 150, sub, "lab2", "middle")
 state(40, 40, "Gated DeltaNet：每个头一个遗忘系数", "整块状态按同一个比例衰减", [0.45] * 6)
-state(420, 40, "KDA：每个通道一个遗忘系数", "有的维度长记，有的维度快忘", [0.9, 0.25, 0.6, 0.15, 0.75, 0.4])
-f.text(20, 238, "状态 S 的每一行对应 key 的一个通道，颜色越深，保留的比例越高。KDA 把标量 α 换成对角矩阵 Diag(α)。", "lab2")
+state(420, 40, "KDA：每个维度一个遗忘系数", "有的维度长记，有的维度快忘", [0.9, 0.25, 0.6, 0.15, 0.75, 0.4])
+f.text(20, 238, "状态 S 的每一行对应 key 的一个维度，颜色越深，保留的比例越高。KDA 把标量 α 换成对角矩阵 Diag(α)。", "lab2")
 f.save(out("kimi-kda"))
 
 hbars("kimi-ratio", "Kimi Linear 的混合比例消融",
@@ -386,3 +386,29 @@ for i, (name, pts) in enumerate(spread):
             f.raw(f'<circle cx="{X(ym):.1f}" cy="{cy+dy:.1f}" r="8.5" style="fill:{LAB[c][1]}"><title>{model}，20{ym//100}.{ym%100:02d}</title></circle>')
             f.raw(f'<text x="{X(ym):.1f}" y="{cy+dy+4:.1f}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:600;pointer-events:none">{c}</text>')
 f.save(out("labs-adopt"))
+
+# ---------- outro: what to check, in order, when the reward stops rising ----------
+steps = [
+    ("把曲线分组再看", "平均值在变差，拆开之后，每一类可能都在变好", "M4"),
+    ("比较生成端和训练端的概率", "输出头精度不够，top-k 结果不确定，文本被重新分词", "M1、GLM-5"),
+    ("检查样本", "沙箱自己崩溃，回答陷入重复，任务本来就无解", "GLM-5、M1、V3.2"),
+    ("检查题目和长度", "同一道题的回答全对或全错，长度上限太短", "GLM-4.5"),
+    ("检查更新的大小", "被截断丢掉，被低精度舍掉，或者被优化器放大", "M1、M4"),
+    ("最后才换算法", "例如轨迹被切成几段，同一题的几次尝试已无法比较", "GLM-5.2"),
+]
+rh, y0 = 54, 30
+f = Fig(720, y0 + rh * len(steps) + 4, "奖励涨不上去时的排查顺序：先看统计口径和数值，再看样本、题目和更新，最后才换算法")
+f.text(66, 16, "查什么，常见的原因", "lab2"); f.text(560, 16, "谁遇到过", "lab2")
+for i, (q, why, who) in enumerate(steps):
+    y = y0 + i * rh
+    last = i == len(steps) - 1
+    f.raw(f'<rect x="52" y="{y}" width="652" height="{rh-10}" rx="7" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1"/>')
+    if not last:
+        f.arrow(28, y + rh / 2 + 6, 28, y + rh + 8)
+    c = "var(--s2)" if last else "var(--s1)"
+    f.raw(f'<circle cx="28" cy="{y + (rh-10)/2:.1f}" r="11" style="fill:{c}"/>')
+    f.raw(f'<text x="28" y="{y + (rh-10)/2 + 4:.1f}" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600">{i+1}</text>')
+    f.text(66, y + 18, q, "lab")
+    f.text(66, y + 35, why, "lab2")
+    f.text(560, y + 26, who, "lab2")
+f.save(out("outro-debug"))

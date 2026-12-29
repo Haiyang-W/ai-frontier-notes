@@ -109,31 +109,33 @@ f.save(out("minimax-attn"))
 
 # ---- outro: attention routes of the latest flagships ----
 groups = [
-    ("每一层都用稀疏注意力", [
-        ("DeepSeek-V4.1-Flash", "SSSSSSSS", "CSA2，每次读 512 个条目"),
-        ("GLM-5.4", "SSSSSSSS", "DSA，每次读 2048 个 token"),
-        ("MiniMax M4", "SSSSSSSS", "MSA2，每次读 2048 个 token"),
+    ("几乎每一层都用稀疏注意力", [
+        ("DeepSeek-V4.1-Flash", "552B，激活 8–16B", "SSSSSSSS", "CSA2，每次读 512 个条目", "另有 mHC、Engram 查表"),
+        ("GLM-5.4", "744B，激活 40B", "SSSSSSSS", "DSA，每次读 2048 个 token", "中间 28 层执行两遍"),
+        ("MiniMax M4", "2.74T，激活 66B", "SSSSSSSS", "MSA2，每次读 2048 个 token", "K 和 V 合成一个向量"),
     ]),
     ("四分之三的层用线性注意力", [
-        ("Qwen4", "LLLSLLLS", "GDN + QSA，读 2048 个 token"),
-        ("GLM-5.3-Flash", "LLLSLLLS", "KDA + DSA，读 2048 个 token"),
-        ("Kimi K3", "LLLFLLLF", "KDA + MLA，读全部历史"),
+        ("Qwen4-Max", "2.4T，激活 71B", "LLLSLLLS", "GDN + QSA，读 2048 个 token", "另有门控残差、n-gram 查表"),
+        ("GLM-5.3-Flash", "320B，激活 18B", "LLLSLLLS", "KDA + DSA，读 2048 个 token", "另有 mHC"),
+        ("Kimi K3", "2.78T，激活 104B", "LLLFLLLF", "KDA + MLA，读全部历史", "另有注意力残差"),
     ]),
 ]
 kind = {"F": ("s2", "全"), "L": ("s3", "线性"), "S": ("s1", "稀疏")}
-f = Fig(720, 344, "五家最新模型的注意力层组合，每家画 8 层")
+f = Fig(720, 396, "五家最新模型的注意力层组合，每个模型画 8 层")
 y = 20
 for g, rows in groups:
     f.text(20, y, g, "lab2")
     y += 10
-    for n, cells, note in rows:
-        f.text(20, y + 21, n, "lab")
+    for n, size, cells, note, extra in rows:
+        f.text(20, y + 18, n, "lab")
+        f.text(20, y + 35, size, "tick")
         for j, c in enumerate(cells):
             k, tx = kind[c]
-            f.box(176 + j * 39, y + 2, 35, 30, tx, k, cls="lab2", rx=5)
-        f.text(500, y + 21, note, "lab2")
-        y += 40
-    y += 24
+            f.box(176 + j * 39, y + 6, 35, 30, tx, k, cls="lab2", rx=5)
+        f.text(502, y + 18, note, "lab2")
+        f.text(502, y + 35, extra, "tick")
+        y += 48
+    y += 26
 for x, k, tx in ((20, "s1", "稀疏注意力：只读索引器选中的部分"), (270, "s3", "线性注意力：历史压成固定大小的状态"), (540, "s2", "全注意力：读全部历史")):
-    f.box(x, 318, 14, 14, "", k, rx=3); f.text(x + 20, 330, tx, "lab2")
+    f.box(x, 370, 14, 14, "", k, rx=3); f.text(x + 20, 382, tx, "lab2")
 f.save(out("labs-routes"))
