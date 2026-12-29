@@ -1,0 +1,41 @@
+<svg id="sci-robotloop" viewBox="0 0 720 156" role="img" aria-label="机器人的训练循环：用现场的照片、视频和运行数据，由 AI 造出仿真环境；AI 大脑在仿真中大量试错；再到真机上工作，先由人监督或遥控，再逐步自主；真实数据回来校准仿真，开始下一轮">
+<style>
+#sci-robotloop text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
+#sci-robotloop .g{font-size:13.5px;font-weight:700}
+#sci-robotloop .k{font-weight:600}
+#sci-robotloop .c{font-weight:600;text-anchor:middle}
+#sci-robotloop .m{text-anchor:middle}
+#sci-robotloop .e{text-anchor:end}
+#sci-robotloop .d{fill:var(--muted);font-size:12px}
+#sci-robotloop .r{stroke:var(--text);stroke-width:1.2}
+#sci-robotloop .s{stroke:var(--muted);stroke-opacity:.45;stroke-width:.8}
+#sci-robotloop .v{stroke:var(--muted);stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 3}
+#sci-robotloop .b{fill:#3b82d6;fill-opacity:.62}
+#sci-robotloop .n{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+#sci-robotloop .p{fill:var(--muted);fill-opacity:.07;stroke:var(--muted);stroke-opacity:.5;stroke-width:1}
+#sci-robotloop .o{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.3}
+#sci-robotloop .a{fill:none;stroke:var(--text);stroke-opacity:.7;stroke-width:1.4}
+</style>
+<defs><marker id="sci-robotloop-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--text)" fill-opacity=".7"/></marker></defs>
+<rect class="p" x="8" y="14" width="158" height="84" rx="5"/>
+<text class="g m" x="87" y="40">现场资料</text>
+<text class="m" x="87" y="63">照片、视频</text>
+<text class="m" x="87" y="83">真机运行数据</text>
+<path class="a" d="M168 56H188" marker-end="url(#sci-robotloop-a)"/>
+<rect class="o" x="190" y="14" width="158" height="84" rx="5"/>
+<text class="g m" x="269" y="40">AI 造仿真</text>
+<text class="m" x="269" y="63">搭场景、出任务</text>
+<text class="m" x="269" y="83">生成示范、评判对错</text>
+<path class="a" d="M350 56H370" marker-end="url(#sci-robotloop-a)"/>
+<rect class="o" x="372" y="14" width="158" height="84" rx="5"/>
+<text class="g m" x="451" y="40">AI 大脑练习</text>
+<text class="m" x="451" y="63">大量并行试错</text>
+<text class="m" x="451" y="83">可安排少见的险情</text>
+<path class="a" d="M532 56H552" marker-end="url(#sci-robotloop-a)"/>
+<rect class="p" x="554" y="14" width="158" height="84" rx="5"/>
+<text class="g m" x="633" y="40">真机工作</text>
+<text class="m" x="633" y="63">先由人监督或遥控</text>
+<text class="m" x="633" y="83">再逐步自主</text>
+<path class="a" d="M633 100V128H87V101" marker-end="url(#sci-robotloop-a)"/>
+<text class="m" x="360" y="147">真实数据用来校准仿真，再练下一轮</text>
+</svg>

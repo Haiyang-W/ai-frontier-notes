@@ -1,4 +1,4 @@
-<svg id="sci-robot" viewBox="0 0 720 262" role="img" aria-label="按任务是否多变、人力是否稀缺或有危险，把工作分成四类。任务固定且人力充足：传统流水线；任务固定但缺人或危险：专用机器；任务多变且人力充足：目前仍以人为主；任务多变又缺人或危险：通用机器人的突破口，例如带电抢修、核设施拆除、排爆和科研实验">
+<svg id="sci-robot" viewBox="0 0 720 262" role="img" aria-label="按任务是否多变、人力是否稀缺或有危险，把工作分成四类。任务固定且人力充足：传统流水线；任务固定但缺人或危险：专用机器；任务多变且人力充足：目前仍以人为主；任务多变又缺人或危险：最需要通用机器人，例如带电抢修、核设施拆除、排爆和科研实验">
 <style>
 #sci-robot text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
 #sci-robot .g{font-size:13.5px;font-weight:700}
@@ -20,7 +20,7 @@
 <text class="m" x="245" y="71">动作固定，但人不宜到场</text>
 <text class="d m" x="245" y="93">管道检测、辐射区定点监测</text>
 <rect class="o" x="406" y="14" width="298" height="102" rx="5"/>
-<text class="g m" x="555" y="47">通用机器人的突破口</text>
+<text class="g m" x="555" y="47">最需要通用机器人</text>
 <text class="m" x="555" y="71">情况多变，又缺人或危险</text>
 <text class="d m" x="555" y="93">带电抢修、核设施拆除、排爆、科研实验</text>
 <rect class="p" x="96" y="128" width="298" height="102" rx="5"/>
