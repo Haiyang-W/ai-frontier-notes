@@ -75,42 +75,27 @@ const PARTS = [
       1: 'DeepSeek 技术报告', 2: 'DeepSeek 论文', 3: 'Kimi 技术报告', 4: 'GLM 技术报告',
       5: 'Qwen 技术报告', 6: 'MiniMax 技术报告', 7: 'MiMo 技术报告',
     },
-    // Label after a section heading: its stage in the guide's timeline (图 五.1) and the release month.
-    // Chapter 2 is arranged by topic, not by time, and has none. Same stages as the roadmap figures.
-    stages: {
-      '1.1': ['一', '2024.01'], '1.2': ['一', '2024.05'], '1.3': ['一', '2024.12'], '1.4': ['二', '2025.01'],
-      '1.5': ['三', '2025.08–12'], '1.6': ['四', '2026.04'], '1.7': ['四', '2026.09'],
-      '3.1': ['二', '2025.01–02'], '3.2': ['三', '2025.07'], '3.3': ['三', '2025.11'], '3.4': ['四', '2026.01–04'],
-      '3.5': ['三', '2025.10'], '3.6': ['四', '2026.07'], '3.7': ['四', '2026.10–12'],
-      '4.1': ['三', '2025.07'], '4.2': ['四', '2026.02'], '4.3': ['四', '2026.04–08'], '4.4': ['四', '2026.08–11'],
-      '5.1': ['一', '2024.06–2025.01'], '5.2': ['二', '2025.04–07'], '5.3': ['三', '2025.09'],
-      '5.4': ['四', '2026.02–08'], '5.5': ['四', '2026.08–12'],
-      '6.1': ['二', '2025.01–06'], '6.2': ['三', '2025.10'], '6.3': ['三四', '2025.12–2026.03'],
-      '6.4': ['四', '2026.06–10'], '6.5': ['四', '2026.12'],
-      '7.1': ['二', '2025.04–06'], '7.2': ['三', '2025.12'], '7.3': ['四', '2026.03–07'],
-      '7.4': ['四', '2026.02–09'], '7.5': ['四', '2026.09'],
-    },
     // Every chapter gets an expandable sub-list of its sections in the sidebar, with these short labels.
     subToc: {
       1: {
         '1.1': 'DeepSeek LLM', '1.2': 'DeepSeek-V2', '1.3': 'DeepSeek-V3', '1.4': 'DeepSeek-R1',
-        '1.5': 'DeepSeek-V3.1 与 V3.2', '1.6': 'DeepSeek-V4', '1.7': 'DeepSeek-V4.1-Flash',
+        '1.5': 'DeepSeek-V3.1 与 V3.2', '1.6': 'DeepSeek-V4 与 V4.1',
       },
       2: {
         '2.1': 'MoE 与负载均衡', '2.2': 'NSA 稀疏注意力', '2.3': 'mHC 与 Engram', '2.4': 'Math-Shepherd 与 GRPO',
-        '2.5': 'GRM 与 Math-V2', '2.6': 'Prover 三代', '2.7': 'Coder 与 CodeI/O', '2.8': '集群、DualPath 与 DSpark',
-        '2.9': 'DSec 沙箱', '2.10': '图像：VL、Janus 与 OCR', '2.11': '总结：从论文到主干',
+        '2.5': 'GRM 与 Math-V2', '2.6': 'Prover 三代', '2.7': 'Coder 与 CodeI/O', '2.8': 'Fire-Flyer 集群',
+        '2.9': 'DualPath 与 DSpark', '2.10': 'DSec 沙箱', '2.11': 'DeepSeek-VL 与 VL2', '2.12': 'Janus 系列',
+        '2.13': 'DeepSeek-OCR 与 OCR 2', '2.14': '总结：背后的认知',
       },
       3: {
-        '3.1': 'k1.5 与 Moonlight', '3.2': 'Kimi K2', '3.3': 'K2 Thinking', '3.4': 'K2.5 与 K2.6',
-        '3.5': 'Kimi Linear', '3.6': 'Kimi K3', '3.7': 'K3.1 与 K3.2',
+        '3.1': 'k1.5 与 Moonlight', '3.2': 'K2：MuonClip', '3.3': 'K2 Thinking', '3.4': 'Kimi Linear',
+        '3.5': 'K2.5', '3.6': 'K3 与 K3.1',
       },
-      4: { '4.1': 'GLM-4.5', '4.2': 'GLM-5', '4.3': 'GLM-5.1 到 5.3', '4.4': '5.3-Flash 与 5.4' },
-      5: { '5.1': 'Qwen2 与 Qwen2.5', '5.2': 'Qwen3', '5.3': 'Qwen3-Next', '5.4': 'Qwen3.5 到 3.8-Max', '5.5': '3.8-Flash-Next 与 Qwen4' },
+      4: { '4.1': 'GLM-4.5', '4.2': 'GLM-5', '4.3': 'GLM-5.1 到 5.4' },
+      5: { '5.1': 'Qwen2 与 Qwen2.5', '5.2': 'Qwen3', '5.3': 'Qwen3-Next', '5.4': 'Qwen3.5', '5.5': 'Qwen3.8 与 Qwen4' },
       6: { '6.1': 'MiniMax-01 与 M1', '6.2': 'M2', '6.3': 'M2.1 到 M2.7', '6.4': 'M3：MSA', '6.5': 'M4' },
       7: { '7.1': 'MiMo-7B 与 MiMo-VL', '7.2': 'MiMo-V2-Flash', '7.3': 'V2-Pro 与 V2.5', '7.4': 'HySparse 两代', '7.5': 'MiMo-V2.6' },
     },
-    introToc: '导读：四个阶段', // intro.html opens with its own <h2>: a reading guide
     outroToc: '结语：横向对比',
     contentAnchor: ['<h2 id="sec-31">', 'before'],
     tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 12 章 RL 训练系统"><span class="tn">12</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
@@ -253,35 +238,15 @@ function linkRefs(page, P) {
   return page.slice(0, s) + block + page.slice(e);
 }
 
-// Stage labels after the section headings (see `stages`). The wording sits in an attribute and is drawn
-// by CSS, so headings, contents lists and chapter dates do not see it.
-function stageLabels(page, P) {
-  const tone = { 一: 's1', 二: 's3', 三: 's2', 四: 's1' };
-  const s = page.indexOf(`<!-- ${P.key}:BEGIN -->`), e = page.indexOf(`<!-- ${P.key}:END -->`);
-  const left = new Set(Object.keys(P.stages));
-  const block = page.slice(s, e).replace(/<h3 id="[^"]+"[^>]*>(\d+\.\d+) [^<]+/g, (m, no) => {
-    if (!P.stages[no]) return m;
-    left.delete(no);
-    const [stage, when] = P.stages[no], text = `阶段${[...stage].join('、')} · ${when}`;
-    return `${m}<a class="stg ${tone[stage.at(-1)]}" href="#fig-${P.id}-0-1" data-s="${text}" title="各阶段的划分见图 ${P.no}.1" aria-label="${text}"></a>`;
-  });
-  if (left.size) throw new Error(`stages: no such section: ${[...left].join(', ')}`);
-  return page.slice(0, s) + block + page.slice(e);
-}
-
 let page = fs.readFileSync(pagePath, 'utf8');
-let total = 27;
+let total = 28;
 const report = [];
 
 for (const P of PARTS) {
   const srcDir = path.join(root, P.dir);
   if (!fs.existsSync(srcDir)) continue;
   const introPath = path.join(srcDir, 'intro.html');
-  let intro = fs.existsSync(introPath) ? renderMath(inlineFigs(fs.readFileSync(introPath, 'utf8'), 'intro.html', srcDir), 'intro.html').trim() + '\n' : '';
-  const guideH2 = P.introToc && intro.match(/<h2 id="([^"]+)">([^<]+)<\/h2>/);
-  if (P.introToc && !guideH2) throw new Error('intro.html: missing <h2 id=…>');
-  const guide = guideH2 ? { id: guideH2[1], title: guideH2[2].trim() } : null;
-  if (guide) intro = addAnchors(intro) + '<hr />\n';
+  const intro = fs.existsSync(introPath) ? renderMath(inlineFigs(fs.readFileSync(introPath, 'utf8'), 'intro.html', srcDir), 'intro.html').trim() + '\n' : '';
   const found = fs.readdirSync(srcDir).filter((f) => /^ch\d+\.html$/.test(f)).sort();
   const files = P.articles ? P.articles.map((a) => `${a.file}.html`) : found;
   const unlisted = found.filter((f) => !files.includes(f));
@@ -327,7 +292,6 @@ for (const P of PARTS) {
   // 2. Sidebar TOC. Short labels keep every entry on one line; the full title is the tooltip.
   const toc =
     `<li class="toc-part"><a href="#${P.id}" title="${P.title}">${P.toc}</a><ul>\n` +
-    (guide ? `<li class="toc-ch"><a href="#${guide.id}" title="${guide.title}"><span class="tn">·</span><span class="tt">${P.introToc}</span></a></li>\n` : '') +
     chapters.map((c) => {
       const a = `<a href="#${c.id}" title="${c.full}"><span class="tn">${c.no}</span><span class="tt">${c.toc}</span></a>`;
       if (!c.secs) return `<li class="toc-ch">${a}</li>`;
@@ -343,7 +307,6 @@ for (const P of PARTS) {
   const kmapItem = (id, no, label, title) => `<li><a href="#${id}"${label === title ? '' : ` title="${title}"`}><b>${no}</b>${label}</a></li>`;
   const kmap =
     `<section class="kpart${P.hot ? ' hot' : ''}"><a class="khead" href="#${P.id}"><span class="kno">第${P.no}部分</span>${P.short}</a><ul>\n` +
-    (guide ? kmapItem(guide.id, '·', P.introToc, guide.title) + '\n' : '') +
     chapters.map((c) => kmapItem(c.id, c.no, c.kmap, c.title)).join('\n') +
     (outro ? '\n' + kmapItem(outro.id, '·', P.outroToc, outro.title) : '') +
     '\n</ul></section>\n';
@@ -366,7 +329,6 @@ for (const key of RETIRED) {
 }
 
 for (const P of PARTS) if (P.xref) page = linkRefs(page, P);
-for (const P of PARTS) if (P.stages) page = stageLabels(page, P);
 
 // 4. Header counts.
 page = page.replace(/<span><b>\d+<\/b> 个部分<\/span><span><b>\d+<\/b> 章<\/span>/, `<span><b>${3 + report.length}</b> 个部分</span><span><b>${total}</b> 章</span>`);

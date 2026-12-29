@@ -1,41 +1,9 @@
-"""Figures for the Kimi, GLM, Qwen and MiniMax chapters of Part 4 (and its intro / outro)."""
+"""Figures for the Kimi, GLM, Qwen and MiniMax chapters of Part 4 (and its outro)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../../scripts"))
 from svgfig import Fig
 here = os.path.dirname(__file__)
 out = lambda n: os.path.join(here, n + ".svg")
-
-# ---- Part 5 intro: timeline of seven labs (month of first public report / release) ----
-lanes = [
-    ("DeepSeek", "#4d6bfe", [("67B", 2401), ("V2", 2405), ("V3", 2412), ("R1", 2501), ("V3.1", 2508), ("V3.2", 2512), ("V4", 2604), ("V4.1", 2609)]),
-    ("Kimi", "#d9661a", [("k1.5", 2501), ("Moonlight", 2502), ("K2", 2507), ("Linear", 2510), ("K2 Thinking", 2511), ("K2.5", 2601), ("K2.6", 2604), ("K3", 2607), ("K3.1", 2610)]),
-    ("GLM", "#2a9460", [("GLM-4.5", 2507), ("GLM-5", 2602), ("5.1", 2604), ("5.2", 2606), ("5.3", 2608), ("5.4", 2611)]),
-    ("Qwen", "#8b63d1", [("Qwen2", 2406), ("2.5", 2409), ("Qwen3", 2504), ("3-Next", 2509), ("3.5", 2602), ("3.8", 2608), ("Qwen4", 2611)]),
-    ("MiniMax", "#d6457a", [("Text-01", 2501), ("M1", 2506), ("M2", 2510), ("M2.5", 2602), ("M3", 2606), ("M4", 2612)]),
-    ("MiMo", "#b98200", [("MiMo-7B", 2504), ("V2-Flash", 2512), ("V2-Pro", 2603), ("V2.5", 2604), ("V2.6", 2609)]),
-    ("StepFun", "#23879d", [("Step 3", 2507), ("3.5 Flash", 2602), ("3.7 Flash", 2605), ("5 Preview", 2609), ("Step 5", 2612)]),
-]
-def mo(ym):
-    y, m = divmod(ym, 100)
-    return (y - 24) * 12 + m - 1  # months since 2024-01
-X0, X1 = 100, 696
-X = lambda ym: X0 + mo(ym) / 35 * (X1 - X0)
-top, lh = 22, 50
-f = Fig(720, top + lh * len(lanes) + 26, "七家中国大模型团队的发布时间线")
-for y in (2025, 2026):
-    x = X((y - 2000) * 100 + 1)
-    f.raw(f'<line class="grid" x1="{x:.1f}" x2="{x:.1f}" y1="{top-6}" y2="{top+lh*len(lanes)}"/>')
-    f.text(x, top + lh * len(lanes) + 16, str(y), "tick", "middle")
-f.text(X0, top + lh * len(lanes) + 16, "2024", "tick", "middle")
-for i, (name, c, pts) in enumerate(lanes):
-    y = top + i * lh + 24
-    f.text(X0 - 22, y + 4, name, "lab", "end")
-    f.raw(f'<line class="grid" x1="{X0}" x2="{X1}" y1="{y}" y2="{y}"/>')
-    for k, (lab, ym) in enumerate(pts):
-        x = X(ym)
-        f.raw(f'<circle cx="{x:.1f}" cy="{y}" r="4.5" style="fill:{c}"/>')
-        f.text(x, y + (-10 if k % 2 == 0 else 19), lab, "lab2", "middle")
-f.save(out("labs-map"))
 
 # ---- Qwen chapter: layer layouts ----
 f = Fig(720, 320, "Qwen 各代的层结构")
@@ -103,7 +71,7 @@ for i, (n, d, t, k) in enumerate(steps):
     f.text(x + 77, 40, d, "tick", "middle")
     if i: f.arrow(x - 20, 90, x, 90)
 f.text(20, 160, "第一次，线性 → 全：标准基准上持平，放大后多跳推理和长上下文检索变差；缓存、投机解码等配套也不成熟。", "lab2")
-f.text(20, 182, "第二次，全 → 稀疏：1M 上下文下全注意力太贵；稀疏注意力读的仍是原始 KV，可以沿用已有的缓存和推理系统。", "lab2")
+f.text(20, 182, "第二次，全 → 稀疏：1M 上下文下全注意力的成本过高；稀疏注意力读的仍是原始 KV，可以沿用已有的缓存和推理系统。", "lab2")
 f.text(20, 204, "第三次，稀疏 → 共享 KV 的稀疏：计算量降下来以后，HBM 的容量和带宽成了新的上限。", "lab2")
 f.save(out("minimax-attn"))
 

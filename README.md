@@ -23,7 +23,7 @@
 
 <table>
 <tr><th align="left" width="120">日期</th><th align="left" width="720">内容</th></tr>
-<tr><td nowrap>2026-12-29</td><td>新增技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-33">小米 MiMo</a>，并重写了第五部分的<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-guide">导读</a>和<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-outro">结语</a></td></tr>
+<tr><td nowrap>2026-12-29</td><td>新增技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-33">小米 MiMo</a>，并修订了第五部分的其余各章</td></tr>
 <tr><td nowrap>2026-12-29</td><td>更新 LLM 基础：新增 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-pt">PyTorch 与反向传播</a></td></tr>
 <tr><td nowrap>2026-12-26</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sci">ASI for Sci-Tech</a>（未完成）</td></tr>
 <tr><td nowrap>2026-12-25</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rsi">递归自我改进（RSI）</a></td></tr>

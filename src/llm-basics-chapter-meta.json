@@ -61,7 +61,7 @@
  },
  "sec-23": {
   "date": "2026-12-15",
-  "fingerprint": "a8d3dcd102bb909c"
+  "fingerprint": "0f284e93857dd43b"
  },
  "sec-24": {
   "date": "2026-12-15",
@@ -85,7 +85,7 @@
  },
  "sec-5": {
   "date": "2026-12-20",
-  "fingerprint": "e899b27ae2dec8a8"
+  "fingerprint": "56fac2abd5e60be5"
  },
  "sec-6": {
   "date": "2026-12-20",
@@ -129,39 +129,35 @@
  },
  "sec-ds-27": {
   "date": "2026-12-29",
-  "fingerprint": "059bf9d8dedbbbd0"
+  "fingerprint": "64a3630334dd8adc"
  },
  "sec-ds-28": {
   "date": "2026-12-29",
-  "fingerprint": "c5cccf0bd4fcdce7"
+  "fingerprint": "899f9844204e985e"
  },
  "sec-ds-29": {
   "date": "2026-12-29",
-  "fingerprint": "5048146f47d13578"
+  "fingerprint": "7c2ce956470eb028"
  },
  "sec-ds-30": {
   "date": "2026-12-29",
-  "fingerprint": "0c813d31feb41af8"
+  "fingerprint": "70d18611fca99994"
  },
  "sec-ds-31": {
   "date": "2026-12-29",
-  "fingerprint": "5c47d7c1b35d141a"
+  "fingerprint": "3d6130003f163632"
  },
  "sec-ds-32": {
   "date": "2026-12-29",
-  "fingerprint": "8d695cc76ef3789a"
+  "fingerprint": "e6c389551c8bfd27"
  },
  "sec-ds-33": {
   "date": "2026-12-29",
-  "fingerprint": "09519e69d906ba75"
- },
- "sec-ds-guide": {
-  "date": "2026-12-29",
-  "fingerprint": "c42c2b27d45ed83c"
+  "fingerprint": "20a4720c151d138f"
  },
  "sec-ds-outro": {
   "date": "2026-12-29",
-  "fingerprint": "16777c3c2dd66e1b"
+  "fingerprint": "e7bea3b6cc984183"
  },
  "sec-pt": {
   "date": "2026-12-29",
