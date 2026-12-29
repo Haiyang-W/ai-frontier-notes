@@ -2479,7 +2479,7 @@ for (let f = 0; f &lt; 90; f++) {
 </ol>
 <hr />
 <h2 id="sec-sci">ASI for Sci-Tech：用 AI 攻克最重要的科技问题（未完成）<a class="anchor" href="#sec-sci" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-28">2026-12-28</time> · 约 49 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-28">2026-12-28</time> · 约 50 分钟</p>
 <div class="vision"><p>科学技术是第一生产力，AI 要加速人类的生产力，把蛋糕做大。</p></div>
 <p>2026 年 11 月和 12 月，黎曼猜想和 BSD 猜想（秩的部分）先后有了 AI 参与完成、经程序检查的证明（<a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">Alpöge, 2026</a>；<a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noopener">OpenAI, 2026a</a>）。同一时期，暗物质仍没有确认的信号，聚变还没有向电网净送过一度电，进入临床试验的药仍有九成以上失败。AI 越来越强，最值得用在哪些问题上，这些问题又各自卡在哪里？</p>
 <p>ASI（Artificial Superintelligence，超级智能）一般指能力全面超过人类的 AI。本文关注它在科研中的形态：<strong>能连续工作数天到数周，自己提出假设、调用工具、做实验并修正方向的科研智能体</strong>。</p>
@@ -3202,9 +3202,13 @@ for (let f = 0; f &lt; 90; f++) {
 <p>在操作设备方面，安卓 17 允许应用把功能开放给 AI 助手调用，6 月发布时与 Gemini 的集成仍在小范围内测（<a href="https://developer.android.com/blog/posts/android-17-is-here" target="_blank" rel="noopener">McCullough, 2026</a>）。在一套人通常需要 1.6 小时的长任务测试中（<a href="https://arxiv.org/abs/2606.29537" target="_blank" rel="noopener">OSWorld 2.0, 2026</a>），公开榜单上最好的模型完整做完了约 44%（<a href="https://snorkel.ai/leaderboard/os-world-2-0/" target="_blank" rel="noopener">Snorkel, 2026</a>）。</p>
 <p><span class="ask">还差什么？</span><strong>可靠性和权限安全。</strong>AI 会读取屏幕和消息，恶意指令也可能藏在其中：研究者曾用一份日程邀请操控 Gemini 助手，谷歌随后做了加固（<a href="https://arxiv.org/abs/2508.12175" target="_blank" rel="noopener">Nassi et al., 2025</a>）。在系统代码方面，Linux 内核要求提交者审查 AI 写的每一处代码，并承担全部责任（<a href="https://docs.kernel.org/process/coding-assistants.html" target="_blank" rel="noopener">Linux Kernel, 2026</a>）。<strong>真正的解决，是 AI 能可靠地做完多步骤的任务，而权限始终由人掌握。</strong></p>
 
-<h4 id="s-sci-1-robot">2.6 通用机器人：单项任务已接近人的速度，换个环境还不可靠<a class="anchor" href="#s-sci-1-robot" aria-label="链接到本节">#</a></h4>
-<p><span class="ask">是什么？</span><strong>通用机器人用同一套身体和模型完成多种体力活，并能适应没见过的环境。</strong>它要走通一个闭环：看清现场，决定做什么，动手执行，再根据结果修正（图 9）。传统工业机器人主要重复编好的动作，零件一旦移位、转向或被遮挡，固定的动作就不再可靠（<a href="https://www.figure.ai/news/f-03-at-bmw" target="_blank" rel="noopener">Figure, 2026a</a>）。</p>
-<figure class="viz"><svg id="sci-robot" viewBox="0 0 720 194" role="img" aria-label="体力活的闭环：看清现场、决定做什么、动手执行、检查结果，再根据结果修正。传统工业机器人主要重复编好的执行动作；通用机器人由通用基模规划和检查，由动作模型执行">
+<h4 id="s-sci-1-robot">2.6 通用机器人：还在寻找落地场景，危险和稀缺的工种可能是突破口<a class="anchor" href="#s-sci-1-robot" aria-label="链接到本节">#</a></h4>
+<p><span class="ask">是什么？</span><strong>通用机器人用同一套身体和模型完成多种体力活，并能适应没见过的环境。</strong>它要看清现场、决定做什么、动手执行，再根据结果修正。传统工业机器人主要重复编好的动作，环境一变就要重新调试。</p>
+<p><span class="ask">社会意义？</span><strong>机器人有两种价值：替代已有的人力，或补上缺少的人力。</strong>前一种能降低成本，也会冲击就业。美国的一项研究估计，每千名工人增加一台工业机器人，就业人口占比下降 0.2 个百分点，工资下降 0.42%（<a href="https://economics.mit.edu/sites/default/files/publications/Robots%20and%20Jobs%20-%20Evidence%20from%20US%20Labor%20Markets.p.pdf" target="_blank" rel="noopener">Acemoglu &amp; Restrepo, 2020</a>）；在德国，制造业减少的岗位被服务业抵消，但刚就业的年轻人受损最多（<a href="https://econpapers.repec.org/RePEc:oup:jeurec:v:19:y:2021:i:6:p:3104-3153." target="_blank" rel="noopener">Dauth et al., 2021</a>）。</p>
+<p><strong>更值得追求的是第二种：去做人不该冒险做的事，以及人手不够的事。</strong>全球每年有 3.95 亿劳动者因工受伤（<a href="https://www.ilo.org/topics-and-sectors/safety-and-health-work" target="_blank" rel="noopener">ILO, 2023</a>）；到 2030 年，预计还缺 1,100 万名医疗卫生人员（<a href="https://www.who.int/health-topics/health-workforce" target="_blank" rel="noopener">WHO, 2026</a>）。科研也是如此，AI 能提出大量想法，动手验证的人手却有限。补上这些缺口，社会能做成的事会变多，而不只是用更少的人做同样的事。</p>
+<p><span class="ask">现状？</span><strong>多数机器人还停在演示和试点阶段，落地场景不清晰。</strong>2025 年中国具身智能机器人的出货量中，教育科研约占 42%，数据采集约占 19%（<a href="https://finance.sina.com.cn/stock/stockzmt/2026-07-07/doc-inifxpii1650902.shtml" target="_blank" rel="noopener">中金公司, 2026</a>），真正用来干活的不多。进了工厂，优势也不明显：优必选称，它的人形机器人在码箱、质检等任务上只有人的 30%–50% 的效率（<a href="https://e.vnexpress.net/news/tech/tech-news/humanoid-robots-only-half-as-efficient-as-humans-says-third-largest-global-maker-ubtech-5009929.html" target="_blank" rel="noopener">VnExpress, 2026</a>）；国际机器人联合会认为，工业生产中仍是传统工业机器人更经济（<a href="https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf" target="_blank" rel="noopener">IFR, 2026</a>）。</p>
+<p>通用机器人因此夹在中间（图 9）。动作固定的工作，传统流水线更快、更便宜；多变但不缺人的工作，人更灵活、更可靠。<strong>它最可能先站住脚的，是情况多变，同时又危险或缺人的工作。</strong></p>
+<figure class="viz"><svg id="sci-robot" viewBox="0 0 720 262" role="img" aria-label="按任务是否多变、人力是否稀缺或有危险，把工作分成四类。任务固定且人力充足：传统流水线；任务固定但缺人或危险：专用机器；任务多变且人力充足：目前仍以人为主；任务多变又缺人或危险：通用机器人的突破口，例如带电抢修、核设施拆除、排爆和科研实验">
 <style>
 #sci-robot text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
 #sci-robot .g{font-size:13.5px;font-weight:700}
@@ -3218,46 +3222,35 @@ for (let f = 0; f &lt; 90; f++) {
 #sci-robot .v{stroke:var(--muted);stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 3}
 #sci-robot .b{fill:#3b82d6;fill-opacity:.62}
 #sci-robot .n{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
-#sci-robot .p{fill:#3b82d6;fill-opacity:.13;stroke:#2f74c6;stroke-width:1.3}
-#sci-robot .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.3}
-#sci-robot .a{fill:none;stroke:var(--text);stroke-opacity:.7;stroke-width:1.4}
+#sci-robot .p{fill:var(--muted);fill-opacity:.07;stroke:var(--muted);stroke-opacity:.45;stroke-width:1}
+#sci-robot .o{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.5}
 </style>
-<defs><marker id="sci-robot-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--text)" fill-opacity=".7"/></marker></defs>
-<rect class="p" x="8" y="14" width="156" height="64" rx="5"/>
-<text class="g m" x="86" y="40">看清现场</text>
-<text class="d m" x="86" y="61">桌上有碗、杯子和纸巾</text>
-<path class="a" d="M166 46H186" marker-end="url(#sci-robot-a)"/>
-<rect class="p" x="188" y="14" width="156" height="64" rx="5"/>
-<text class="g m" x="266" y="40">决定做什么</text>
-<text class="d m" x="266" y="61">先收碗，再扔纸巾</text>
-<path class="a" d="M346 46H366" marker-end="url(#sci-robot-a)"/>
-<rect class="o" x="368" y="14" width="156" height="64" rx="5"/>
-<text class="g m" x="446" y="40">动手执行</text>
-<text class="d m" x="446" y="61">抓稳碗，放进水槽</text>
-<path class="a" d="M526 46H546" marker-end="url(#sci-robot-a)"/>
-<rect class="p" x="548" y="14" width="156" height="64" rx="5"/>
-<text class="g m" x="626" y="40">检查结果</text>
-<text class="d m" x="626" y="61">杯子倒了，重新扶起</text>
-<path class="a" d="M626 80V104H86V81" marker-end="url(#sci-robot-a)"/>
-<text class="d m" x="356" y="99">根据结果修正，直到做完</text>
-<line class="s" x1="8" y1="122" x2="712" y2="122"/>
-<text class="k" x="8" y="147">传统工业机器人</text>
-<rect class="o" x="368" y="134" width="156" height="19" rx="3"/>
-<text class="m" x="446" y="148">重复编好的动作</text>
-<text class="k" x="8" y="178">通用机器人</text>
-<rect class="p" x="188" y="165" width="156" height="19" rx="3"/>
-<text class="m" x="266" y="179">通用基模：规划</text>
-<rect class="o" x="368" y="165" width="156" height="19" rx="3"/>
-<text class="m" x="446" y="179">动作模型：执行</text>
-<rect class="p" x="548" y="165" width="156" height="19" rx="3"/>
-<text class="m" x="626" y="179">通用基模：检查</text>
-</svg><figcaption>图 9　体力活的闭环，以收拾餐桌为例。蓝色是感知和判断，橙色是动作；下方的分工是目前的一种主要思路。（示意图）</figcaption></figure>
-<p><span class="ask">社会意义？</span><strong>体力劳动者正在变老，重活和险活需要有人接手。</strong>中国有约 3 亿农民工，约一半在制造、建筑和运输仓储行业，平均年龄 43.3 岁，50 岁以上的占 32.0%（<a href="https://www.stats.gov.cn/sj/zxfb/202604/t20260430_1963472.html" target="_blank" rel="noopener">国家统计局, 2026</a>）。机器人若能可靠地干活，社会能完成多少体力劳动，就不再受人口限制。</p>
-<p><span class="ask">现状？</span><strong>重复固定动作的机器人已经普及，通用机器人还在试点。</strong>2025 年底，全球在用的工业机器人约 508 万台（<a href="https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf" target="_blank" rel="noopener">IFR, 2026a</a>）；同年全尺寸人形机器人只售出约 7,000 台，多数应用任务单一，还常常需要人遥控（<a href="https://ifr.org/news/global-sales-of-professional-service-robots-surge-24-percent/" target="_blank" rel="noopener">IFR, 2026b</a>）。国际机器人联合会（IFR）认为，通用的物理 AI 还没有达到工业级。</p>
-<p><span class="ask">AI 能做什么？</span><strong>让机器人从数据中学会动作，不必逐条编程。</strong>数据来自人的遥控示范、人类视频和机器人自己的试错。目前常用的动作模型叫 VLA（vision-language-action，视觉-语言-动作模型），它根据画面和指令直接输出动作。</p>
-<p>一种新的分工正在形成：通用基模负责规划和检查，VLA 从独立完成任务的主角，变成被基模调用的工具。在商汤等机构的一组仿真对照中，VLA 单独操作的成功率是 6.9%，GPT-6-Astra 单独操作是 15.6%，由后者参考示例并随时监督 VLA，则达到 54.2%（<a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">Team SenseNova, 2026</a>）。但基模思考太慢，同一研究用人形机器人做一次操作要一个多小时。动作模型自身也在进步：按 Physical Intelligence 的自测，π1 能推进到一半的任务，时长从上一代的 39 秒增至约 7 分钟（<a href="https://www.unite.ai/pi-1-puts-robot-actions-at-the-center-of-foundation-model-training/" target="_blank" rel="noopener">Unite.AI, 2026</a>）。哪条路线会胜出，还没有定论。</p>
-<p><span class="ask">AI 做到哪一步？</span><strong>固定场景里的单项任务已进入工厂和仓库，到了陌生家庭，近一半会失败（图 10）。</strong></p>
-<figure class="viz"><svg id="sci-robotstage" viewBox="0 0 720 218" role="img" aria-label="机器人各类体力活的成熟度。商业运营：搬运料箱；现场试点：钣金件上料、汽车零件配料；公开测试：包裹分拣、陌生家庭做家务；尚未实现：在陌生场所完成多种体力活">
+<rect class="p" x="96" y="14" width="298" height="102" rx="5"/>
+<text class="g m" x="245" y="47">专用机器</text>
+<text class="m" x="245" y="71">动作固定，但人不宜到场</text>
+<text class="d m" x="245" y="93">管道检测、辐射区定点监测</text>
+<rect class="o" x="406" y="14" width="298" height="102" rx="5"/>
+<text class="g m" x="555" y="47">通用机器人的突破口</text>
+<text class="m" x="555" y="71">情况多变，又缺人或危险</text>
+<text class="d m" x="555" y="93">带电抢修、核设施拆除、排爆、科研实验</text>
+<rect class="p" x="96" y="128" width="298" height="102" rx="5"/>
+<text class="g m" x="245" y="161">传统流水线</text>
+<text class="m" x="245" y="185">动作固定，招人也不难</text>
+<text class="d m" x="245" y="207">焊接、喷涂、码垛</text>
+<rect class="p" x="406" y="128" width="298" height="102" rx="5"/>
+<text class="g m" x="555" y="161">目前仍以人为主</text>
+<text class="m" x="555" y="185">情况多变，招人相对容易</text>
+<text class="d m" x="555" y="207">保洁、餐饮、家务</text>
+<text class="k e" x="80" y="61">人力稀缺</text>
+<text class="k e" x="80" y="79">或有危险</text>
+<text class="k e" x="80" y="184">人力充足</text>
+<text class="c" x="245" y="252">任务固定</text>
+<text class="c" x="555" y="252">任务多变</text>
+</svg><figcaption>图 9　什么工作最需要通用机器人。越靠右，越需要临场判断；越靠上，越难找到合适的人。（定性判断，所列工作为举例）</figcaption></figure>
+<p><span class="ask">AI 能做什么？</span><strong>让机器人应对没有预先编程的情况，这正是特殊工种需要的。</strong>目前的一种思路是分工：通用基模负责规划和检查，VLA（vision-language-action，根据画面和指令输出动作的模型）从主角变成被基模调用的工具。在一组仿真对照中，VLA 单独操作的成功率是 6.9%，由 GPT-6-Astra 参考示例并随时监督后，达到 54.2%（<a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">Team SenseNova, 2026</a>）。不过 VLA 自身也在快速进步（<a href="https://www.unite.ai/pi-1-puts-robot-actions-at-the-center-of-foundation-model-training/" target="_blank" rel="noopener">Unite.AI, 2026</a>），路线还没有定论。</p>
+<p>特殊工种也更能包容 AI 现在的不足：人力昂贵，机器人贵一些也有人买；不少任务可以慢一点做；遇到没有把握的情况，还能由人远程接管。</p>
+<p><span class="ask">AI 做到哪一步？</span><strong>普通场景里单项任务已接近人，特殊工种已有使用，但大多还靠人遥控（图 10）。</strong></p>
+<figure class="viz"><svg id="sci-robotstage" viewBox="0 0 720 292" role="img" aria-label="机器人在各类工作中的成熟度。日常使用：仓库搬运料箱、核设施巡检；现场试用：工厂码箱和质检、带电作业、固定流程的实验；测试：陌生家庭做家务、多种实验操作；尚未实现：自主完成多变的特殊工作">
 <style>
 #sci-robotstage text{font-family:var(--sans);fill:var(--text);font-size:12.5px}
 #sci-robotstage .g{font-size:13.5px;font-weight:700}
@@ -3273,41 +3266,50 @@ for (let f = 0; f &lt; 90; f++) {
 #sci-robotstage .n{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
 </style>
 <line class="r" x1="1" y1="2" x2="719" y2="2"/>
-<text class="c" x="231.0" y="22">公开测试</text>
-<text class="c" x="353.0" y="22">现场试点</text>
-<text class="c" x="475.0" y="22">商业运营</text>
+<text class="c" x="233.0" y="22">测试</text>
+<text class="c" x="347.0" y="22">现场试用</text>
+<text class="c" x="461.0" y="22">日常使用</text>
 <text class="k" x="8" y="22">任务</text>
-<text class="k" x="552" y="22">代表</text>
+<text class="k" x="534" y="22">代表</text>
 <line class="s" x1="1" y1="33" x2="719" y2="33" style="stroke-opacity:.9"/>
-<line class="v" x1="170" y1="33" x2="170" y2="215"/>
-<line class="v" x1="292" y1="33" x2="292" y2="215"/>
-<line class="v" x1="414" y1="33" x2="414" y2="215"/>
-<line class="v" x1="536" y1="33" x2="536" y2="215"/>
-<text x="8" y="56">搬运料箱</text>
-<rect class="b" x="170" y="45" width="366" height="13" rx="2"/>
-<text class="d" x="552" y="56">Agility，GXO 仓库</text>
-<text x="8" y="83">钣金件上料</text>
-<rect class="b" x="170" y="72" width="244" height="13" rx="2"/>
-<text class="d" x="552" y="83">Figure，宝马工厂</text>
-<text x="8" y="110">汽车零件配料</text>
-<rect class="b" x="170" y="99" width="244" height="13" rx="2"/>
-<text class="d" x="552" y="110">Apptronik，奔驰工厂</text>
-<text x="8" y="137">包裹分拣</text>
-<rect class="b" x="170" y="126" width="122" height="13" rx="2"/>
-<text class="d" x="552" y="137">Figure，连续 8 小时</text>
-<line class="s" x1="1" y1="151" x2="719" y2="151"/>
-<text x="8" y="174">陌生家庭做家务</text>
-<rect class="b" x="170" y="163" width="122" height="13" rx="2"/>
-<text class="d" x="552" y="174">Figure，成功率 56%</text>
-<text x="8" y="201">陌生场所的多种体力活</text>
-<rect class="n" x="170" y="190" width="366" height="13" rx="2"/>
-<text class="d" x="552" y="201">展望，尚未实现</text>
-<line class="r" x1="1" y1="215" x2="719" y2="215"/>
-</svg><figcaption>图 10　机器人完成各类体力活的成熟度。横条越长，离规模应用越近；虚线框是还没有实现的目标。（根据公开资料判断）</figcaption></figure>
-<p><strong>固定场景：搬运已投入商用，装配线上仍是试点。</strong>Agility 的 Digit 在 GXO 的仓库里搬运了超过 10 万个料箱（<a href="https://www.agilityrobotics.com/content/digit-moves-over-100k-totes" target="_blank" rel="noopener">Agility, 2025</a>）。Figure 02 在宝马工厂运行 1,250 多小时，装入 9 万多个钣金件，但公司只公布了 99% 的准确率目标，没有公布实际结果（<a href="https://www.figure.ai/news/production-at-bmw" target="_blank" rel="noopener">Figure, 2025</a>）。在奔驰产线的试点中，Apollo 2 用谷歌的模型自主配料，成功率为 96%（<a href="https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/" target="_blank" rel="noopener">Google DeepMind, 2026</a>）。速度也在接近人：Figure 03 连续分拣包裹 8 小时，平均每件 2.83 秒，同场的员工是 2.79 秒（<a href="https://incrypted.com/en/figure-ai-held-a-human-vs-robot-marathon/" target="_blank" rel="noopener">Kot, 2026</a>）。这些数字都由公司自己公布，还缺少独立验证。</p>
-<p><strong>陌生环境：人类视频明显改善了泛化，可靠性仍然不够。</strong>Figure 让机器人走进 30 个从未采集过数据的家庭，整理客厅、叠毛巾、铺床，全部做完才算成功，成功率为 56%；没有用人类视频预训练的对照模型只有 9%（<a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Figure, 2026b</a>）。这三种家务都事先训练过，换成全新的任务，难度还会更高。</p>
-<p><span class="ask">还差什么？</span><strong>从“多数时候能做成”，到“几乎每次都能做成”。</strong>差距主要在三处。一是数据：2025 年的一项估算认为，训练视觉语言模型的数据够一个人读看约 10 万年，而当时最大的机器人数据集只有约 1 年（<a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Goldberg, 2025</a>）。二是触觉：在一组小规模实验中，加入触觉后，从箱内取物的成功次数由 20 次中的 2 次升到 14 次（<a href="https://arxiv.org/abs/2603.12665" target="_blank" rel="noopener">Zhang et al., 2026</a>）。三是安全：针对人形等自平衡机器人的国际标准仍是草案，而且只覆盖公众不能随意进入的工业场所（<a href="https://genorma.com/en/standards/iso-cd-25785-1" target="_blank" rel="noopener">ISO, 2026</a>）。</p>
-<p><strong>展望：先在工厂和仓库积累，再进入家庭。</strong>机器人上岗后产生的真实数据可以继续训练模型，模型越可靠，能接手的工作就越多，数据也随之增加。这个循环转起来以后，芯片工厂的设备维护、药物和材料实验室里的操作，也可能逐步交给机器人。<strong>真正的解决，是把机器人带到一个陌生的地方，交代一句话，它就能安全地把活干完，速度和成本都不输给人。</strong></p>
+<line class="v" x1="176" y1="33" x2="176" y2="289"/>
+<line class="v" x1="290" y1="33" x2="290" y2="289"/>
+<line class="v" x1="404" y1="33" x2="404" y2="289"/>
+<line class="v" x1="518" y1="33" x2="518" y2="289"/>
+<text x="8" y="56">仓库搬运料箱</text>
+<rect class="b" x="176" y="45" width="342" height="13" rx="2"/>
+<text class="d" x="534" y="56">Agility，GXO 仓库</text>
+<text x="8" y="83">工厂码箱、质检</text>
+<rect class="b" x="176" y="72" width="228" height="13" rx="2"/>
+<text class="d" x="534" y="83">优必选，效率为人的 30%–50%</text>
+<text x="8" y="110">陌生家庭做家务</text>
+<rect class="b" x="176" y="99" width="114" height="13" rx="2"/>
+<text class="d" x="534" y="110">Figure，成功率 56%</text>
+<line class="s" x1="1" y1="124" x2="719" y2="124"/>
+<text x="8" y="147">核设施巡检、测绘</text>
+<rect class="b" x="176" y="136" width="342" height="13" rx="2"/>
+<text class="d" x="534" y="147">塞拉菲尔德，机器狗</text>
+<text x="8" y="174">带电作业</text>
+<rect class="b" x="176" y="163" width="228" height="13" rx="2"/>
+<text class="d" x="534" y="174">国家电网，人工遥控</text>
+<line class="s" x1="1" y1="188" x2="719" y2="188"/>
+<text x="8" y="211">固定流程的实验</text>
+<rect class="b" x="176" y="200" width="228" height="13" rx="2"/>
+<text class="d" x="534" y="211">利物浦大学、Lila</text>
+<text x="8" y="238">多种实验操作</text>
+<rect class="b" x="176" y="227" width="114" height="13" rx="2"/>
+<text class="d" x="534" y="238">最高成功率 67.8%</text>
+<line class="s" x1="1" y1="252" x2="719" y2="252"/>
+<text x="8" y="275">自主完成多变的特殊工作</text>
+<rect class="n" x="176" y="264" width="342" height="13" rx="2"/>
+<text class="d" x="534" y="275">展望，尚未实现</text>
+<line class="r" x1="1" y1="289" x2="719" y2="289"/>
+</svg><figcaption>图 10　机器人在各类工作中的成熟度，从上到下分为普通工作、危险工作、科研和展望。横条长表示用得多，不代表能自主完成。（根据公开资料判断）</figcaption></figure>
+<p><strong>普通工作：熟悉的任务做得不错，换个环境还不可靠。</strong>Agility 的 Digit 已在仓库里搬运了超过 10 万个料箱（<a href="https://www.agilityrobotics.com/content/digit-moves-over-100k-totes" target="_blank" rel="noopener">Agility, 2025</a>）。Figure 03 连续分拣包裹 8 小时，平均每件 2.83 秒，同场的员工是 2.79 秒（<a href="https://incrypted.com/en/figure-ai-held-a-human-vs-robot-marathon/" target="_blank" rel="noopener">Kot, 2026</a>）。但在 30 个从未去过的家庭里做家务，成功率只有 56%（<a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Figure, 2026</a>）。这些数字都由公司自己公布。</p>
+<p><strong>危险工作：需求真实，自主程度还低。</strong>英国塞拉菲尔德核设施已把机器狗用于日常的测绘和数据采集（<a href="https://www.theregister.com/2026/01/30/sellafield_robot_dogs/" target="_blank" rel="noopener">Fay, 2026</a>）。在甘肃天水，工人遥控机器人带电安装一组接地环，用时由 60 分钟缩短到 25 分钟（<a href="http://gansu.chinadaily.com.cn/2026-01/19/c_1155797.htm" target="_blank" rel="noopener">China Daily, 2026</a>）。据报道，国家电网计划 2026 年采购 500 台人形带电作业机器人（<a href="https://eu.36kr.com/en/p/3780742359243776" target="_blank" rel="noopener">智东西, 2026</a>）。更难的工作进展很慢：福岛核电站约有 880 吨核燃料碎片，2024 年首次遥控试取，只取出约 0.7 克（<a href="https://www.nippon.com/en/japan-topics/g02501/" target="_blank" rel="noopener">Nippon.com, 2025</a>）。</p>
+<p><strong>科研：能增加做实验的人手，灵活操作还不行。</strong>2020 年，利物浦大学的移动机器人在 8 天里自主完成了 688 次实验（<a href="https://doi.org/10.1038/s41586-020-2442-2" target="_blank" rel="noopener">Burger et al., 2020</a>）。2026 年，Lila 的催化剂平台已有九成以上的操作由机器完成，留给人的主要是在设备之间转移样品（<a href="https://arxiv.org/abs/2609.30133" target="_blank" rel="noopener">Jenewein et al., 2026</a>），这恰好是通用机器人可以补上的一环。但在十种真实实验操作的测试中，最好的模型平均成功率只有 67.8%（<a href="https://arxiv.org/abs/2612.01851" target="_blank" rel="noopener">Zhang et al., 2026</a>）；另一项研究中，在一个实验室训练好的 VLA，换个实验室就失败了（<a href="https://arxiv.org/abs/2609.18435" target="_blank" rel="noopener">Oikawa et al., 2026</a>）。</p>
+<p><span class="ask">还差什么？</span><strong>特殊工种付得起价，却也更难做。</strong>一是数据少：机器人数据本来就远少于语言模型（<a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Goldberg, 2025</a>），危险现场更难采集，每一处又各不相同。二是代价高：在高压线或核设施里失手，可能引发事故。三是市场分散：每个工种的需求有限，单独开发很难摊薄成本。因此，基本能力仍要在仓库、工厂等常见场景中练成，再用到特殊工种上。</p>
+<p><strong>展望：先由人遥控，再由人监督，最后自主完成。</strong>遥控既能让人离开危险，也能积累最缺的现场数据，供模型逐步接手。科研尤其值得优先投入：芯片、新药和新材料都受制于实验，机器人若能日夜做实验，受益的就不只是一个行业。等成本降下来，机器人仍会进入普通岗位，转岗培训和收益分配需要提前安排。<strong>真正的解决，是机器人能走进人不宜去、也找不到人去的地方，可靠地把事情做成，让人类能做的事变得更多。</strong></p>
 
 <h4 id="s-sci-1-drug">2.7 AI 制药：找分子变快了，临床成功率还没有明显提高<a class="anchor" href="#s-sci-1-drug" aria-label="链接到本节">#</a></h4>
 <p><span class="ask">是什么？</span><strong>AI 制药用模型寻找靶点、设计分子，并预测药物在人体内的效果。</strong>靶点是药物作用的对象，通常是与疾病有关的蛋白质。选定靶点、找到分子之后，药物还要通过三期临床试验：一期主要看安全和剂量，二期初步检验疗效，三期在更多患者中确认（图 11）。</p>
@@ -3591,20 +3593,26 @@ for (let f = 0; f &lt; 90; f++) {
 <li>Snorkel AI. <a href="https://snorkel.ai/leaderboard/os-world-2-0/" target="_blank" rel="noopener">OSWorld 2.0 Leaderboard</a>. 2026.</li>
 <li>Nassi, B., Cohen, S., Yair, O. <a href="https://arxiv.org/abs/2508.12175" target="_blank" rel="noopener">Invitation Is All You Need! Promptware Attacks Against LLM-Powered Assistants in Production Are Practical and Dangerous</a>. arXiv:2508.12175, 2025.</li>
 <li>The Linux Kernel. <a href="https://docs.kernel.org/process/coding-assistants.html" target="_blank" rel="noopener">AI Coding Assistants</a>. 内核文档，2026.</li>
-<li>Figure. <a href="https://www.figure.ai/news/f-03-at-bmw" target="_blank" rel="noopener">F.03 Arrives at BMW</a>. 官方博客，2026a.</li>
-<li>国家统计局. <a href="https://www.stats.gov.cn/sj/zxfb/202604/t20260430_1963472.html" target="_blank" rel="noopener">2025 年农民工监测调查报告</a>. 2026.</li>
-<li>International Federation of Robotics (IFR). <a href="https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf" target="_blank" rel="noopener">World Robotics 2026 Industrial Robots: Executive Summary</a>. 2026a.</li>
-<li>International Federation of Robotics (IFR). <a href="https://ifr.org/news/global-sales-of-professional-service-robots-surge-24-percent/" target="_blank" rel="noopener">Global Sales of Professional Service Robots Surge 24 Percent</a>. 2026b.</li>
+<li>Acemoglu, D., Restrepo, P. <a href="https://economics.mit.edu/sites/default/files/publications/Robots%20and%20Jobs%20-%20Evidence%20from%20US%20Labor%20Markets.p.pdf" target="_blank" rel="noopener">Robots and Jobs: Evidence from US Labor Markets</a>. Journal of Political Economy，2020.</li>
+<li>Dauth, W., Findeisen, S., Suedekum, J., Woessner, N. <a href="https://econpapers.repec.org/RePEc:oup:jeurec:v:19:y:2021:i:6:p:3104-3153." target="_blank" rel="noopener">The Adjustment of Labor Markets to Robots</a>. Journal of the European Economic Association，2021.</li>
+<li>International Labour Organization (ILO). <a href="https://www.ilo.org/topics-and-sectors/safety-and-health-work" target="_blank" rel="noopener">Safety and health at work</a>. 2023.</li>
+<li>World Health Organization (WHO). <a href="https://www.who.int/health-topics/health-workforce" target="_blank" rel="noopener">Health workforce</a>. 2026.</li>
+<li>中金公司研究部. <a href="https://finance.sina.com.cn/stock/stockzmt/2026-07-07/doc-inifxpii1650902.shtml" target="_blank" rel="noopener">人形机器人系列 06：解码商业化核心脉络</a>. 新浪财经，2026（出货量数据来自新战略咨询）.</li>
+<li>VnExpress. <a href="https://e.vnexpress.net/news/tech/tech-news/humanoid-robots-only-half-as-efficient-as-humans-says-third-largest-global-maker-ubtech-5009929.html" target="_blank" rel="noopener">Humanoid robots only half as efficient as humans, says third-largest global maker UBTech</a>. 2026（转述《金融时报》的采访）.</li>
+<li>China Daily. <a href="http://gansu.chinadaily.com.cn/2026-01/19/c_1155797.htm" target="_blank" rel="noopener">Live-line work robot debuts in Tianshui, Gansu</a>. 2026.</li>
+<li>智东西. <a href="https://eu.36kr.com/en/p/3780742359243776" target="_blank" rel="noopener">The Largest Procurement in the History of Embodied Robots Arrives</a>. 36 氪，2026.</li>
+<li>Fay, J. <a href="https://www.theregister.com/2026/01/30/sellafield_robot_dogs/" target="_blank" rel="noopener">Mechanical mutts make it official: Now full-time at Sellafield’s hot zones</a>. The Register，2026.</li>
+<li>Nippon.com. <a href="https://www.nippon.com/en/japan-topics/g02501/" target="_blank" rel="noopener">The First Small Steps: Debris Removal at Fukushima Daiichi</a>. 2025.</li>
+<li>Burger, B., Maffettone, P. M., Gusev, V. V., et al. <a href="https://doi.org/10.1038/s41586-020-2442-2" target="_blank" rel="noopener">A mobile robotic chemist</a>. Nature，2020.</li>
+<li>Zhang, H., et al. <a href="https://arxiv.org/abs/2612.01851" target="_blank" rel="noopener">SAGE-LabBench: A Hierarchical Benchmark for Bimanual Manipulation in Scientific Laboratory Workflows</a>. arXiv:2612.01851, 2026.</li>
+<li>Oikawa, Y., Endo, K., Uzawa, T., et al. <a href="https://arxiv.org/abs/2609.18435" target="_blank" rel="noopener">WetRobo: A Reproducible Robot Kit for Coding Agents in Biological Laboratories</a>. arXiv:2609.18435, 2026.</li>
+<li>International Federation of Robotics (IFR). <a href="https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf" target="_blank" rel="noopener">World Robotics 2026 Industrial Robots: Executive Summary</a>. 2026.</li>
 <li>Team SenseNova. <a href="https://arxiv.org/abs/2610.22471" target="_blank" rel="noopener">Has GPT-6-Astra Achieved Embodied Intelligence?</a>. arXiv:2610.22471, 2026.</li>
 <li>Unite.AI. <a href="https://www.unite.ai/pi-1-puts-robot-actions-at-the-center-of-foundation-model-training/" target="_blank" rel="noopener">π1 Puts Robot Actions at the Center of Foundation Model Training</a>. 2026（介绍 Physical Intelligence 的技术报告）.</li>
 <li>Agility Robotics. <a href="https://www.agilityrobotics.com/content/digit-moves-over-100k-totes" target="_blank" rel="noopener">Digit Moves Over 100,000 Totes in Commercial Deployment</a>. 官方博客，2025.</li>
-<li>Figure. <a href="https://www.figure.ai/news/production-at-bmw" target="_blank" rel="noopener">F.02 Contributed to the Production of 30,000 Cars at BMW</a>. 官方博客，2025.</li>
-<li>Google DeepMind. <a href="https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/" target="_blank" rel="noopener">Gemini Robotics 2.5: Accelerating Physical Intelligence</a>. 2026.</li>
 <li>Kot, P. <a href="https://incrypted.com/en/figure-ai-held-a-human-vs-robot-marathon/" target="_blank" rel="noopener">Humans Against Robots in Package Sorting Marathon — Who Won?</a>. Incrypted，2026.</li>
-<li>Figure. <a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Helix 2.5: Zero-Shot 30-Home Generalization</a>. 官方博客，2026b.</li>
+<li>Figure. <a href="https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization" target="_blank" rel="noopener">Helix 2.5: Zero-Shot 30-Home Generalization</a>. 官方博客，2026.</li>
 <li>Goldberg, K. <a href="https://autolab.berkeley.edu/assets/publications/media/GOFE-Can-Close-the-100000-Year-Robot-Data-Gap-Science-Robotics-Aug-2025-scirobotics.aea7390.pdf" target="_blank" rel="noopener">Good old-fashioned engineering can close the 100,000-year “data gap” in robotics</a>. Science Robotics，2025.</li>
-<li>Zhang, K., Zhang, H., Xu, Z., et al. <a href="https://arxiv.org/abs/2603.12665" target="_blank" rel="noopener">TacVLA: Contact-Aware Tactile Fusion for Robust Vision-Language-Action Manipulation</a>. arXiv:2603.12665, 2026.</li>
-<li>ISO. <a href="https://genorma.com/en/standards/iso-cd-25785-1" target="_blank" rel="noopener">ISO/CD 25785-1: Safety requirements for dynamically stable industrial mobile robots</a>. 委员会草案，2026（链接为 Genorma 的标准信息页）.</li>
 <li>Wouters, O. J., McKee, M., Luyten, J. <a href="https://doi.org/10.1001/jama.2020.1166" target="_blank" rel="noopener">Estimated Research and Development Investment Needed to Bring a New Medicine to Market, 2009–2018</a>. JAMA，2020.</li>
 <li>DiMasi, J. A., Grabowski, H. G., Hansen, R. W. <a href="https://doi.org/10.1016/j.jhealeco.2016.01.012" target="_blank" rel="noopener">Innovation in the pharmaceutical industry: New estimates of R&amp;D costs</a>. Journal of Health Economics，2016.</li>
 <li>BIO, Informa Pharma Intelligence, QLS Advisors. <a href="https://www.cphi-online.com/46/resourcefile/11/36/30/2021%20Clinical%20Development%20Success%20Rates%202011-2020%20v17.pdf" target="_blank" rel="noopener">Clinical Development Success Rates and Contributing Factors 2011–2020</a>. 2021.</li>
