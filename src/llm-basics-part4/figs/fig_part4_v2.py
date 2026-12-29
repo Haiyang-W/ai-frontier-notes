@@ -29,33 +29,32 @@ def hbars(name, label, rows, xmin, xmax, ticks, note, fmt="{:g}", lw=210, W=720,
 
 
 # ---------- ch27: DeepSeek main line ----------
-f = Fig(720, 448, "DeepSeek 主干六代：每一代解决上一代留下的问题")
+f = Fig(720, 512, "DeepSeek 主干模型的问题链：每一代解决上一代露出的瓶颈")
 gens = [
-    ("DeepSeek LLM", "2024.01", "怎样定超参数、分配算力", "scaling law 拟合学习率与 batch", "67B 稠密：训练、推理都贵"),
-    ("V2", "2024.05", "每个 token 的计算和 KV cache", "DeepSeekMoE + MLA", "三项辅助损失；跨卡通信重"),
-    ("V3", "2024.12", "均衡损失干扰；H800 带宽受限", ("无辅助损失均衡、MTP", "FP8、DualPipe"), "推理能力从哪里来"),
-    ("R1", "2025.01", "只用规则奖励能否激发推理", "GRPO + 规则奖励 + 多阶段", "不会用工具；长思维链太贵"),
-    ("V3.1 / V3.2", "2025.08–12", "长上下文成本；Agent 能力", ("DSA 稀疏注意力", "Agent 任务合成 + RL"), "128K 上限；知识广度不足"),
-    ("V4 / V4.1", "2026.04–11", "1M 上下文的 KV cache 与计算", "CSA/HCA、mHC、Muon、CED", "鲁棒性边界待刻画"),
+    ("DeepSeek LLM", "2024.01", "大模型的超参数和算力分配", "小模型上拟合 scaling law", "稠密模型算得多、存得多"),
+    ("V2", "2024.05", "每个 token 的计算与 KV", "细粒度 MoE + MLA", ("均衡损失拖累训练", "跨卡通信随规模变重")),
+    ("V3", "2024.12", "均衡损失与跨机通信", ("偏置均衡、FP8", "DualPipe、节点受限路由"), "推理能力靠模仿示范"),
+    ("R1", "2025.01", "没有示范，怎样学会推理", "规则奖励 + GRPO", ("不会使用工具", "思维链太长")),
+    ("V3.1、V3.2", "2025.08–12", ("思考与工具分离", "长序列的注意力计算"), ("DSA 稀疏注意力", "边思考边调用工具"), "历史 KV 一条也没有少"),
+    ("V4", "2026.04", "1M 历史的存储与扫描", "先压缩再挑选：CSA、HCA", "Agent 反复读入长历史"),
+    ("V4.1-Flash", "2026.09", ("读入历史的计算", "KV 的存放与搬运"), ("CED、CSA2 跨层共享", "FP4、有界重放"), "多处近似叠加的可靠性"),
 ]
-f.text(150, 20, "要解决的问题", "lab", "middle")
-f.text(395, 20, "关键做法", "lab", "middle")
-f.text(620, 20, "留给下一代的问题", "lab", "middle")
+f.text(195, 20, "要解决的瓶颈", "lab", "middle")
+f.text(402, 20, "关键做法", "lab", "middle")
+f.text(614, 20, "随后露出的问题", "lab", "middle")
 for i, (n, d, p, m, l) in enumerate(gens):
     y = 32 + i * 68
-    f.text(14, y + 20, n, "lab2", weight=600)
-    f.text(14, y + 38, d, "tick")
-    f.box(110, y, 170, 46, p, "soft", cls="lab2", rx=6)
-    if isinstance(m, tuple):
-        f.box(300, y, 190, 46, m[0], "s1", cls="lab2", rx=6, sub=m[1])
-    else:
-        f.box(300, y, 190, 46, m, "s1", cls="lab2", rx=6)
-    f.box(510, y, 195, 46, l, "s2", cls="lab2", rx=6)
-    f.arrow(280, y + 23, 300, y + 23)
-    f.arrow(490, y + 23, 510, y + 23)
+    f.text(8, y + 20, n, "lab2", weight=600)
+    f.text(8, y + 38, d, "tick")
+    for x, w, s, style in ((108, 174, p, "soft"), (306, 192, m, "s1"), (522, 184, l, "s2")):
+        if isinstance(s, tuple):
+            f.box(x, y, w, 46, s[0], style, cls="lab2", rx=6, sub=s[1])
+        else:
+            f.box(x, y, w, 46, s, style, cls="lab2", rx=6)
+    f.arrow(282, y + 23, 306, y + 23)
+    f.arrow(498, y + 23, 522, y + 23)
     if i < len(gens) - 1:
-        f.arrow(607, y + 46, 200, y + 68, dash=True)
-f.text(20, 440, "虚线：上一代留下的问题，成为下一代要解决的问题。", "lab2")
+        f.arrow(614, y + 46, 195, y + 68, dash=True)
 f.save(out("ds-roadmap"))
 
 # ---------- Kimi ----------
