@@ -210,6 +210,69 @@ f.text(RX, yb + 10, "普通残差 50.91 → GR 54.66", "tick")
 f.save(out("qwen-gr"))
 
 # ---------- MiniMax ----------
+roadmap("minimax-roadmap", "MiniMax 各版本的问题链：注意力三次更换，每次要突破的瓶颈都不同", [
+    ("01、M1", "2025.01–06", "456B-A46B", ("注意力的计算量", "随长度平方增长"), ("7 层线性注意力", "配 1 层全注意力"), ("放大后多跳推理变差", "缓存等配套跟不上")),
+    ("M2", "2025.10", "230B-A10B", ("高效注意力的损失", "暂时测不准"), ("退回全注意力", "改为减少激活参数"), ("换一个 Agent 框架", "成绩差距明显")),
+    ("M2.1 到 M2.7", "2025.12–2026.03", "同 M2", ("让模型适应", "各种 Agent 框架"), ("接入数百种框架", "一起做强化学习"), ("任务要用 1M 上下文", "全注意力负担不起")),
+    ("M3", "2026.06", "428B-A23B", ("长上下文要便宜", "又要沿用现有系统"), ("MSA 先选块、再细读", "保留全部原始历史"), ("历史一点没有少存", "显存成为瓶颈")),
+    ("M4", "2026.12", "2.74T-A66B", ("国内能用的", "高带宽显存有限"), ("128 个头共用一份历史", "大部分放进 SSD"), ("4 比特精度下", "微弱的更新会出错")),
+])
+
+# M4: one vector serves as both K and V for all 128 heads. Left: storage per token and layer.
+# Right: change after tying K and V at two head widths (Table 1 of 2612.07395)
+f = Fig(720, 236, "MSA2 的共享历史：存储降到四分之一；头宽 128 时合一会掉分，加宽到 256 后不再掉分")
+f.text(8, 22, "每个 token 在每层要存的数", "lab")
+f.text(8, 54, "M3：4 组头，各存一份 K 和 V", "lab2")
+for i in range(8):
+    f.box(8 + i * 38, 64, 34, 30, "KV"[i % 2], "s1" if i % 2 == 0 else "s3", cls="lab2", rx=4)
+f.text(8, 114, "8 份 × 128 维 = 1024", "tick")
+f.text(8, 156, "M4：128 个头共用一份，K 和 V 合一", "lab2")
+f.box(8, 166, 72, 30, "K = V", "s2", cls="lab2", rx=4)
+f.text(8, 216, "1 份 × 256 维 = 256", "tick")
+f.text(376, 22, "K 和 V 合一之后，成绩变化（分）", "lab")
+zx, sc, top, rh = 584, 25, 50, 40
+f.raw('<rect class="s2f" x="376" y="35" width="10" height="10" rx="2"/>'); f.text(391, 44, "头宽 128", "tick")
+f.raw('<rect class="s1f" x="452" y="35" width="10" height="10" rx="2"/>'); f.text(467, 44, "头宽 256", "tick")
+rows = (("MMLU", -1.2, 1.5), ("BBH", -1.6, 0.5), ("GSM8K", -3.6, 0.5), ("BigCodeBench", -2.6, 0.9))
+for i, (n, a, b) in enumerate(rows):
+    y = top + 10 + i * rh
+    f.text(456, y + 15, n, "lab2", "end")
+    f.raw(f'<rect class="s2f" x="{zx+a*sc:.1f}" y="{y}" width="{-a*sc:.1f}" height="22" rx="3"/>')
+    f.raw(f'<rect class="s1f" x="{zx}" y="{y}" width="{b*sc:.1f}" height="22" rx="3"/>')
+    f.text(zx + a * sc - 6, y + 15, f"−{-a:.1f}", "tick", "end")
+    f.text(zx + b * sc + 6, y + 15, f"+{b:.1f}", "tick")
+f.raw(f'<line class="axis" x1="{zx}" x2="{zx}" y1="{top}" y2="{top+8+rh*len(rows)}"/>')
+f.save(out("minimax-kvshare"))
+
+# Why the model recognises a rare token but cannot write it: input rows move only when the token occurs,
+# output rows get a small push at every step (illustrative)
+f = Fig(720, 224, "输入端的向量只在 token 出现时更新，输出端的向量每一步都会被推动")
+hit = (1, 1, 0, 1, 1, 0, 1, 0, 1, 1)
+cells = {("天气", 0): [("s1" if h else "") for h in hit], ("嘉祺", 0): [""] * 10,
+         ("天气", 1): [("s1" if h else "s2") for h in hit], ("嘉祺", 1): ["s2"] * 10}
+notes = {("天气", 0): "出现一次，更新一次", ("嘉祺", 0): "停在原处，仍然认得", ("天气", 1): "被推开，又被拉回", ("嘉祺", 1): "越推越远，写不出来"}
+for j, ttl in enumerate(("输入端：读到 token 时用的向量", "输出端：写出 token 时用的向量")):
+    f.text(88 + j * 326, 22, ttl, "lab")
+for i, tok in enumerate(("天气", "嘉祺")):
+    y = 44 + i * 74
+    f.text(8, y + 18, tok, "lab2", weight=600)
+    f.text(8, y + 36, ("常见", "几乎没有")[i], "tick")
+    for j in (0, 1):
+        x0 = 88 + j * 326
+        for k, c in enumerate(cells[(tok, j)]):
+            if c:
+                f.raw(f'<rect class="{c}f" x="{x0+k*29}" y="{y}" width="24" height="24" rx="4" style="opacity:.82"/>')
+            else:
+                f.raw(f'<rect x="{x0+k*29}" y="{y}" width="24" height="24" rx="4" style="fill:none;stroke:var(--line);stroke-width:1.4"/>')
+        f.text(x0, y + 44, notes[(tok, j)], "lab2")
+for x, c, s in ((88, "s1", "样本里有它，正常更新"), (274, "s2", "样本里没有它，仍被推开一点"), (494, "", "没有更新")):
+    if c:
+        f.raw(f'<rect class="{c}f" x="{x}" y="200" width="12" height="12" rx="3" style="opacity:.82"/>')
+    else:
+        f.raw(f'<rect x="{x}" y="200" width="12" height="12" rx="3" style="fill:none;stroke:var(--line);stroke-width:1.4"/>')
+    f.text(x + 18, 211, s, "tick")
+f.save(out("minimax-jiaqi"))
+
 f = Fig(720, 186, "lightning attention：块内用左乘，块间用右乘")
 for i in range(4):
     x = 30 + i * 110

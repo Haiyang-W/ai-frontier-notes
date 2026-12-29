@@ -97,7 +97,7 @@
 <p>对 Agent 来说，RL 阶段的表现更值得关注。用同一套算法和超参数做数学 RL，KDA 混合与全 MLA 起点接近，训练准确率的差距却越拉越大，测试集上也是如此（图 3.7）。</p>
 <figure class="viz paper"><a href="img/p5ch3/3-4-rl-curves.png" target="_blank" rel="noopener"><img src="img/p5ch3/3-4-rl-curves.png" alt="数学 RL 过程中 Kimi Linear 与 MLA 在训练集、MATH 500 和 AIME 2025 上的准确率曲线" style="width:720px"></a><figcaption>图 3.7　数学 RL 中的准确率，从左到右为训练集、MATH 500 和 AIME 2025。紫线是 Kimi Linear，绿色虚线是全 MLA。（图片来源：Kimi Team, 2025，Figure 6）</figcaption></figure>
 <blockquote class="key insight"><p><strong>认知</strong>　混合架构里的两种层是分工关系。线性层按顺序压缩信息，顺带承担了位置编码；全注意力层只负责线性层做不好的精确检索。评价这类架构时，应该看整个组合，而不是单独比较哪一种注意力更强。</p></blockquote>
-<p>48B 上成立的结论，放大之后是否仍然成立，当时并无定论。同月发布的 MiniMax-M2 就因为混合模型放大后多跳推理变差，退回了全注意力（第 6.2 节）。Kimi 也没有立刻把它用到旗舰模型上，三个月后的 K2.5 沿用的仍是全注意力。真正的检验在 K3。</p>
+<p>48B 上成立的结论，放大之后是否仍然成立，当时并无定论。同月发布的 MiniMax-M2 就因为混合模型放大后多跳推理变差，退回了全注意力（第 6.2.1 节）。Kimi 也没有立刻把它用到旗舰模型上，三个月后的 K2.5 沿用的仍是全注意力。真正的检验在 K3。</p>
 
 <h3 id="s-ds-29-6">3.6 K3：把线性混合放大到 2.8T</h3>
 <p><a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi K3</a>（2026 年 7 月）把前面的积累合到一起：总参数 2.78T，激活 104B，93 层中 69 层是 KDA，24 层是 MLA，从头混合训练图文，上下文 1M。MLA 层继续不用位置编码，上下文从 8K 分段延长到 1M 时，没有任何位置参数需要调整。</p>
