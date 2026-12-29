@@ -41,8 +41,8 @@ f.save(out("labs-map"))
 f = Fig(720, 320, "Qwen 各代的层结构")
 rows = [
     ("Qwen3-235B-A22B", "94 层，全部为全注意力", ["F"] * 8, ""),
-    ("Qwen3-Next / Qwen3.5", "每 4 层：3 层 Gated DeltaNet + 1 层门控全注意力", ["L", "L", "L", "F"] * 2, ""),
-    ("Qwen3.8 / Qwen4", "每 4 层：3 层 Gated DeltaNet + 1 层 QSA 稀疏注意力", ["L", "L", "L", "S"] * 2, "另加：第 2 层的 n-gram 查表嵌入；4 路门控残差（GR）"),
+    ("Qwen3-Next 至 Qwen3.8-Max", "每 4 层：3 层 Gated DeltaNet + 1 层门控全注意力", ["L", "L", "L", "F"] * 2, ""),
+    ("Qwen3.8-Flash-Next、Qwen4", "每 4 层：3 层 Gated DeltaNet + 1 层 QSA 稀疏注意力", ["L", "L", "L", "S"] * 2, "另加：第 2 层的 n-gram 查表嵌入；4 路门控残差（GR）"),
 ]
 kind = {"F": ("s2", "全"), "L": ("s3", "线性"), "S": ("s1", "稀疏")}
 y = 22
@@ -109,7 +109,7 @@ f.save(out("minimax-attn"))
 
 # ---- outro: attention routes of the latest flagships ----
 f = Fig(720, 262, "各家最新旗舰的注意力组合")
-cols = [("负责精确选取历史的层", 250), ("负责廉价覆盖全文的层", 520)]
+cols = [("负责精确选取历史的层", 285), ("负责廉价覆盖全文的层", 555)]
 for t, x in cols:
     f.text(x, 22, t, "lab", "middle")
 rows = [
@@ -122,7 +122,7 @@ rows = [
 for i, (n, a, b, ka, kb) in enumerate(rows):
     y = 36 + i * 40
     f.text(20, y + 22, n, "lab")
-    f.box(150, y, 200, 32, a, ka, cls="lab2", rx=5)
-    f.box(420, y, 200, 32, b, kb, cls="lab2", rx=5)
+    f.box(185, y, 200, 32, a, ka, cls="lab2", rx=5)
+    f.box(455, y, 200, 32, b, kb, cls="lab2", rx=5)
 f.text(20, 254, "蓝：稀疏或压缩；橙：全注意力；绿：线性。共同点是不再让每层都对全部历史做稠密注意力。", "lab2")
 f.save(out("labs-routes"))

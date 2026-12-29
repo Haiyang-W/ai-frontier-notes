@@ -9,7 +9,7 @@ out = lambda n: os.path.join(here, n + ".svg")
 def hbars(name, label, rows, xmin, xmax, ticks, note, fmt="{:g}", lw=210, W=720, tfmt="{:g}"):
     """Horizontal bar chart. rows: (label, value, cls)."""
     top, rh = 16, 34
-    h = top + rh * len(rows) + 54
+    h = top + rh * len(rows) + (54 if note else 26)
     f = Fig(W, h, label)
     x0, x1 = lw, W - 60
     X = lambda v: x0 + (v - xmin) / (xmax - xmin) * (x1 - x0)
@@ -23,7 +23,8 @@ def hbars(name, label, rows, xmin, xmax, ticks, note, fmt="{:g}", lw=210, W=720,
         f.raw(f'<rect class="{c}f" x="{x0}" y="{y+7}" width="{X(v)-x0:.1f}" height="{rh-14}" rx="3"/>')
         f.text(X(v) + 6, y + rh / 2 + 4, fmt.format(v), "lab2")
     f.raw(f'<line class="axis" x1="{x0}" x2="{x0}" y1="{top-4}" y2="{yb}"/>')
-    f.text(20, h - 12, note, "lab2")
+    if note:
+        f.text(20, h - 12, note, "lab2")
     f.save(out(name))
 
 
@@ -64,12 +65,12 @@ def state(x, y, title, sub, shades):
     f.text(x + 110, y - 10, title, "lab", "middle")
     for r in range(6):
         for c in range(6):
-            op = shades[c]
+            op = shades[r]
             f.raw(f'<rect x="{x + c*36}" y="{y + r*22}" width="34" height="20" rx="2" class="s1f" style="opacity:{op}"/>')
     f.text(x + 110, y + 150, sub, "lab2", "middle")
 state(40, 40, "Gated DeltaNet：每个头一个遗忘系数", "整块状态按同一个比例衰减", [0.45] * 6)
 state(420, 40, "KDA：每个通道一个遗忘系数", "有的维度长记，有的维度快忘", [0.9, 0.25, 0.6, 0.15, 0.75, 0.4])
-f.text(20, 238, "状态 S 是 d×d 的矩阵（颜色深浅表示保留的比例）。KDA 把标量门 α 换成对角矩阵 Diag(α)，其余的 delta 更新规则不变。", "lab2")
+f.text(20, 238, "状态 S 的每一行对应 key 的一个通道，颜色越深，保留的比例越高。KDA 把标量 α 换成对角矩阵 Diag(α)。", "lab2")
 f.save(out("kimi-kda"))
 
 hbars("kimi-ratio", "Kimi Linear 的混合比例消融",
@@ -106,31 +107,35 @@ for i, (n, v, k) in enumerate([("滑动窗口，隔层替换", -30.35, "s2"), ("
 f.save(out("glm-attn-ablation"))
 
 # ---------- Qwen ----------
-f = Fig(720, 214, "门控注意力对注意力汇点和训练稳定性的影响")
-ax = f.axes(110, 330, 40, 170, (0, 2), (0, 60))
-ax.grid(yticks=[0, 20, 40, 60], yfmt=lambda v: f"{v}%")
-ax.bar(0.55, 0.6, 46.7, "s2"); ax.bar(1.45, 0.6, 4.8, "s1")
-ax.text(0.55, 46.7, "46.7%", "lab2", "middle", dy=-6); ax.text(1.45, 4.8, "4.8%", "lab2", "middle", dy=-6)
-f.text(171, 188, "基线", "lab2", "middle"); f.text(269, 188, "加门控", "lab2", "middle")
-f.text(220, 22, "首 token 平均得到的注意力", "lab2", "middle")
-ax = f.axes(470, 690, 40, 170, (0, 2), (6.5, 10))
-ax.grid(yticks=[7, 8, 9], yfmt=lambda v: f"{v}")
-ax.bar(0.55, 0.6, 9.195, "s2", base=6.5); ax.bar(1.45, 0.6, 7.288, "s1", base=6.5)
-ax.text(0.55, 9.195, "9.20", "lab2", "middle", dy=-6); ax.text(1.45, 7.288, "7.29", "lab2", "middle", dy=-6)
-f.text(531, 188, "基线，LR 8e-3", "lab2", "middle"); f.text(629, 188, "门控，LR 4e-3", "lab2", "middle")
-f.text(580, 22, "1.7B、48 层、400B token 的困惑度", "lab2", "middle")
-f.text(20, 208, "注意力输出后加一个 sigmoid 门（每个头独立），模型不必再把注意力“倒”到首 token 上，也能用更大的学习率稳定训练。", "lab2")
-f.save(out("qwen-sink"))
-
 hbars("qwen-1m", "Qwen2.5-14B-1M 逐阶段扩展上下文时的 RULER 128K 分数",
       [("训练到 32K", 37.6, "s2"), ("训练到 64K", 56.0, "s1"), ("训练到 128K", 83.8, "s1"), ("训练到 256K", 87.6, "s3")],
       0, 100, [0, 25, 50, 75, 100],
-      "只靠推理时外推（YaRN、DCA）不够：128K 的成绩主要来自真正在长序列上训练；训练长度超过评测长度后仍有小幅提升。", fmt="{:.1f}", lw=150)
+      "", fmt="{:.1f}", lw=150)
 
-hbars("qwen-gr", "Qwen3.8 对残差连接的对照（25B-A3B，560B token）",
-      [("普通 pre-norm 残差", 50.91, "s2"), ("mHC（静态）", 52.49, "s1"), ("mHC（动态）", 54.47, "s1"), ("门控残差 GR（采用）", 54.66, "s3")],
-      48, 56, [48, 50, 52, 54, 56],
-      "下游平均分。四者训练损失只差 1.617 → 1.590，下游却差近 4 分：损失会低估这类结构改动的价值。", fmt="{:.2f}", lw=170, tfmt="{:g}")
+# Residual ablation of Qwen3.8-Flash-Next: what each step changes, in loss and downstream (Table 5 of 2608.30320)
+steps = [
+    ("加宽为 4 路", "读写用固定权重", 0.021, 1.58),
+    ("读写改为动态", "权重由输入决定", 0.002, 1.98),
+    ("逐通道读，去掉混合", "即采用的 GR", 0.004, 0.19),
+]
+f = Fig(720, 206, "Qwen3.8-Flash-Next 残差改动每一步带来的损失下降和下游提升")
+LX, LW, RX, RW, top, rh = 176, 200, 452, 200, 44, 48
+f.text(LX, 22, "训练损失下降", "lab")
+f.text(RX, 22, "下游平均分提升", "lab")
+for i, (n, sub, dl, ds) in enumerate(steps):
+    y = top + i * rh
+    f.text(LX - 12, y + 16, n, "lab2", "end", weight=600)
+    f.text(LX - 12, y + 33, sub, "tick", "end")
+    for x0, w, v, vmax, c, t in ((LX, LW, dl, 0.0225, "s2", f"{dl:.3f}"), (RX, RW, ds, 2.12, "s1", f"+{ds:.2f}")):
+        bw = v / vmax * w
+        f.raw(f'<rect class="{c}f" x="{x0}" y="{y+8}" width="{bw:.1f}" height="22" rx="3"/>')
+        f.text(x0 + bw + 7, y + 24, t, "lab2")
+yb = top + rh * len(steps)
+for x0 in (LX, RX):
+    f.raw(f'<line class="axis" x1="{x0}" x2="{x0}" y1="{top}" y2="{yb-8}"/>')
+f.text(LX, yb + 10, "普通残差 1.617 → GR 1.590", "tick")
+f.text(RX, yb + 10, "普通残差 50.91 → GR 54.66", "tick")
+f.save(out("qwen-gr"))
 
 # ---------- MiniMax ----------
 f = Fig(720, 250, "lightning attention：块内用左乘，块间用右乘")
