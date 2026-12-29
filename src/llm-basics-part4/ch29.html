@@ -1,7 +1,7 @@
 <h2 id="sec-ds-29">第 3 章 Kimi 技术报告系列解读：从优化器到 Agent</h2>
 <p>前两章里，DeepSeek 的设计大多在回答怎样用有限的算力少算、少存、少传。Kimi（月之暗面）首先看到的是另一种稀缺：算力还在快速增长，高质量数据却跟不上。K2 报告因此把 token 效率，也就是每个训练 token 能带来多少提升，称为扩展大模型的关键系数。</p>
 <p>想从同样多的数据里学到更多，Kimi 先换掉了优化器，注意力却随之失控。数据不够可以改写，Agent 的训练数据却几乎没有现成的。等模型学会连续调用几百次工具，历史又长到全注意力难以负担。到 2026 年 7 月的 K3，这些问题才有了一份合在一起的答案（图 3.1）。</p>
-<figure class="viz"><!-- FIG:kimi-roadmap --><figcaption>图 3.1　Kimi 各版本的问题链，按问题的先后排列。Kimi Linear 的论文发表更早，到 K3 才用到旗舰模型上。</figcaption></figure>
+<figure class="viz pan"><!-- FIG:kimi-roadmap --><figcaption>图 3.1　Kimi 各版本的问题链，按问题的先后排列，左侧的标签对应图 五.1 的四个阶段。Kimi Linear 的论文发表更早，到 K3 才用到旗舰模型上。</figcaption></figure>
 
 <h3 id="s-ds-29-1">3.1 k1.5 与 Moonlight：K2 的两块基石</h3>
 <p>K2 的后训练和预训练，分别建立在 2025 年初的两篇报告上，一篇讲怎样教会模型长时间思考，一篇讲怎样从同样的数据里多学一点。</p>
@@ -23,7 +23,7 @@
 <p>报告对原因给出了一个假设。Adam 的更新集中在少数几个方向上，不容易碰巧与权重里最强的方向重合；Muon 的更新在每个方向上都有力，总有一部分落在最强的方向上，把它继续推高。分数又是 query 和 key 两个投影的乘积，两边一起变大，增长就会叠加。</p>
 <figure class="viz paper"><a href="img/p5ch3/3-2-max-logits.png" target="_blank" rel="noopener"><img src="img/p5ch3/3-2-max-logits.png" alt="左：53B 模型用原始 Muon 训练时最大注意力 logit 持续上升；右：K2 用 MuonClip 训练时最大 logit 先停在 100，随后回落" style="width:700px"></a><figcaption>图 3.2　最大注意力 logit 随训练步数的变化。左：53B 的试验用原始 Muon，logit 持续上升。右：K2 用 QK-Clip，先被压在 100，约 30% 的训练步之后自行回落。（图片来源：Kimi Team, 2025，Figure 2）</figcaption></figure>
 <p>已有的两种办法都不合用。一种是在点积之后截断分数，但 query 和 key 本身仍会继续增长。另一种是 QK-Norm，先把 query 和 key 归一化，可是 K2 用的 MLA 在生成时并不显式算出完整的 key（第 1.2.1 节）。K2 因此不改前向计算，直接修正权重，这就是 QK-Clip：每步更新之后，逐头检查最大分数 $S_{\max}$，超过阈值 $\tau=100$ 的头，把它的 $W_q$、$W_k$ 各乘 $\sqrt{\tau/S_{\max}}$，最大分数就回到 100（图 3.3）。</p>
-<figure class="viz"><!-- FIG:kimi-qkclip --><figcaption>图 3.3　QK-Clip（示意）。每步优化器更新之后检查每个注意力头，只有最大 logit 超过阈值 τ 的头才会被缩小。</figcaption></figure>
+<figure class="viz pan"><!-- FIG:kimi-qkclip --><figcaption>图 3.3　QK-Clip（示意）。每步优化器更新之后检查每个注意力头，只有最大 logit 超过阈值 τ 的头才会被缩小。</figcaption></figure>
 <p>最初的版本会把所有头一起缩小。作者随后发现，真正失控的只有少数几个头，于是改为逐头处理，其余的头不受影响。K2 训练 15.5T token，全程没有出现一次损失突刺（loss spike）。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　稳定性问题出在哪里，就只在那里干预。QK-Clip 不降低全局学习率，也不给所有层加归一化，只缩小少数失控的头，训练过了前 30% 之后基本不再触发。我的理解是，有些不稳定只在训练早期出现，适合用条件触发、过后自动失效的手段处理，不必为它永久改动架构。</p></blockquote>
 <h4 id="s-ds-29-2-2">3.2.2 更多的专家，更少的头</h4>
@@ -75,11 +75,11 @@
 <p>改进从擦黑板的方式开始。此前的 Gated DeltaNet（GDN）每读入一个 token，先让旧状态衰减，再写入新内容，但每个注意力头只有一个衰减系数，要忘就一起忘。状态里既有需要长期记住的内容，也有只与最近几个 token 相关的内容，Kimi Delta Attention（KDA）因此给每个维度一个单独的系数（图 3.5）：</p>
 <p>$$S_t=(I-\beta_t k_tk_t^\top)\,\mathrm{Diag}(\alpha_t)\,S_{t-1}+\beta_t k_tv_t^\top$$</p>
 <p>$S_t$ 是读完第 $t$ 个 token 后的状态，$\alpha_t$ 是各维度的保留比例，$\beta_t$ 控制写入强度。$I-\beta_t k_tk_t^\top$ 先擦掉与当前 key 对应的旧值，最后一项再写入新值。要查历史时，用 query 与状态相乘，就能取出对应的 value。GDN 的更新式与它相同，只是 $\alpha_t$ 为一个标量。</p>
-<figure class="viz"><!-- FIG:kimi-kda --><figcaption>图 3.5　GDN 与 KDA 的遗忘方式（示意）。GDN 的每个头只有一个遗忘系数，KDA 的每个维度各有一个。</figcaption></figure>
+<figure class="viz pan"><!-- FIG:kimi-kda --><figcaption>图 3.5　GDN 与 KDA 的遗忘方式（示意）。GDN 的每个头只有一个遗忘系数，KDA 的每个维度各有一个。</figcaption></figure>
 <p>按维度遗忘的想法以前也有，难点在于算得快。以往的做法有一大部分只能用高精度计算，用不上 GPU 上最快的半精度矩阵乘法。KDA 调整了更新的形式，省掉了其中大半，读入速度与 GDN 几乎没有差别。剩下的一部分仍然跑不快，K3 会再回来处理。</p>
 <h4 id="s-ds-29-5-2">3.5.2 三层线性，一层全注意力</h4>
 <p>黑板上找不回的细节，交给少量全注意力层，这里用的是 MLA。消融中最好的比例是每 3 层 KDA 配 1 层 MLA（图 3.6）。线性层太多，验证损失明显变差；而全部使用 MLA，成绩也只好于 15:1。</p>
-<figure class="viz"><!-- FIG:kimi-ratio --><figcaption>图 3.6　KDA 层与 MLA 层的混合比例消融，横轴为困惑度，越低越好。</figcaption></figure>
+<figure class="viz pan"><!-- FIG:kimi-ratio --><figcaption>图 3.6　KDA 层与 MLA 层的混合比例消融，横轴为困惑度，越低越好。</figcaption></figure>
 <p>更意外的是，这些 MLA 层可以不要位置编码。KDA 按顺序逐个读入 token，状态本身已经带有先后信息，MLA 便省去了 RoPE。保留 RoPE 的对照版在短上下文上成绩相近，在 128K 长上下文评测上的平均分却从 54.5 降到 51.8。去掉位置编码还有一个好处：以后延长上下文时，不必再调整 RoPE。</p>
 <h4 id="s-ds-29-5-3">3.5.3 结果：混合架构胜过全注意力</h4>
 <p>完整的对比在 48B 总参数、3B 激活的模型上进行，三种架构都训练 1.4T token：</p>
@@ -112,7 +112,7 @@
 <p>线性注意力还有一个使用上的麻烦。KV cache 逐个 token 存放，下一轮对话可以从任意位置接着用；压缩过的状态却无法退回到中间某一步。K3 在对话轮次的边界存下状态的快照，下一轮从快照接着读。</p>
 <h4 id="s-ds-29-6-2">3.6.2 注意力残差：每层自己选择读哪些层</h4>
 <p>残差连接把各层输出直接相加，深层只能看到一个总和，很难单独取回某个浅层的信息。注意力残差（Attention Residuals，AttnRes）把注意力用到层与层之间，每层用一个可学习的查询向量，对之前的输出加权读取。保留全部 93 层的输出太占显存，K3 每 12 层归为一块，只对各块的输出之和做注意力（图 3.8）。报告引用前作称，约 8 块就能得到大部分收益，但没有给出它在 K3 上的单独消融。同样是改造残差，DeepSeek 的 mHC 加宽了通道（第 2.3 节），AttnRes 则让每一层自己选择读什么。</p>
-<figure class="viz"><!-- FIG:kimi-attnres --><figcaption>图 3.8　标准残差与块级注意力残差（示意）。左边的深层只能拿到各层输出之和，右边的每层按权重读取之前的各块。</figcaption></figure>
+<figure class="viz pan"><!-- FIG:kimi-attnres --><figcaption>图 3.8　标准残差与块级注意力残差（示意）。左边的深层只能拿到各层输出之和，右边的每层按权重读取之前的各块。</figcaption></figure>
 <h4 id="s-ds-29-6-3">3.6.3 两个被推翻的选择</h4>
 <p>一个是视觉编码器的初始化。K2.5 用 SigLIP 的现成权重，在 K3 的消融中，它的梯度范数持续偏高，频繁出现尖峰；从头训练的编码器更平稳，各项视觉评测与之持平（图 3.9）。</p>
 <figure class="viz paper"><a href="img/p5ch3/3-6-vision-gradnorm.png" target="_blank" rel="noopener"><img src="img/p5ch3/3-6-vision-gradnorm.png" alt="SigLIP 初始化的 MoonViT-3D 与从头训练的 MoonViT-V2 的视觉编码器梯度范数对比" style="width:640px"></a><figcaption>图 3.9　预训练消融中视觉编码器的梯度范数。蓝色用 SigLIP 初始化，红色从头训练，右侧是局部放大。（图片来源：Kimi Team, 2026，Figure 6）</figcaption></figure>

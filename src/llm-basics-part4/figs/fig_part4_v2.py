@@ -28,18 +28,30 @@ def hbars(name, label, rows, xmin, xmax, ticks, note, fmt="{:g}", lw=210, W=720,
     f.save(out(name))
 
 
-def roadmap(name, label, gens, skip=()):
+# the four stages of the guide (图 五.1), in the colours used there
+STAGE = {"一": "s1", "二": "s3", "三": "s2", "四": "s1"}
+
+
+def roadmap(name, label, gens, skip=(), stages=""):
     """Problem chain of one lab. gens: (version, date, size, problem, approach, what it left open).
-    skip: row indices without a dashed link to the next row, where the two are not cause and effect."""
-    f = Fig(720, 36 + 70 * len(gens), label)
+    skip: row indices without a dashed link to the next row, where the two are not cause and effect.
+    stages: one entry per row, the stage of the guide it belongs to ("一" … "四", or two of them as "三四")."""
+    assert len(stages) == len(gens), (name, len(stages), len(gens))
+    P = 80  # row pitch
+    f = Fig(720, 24 + P * len(gens), label)
     f.text(203, 20, "要解决的问题", "lab", "middle")
     f.text(406, 20, "关键做法", "lab", "middle")
     f.text(615, 20, "随后露出的问题", "lab", "middle")
     for i, (n, d, z, p, m, l) in enumerate(gens):
-        y = 32 + i * 70
-        f.text(8, y + 13, n, "lab2", weight=600)
-        f.text(8, y + 30, d, "tick")
-        f.text(8, y + 46, z, "tick")
+        y = 36 + i * P
+        st = stages[i]
+        tag, tw = "阶段" + "、".join(st), 34 + 12 * (2 * len(st) - 1)
+        c = STAGE[st[-1]]
+        f.raw(f'<rect x="2" y="{y-19}" width="{tw}" height="17" rx="8" style="fill:var(--{c});fill-opacity:.16"/>')
+        f.text(2 + tw / 2, y - 6, tag, "tick", "middle")
+        f.text(2, y + 13, n, "lab2", weight=600)
+        f.text(2, y + 30, d, "tick")
+        f.text(2, y + 46, z, "tick")
         for x, w, s, style in ((116, 174, p, "soft"), (314, 184, m, "s1"), (522, 186, l, "s2")):
             if isinstance(s, tuple):
                 f.box(x, y, w, 48, s[0], style, cls="lab2", rx=6, sub=s[1])
@@ -48,7 +60,7 @@ def roadmap(name, label, gens, skip=()):
         f.arrow(290, y + 24, 314, y + 24)
         f.arrow(498, y + 24, 522, y + 24)
         if i < len(gens) - 1 and i not in skip:
-            f.arrow(615, y + 48, 203, y + 70, dash=True)
+            f.arrow(615, y + 48, 203, y + P, dash=True)
     f.save(out(name))
 
 
@@ -61,7 +73,7 @@ roadmap("ds-roadmap", "DeepSeek 主干模型的问题链：每一代解决上一
     ("V3.1、V3.2", "2025.08–12", "同 V3", ("思考与工具分离", "长序列的注意力计算"), ("DSA 每次只读一小部分", "边思考边调用工具"), "历史一条也没有少存"),
     ("V4", "2026.04", "1.6T-A49B", "1M 历史的存储与扫描", ("CSA、HCA", "先压缩，再挑选"), "Agent 反复读入长历史"),
     ("V4.1-Flash", "2026.09", "552B-A16B", ("读入历史的计算", "历史的存放与搬运"), ("CED 读入时只算一半", "CSA2 各层共用历史"), "多处近似叠加的可靠性"),
-])
+], stages=["一", "一", "一", "二", "三", "四", "四"])
 
 # ---------- Kimi ----------
 roadmap("kimi-roadmap", "Kimi 各版本的问题链：从省数据的优化器，到放大到 2.8T 的线性混合架构", [
@@ -71,7 +83,7 @@ roadmap("kimi-roadmap", "Kimi 各版本的问题链：从省数据的优化器�
     ("K2.5、K2.6", "2026.01–04", "K2 加视觉", ("串行执行太慢", "视觉数据何时加入"), ("拆给子 Agent 并行", "图文一起预训练"), "单个任务的历史更长"),
     ("Kimi Linear", "2025.10", "48B-A3B", ("历史越长", "存得越多，算得越慢"), ("线性注意力压缩历史", "少量全注意力负责检索"), "只在 48B 上验证过"),
     ("K3", "2026.07", "2.78T-A104B", ("放大到 2.8T", "旧设计撑不住"), ("改均衡、改正交化", "层与层之间做注意力"), "体验仍落后闭源前沿"),
-])
+], stages=["二", "三", "三", "四", "三", "四"])
 
 # KDA vs GDN forgetting
 f = Fig(720, 250, "Gated DeltaNet 与 KDA 的遗忘方式")
@@ -114,7 +126,7 @@ roadmap("glm-roadmap", "GLM 各版本的问题链：借来部件，解决组合�
     ("GLM-5.1、5.2", "2026.04–06", "同 GLM-5", ("时间再多也没有进步", "上下文扩到 1M"), ("用回价值模型", "4 层共用一次挑选"), "好的训练环境不够用"),
     ("GLM-5.3", "2026.08", "同 GLM-5", ("任务要能执行、能验证", "数量还要多"), ("让模型出题、试做", "再查验证程序的漏洞"), "攻防能力意外增长"),
     ("5.3-Flash、5.4", "2026.08–11", "320B；同 GLM-5", ("怎样更便宜", "怎样多算而不加参数"), ("线性与稀疏注意力混合", "中间 28 层执行两遍"), "有时陷入过长的思考"),
-], skip=(3,))
+], skip=(3,), stages=["三", "四", "四", "四", "四"])
 
 # change of RULER 128K relative to each model's own full-attention baseline (GLM-5 report, Tables 5 and 6)
 f = Fig(720, 206, "换用高效注意力后 RULER 128K 成绩相对全注意力基线的变化")
@@ -134,7 +146,7 @@ roadmap("qwen-roadmap", "Qwen 各版本的问题链：从加数据，到后训�
     ("Qwen3", "2025.04", "235B-A22B", ("思考与不思考", "要部署两个模型"), ("合进同一个模型", "小模型改用蒸馏训练"), ("上下文越来越长", "全注意力负担不起")),
     ("Qwen3-Next–3.8", "2025.09–2026.08", "80B → 2.4T", ("注意力的计算量", "随长度平方增长"), ("3 层线性注意力", "配 1 层全注意力"), ("上下文到了 1M", "剩下的 1/4 又成瓶颈")),
     ("3.8-Next、Qwen4", "2026.08–12", "125B → 2.4T", ("剩下的全注意力层", "怎样继续省"), ("稀疏注意力、门控残差", "查表嵌入、Muon"), ("预训练的指标", "预测不了最终效果")),
-])
+], stages=["一", "二", "三四", "四"])
 
 # Token-level vs response-level correction in off-policy RL (illustrative numbers)
 toks = [("设", 1.02), ("x", 0.97), ("=", 1.01), ("3", 0.96), ("，", 1.00), ("等等", 1.60), ("，", 0.99), ("不对", 0.66)]
@@ -216,7 +228,7 @@ roadmap("minimax-roadmap", "MiniMax 各版本的问题链：注意力三次更�
     ("M2.1 到 M2.7", "2025.12–2026.03", "同 M2", ("让模型适应", "各种 Agent 框架"), ("接入数百种框架", "一起做强化学习"), ("任务要用 1M 上下文", "全注意力负担不起")),
     ("M3", "2026.06", "428B-A23B", ("长上下文要便宜", "又要沿用现有系统"), ("MSA 先选块、再细读", "保留全部原始历史"), ("历史一点没有少存", "显存成为瓶颈")),
     ("M4", "2026.12", "2.74T-A66B", ("国内能用的", "高带宽显存有限"), ("128 个头共用一份历史", "大部分放进 SSD"), ("4 比特精度下", "微弱的更新会出错")),
-])
+], stages=["二", "三", "三四", "四", "四"])
 
 # M4: one vector serves as both K and V for all 128 heads. Left: storage per token and layer.
 # Right: change after tying K and V at two head widths (Table 1 of 2612.07395)

@@ -46,13 +46,13 @@ f.save(os.path.join(here, "ch29-mla.svg"))
 # --- KV cache per token (elements and bytes), DeepSeek 67B vs V2 ---
 f = Fig(720, 250, "每个 token 的 KV cache：DeepSeek 67B 与 DeepSeek-V2 的对比")
 ax = f.axes(x0=230, x1=640, y0=20, y1=200, xlim=(0, 400), ylim=(0, 4))
-rows = [("67B：GQA，BF16", 380.0, "s1"),
-        ("V2：MLA，BF16", 67.5, "s2"),
-        ("V2：MLA，平均 6 bit", 25.3, "s2")]
+rows = [("67B：GQA，BF16", 389.1, "s1"),
+        ("V2：MLA，BF16", 69.1, "s2"),
+        ("V2：MLA，平均 6 bit", 25.9, "s2")]
 ax.grid(xticks=[0, 100, 200, 300, 400], xfmt=lambda x: f"{x}", xlabel="每个 token 的 KV cache（KB）")
 for i, (name, kb, cls) in enumerate(rows):
     y = 3.4 - i * 1.15
     f.raw(f'<rect class="{cls}f" x="{ax.X(0):.1f}" y="{ax.Y(y)-14:.1f}" width="{ax.X(kb)-ax.X(0):.1f}" height="28" rx="3"/>')
     f.text(ax.X(0) - 10, ax.Y(y) + 4, name, "axl", "end")
-    f.text(ax.X(kb) + 8, ax.Y(y) + 4, f"{kb:g} KB", "lab3")
+    f.text(ax.X(kb) + 8, ax.Y(y) + 4, f"{kb:.0f} KB", "lab3")
 f.save(os.path.join(here, "ch29-kv.svg"))
