@@ -161,7 +161,7 @@ def main(path):
     print(f"chapter and section refs: {n_refs}, without target: {bad_refs}")
     ok &= not fig_errs and not bad and not old_style and not bad_refs
 
-    unstamped = [m.group(1) for m in re.finditer(r'<h2 id="([^"]+)">(第 \d+ 章|第.部分结语).*?</h2>(?!\n<p class="ch-meta">)', s)]
+    unstamped = [m.group(1) for m in re.finditer(r'<h2 id="([^"]+)">(第 \d+ 章|第.部分(?:导读|结语)).*?</h2>(?!\n<p class="ch-meta">)', s)]
     unstamped += [m.group(1) for m in re.finditer(r'<h2 id="([^"]+)">.*?</h2>(?!\n<p class="ch-meta">)', dict(parts).get("一", ""))]
     print(f"chapters without date line: {unstamped}")
     ok &= not unstamped

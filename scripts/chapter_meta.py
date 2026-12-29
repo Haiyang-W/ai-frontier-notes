@@ -1,6 +1,6 @@
 """Stamp each chapter of site/llm-basics/index.html with its update date and reading time.
 
-Under every chapter title (and the two part conclusions) the page shows one line:
+Under every chapter title (and the part guide and conclusions) the page shows one line:
 
     <p class="ch-meta">更新于 <time datetime="2026-12-19">2026-12-19</time> · 约 12 分钟</p>
 
@@ -41,7 +41,7 @@ def chapters(s):
     art = (s.find("<!-- PART5:BEGIN -->"), s.find("<!-- PART5:END -->"))
     out = []
     for start, end, cid, title in marks:
-        if not (re.match(r"第 \d+ 章", title) or "部分结语" in title or art[0] < start < art[1]):
+        if not (re.match(r"第 \d+ 章", title) or re.search("部分(导读|结语)", title) or art[0] < start < art[1]):
             continue
         nxt = min([b for b in bounds if b > start] + [len(s)])
         out.append((cid, end, nxt))

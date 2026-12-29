@@ -61,7 +61,7 @@
  },
  "sec-23": {
   "date": "2026-12-15",
-  "fingerprint": "0f284e93857dd43b"
+  "fingerprint": "a8d3dcd102bb909c"
  },
  "sec-24": {
   "date": "2026-12-15",
@@ -128,12 +128,12 @@
   "fingerprint": "a361cf90a0d21129"
  },
  "sec-ds-27": {
-  "date": "2026-12-28",
-  "fingerprint": "3de94ea5cce84dd5"
+  "date": "2026-12-29",
+  "fingerprint": "01d67a2e182a34e4"
  },
  "sec-ds-28": {
-  "date": "2026-12-28",
-  "fingerprint": "759d9d10271e5afd"
+  "date": "2026-12-29",
+  "fingerprint": "a8e4d93a4d67e3b0"
  },
  "sec-ds-29": {
   "date": "2026-12-28",
@@ -151,9 +151,13 @@
   "date": "2026-12-28",
   "fingerprint": "27421f70e044ece1"
  },
+ "sec-ds-guide": {
+  "date": "2026-12-29",
+  "fingerprint": "978e4c0898306467"
+ },
  "sec-ds-outro": {
-  "date": "2026-12-28",
-  "fingerprint": "30e9d187888fe224"
+  "date": "2026-12-29",
+  "fingerprint": "d335a52e7efb2414"
  },
  "sec-rsi": {
   "date": "2026-12-25",

@@ -79,13 +79,12 @@ const PARTS = [
     subToc: {
       1: {
         '1.1': 'DeepSeek LLM', '1.2': 'DeepSeek-V2', '1.3': 'DeepSeek-V3', '1.4': 'DeepSeek-R1',
-        '1.5': 'DeepSeek-V3.1 与 V3.2', '1.6': 'DeepSeek-V4 与 V4.1',
+        '1.5': 'DeepSeek-V3.1 与 V3.2', '1.6': 'DeepSeek-V4', '1.7': 'DeepSeek-V4.1-Flash',
       },
       2: {
         '2.1': 'MoE 与负载均衡', '2.2': 'NSA 稀疏注意力', '2.3': 'mHC 与 Engram', '2.4': 'Math-Shepherd 与 GRPO',
-        '2.5': 'GRM 与 Math-V2', '2.6': 'Prover 三代', '2.7': 'Coder 与 CodeI/O', '2.8': 'Fire-Flyer 集群',
-        '2.9': 'DualPath 与 DSpark', '2.10': 'DSec 沙箱', '2.11': 'DeepSeek-VL 与 VL2', '2.12': 'Janus 系列',
-        '2.13': 'DeepSeek-OCR 与 OCR 2', '2.14': '总结：背后的认知',
+        '2.5': 'GRM 与 Math-V2', '2.6': 'Prover 三代', '2.7': 'Coder 与 CodeI/O', '2.8': '集群、DualPath 与 DSpark',
+        '2.9': 'DSec 沙箱', '2.10': '图像：VL、Janus 与 OCR', '2.11': '总结：从论文到主干',
       },
       3: {
         '3.1': 'k1.5 与 Moonlight', '3.2': 'K2：MuonClip', '3.3': 'K2 Thinking', '3.4': 'Kimi Linear',
@@ -95,6 +94,7 @@ const PARTS = [
       5: { '5.1': 'Qwen2 与 Qwen2.5', '5.2': 'Qwen3', '5.3': 'Qwen3-Next', '5.4': 'Qwen3.5', '5.5': 'Qwen3.8 与 Qwen4' },
       6: { '6.1': 'MiniMax-01 与 M1', '6.2': 'M2', '6.3': 'M2.1 到 M2.7', '6.4': 'M3：MSA', '6.5': 'M4' },
     },
+    introToc: '导读：四个阶段', // intro.html opens with its own <h2>: a reading guide
     outroToc: '结语：横向对比',
     contentAnchor: ['<h2 id="sec-31">', 'before'],
     tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 12 章 RL 训练系统"><span class="tn">12</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
@@ -187,7 +187,11 @@ for (const P of PARTS) {
   const srcDir = path.join(root, P.dir);
   if (!fs.existsSync(srcDir)) continue;
   const introPath = path.join(srcDir, 'intro.html');
-  const intro = fs.existsSync(introPath) ? renderMath(inlineFigs(fs.readFileSync(introPath, 'utf8'), 'intro.html', srcDir), 'intro.html').trim() + '\n' : '';
+  let intro = fs.existsSync(introPath) ? renderMath(inlineFigs(fs.readFileSync(introPath, 'utf8'), 'intro.html', srcDir), 'intro.html').trim() + '\n' : '';
+  const guideH2 = P.introToc && intro.match(/<h2 id="([^"]+)">([^<]+)<\/h2>/);
+  if (P.introToc && !guideH2) throw new Error('intro.html: missing <h2 id=…>');
+  const guide = guideH2 ? { id: guideH2[1], title: guideH2[2].trim() } : null;
+  if (guide) intro = addAnchors(intro) + '<hr />\n';
   const found = fs.readdirSync(srcDir).filter((f) => /^ch\d+\.html$/.test(f)).sort();
   const files = P.articles ? P.articles.map((a) => `${a.file}.html`) : found;
   const unlisted = found.filter((f) => !files.includes(f));
@@ -233,6 +237,7 @@ for (const P of PARTS) {
   // 2. Sidebar TOC. Short labels keep every entry on one line; the full title is the tooltip.
   const toc =
     `<li class="toc-part"><a href="#${P.id}" title="${P.title}">${P.toc}</a><ul>\n` +
+    (guide ? `<li class="toc-ch"><a href="#${guide.id}" title="${guide.title}"><span class="tn">·</span><span class="tt">${P.introToc}</span></a></li>\n` : '') +
     chapters.map((c) => {
       const a = `<a href="#${c.id}" title="${c.full}"><span class="tn">${c.no}</span><span class="tt">${c.toc}</span></a>`;
       if (!c.secs) return `<li class="toc-ch">${a}</li>`;
@@ -248,6 +253,7 @@ for (const P of PARTS) {
   const kmapItem = (id, no, label, title) => `<li><a href="#${id}"${label === title ? '' : ` title="${title}"`}><b>${no}</b>${label}</a></li>`;
   const kmap =
     `<section class="kpart${P.hot ? ' hot' : ''}"><a class="khead" href="#${P.id}"><span class="kno">第${P.no}部分</span>${P.short}</a><ul>\n` +
+    (guide ? kmapItem(guide.id, '·', P.introToc, guide.title) + '\n' : '') +
     chapters.map((c) => kmapItem(c.id, c.no, c.kmap, c.title)).join('\n') +
     (outro ? '\n' + kmapItem(outro.id, '·', P.outroToc, outro.title) : '') +
     '\n</ul></section>\n';
