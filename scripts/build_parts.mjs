@@ -75,6 +75,19 @@ const PARTS = [
       1: 'DeepSeek 技术报告', 2: 'DeepSeek 论文', 3: 'Kimi 技术报告', 4: 'GLM 技术报告',
       5: 'Qwen 技术报告', 6: 'MiniMax 技术报告',
     },
+    // Label after a section heading: its stage in the guide's timeline (图 五.1) and the release month.
+    // Chapter 2 is arranged by topic, not by time, and has none. Same stages as the roadmap figures.
+    stages: {
+      '1.1': ['一', '2024.01'], '1.2': ['一', '2024.05'], '1.3': ['一', '2024.12'], '1.4': ['二', '2025.01'],
+      '1.5': ['三', '2025.08–12'], '1.6': ['四', '2026.04'], '1.7': ['四', '2026.09'],
+      '3.1': ['二', '2025.01–02'], '3.2': ['三', '2025.07'], '3.3': ['三', '2025.11'], '3.4': ['四', '2026.01–04'],
+      '3.5': ['三', '2025.10'], '3.6': ['四', '2026.07'], '3.7': ['四', '2026.10–12'],
+      '4.1': ['三', '2025.07'], '4.2': ['四', '2026.02'], '4.3': ['四', '2026.04–08'], '4.4': ['四', '2026.08–11'],
+      '5.1': ['一', '2024.06–2025.01'], '5.2': ['二', '2025.04–07'], '5.3': ['三', '2025.09'],
+      '5.4': ['四', '2026.02–08'], '5.5': ['四', '2026.08–12'],
+      '6.1': ['二', '2025.01–06'], '6.2': ['三', '2025.10'], '6.3': ['三四', '2025.12–2026.03'],
+      '6.4': ['四', '2026.06–10'], '6.5': ['四', '2026.12'],
+    },
     // Every chapter gets an expandable sub-list of its sections in the sidebar, with these short labels.
     subToc: {
       1: {
@@ -237,6 +250,22 @@ function linkRefs(page, P) {
   return page.slice(0, s) + block + page.slice(e);
 }
 
+// Stage labels after the section headings (see `stages`). The wording sits in an attribute and is drawn
+// by CSS, so headings, contents lists and chapter dates do not see it.
+function stageLabels(page, P) {
+  const tone = { 一: 's1', 二: 's3', 三: 's2', 四: 's1' };
+  const s = page.indexOf(`<!-- ${P.key}:BEGIN -->`), e = page.indexOf(`<!-- ${P.key}:END -->`);
+  const left = new Set(Object.keys(P.stages));
+  const block = page.slice(s, e).replace(/<h3 id="[^"]+"[^>]*>(\d+\.\d+) [^<]+/g, (m, no) => {
+    if (!P.stages[no]) return m;
+    left.delete(no);
+    const [stage, when] = P.stages[no], text = `阶段${[...stage].join('、')} · ${when}`;
+    return `${m}<a class="stg ${tone[stage.at(-1)]}" href="#fig-${P.id}-0-1" data-s="${text}" title="各阶段的划分见图 ${P.no}.1" aria-label="${text}"></a>`;
+  });
+  if (left.size) throw new Error(`stages: no such section: ${[...left].join(', ')}`);
+  return page.slice(0, s) + block + page.slice(e);
+}
+
 let page = fs.readFileSync(pagePath, 'utf8');
 let total = 27;
 const report = [];
@@ -334,6 +363,7 @@ for (const key of RETIRED) {
 }
 
 for (const P of PARTS) if (P.xref) page = linkRefs(page, P);
+for (const P of PARTS) if (P.stages) page = stageLabels(page, P);
 
 // 4. Header counts.
 page = page.replace(/<span><b>\d+<\/b> 个部分<\/span><span><b>\d+<\/b> 章<\/span>/, `<span><b>${3 + report.length}</b> 个部分</span><span><b>${total}</b> 章</span>`);

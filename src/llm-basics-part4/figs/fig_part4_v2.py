@@ -171,8 +171,8 @@ f = Fig(720, 268, "GRPO 给每个 token 各算一个比值，GSPO 给整条回�
 import math
 gm = math.exp(sum(math.log(r) for _, r in toks) / len(toks))
 for k, (ttl, note, note2, vals) in enumerate((
-        ("GRPO：每个 token 各用各的比值", "权重忽高忽低", "橙色超过上界，被截断", [r for _, r in toks]),
-        ("GSPO：整条回答共用一个比值", "权重完全相同", "偏离过大时，整条不用", [gm] * len(toks)))):
+        ("GRPO：每个 token 各用各的比值", "系数忽高忽低", "橙色超过上界，被截断", [r for _, r in toks]),
+        ("GSPO：整条回答共用一个比值", "系数完全相同", "偏离过大时，整条不用", [gm] * len(toks)))):
     y0 = 14 + k * 130
     f.text(8, y0 + 8, ttl, "lab")
     f.text(8, y0 + 28, note, "lab2")
@@ -315,7 +315,7 @@ f.arrow(346, 136, 470, 136, dash=True)
 f.save(out("minimax-lightning"))
 
 # gradient weight of a token (positive advantage) as a function of its importance ratio, eps = 0.2
-f = Fig(720, 232, "重要性比值超过上界时，PPO 与 GRPO 的梯度权重归零，CISPO 的停在上界")
+f = Fig(720, 232, "重要性比值超过上界时，PPO 与 GRPO 的修正系数归零，CISPO 的停在上界")
 for x0, title, cls in ((56, "PPO / GRPO：越界的 token 不再更新", "s2"), (412, "CISPO：越界的 token 按上界更新", "s1")):
     ax = f.axes(x0, x0 + 280, 44, 184, (0, 3), (0, 1.6))
     f.text(x0 + 140, 22, title, "lab", "middle")
@@ -326,12 +326,12 @@ for x0, title, cls in ((56, "PPO / GRPO：越界的 token 不再更新", "s2"), 
     if cls == "s2":
         ax.line([(0, 0), (1.2, 1.2)], cls); ax.line([(1.2, 0), (3, 0)], cls)
         ax.line([(1.2, 1.2), (1.2, 0)], cls, dash="3 4")
-        ax.dot(2.2, 0, cls, r=5); ax.text(2.2, 0, "Wait 等 token：权重为 0", "lab2", "middle", dy=-14)
+        ax.dot(2.2, 0, cls, r=5); ax.text(2.2, 0, "Wait 等 token：系数为 0", "lab2", "middle", dy=-14)
     else:
         ax.line([(0, 0), (1.2, 1.2), (3, 1.2)], cls)
-        ax.dot(2.2, 1.2, cls, r=5); ax.text(2.2, 1.2, "同一个 token：权重为 1.2", "lab2", "middle", dy=22)
-f.text(56, 36, "梯度权重", "tick", "middle")
-f.text(412, 36, "梯度权重", "tick", "middle")
+        ax.dot(2.2, 1.2, cls, r=5); ax.text(2.2, 1.2, "同一个 token：系数为 1.2", "lab2", "middle", dy=22)
+f.text(56, 36, "修正系数", "tick", "middle")
+f.text(412, 36, "修正系数", "tick", "middle")
 f.save(out("minimax-cispo"))
 
 # M2 technical report, Table 2: full attention baseline vs. hybrid sliding-window attention (pretraining evals)
@@ -415,6 +415,51 @@ for i, (name, pts) in enumerate(spread):
             f.raw(f'<circle cx="{X(ym):.1f}" cy="{cy+dy:.1f}" r="8.5" style="fill:{LAB[c][1]}"><title>{model}，20{ym//100}.{ym%100:02d}</title></circle>')
             f.raw(f'<text x="{X(ym):.1f}" y="{cy+dy+4:.1f}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:600;pointer-events:none">{c}</text>')
 f.save(out("labs-adopt"))
+
+# ---------- outro: values each token leaves in the long-term history, from the public configs ----------
+# full attention: layers x values per layer; sparse attention also keeps index keys; fixed-size states and sliding windows are not counted
+kept = [
+    ("D", [("67B", "2023.11", 95 * 8 * 128 * 2, "GQA"),
+           ("V2", "2024.05", 60 * 576, "换成 MLA"),
+           ("V3.2", "2025.12", 42944, "多存一份索引"),
+           ("V4-Flash", "2026.04", 21 * (128 + 32) + 20 * 4, "几个 token 并成一条"),
+           ("V4.1-Flash", "2026.09", 3 * (256 + 64) + (512 + 128), "再让几层共用一份")]),
+    ("K", [("K2", "2025.07", 61 * 576, "MLA"),
+           ("K3", "2026.07", 24 * 576, "3/4 的层改用线性注意力")]),
+    ("G", [("GLM-4.5", "2025.07", 92 * 8 * 128 * 2, "GQA"),
+           ("GLM-5", "2026.02", 78 * (576 + 128), "换成 MLA，另存索引"),
+           ("GLM-5.2", "2026.06", 78 * 576 + 21 * 128, "相邻几层共用索引"),
+           ("GLM-5.3-Flash", "2026.08", 11 * (512 + 32), "3/4 的层改用线性注意力")]),
+    ("Q", [("Qwen2.5-72B", "2024.09", 80 * 8 * 128 * 2, "GQA"),
+           ("Qwen3-235B", "2025.04", 94 * 4 * 128 * 2, "GQA，组数减半"),
+           ("Qwen3.5-397B", "2026.02", 15 * 2 * 256 * 2, "3/4 的层改用线性注意力"),
+           ("3.8-Flash-Next", "2026.08", 12 * (2 * 256 * 2 + 32), "其余的层换成稀疏注意力")]),
+    ("M", [("MiniMax-01", "2025.01", 10 * 8 * 128 * 2, "7/8 的层是线性注意力"),
+           ("M2", "2025.10", 62 * 8 * 128 * 2, "退回全注意力"),
+           ("M3", "2026.06", 68736, "头的组数减半，另存索引"),
+           ("M4", "2026.12", 68 * (256 + 32), "全部头共用一份")]),
+]
+x0, x1, y0, rh, gap = 262, 540, 14, 21, 12
+X = lambda v: x0 + (math.log10(v) - 3) / (math.log10(2e5) - 3) * (x1 - x0)
+yb = y0 + rh * sum(len(r) for _, r in kept) + gap * (len(kept) - 1)
+f = Fig(720, yb + 26, "五家各代模型里，每个 token 在长期历史中留下多少个数，对数刻度：DeepSeek 从 194,560 降到 1,600，MiniMax M2 退回全注意力后一度回升到 126,976")
+for v, lab in ((1e3, "1 千"), (1e4, "1 万"), (1e5, "10 万")):
+    f.raw(f'<line class="grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{y0-4}" y2="{yb+2}"/>')
+    f.text(X(v), yb + 18, lab, "tick", "middle")
+y = y0
+for c, rows in kept:
+    name, col = LAB[c]
+    f.raw(f'<circle cx="14" cy="{y+rh/2:.1f}" r="5" style="fill:{col}"/>')
+    f.text(26, y + rh / 2 + 4.5, name, "lab")
+    pts = [(X(v), y + (i + .5) * rh) for i, (_, _, v, _) in enumerate(rows)]
+    f.raw('<polyline points="' + " ".join(f"{a:.1f},{b:.1f}" for a, b in pts) + f'" style="fill:none;stroke:{col};stroke-width:1.6;opacity:.4"/>')
+    for (m, d, v, note), (px, py) in zip(rows, pts):
+        f.text(102, py + 4.5, m, "lab2")
+        f.text(246, py + 4.5, d, "tick", "end")
+        f.raw(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" style="fill:{col};stroke:var(--card);stroke-width:2"/>')
+        f.raw(f'<text class="lab2" x="{px+11:.1f}" y="{py+4.5:.1f}" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round"><tspan style="font-weight:600;fill:var(--text)">{v:,}</tspan><tspan dx="7" style="font-size:11.5px">{note}</tspan></text>')
+    y += rh * len(rows) + gap
+f.save(out("outro-kept"))
 
 # ---------- outro: what to check, in order, when the reward stops rising ----------
 steps = [
