@@ -8,7 +8,7 @@
 <tr><td>M1</td><td>2025.06</td><td>同上</td><td>在混合架构上做大规模 RL，提出 CISPO</td></tr>
 <tr><td>M2</td><td>2025.10</td><td>230B-A10B</td><td>退回全注意力，减少激活参数，面向 Agent</td></tr>
 <tr><td>M2.1、M2.5、M2.7</td><td>2025.12 / 2026.02 / 03</td><td>同 M2</td><td>规模不变，靠 Agent RL 快速迭代</td></tr>
-<tr><td>M3、M3.1 Flash</td><td>2026.06 / 10</td><td>428B-A23B</td><td>块稀疏注意力 MSA，上下文回到 1M，原生多模态</td></tr>
+<tr><td>M3、M3.1 Flash</td><td>2026.06 / 10</td><td>428B-A23B</td><td>稀疏注意力 MSA，上下文回到 1M，原生多模态</td></tr>
 <tr><td>M4</td><td>2026.12</td><td>2.74T-A66B</td><td>重新设计的 MSA2，分领域训练 28 个专家再合并</td></tr>
 </tbody>
 </table></div>
@@ -20,8 +20,8 @@
 <p>这个想法 2016 年就有了，主流开源模型却一直没有采用，报告认为原因很可能是难以并行。语言模型只能看前文，每个位置需要的状态都不同，要从左到右逐个累加。GPU 擅长同时做大量运算，必须依次进行的累加难以并行，省下的计算量无法转化为速度。</p>
 <p>MiniMax 采用的 lightning attention 把序列切成块（图 6.2）。一块之内长度有限，按普通顺序相乘，用矩阵乘法并行完成；状态只在块与块之间传递，每块更新一次。加上专门编写的 kernel，序列加长时训练速度基本不变，在报告比较的线性模型中，只有它快过采用 FlashAttention2 的标准注意力。</p>
 <figure class="viz pan"><!-- FIG:minimax-lightning --><figcaption>图 6.2　lightning attention 的计算方式。块内直接算带掩码的注意力，块间只传一个固定大小的状态，总复杂度为 $O(nd^2+nBd)$，随序列长度 $n$ 线性增长。</figcaption></figure>
-<p>速度问题解决之后，能力上的不足仍然明显。纯 lightning 模型在常识和推理基准上与 softmax 相当，只有大海捞针（NIAH，在长文本里找出一句话）成绩很差。作者的解释是，softmax 每生成一个 token 都会把前文重读一遍，线性注意力只保留压缩后的状态，没有重读的机会。于是每 7 层 lightning 之后放 1 层 softmax，让少数几层负责重读。混合之后，3B 和 7B 模型的大海捞针都升到 98 分左右，其他基准的成绩也仍与 softmax 相当（图 6.3）。</p>
-<figure class="viz paper"><a href="img/p5ch6/1-hybrid-bench.png" target="_blank" rel="noopener"><img src="img/p5ch6/1-hybrid-bench.png" alt="3B 和 7B 模型使用 softmax、lightning 和混合注意力时在九项基准上的得分，差别集中在 NIAH 一项" style="width:680px"></a><figcaption>图 6.3　三种注意力在九项基准上的得分，左为 3B，右为 7B。差别集中在大海捞针（NIAH），纯 lightning（紫色）明显偏低。（图片来源：MiniMax, 2025a，Figure 7）</figcaption></figure>
+<p>速度问题解决之后，能力上的不足仍然明显。纯 lightning 模型在常识和推理基准上与 softmax 相当，只有 Needle-in-a-Haystack（NIAH，在长文本里找出一句话）成绩很差。作者的解释是，softmax 每生成一个 token 都会把前文重读一遍，线性注意力只保留压缩后的状态，没有重读的机会。于是每 7 层 lightning 之后放 1 层 softmax，让少数几层负责重读。混合之后，3B 和 7B 模型的 NIAH 都升到 98 分左右，其他基准的成绩也仍与 softmax 相当（图 6.3）。</p>
+<figure class="viz paper"><a href="img/p5ch6/1-hybrid-bench.png" target="_blank" rel="noopener"><img src="img/p5ch6/1-hybrid-bench.png" alt="3B 和 7B 模型使用 softmax、lightning 和混合注意力时在九项基准上的得分，差别集中在 NIAH 一项" style="width:680px"></a><figcaption>图 6.3　三种注意力在九项基准上的得分，左为 3B，右为 7B。差别集中在 NIAH，纯 lightning（紫色）明显偏低。（图片来源：MiniMax, 2025a，Figure 7）</figcaption></figure>
 <p>定型的 MiniMax-Text-01 总参数 456B，每个 token 激活 45.9B，上下文训练到 1M，推理时可以外推到 4M。报告里还有一个细节：团队用激活参数 44M 到 1.2B 的小模型拟合 scaling law，外推到 9.3B 时，预测就不太可靠，因此更换了拟合公式。从小模型外推会出错，后来在注意力上也出现了同样的情况（第 6.2 节）。</p>
 <h4>M1：在混合架构上做大规模 RL</h4>
 <p><a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener">MiniMax-M1</a>（2025 年 6 月）把这种结构用到了最适合它的场景。推理模型的 RL 要反复生成很长的思考，生成越长，线性注意力的优势越大：生成 64K token 时，M1 的计算量不到 DeepSeek-R1 的一半，100K 时约为四分之一。整个 RL 只用了 512 张 H800 和三周时间，租用成本约 53 万美元。</p>
@@ -43,10 +43,10 @@
 <p><a href="https://www.minimax.io/news/minimax-m2" target="_blank" rel="noopener">M2</a>（2025 年 10 月）发布后，社区关注它为什么放弃线性注意力，团队专门写了一篇<a href="https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model" target="_blank" rel="noopener">博客</a>回答。出发点很简单：假如算力无限，没有人会去研究高效注意力，它唯一的目的是省算力。因此需要衡量的是，它在真实系统里实际省下了多少，又有哪些代价。</p>
 <p>代价首先是能力。开发 Text-01 时，团队用 MMLU、BBH、MATH 和 LongBench 比较模型，混合结构在这些基准上与全注意力持平，看不出代价。规模放大之后，代价才显现：需要把多处信息串起来的多跳推理，明显不如全注意力。</p>
 <p>知道了这一不足，可以专门设计一个指标，再把混合模型改到追平。但规模再放大，这个指标是否仍然有效、是否还有其他不足，都无法确定。任务越难，要测出可信的差异，需要的实验算力就越多，而研究高效注意力的出发点正是算力不足。博客的总结是：“发现真正的问题，往往比解决它难得多。”</p>
-<p>实际省下的开销也低于理论值。许多线性注意力结构连训练时都受限于显存读写，算力单元用不满。推理方面，博客列出三个尚未解决的问题：压缩后的状态对数值精度更敏感，难以用低精度保存；多轮对话的前缀大多重复，新结构要重新设计前缀缓存；投机解码也要重新设计。理论上，上下文超过几千 token 就应当有收益，实际部署时却未必如此。</p>
+<p>实际省下的开销也低于理论值。许多线性注意力结构连训练时都受限于显存读写，算力单元用不满。推理方面，博客列出三个尚未解决的问题：压缩后的状态对数值精度更敏感，难以用低精度保存；多轮对话的前缀大多重复，新结构要重新设计 prefix caching；speculative decoding 也要重新设计。理论上，上下文超过几千 token 就应当有收益，实际部署时却未必如此。</p>
 <p>团队还尝试过折中的方案：拿全注意力模型继续训练，把其中一部分注意力换成只看最近一段的滑动窗口。层内混合、层间混合、不同的比例都试过，训练量从数千亿到数万亿 token，均未成功。<a href="https://arxiv.org/abs/2605.26494" target="_blank" rel="noopener">M2 系列技术报告</a>公布了其中的对照，MMLU、MATH 和 32K 以内的检索都没有差别，到 128K 检索和上下文学习上才出现明显落后（图 6.6）。</p>
 <figure class="viz pan"><!-- FIG:minimax-swa --><figcaption>图 6.6　全注意力模型与滑动窗口混合模型的预训练评测。前四项几乎重合，后五项拉开差距。MTOB 要求模型只靠上下文里的语法书和词表，翻译一门训练数据中几乎没有的语言。（数据来源：Chen et al., 2026，Table 2）</figcaption></figure>
-<p>报告认为，失败的原因在于注意力头的分工。模型在预训练早期就形成了一些专门负责全局检索的头（检索头和归纳头），继续训练很难改变它们。对这些头施加窗口限制，它们负责的能力就会丢失；要提前把它们全部找出来、逐个保留，又几乎做不到。后训练也无法弥补，SFT 之后，SWE-bench Verified 是 50.2 对 54.7，τ²-Bench 的电信任务是 21.0 对 32.5，只在一些上下文较短的任务上互有胜负。小米 MiMo 从头训练滑动窗口混合的模型，没有观察到落后，两者的差别在于是否改造已经训练好的全注意力模型（第 7.2 节）。</p>
+<p>报告认为，失败的原因在于注意力头的分工。模型在预训练早期就形成了一些专门负责全局检索的头（retrieval head 和 induction head），继续训练很难改变它们。对这些头施加窗口限制，它们负责的能力就会丢失；要提前把它们全部找出来、逐个保留，又几乎做不到。后训练也无法弥补，SFT 之后，SWE-bench Verified 是 50.2 对 54.7，τ²-Bench 的电信任务是 21.0 对 32.5，只在一些上下文较短的任务上互有胜负。小米 MiMo 从头训练滑动窗口混合的模型，没有观察到落后，两者的差别在于是否改造已经训练好的全注意力模型（第 7.2 节）。</p>
 <p>注意力的成本没有降低，M2 改为减少激活参数。总参数从 456B 降到 230B，每个 token 只激活约 10B，不到 M1 的四分之一。专家也切得更细，在小规模对照中，从 128 个专家里选 8 个，与从 32 个里选 2 个相比，MATH 从 19.6 升到 24.1。这个取舍是为 Agent 考虑的：一个任务要经过许多轮规划、执行和检查，激活的参数少，每一轮都更快，成本也更低。</p>
 <p>M2 在每次工具调用前后都会思考，并要求把这些思考原样留在历史里，官方的说法是，上下文就是它的记忆。不少开发者反映效果不如预期，原因往往是应用为了节省 token，把前几轮的思考删掉了。GLM-5 在编程 Agent 里也选择保留全部思考（第 4.2 节）。</p>
 <blockquote class="key insight"><p><strong>认知</strong>　常用基准能确认一个改动没有造成普遍的损失，却很难指出它在哪里有损失。混合注意力和滑动窗口在这些基准上都与全注意力持平，不足之处要到长上下文、多步推理或更大的规模才显现，而那时验证的成本已经很高。我的理解是，M2 退回全注意力，主要原因是缺少足够可靠的评测，无法确认混合结构没有损失。</p></blockquote>
@@ -55,12 +55,12 @@
 <h3 id="s-ds-32-3">6.3 M2.1 到 M2.7：Agent RL 的快速迭代</h3>
 <p>从 2025 年 10 月的 M2 到 2026 年 3 月的 M2.7，SWE-bench Multilingual 从 56.5 升到 76.5，BrowseComp 从 44 升到 77.8，工具使用基准 Toolathlon 从 18.8 升到 46.3（图 6.7）。按报告的分析，涨幅最大的几项，正是训练数据新增了任务类型的领域。</p>
 <figure class="viz paper"><a href="img/p5ch6/3-m2-series.png" target="_blank" rel="noopener"><img src="img/p5ch6/3-m2-series.png" alt="M2、M2.5、M2.7 在编程、应用开发、深度搜索、工具使用和推理共十一项基准上的得分" style="width:660px"></a><figcaption>图 6.7　M2、M2.5、M2.7 在十一项基准上的成绩。深度搜索和工具使用涨得最多，M2 原本就擅长的编程基准涨幅较小。（图片来源：Chen et al., 2026，Figure 9）</figcaption></figure>
-<p>在真实的 Agent 任务里训练，首先要明确模型需要适应哪些变化。团队最初认为，训练时多给一些工具，模型自然会泛化。成绩确有提高，但换一个 Agent 框架就大幅下降。<a href="https://huggingface.co/blog/MiniMax-AI/aligning-to-what" target="_blank" rel="noopener">后来的认识</a>是，变化不只来自工具，系统提示、用户指令、环境和工具返回的内容都会变，模型需要在整个过程中适应这些扰动。两个月后的 <a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.1" target="_blank" rel="noopener">M2.1</a> 分别用三种编程框架测试，SWE-bench Verified 都高于 M2。</p>
+<p>在真实的 Agent 任务里训练，首先要明确模型需要适应哪些变化。团队最初认为，训练时多给一些工具，模型自然会泛化。成绩确有提高，但换一个 Agent harness 就大幅下降。<a href="https://huggingface.co/blog/MiniMax-AI/aligning-to-what" target="_blank" rel="noopener">后来的认识</a>是，变化不只来自工具，系统提示、用户指令、环境和工具返回的内容都会变，模型需要在整个过程中适应这些扰动。两个月后的 <a href="https://huggingface.co/MiniMaxAI/MiniMax-M2.1" target="_blank" rel="noopener">M2.1</a> 分别用三种编程框架测试，SWE-bench Verified 都高于 M2。</p>
 <p>因此训练时要接入数百种框架，其中不少看不到内部实现。<a href="https://huggingface.co/blog/MiniMax-AI/forge-scalable-agent-rl-framework-and-algorithm" target="_blank" rel="noopener">Forge</a>（2026 年 2 月）的办法是把边界划在模型的生成接口上：框架每次请求续写，发来的上下文就是状态，模型写出的内容就是动作，框架怎样截断历史、怎样调用工具，都算环境的一部分。不论框架内部如何实现，都能用同一套流程训练，模型也能学会应对被改写过的上下文。历史中途被截断或改写时，一条轨迹会切成多段训练样本，优势仍以整条轨迹为单位计算，再分配到每一段。</p>
-<p>轨迹长短不一，又带来调度问题。简单的调用几秒就能结束，复杂的推理链要几个小时。严格按先后顺序取轨迹，一条慢的会阻塞后面的全部轨迹；谁先完成就先训谁，模型会先学一批短而容易的任务，再学难的，梯度随之振荡。Forge 只允许在队列最前面的一段窗口里自由挑选，窗口大约是一批轨迹数的 0.3 倍，既不会长时间等待，难易分布也不会偏得太远。</p>
+<p>轨迹长短不一，又带来调度问题。简单的调用几秒就能结束，复杂的推理链要几个小时。严格按先后顺序取轨迹，一条慢的会阻塞后面的全部轨迹；按完成的先后取轨迹，模型会先学习短而容易的任务，再学习较难的任务，梯度随之振荡。Forge 只允许在队列最前面的一段窗口内自由选取，窗口大约是一批轨迹数的 0.3 倍，既不会长时间等待，难易分布也不会偏得太远。</p>
 <p>多轮对话还有大量重复计算，每一轮都要把前面的历史重算一遍。Forge 把前缀相同的请求合并成一棵树，共享的部分只算一次，结果在数学上完全等价，训练最多加快 40 倍。</p>
 <p>推理速度也有提高。<a href="https://www.minimax.io/news/minimax-m25" target="_blank" rel="noopener">M2.5</a>（2026 年 2 月）的 SWE-bench Verified 达到 80.2，做完一题的平均时间从 M2.1 的 31.3 分钟降到 22.8 分钟，据官方博客，公司 80% 的新提交代码由它生成。<a href="https://www.minimax.io/news/minimax-m27-en" target="_blank" rel="noopener">M2.7</a>（2026 年 3 月）开始改进自己使用的工具：它自主运行 100 多轮，分析失败轨迹、修改编程框架、重新评测、决定保留还是回退，内部评测提高了 30%。</p>
-<h4>后训练中的词表漂移</h4>
+<h4>后训练中的 token embedding 漂移</h4>
 <p>成绩持续上升的同时，有一处损伤没有被任何基准发现，最终由用户反馈。M2 系列能准确说出歌手马嘉祺属于哪个组合、何时出道，却写不出“嘉祺”两个字（<a href="https://www.minimax.io/blog/sparse-token-forgetting" target="_blank" rel="noopener">排查记录</a>）。</p>
 <p>“嘉祺”在词表里是一个独立的 token，团队最先怀疑它在预训练时被切成了两个，合并后的 token 从未得到充分训练。三项检查排除了这个猜测：它的嵌入向量大小正常，最近的邻居是其他艺人的名字，预训练的基座也能正常写出它。损伤发生在后训练，其中包含“嘉祺”的样本不到 5 条。</p>
 <p>模型能够理解却无法输出，原因在于输入端和输出端的更新方式不同。输入端的嵌入只在 token 出现时才更新，没有样本，它就留在原处，理解不受影响。输出端的 softmax 每一步都要给整个词表分配概率，没有出现的 token 也会受到微小的更新。逐步累积之后，“嘉祺”的输出向量离开了原来的位置，邻居中也混入了工具调用标记。</p>
@@ -68,26 +68,26 @@
 <blockquote class="key insight"><p><strong>认知</strong>　后训练也会改动没有被训练到的部分。平均成绩在上涨，词表里近 5% 的 token 却发生了漂移，基准没有反映出来。评估一次后训练，除了看任务得分，还应当直接比较参数在训练前后变了多少，尤其是训练数据很少涉及的部分。</p></blockquote>
 <p>M2 系列完善了后训练的流程，注意力的成本则没有变化。它的上下文是 192K，继续扩展时，全注意力的成本会快速上升。</p>
 
-<h3 id="s-ds-32-4">6.4 M3：块稀疏注意力 MSA</h3>
-<p>Agent 一次运行可能持续几小时、调用上千次工具，上下文需要从 192K 扩到 1M。到了这个长度，全注意力每生成一个 token，都要读一遍上百万个历史 token。M2 的博客当时就预计，数据越来越长、GPU 算力增长放缓，高效注意力的收益会逐渐显现。<a href="https://www.minimax.io/blog/minimax-m3" target="_blank" rel="noopener">M3</a>（2026 年 6 月）重新采用高效注意力，但选择的是稀疏注意力而不是线性注意力，即 <a href="https://arxiv.org/abs/2606.13392" target="_blank" rel="noopener">MSA</a>。</p>
-<p>没有回到线性注意力的原因，可以对照 M2 列出的三个问题来理解。线性注意力把历史压成一份状态，低精度保存、前缀缓存、投机解码都要围绕这份状态重做。稀疏注意力保留全部原始的 KV，只是每次少读一些，这三个问题因此不再出现。这是我的归纳，论文自己的说法是尽可能复用现有的软硬件。</p>
-<p>MSA 的做法是先粗筛、再细读（图 6.8）。历史按 128 个 token 一块切开，一个很小的索引分支给每块打分，选出 16 块，共 2048 个 token，主注意力只在这些块里计算，当前所在的块总会入选。DeepSeek 的 DSA 逐个 token 挑选，所有头共用一份结果（第 1.5.2 节）；MSA 以块为单位，查询头分成 4 组，每组分别选择。成块读取更适合硬件，分组选择则让不同的头可以关注不同的位置。</p>
-<figure class="viz paper"><a href="img/p5ch6/4-msa.png" target="_blank" rel="noopener"><img src="img/p5ch6/4-msa.png" alt="MSA 的结构：左侧索引分支给 KV 块打分并选出前 k 块，右侧主分支只在选中的块上做注意力，两组查询头选中的块不同" style="width:660px"></a><figcaption>图 6.8　MSA 的结构。绿色的索引分支给每个块打分，蓝色的主分支只读选中的块；右侧两张掩码图显示，两组头选中的块并不相同。（图片来源：Lai et al., 2026a，Figure 1）</figcaption></figure>
-<p>选出前几块这一步不能求导，索引分支需要另外的监督，MSA 让它模仿主注意力的权重分布。这里有一个容易忽略的问题：如果这部分梯度能传回主干，模型会走捷径，把自己的注意力分布变得简单，使索引更容易预测，短上下文的成绩随之逐渐下降。切断这条梯度之后，监督只作用于索引分支本身。</p>
-<p>M2 的滑动窗口没有成功，MSA 的消融提供了一个对照。在同样的计算预算下，一种按内容挑选，一种固定读开头一块和最近的一段，前者的困惑度更低。即使不作限制，索引也会学会保留开头和邻近的块，剩下的名额则用来读窗口够不到的内容。</p>
+<h3 id="s-ds-32-4">6.4 M3：MiniMax Sparse Attention（MSA）</h3>
+<p>Agent 一次运行可能持续几小时、调用上千次工具，上下文需要从 192K 扩到 1M。到了这个长度，全注意力每生成一个 token，都要读一遍上百万个历史 token。M2 的博客当时就预计，数据越来越长、GPU 算力增长放缓，高效注意力的收益会逐渐显现。<a href="https://www.minimax.io/blog/minimax-m3" target="_blank" rel="noopener">M3</a>（2026 年 6 月）重新采用高效注意力，但选择的是稀疏注意力而不是线性注意力，称为 <a href="https://arxiv.org/abs/2606.13392" target="_blank" rel="noopener">MSA</a>（MiniMax Sparse Attention）。</p>
+<p>没有回到线性注意力的原因，可以对照 M2 列出的三个问题来理解。线性注意力把历史压成一份状态，低精度保存、prefix caching、speculative decoding 都要围绕这份状态重做。稀疏注意力保留全部原始的 KV，只是每次少读一些，这三个问题因此不再出现。这是我的归纳，论文自己的说法是尽可能复用现有的软硬件。</p>
+<p>MSA 的做法是先选块，再计算注意力（图 6.8）。历史按 128 个 token 一块切开，一个轻量的 Index Branch 为每块打分，选出 16 块，共 2048 个 token，Main Branch 只在这些块里计算注意力，当前所在的块总会入选。DeepSeek 的 DSA 以单个 token 为单位选择，所有头共用一份结果（第 1.5.2 节）；MSA 以块为单位，查询头分成 4 组，每组分别选择。成块读取更适合硬件，分组选择则让不同的头可以关注不同的位置。</p>
+<figure class="viz paper"><a href="img/p5ch6/4-msa.png" target="_blank" rel="noopener"><img src="img/p5ch6/4-msa.png" alt="MSA 的结构：左侧索引分支给 KV 块打分并选出前 k 块，右侧主分支只在选中的块上做注意力，两组查询头选中的块不同" style="width:660px"></a><figcaption>图 6.8　MSA 的结构。绿色的 Index Branch 为每个块打分，蓝色的 Main Branch 只读取选中的块；右侧两张掩码图显示，两组头选中的块并不相同。（图片来源：Lai et al., 2026a，Figure 1）</figcaption></figure>
+<p>选出前几块这一步不能求导，Index Branch 需要另外的监督，MSA 让它模仿主注意力的权重分布。这里有一个容易忽略的问题：如果这部分梯度能传回主干，模型会走捷径，把自己的注意力分布变得简单，使索引更容易预测，短上下文的成绩随之逐渐下降。切断这条梯度之后，监督只作用于 Index Branch 本身。</p>
+<p>M2 的滑动窗口没有成功，MSA 的消融提供了一个对照。在同样的计算预算下，一种按内容选择，一种固定读开头一块和最近的一段，前者的困惑度更低。即使不作限制，索引也会学会保留开头和邻近的块，剩下的名额则用来读窗口够不到的内容。</p>
 <p>在 109B-A6B 的模型上，从头用 MSA 训练的版本与全注意力基本持平，MMLU 是 67.2 对 67.0，RULER-32K 是 77.5 对 75.0。由全注意力模型继续训练改造而来的版本，把长度扩到 128K 之后，HELMET 从 46.5 降到 45.9，论文也把缩小长上下文检索的差距列为下一步工作。M4 后来选择了从头训练。</p>
 <p>速度上，理论与实际仍有差距。上下文为 1M 时，注意力的计算量降到 1/28.4，在 H800 上实测，prefill 快 14.2 倍，decode 快 7.6 倍（图 6.9）。差额来自打分、排序、收集选中的块等新增的步骤。为了减少损失，团队重写了 kernel：排序只需要比大小，省去了指数运算；主循环以 KV 块为单位，让每块数据读进来之后服务尽可能多的查询。</p>
 <figure class="viz paper"><a href="img/p5ch6/4-msa-speedup.png" target="_blank" rel="noopener"><img src="img/p5ch6/4-msa-speedup.png" alt="上下文从 32K 到 1M 时，全注意力 GQA 与 MSA 的每 token 计算量、prefill 延迟和 decode 延迟" style="width:680px"></a><figcaption>图 6.9　上下文从 32K 增长到 1M 时，每个 token 的注意力计算量（左）、prefill 延迟（中）和 decode 延迟（右）。计算量减少的倍数，只有一部分变成了速度。（图片来源：Lai et al., 2026a，Figure 4）</figcaption></figure>
 <p>M3 从预训练的第一步就混合了图像和视频，官方博客还用一次长时间运行展示了它处理长任务的能力。团队让它优化一个 FP8 矩阵乘法 kernel，没有现成的方案可以参考，它连续工作约 24 小时，调用 1959 次工具，提交 147 个版本，硬件利用率从 7.6% 升到 71.3%。最好的版本是第 145 个，而除了 Opus 4.7，其他多数模型在 30 次提交之内就不再有进展。</p>
-<p>四个多月后的 <a href="https://www.minimax.io/blog/minimax-m31f" target="_blank" rel="noopener">M3.1 Flash</a>（2026 年 10 月）规模不变，把 M3 剩下的 3 层全注意力也换成了 MSA，再加上量化感知训练和投机解码，官方称使用成本降低了 70%。</p>
-<blockquote class="key insight"><p><strong>认知</strong>　把历史压成固定大小的状态，缓存、量化和投机解码都要重做；保留原始的 KV、每次少读一些，这些配套可以照旧使用。选择注意力结构时，除了理论复杂度，也要看它能沿用多少现有的软硬件。</p></blockquote>
+<p>四个多月后的 <a href="https://www.minimax.io/blog/minimax-m31f" target="_blank" rel="noopener">M3.1 Flash</a>（2026 年 10 月）规模不变，把 M3 剩下的 3 层全注意力也换成了 MSA，再加上量化感知训练（QAT）和 speculative decoding，官方称使用成本降低了 70%。</p>
+<blockquote class="key insight"><p><strong>认知</strong>　把历史压成固定大小的状态，缓存、量化和 speculative decoding 都要重做；保留原始的 KV、每次少读一些，这些配套可以照旧使用。选择注意力结构时，除了理论复杂度，也要看它能沿用多少现有的软硬件。</p></blockquote>
 <p>MSA 减少了读取的 token，每个 token 要保存的 KV 却没有变小。总参数扩大到 2.74T、上下文维持在 1M 之后，显存就成了下一个瓶颈。</p>
 
 <h3 id="s-ds-32-5">6.5 M4：算力约束下的扩展</h3>
 <p>M4（2026 年 12 月）的总参数是 M3 的六倍多，<a href="https://github.com/MiniMax-AI/MiniMax-M4" target="_blank" rel="noopener">技术报告</a>和<a href="https://www.minimax.io/blog/m4" target="_blank" rel="noopener">博客</a>的标题都强调算力约束。约束首先来自 HBM，也就是加速卡上的高带宽显存，国内能用到的容量有限，上下文又越来越长。用来部署 M4 的华为 950DT，HBM 容量和带宽都只有 NVIDIA GB300 的一半，FP4 峰值算力只有 13%。</p>
 <p>报告在系统设计部分指出，选出更少的 token，稀疏注意力未必更快。计算之前要先把 KV 从显存读进来，如果读进来的数据只用几次，芯片大部分时间都在等待。因此更合适的指标是每读一个字节能支撑多少计算，MSA2 的改动都围绕这个比值展开。</p>
 <h4>MSA2：128 个头共用一份 KV</h4>
-<p>最大的改动是让 128 个查询头共用一份 KV，并把 key 和 value 合成同一个向量。每个 token 要保存的 KV 降到 MSA 的四分之一（图 6.11 左），读一次能服务的查询头从 16 个增加到 128 个。读取的效率不再依赖大块，块因此可以切小：MSA 是 128 个 token 一块、选 16 块，MSA2 改成 16 个 token 一块、选 128 块，读取的总量不变，挑选精细了 8 倍。在 MiniMax 自己的测试中，MSA2 的注意力 kernel 在 prefill 和 decode 上分别是 MSA 的 4.48 倍和 8 倍（图 6.10）。</p>
+<p>最大的改动是让 128 个查询头共用一份 KV，并把 key 和 value 合成同一个向量。每个 token 要保存的 KV 降到 MSA 的四分之一（图 6.11 左），读一次能服务的查询头从 16 个增加到 128 个。读取的效率不再依赖大块，块因此可以切小：MSA 是 128 个 token 一块、选 16 块，MSA2 改成 16 个 token 一块、选 128 块，读取的总量不变，选择粒度精细了 8 倍。在 MiniMax 自己的测试中，MSA2 的注意力 kernel 在 prefill 和 decode 上分别是 MSA 的 4.48 倍和 8 倍（图 6.10）。</p>
 <figure class="viz paper"><a href="img/p5ch6/5-kernel.png" target="_blank" rel="noopener"><img src="img/p5ch6/5-kernel.png" alt="QSA、GLM DSA、V4-Pro CSA、MSA 和 MSA2 的注意力 kernel 在前向、反向、prefill 和 decode 上的相对吞吐" style="width:620px"></a><figcaption>图 6.10　几种稀疏注意力 kernel 的吞吐，以 MSA 为 1。由 MiniMax 测试，只统计注意力本身，不含打分和排序，各方法使用各自的头数配置。（图片来源：MiniMax, 2026a，Figure 6）</figcaption></figure>
 <p>头数共用得越多，越需要确认是否损失能力，DeepSeek-V2 的对照中，所有头共用一份 KV 的成绩最差（第 1.2.1 节）。MSA2 的论文（<a href="https://arxiv.org/abs/2612.07395" target="_blank" rel="noopener">Lai et al., 2026b</a>）在小模型上重新做了比较，每组都保持每个 token 的存储量相同，得到三个结论。头足够宽时，共用一份 KV 不掉分：与 2 组、每组 128 维相比，1 组 256 维的四项基准三升一降，长文检索全部更好。头足够宽时，key 和 value 也可以合并：头宽 128 维时四项基准全部下降，256 维时不再下降（图 6.11 右）。相邻两层共用一份 KV 则会掉分，不如前两种办法。</p>
 <figure class="viz pan"><!-- FIG:minimax-kvshare --><figcaption>图 6.11　左：每个 token 在每一层保存的 KV，MSA2 是 MSA 的四分之一。右：K 和 V 合并之后四项基准的变化，头宽 128 时全部下降，256 时不再下降。（数据来源：Lai et al., 2026b，Table 1）</figcaption></figure>
@@ -95,12 +95,12 @@
 <h4>MFlashKV：把历史放进 SSD</h4>
 <p>块切小之后，还可以把历史放到 SSD 上。16 个 token 的一块 KV，按 256 维、8 bit 存储，正好是 4 KiB，也就是 SSD 的一页。<a href="https://github.com/MiniMax-AI/MFlashKV" target="_blank" rel="noopener">MFlashKV</a> 因此把完整的历史放进 SSD，HBM 里只留索引和常用的块。SSD 比 HBM 慢得多，因此要提前读取：第 n 层要读哪些块，在第 n−2 层就已选好，利用中间的计算时间把数据读进来（图 6.12）。这样选出的块与原来有八成以上相同，继续训练一段之后，检索成绩完全恢复。如果不经训练，直接沿用前一层选好的块，相邻两层虽有六成以上的块相同，要从许多相似条目中找出指定的一条，得分却几乎为零。按官方数据，M4 逐 token 的延迟与全部放在 HBM 里相当，而国产 SSD 每 GB 的价格比 HBM 低约 99.4%。</p>
 <figure class="viz paper"><a href="img/p5ch6/5-mflashkv.png" target="_blank" rel="noopener"><img src="img/p5ch6/5-mflashkv.png" alt="MFlashKV 的执行时间线：索引提前两层选块，SSD 读取与中间层的计算同时进行" style="width:680px"></a><figcaption>图 6.12　MFlashKV 的时间线。第 n−2 层做 MoE 计算时，索引同时为第 n 层选块；随后的 SSD 读取（粉色虚线）与第 n−1 层的计算同时进行。（图片来源：MiniMax, 2026a，Figure 11）</figcaption></figure>
-<h4>28 个专家：分开训练，再用在线蒸馏合并</h4>
+<h4>28 个专家：分开训练，再用 OPD 合并</h4>
 <p>M4 把更多算力投入 RL，用量相当于预训练的 21%，后续版本计划提高到 50%。规模大了，把所有领域放进一个任务里训练就很难推进，一个沙箱故障或一处奖励漏洞，都会使整个训练停滞。M4 把训练拆成 28 个专家，各自迭代，最后合并成一个模型，思路与 DeepSeek-V4 相同（第 1.6.4 节）。</p>
-<p>训练专家时，只惩罚思考长度的效果并不理想。M4 提供五档思考强度，起初只按思考长度扣分。模型每轮的思考确实变短，却转而多调用工具、反复试错，轮数几乎没有减少。加上对轮数的惩罚之后，每一轮的思考变得更完整，总 token 减少约 20%，各档的通过率反而更高（图 6.13）。</p>
-<figure class="viz paper"><a href="img/p5ch6/5-turn-penalty.png" target="_blank" rel="noopener"><img src="img/p5ch6/5-turn-penalty.png" alt="只惩罚思考长度与同时惩罚思考长度和轮数的训练奖励、轮数、总长度、每轮长度，以及 DeepSWE v1.1 上五档思考强度的通过率" style="width:660px"></a><figcaption>图 6.13　只惩罚思考长度（灰色虚线）与同时惩罚轮数（红线）的对比。轮数大幅减少，每轮的思考反而变长；下排右侧两图中，红线在更少的输出下通过率更高。（图片来源：MiniMax, 2026a，Figure 16）</figcaption></figure>
-<p>合并靠在线蒸馏：学生自己做任务，对应领域的专家给它写出的每个 token 打分，两者的对数概率之差直接当作优势放进 CISPO。专家只评价学生写出的那一个 token。DeepSeek-V4 认为这样梯度方差太大，坚持使用整个词表的分布（第 1.6.4 节）；M4 的经验是，只要 batch 足够大、两端的概率严格对齐、基座足够好，只看一个 token 也能追平专家。</p>
-<p>难点在长轨迹。学生早期的小偏差会逐轮累积，到后面已经是专家自己不会遇到的状态，打分也就不再可靠。M4 先只在轨迹的前一段上蒸馏，对齐之后再放长。前一段只花完整训练 10% 到 15% 的 GPU 时间，就补上了八成以上的差距；从一开始就用完整轨迹，花掉的算力是分段方法的 2.5 倍以上，仍有两项成绩没有追上专家（图 6.14）。</p>
+<p>训练专家时，只惩罚思考长度的效果并不理想。M4 提供五档 reasoning effort，起初只按思考长度扣分。模型每轮的思考确实变短，却转而多调用工具、反复试错，轮数几乎没有减少。加上对轮数的惩罚之后，每一轮的思考变得更完整，总 token 减少约 20%，各档的通过率反而更高（图 6.13）。</p>
+<figure class="viz paper"><a href="img/p5ch6/5-turn-penalty.png" target="_blank" rel="noopener"><img src="img/p5ch6/5-turn-penalty.png" alt="只惩罚思考长度与同时惩罚思考长度和轮数的训练奖励、轮数、总长度、每轮长度，以及 DeepSWE v1.1 上五档 reasoning effort 的通过率" style="width:660px"></a><figcaption>图 6.13　只惩罚思考长度（灰色虚线）与同时惩罚轮数（红线）的对比。轮数大幅减少，每轮的思考反而变长；下排右侧两图中，红线在更少的输出下通过率更高。（图片来源：MiniMax, 2026a，Figure 16）</figcaption></figure>
+<p>合并靠 OPD：学生自己做任务，对应领域的专家给它写出的每个 token 打分，两者的对数概率之差直接当作优势放进 CISPO。专家只评价学生写出的那一个 token。DeepSeek-V4 认为这样梯度方差太大，坚持使用整个词表的分布（第 1.6.4 节）；M4 的经验是，只要 batch 足够大、两端的概率严格对齐、基座足够好，只看一个 token 也能追平专家。</p>
+<p>难点在于长轨迹。学生早期的小偏差会逐轮累积，到后面已经是专家自己不会遇到的状态，打分也就不再可靠。M4 先只在轨迹的前一段上蒸馏，对齐之后再放长。前一段只花完整训练 10% 到 15% 的 GPU 时间，就补上了八成以上的差距；从一开始就用完整轨迹，花掉的算力是分段方法的 2.5 倍以上，仍有两项成绩没有追上专家（图 6.14）。</p>
 <figure class="viz paper"><a href="img/p5ch6/5-staged-mopd.png" target="_blank" rel="noopener"><img src="img/p5ch6/5-staged-mopd.png" alt="在 DeepSWE v1.1、ProgramBench 和 AutomationBench 上，分段延长的蒸馏与从一开始就用完整轨迹蒸馏的成绩曲线" style="width:680px"></a><figcaption>图 6.14　分段延长轨迹的蒸馏（红线）与从一开始就用完整轨迹的蒸馏（灰色虚线），横轴是 GPU 时间，水平线是领域专家的成绩。（图片来源：MiniMax, 2026a，Figure 19）</figcaption></figure>
 <h4>优化器与低精度</h4>
 <p>最后，M1 遇到的数值问题再次出现，方向正好相反。团队在一个内部的 400B 模型上做蒸馏，ε 仍取 1e-15，模型频繁陷入重复（<a href="https://www.minimax.io/blog/m4-rl-mopd" target="_blank" rel="noopener">博客</a>）。问题与“嘉祺”一样出在输出头里没有被采样到的 token，方向则相反：“嘉祺”的输出向量越偏越远，无法生成；这里是一些稀有 token 的分数被逐渐抬高，一旦抽中，后面就容易出现乱码和重复。它们收到的梯度小到可以忽略，但 AdamW 会除以梯度自身的幅度，ε 太小，再弱的信号也会被放大成正常大小的更新。只把输出头里偏移最大的 5000 行恢复原值，重复率就从 33.0% 降到 1.2%。M4 正式训练时，ε 提高到 1e-7 至 1e-6，参数的漂移减少了 98% 以上。</p>

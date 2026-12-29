@@ -9,8 +9,8 @@ out = lambda n: os.path.join(here, n + ".svg")
 f = Fig(720, 320, "Qwen 各代的层结构")
 rows = [
     ("Qwen3-235B-A22B", "94 层，全部为全注意力", ["F"] * 8, ""),
-    ("Qwen3-Next 至 Qwen3.8-Max", "每 4 层：3 层 Gated DeltaNet + 1 层门控全注意力", ["L", "L", "L", "F"] * 2, ""),
-    ("Qwen3.8-Flash-Next、Qwen4", "每 4 层：3 层 Gated DeltaNet + 1 层 QSA 稀疏注意力", ["L", "L", "L", "S"] * 2, "另加：第 2 层的 n-gram 查表嵌入；4 通道门控残差（GR）"),
+    ("Qwen3-Next 至 Qwen3.8-Max", "每 4 层：3 层 GDN + 1 层 Gated Attention", ["L", "L", "L", "F"] * 2, ""),
+    ("Qwen3.8-Flash-Next、Qwen4", "每 4 层：3 层 GDN + 1 层 QSA", ["L", "L", "L", "S"] * 2, "另加：第 2 层的 n-gram embedding；4 路 Gated Residual（GR）"),
 ]
 kind = {"F": ("s2", "全"), "L": ("s3", "线性"), "S": ("s1", "稀疏")}
 y = 22
@@ -47,10 +47,10 @@ f.box(20, 30, 170, 190, "", "soft")
 f.text(105, 52, "沙箱环境", "lab2", "middle")
 for i in range(4):
     f.box(40, 66 + i * 36, 130, 28, f"Agent 任务 {i+1}", "plain", cls="lab2", rx=5)
-f.box(250, 70, 170, 110, "Rollout 编排器", "s1", sub="同时管理上千条轨迹")
-f.text(335, 160, "网关全程只传 token id", "lab2", "middle")
-f.box(490, 30, 210, 70, "生成端", "s3", sub="用略旧的权重生成轨迹")
-f.box(490, 150, 210, 70, "训练端", "s2", sub="屏蔽偏差大的 token，丢弃过旧样本")
+f.box(250, 70, 170, 110, "Rollout orchestrator", "s1", sub="同时管理上千条轨迹")
+f.text(335, 160, "TITO 网关只传递 token id", "lab2", "middle")
+f.box(490, 30, 210, 70, "推理引擎", "s3", sub="用略旧的权重生成轨迹")
+f.box(490, 150, 210, 70, "训练器", "s2", sub="屏蔽偏差大的 token，丢弃过旧样本")
 f.arrow(190, 125, 250, 125); f.arrow(250, 112, 190, 112)
 f.arrow(420, 100, 490, 70); f.arrow(420, 150, 490, 180)
 f.arrow(595, 150, 595, 100, dash=True)
@@ -70,22 +70,22 @@ for i, (n, d, t, k) in enumerate(steps):
     f.box(x, 50, 155, 80, n, k, sub=t)
     f.text(x + 77, 40, d, "tick", "middle")
     if i: f.arrow(x - 20, 90, x, 90)
-f.text(20, 160, "第一次，线性 → 全：标准基准上持平，放大后多跳推理和长上下文检索变差；缓存、投机解码等配套也不成熟。", "lab2")
+f.text(20, 160, "第一次，线性 → 全：标准基准上持平，放大后多跳推理和长上下文检索变差；缓存、speculative decoding 等配套也不成熟。", "lab2")
 f.text(20, 182, "第二次，全 → 稀疏：1M 上下文下全注意力的成本过高；稀疏注意力读的仍是原始 KV，可以沿用已有的缓存和推理系统。", "lab2")
-f.text(20, 204, "第三次，稀疏 → 共享 KV 的稀疏：计算量降下来以后，HBM 的容量和带宽成了新的上限。", "lab2")
+f.text(20, 204, "第三次，稀疏 → 共享 KV 的稀疏：计算量下降之后，HBM 的容量和带宽成了新的上限。", "lab2")
 f.save(out("minimax-attn"))
 
 # ---- outro: attention routes of the latest flagships ----
 groups = [
     ("几乎每一层都用稀疏注意力", [
-        ("DeepSeek-V4.1-Flash", "552B，激活 8–16B", "SSSSSSSS", "CSA2，每次读 512 个条目", "另有 mHC、Engram 查表"),
+        ("DeepSeek-V4.1-Flash", "552B，激活 8–16B", "SSSSSSSS", "CSA2，每次读 512 个条目", "另有 mHC、Engram、CED"),
         ("GLM-5.4", "744B，激活 40B", "SSSSSSSS", "DSA，每次读 2048 个 token", "中间 28 层执行两遍"),
         ("MiniMax M4", "2.74T，激活 66B", "SSSSSSSS", "MSA2，每次读 2048 个 token", "K 和 V 合成一个向量"),
     ]),
     ("四分之三的层用线性注意力", [
-        ("Qwen4-Max", "2.4T，激活 71B", "LLLSLLLS", "GDN + QSA，读 2048 个 token", "另有门控残差、n-gram 查表"),
+        ("Qwen4-Max", "2.4T，激活 71B", "LLLSLLLS", "GDN + QSA，读 2048 个 token", "另有 GR、n-gram embedding"),
         ("GLM-5.3-Flash", "320B，激活 18B", "LLLSLLLS", "KDA + DSA，读 2048 个 token", "另有 mHC"),
-        ("Kimi K3", "2.78T，激活 104B", "LLLFLLLF", "KDA + MLA，读全部历史", "另有注意力残差"),
+        ("Kimi K3", "2.78T，激活 104B", "LLLFLLLF", "KDA + MLA，读全部历史", "另有 AttnRes"),
     ]),
     ("七分之六的层用滑动窗口", [
         ("MiMo-V2.6-Pro", "1.02T，激活 42B", "WWWFWWWW", "窗口 128 + GQA，读全部历史", "每个头另有一个偏置"),
@@ -107,6 +107,6 @@ for g, rows in groups:
         f.text(502, y + 35, extra, "tick")
         y += 48
     y += 26
-for x, yy, k, tx in ((20, 454, "s1", "稀疏注意力：只读索引器选中的部分"), (330, 454, "s3", "线性注意力：历史压成固定大小的状态"), (20, 478, "soft", "滑动窗口：只看最近一段，更早的不看也不存"), (330, 478, "s2", "全注意力：读全部历史")):
+for x, yy, k, tx in ((20, 454, "s1", "稀疏注意力：只读 indexer 选中的部分"), (330, 454, "s3", "线性注意力：历史压成固定大小的状态"), (20, 478, "soft", "滑动窗口：只看最近一段，更早的不看也不存"), (330, 478, "s2", "全注意力：读全部历史")):
     f.box(x, yy, 14, 14, "", k, rx=3); f.text(x + 20, yy + 12, tx, "lab2")
 f.save(out("labs-routes"))

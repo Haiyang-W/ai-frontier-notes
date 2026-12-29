@@ -140,8 +140,11 @@
 - 每个术语单独判断，用中文从业者最常用的形式，不整体偏向英文，也不硬译成生僻中文。
 - 保留中文：涌现能力、上下文学习、思维链、负载均衡、辅助损失、共享专家、路由专家、细粒度专家、专家并行、贪心解码、约束解码、结构化输出、多头注意力、残差流、子词、特殊 token、对比学习、前沿模型、后训练。
 - 以英文为主：test-time scaling、test-time compute、reasoning effort、loss mask、bits per byte（BPB）、token id、hidden size、mid-training、KV cache。
-- 不常见的中文术语第一次出现时写“中文（英文，缩写）”，例如“路由坍缩（routing collapse）”“多教师在线蒸馏（multi-teacher on-policy distillation，MOPD）”，之后全文用同一种叫法。
-- 第五部分容易混用的几个词，全文只用一种叫法：RL 的两端写“推理端”“训练端”；新旧策略的概率之比写“比值”，封顶之后写“权重”，不另造“修正系数”之类的词；loss spike 保留英文；模型利用奖励漏洞写“奖励利用（reward hacking）”，不写“作弊”“钻空子”；MoE 的专家与按领域训练的专家模型同时出现时，后者写“领域专家”。
+- 不常见的中文术语第一次出现时写“中文（英文，缩写）”，例如“路由坍缩（routing collapse）”“评分标准（rubric）”，之后全文用同一种叫法。
+- 第五部分容易混用的几个词，全文只用一种叫法：RL 的两端写“推理端”“训练端”；新旧策略的概率之比写“比值”，封顶之后写“权重”，不另造“修正系数”之类的词；loss spike 保留英文；模型利用奖励漏洞直接写 reward hacking，不写“作弊”“钻空子”；MoE 的专家与按领域训练的专家模型同时出现时，后者写“领域专家”。
+- 机制和部件的专名用报告里的英文原名，不自造中文译名，每章第一次出现时写全称并用半句话说明它做什么。第五部分统一写：Lightning Indexer、indexer、latent 向量、CED（Causal Encoder-Decoder，V4.1 的两半写 encoder、decoder）、SWA Bounded Replay、Anticipatory Routing、Routing Replay（R3 是 Rollout Routing Replay）、Quantile Balancing、Attention Residuals（AttnRes）、Gated Residual（GR）、Gated Attention、attention sink、n-gram embedding、conditional memory、Loop Transformer、Pathology RL、serial collapse、partial rollout、on-policy distillation（OPD）、multi-teacher on-policy distillation（MOPD）、mid-training、reasoning effort、test-time scaling、Needle-in-a-Haystack（NIAH）、rubric、grader、critic、orchestrator、Agent harness、checkpoint、speculative decoding、draft token、prefix caching、MTP、QAT。
+- 反过来，已经通用的中文术语不改成英文：负载均衡、稀疏注意力、线性注意力、全注意力、滑动窗口、残差连接、残差流、困惑度、优势、沙箱、轨迹、路由专家、共享专家、辅助损失、冷启动。
+- 动词用书面语：写“选择”“加载”“prefill”“计算完成”“移除”“沿用”，不写“挑”“搬回”“读进去”“跑完”“丢掉”“照搬”。
 - 反例：“测试时计算扩展”太生硬，应写 test-time scaling；把“涌现能力”换成 emergent abilities 也不对。
 
 ---
