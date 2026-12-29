@@ -136,16 +136,16 @@
   "fingerprint": "a8e4d93a4d67e3b0"
  },
  "sec-ds-29": {
-  "date": "2026-12-28",
-  "fingerprint": "2aafe05995586274"
+  "date": "2026-12-29",
+  "fingerprint": "3b94facdc083614e"
  },
  "sec-ds-30": {
-  "date": "2026-12-28",
-  "fingerprint": "3e21b151bb68a9d0"
+  "date": "2026-12-29",
+  "fingerprint": "5d80278fe6135d2a"
  },
  "sec-ds-31": {
-  "date": "2026-12-28",
-  "fingerprint": "25e27ab6f96b8053"
+  "date": "2026-12-29",
+  "fingerprint": "52e773dbcbbe86c8"
  },
  "sec-ds-32": {
   "date": "2026-12-28",
@@ -157,7 +157,7 @@
  },
  "sec-ds-outro": {
   "date": "2026-12-29",
-  "fingerprint": "d335a52e7efb2414"
+  "fingerprint": "b7d7ad3e1ce0f788"
  },
  "sec-rsi": {
   "date": "2026-12-25",

@@ -28,9 +28,32 @@ def hbars(name, label, rows, xmin, xmax, ticks, note, fmt="{:g}", lw=210, W=720,
     f.save(out(name))
 
 
+def roadmap(name, label, gens, skip=()):
+    """Problem chain of one lab. gens: (version, date, size, problem, approach, what it left open).
+    skip: row indices without a dashed link to the next row, where the two are not cause and effect."""
+    f = Fig(720, 36 + 70 * len(gens), label)
+    f.text(203, 20, "要解决的问题", "lab", "middle")
+    f.text(406, 20, "关键做法", "lab", "middle")
+    f.text(615, 20, "随后露出的问题", "lab", "middle")
+    for i, (n, d, z, p, m, l) in enumerate(gens):
+        y = 32 + i * 70
+        f.text(8, y + 13, n, "lab2", weight=600)
+        f.text(8, y + 30, d, "tick")
+        f.text(8, y + 46, z, "tick")
+        for x, w, s, style in ((116, 174, p, "soft"), (314, 184, m, "s1"), (522, 186, l, "s2")):
+            if isinstance(s, tuple):
+                f.box(x, y, w, 48, s[0], style, cls="lab2", rx=6, sub=s[1])
+            else:
+                f.box(x, y, w, 48, s, style, cls="lab2", rx=6)
+        f.arrow(290, y + 24, 314, y + 24)
+        f.arrow(498, y + 24, 522, y + 24)
+        if i < len(gens) - 1 and i not in skip:
+            f.arrow(615, y + 48, 203, y + 70, dash=True)
+    f.save(out(name))
+
+
 # ---------- ch27: DeepSeek main line ----------
-f = Fig(720, 526, "DeepSeek 主干模型的问题链：每一代解决上一代露出的瓶颈")
-gens = [
+roadmap("ds-roadmap", "DeepSeek 主干模型的问题链：每一代解决上一代露出的瓶颈", [
     ("DeepSeek LLM", "2024.01", "67B 稠密", ("大模型只能训练一次", "超参数怎样定"), ("在小模型上找规律", "再外推到大模型"), "每个 token 算得多、存得多"),
     ("V2", "2024.05", "236B-A21B", ("每个 token 的计算", "和留下的历史"), ("MoE 减少计算", "MLA 压缩历史"), ("均衡损失拖累训练", "跨卡通信随规模变重")),
     ("V3", "2024.12", "671B-A37B", "负载均衡与跨机通信", ("偏置均衡、FP8", "把通信藏进计算"), "推理能力靠模仿示范"),
@@ -38,27 +61,18 @@ gens = [
     ("V3.1、V3.2", "2025.08–12", "同 V3", ("思考与工具分离", "长序列的注意力计算"), ("DSA 每次只读一小部分", "边思考边调用工具"), "历史一条也没有少存"),
     ("V4", "2026.04", "1.6T-A49B", "1M 历史的存储与扫描", ("CSA、HCA", "先压缩，再挑选"), "Agent 反复读入长历史"),
     ("V4.1-Flash", "2026.09", "552B-A16B", ("读入历史的计算", "历史的存放与搬运"), ("CED 读入时只算一半", "CSA2 各层共用历史"), "多处近似叠加的可靠性"),
-]
-f.text(203, 20, "要解决的瓶颈", "lab", "middle")
-f.text(406, 20, "关键做法", "lab", "middle")
-f.text(615, 20, "随后露出的问题", "lab", "middle")
-for i, (n, d, z, p, m, l) in enumerate(gens):
-    y = 32 + i * 70
-    f.text(8, y + 13, n, "lab2", weight=600)
-    f.text(8, y + 30, d, "tick")
-    f.text(8, y + 46, z, "tick")
-    for x, w, s, style in ((116, 174, p, "soft"), (314, 184, m, "s1"), (522, 186, l, "s2")):
-        if isinstance(s, tuple):
-            f.box(x, y, w, 48, s[0], style, cls="lab2", rx=6, sub=s[1])
-        else:
-            f.box(x, y, w, 48, s, style, cls="lab2", rx=6)
-    f.arrow(290, y + 24, 314, y + 24)
-    f.arrow(498, y + 24, 522, y + 24)
-    if i < len(gens) - 1:
-        f.arrow(615, y + 48, 203, y + 70, dash=True)
-f.save(out("ds-roadmap"))
+])
 
 # ---------- Kimi ----------
+roadmap("kimi-roadmap", "Kimi 各版本的问题链：从省数据的优化器，到放大到 2.8T 的线性混合架构", [
+    ("k1.5、Moonlight", "2025.01–02", "16B-A3B（后者）", ("好数据跟不上算力", "怎样学会长思考"), ("Muon 省下近一半算力", "只看结果的强化学习"), ("放大后注意力失控", "没有 Agent 数据可用")),
+    ("K2", "2025.07", "1.04T-A32B", ("注意力分数失控", "缺少 Agent 训练数据"), ("QK-Clip 缩小失控的头", "模拟用户和工具造数据"), "会用工具，却不会思考"),
+    ("K2 Thinking", "2025.11", "同 K2", "思考与工具怎样配合", ("每一步先想再做", "训练时就适应 4 比特"), ("只能一步接一步地做", "还看不懂图像")),
+    ("K2.5、K2.6", "2026.01–04", "K2 加视觉", ("串行执行太慢", "视觉数据何时加入"), ("拆给子 Agent 并行", "图文一起预训练"), "单个任务的历史更长"),
+    ("Kimi Linear", "2025.10", "48B-A3B", ("历史越长", "存得越多，算得越慢"), ("线性注意力压缩历史", "少量全注意力负责检索"), "只在 48B 上验证过"),
+    ("K3", "2026.07", "2.78T-A104B", ("放大到 2.8T", "旧设计撑不住"), ("改均衡、改正交化", "层与层之间做注意力"), "体验仍落后闭源前沿"),
+])
+
 # KDA vs GDN forgetting
 f = Fig(720, 250, "Gated DeltaNet 与 KDA 的遗忘方式")
 def state(x, y, title, sub, shades):
@@ -94,6 +108,14 @@ f.text(20, 224, "K3：93 层分成 8 块，每层用一个可学习的查询向�
 f.save(out("kimi-attnres"))
 
 # ---------- GLM ----------
+roadmap("glm-roadmap", "GLM 各版本的问题链：借来部件，解决组合问题，再把后训练做长", [
+    ("GLM-4.5", "2025.07", "355B-A32B", ("推理、Agent、代码", "分散在不同的模型里"), ("先分领域训练", "再合成一个模型"), ("轨迹变长，注意力太贵", "同步训练互相等待")),
+    ("GLM-5", "2026.02", "744B-A40B", ("长轨迹的注意力", "长轨迹的强化学习"), ("借用 MLA 与 DSA", "生成与训练分开进行"), ("多步任务容易前功尽弃", "奖励会被钻空子")),
+    ("GLM-5.1、5.2", "2026.04–06", "同 GLM-5", ("时间再多也没有进步", "上下文扩到 1M"), ("用回价值模型", "4 层共用一次挑选"), "好的训练环境不够用"),
+    ("GLM-5.3", "2026.08", "同 GLM-5", ("任务要能执行、能验证", "数量还要多"), ("让模型出题、试做", "再查验证程序的漏洞"), "攻防能力意外增长"),
+    ("5.3-Flash、5.4", "2026.08–11", "320B；同 GLM-5", ("怎样更便宜", "怎样多算而不加参数"), ("线性与稀疏注意力混合", "中间 28 层执行两遍"), "有时陷入过长的思考"),
+], skip=(3,))
+
 # change of RULER 128K relative to each model's own full-attention baseline (GLM-5 report, Tables 5 and 6)
 f = Fig(720, 206, "换用高效注意力后 RULER 128K 成绩相对全注意力基线的变化")
 ax = f.axes(230, 640, 10, 174, (-35, 0), (0, 5))
