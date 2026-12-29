@@ -42,7 +42,7 @@ f = Fig(720, 320, "Qwen 各代的层结构")
 rows = [
     ("Qwen3-235B-A22B", "94 层，全部为全注意力", ["F"] * 8, ""),
     ("Qwen3-Next 至 Qwen3.8-Max", "每 4 层：3 层 Gated DeltaNet + 1 层门控全注意力", ["L", "L", "L", "F"] * 2, ""),
-    ("Qwen3.8-Flash-Next、Qwen4", "每 4 层：3 层 Gated DeltaNet + 1 层 QSA 稀疏注意力", ["L", "L", "L", "S"] * 2, "另加：第 2 层的 n-gram 查表嵌入；4 路门控残差（GR）"),
+    ("Qwen3.8-Flash-Next、Qwen4", "每 4 层：3 层 Gated DeltaNet + 1 层 QSA 稀疏注意力", ["L", "L", "L", "S"] * 2, "另加：第 2 层的 n-gram 查表嵌入；4 通道门控残差（GR）"),
 ]
 kind = {"F": ("s2", "全"), "L": ("s3", "线性"), "S": ("s1", "稀疏")}
 y = 22

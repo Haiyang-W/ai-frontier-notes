@@ -129,6 +129,56 @@ for i, (n, v, k) in enumerate([("滑动窗口，隔层替换", -30.35, "s2"), ("
 f.save(out("glm-attn-ablation"))
 
 # ---------- Qwen ----------
+roadmap("qwen-roadmap", "Qwen 各版本的问题链：从加数据，到后训练，再到两轮架构改造", [
+    ("Qwen2、Qwen2.5", "2024.06–2025.01", "72B 稠密", ("数据加到 12T", "模型没有变强"), ("先筛选、再配比", "加到 18T token"), ("知识多了", "还不会长时间思考")),
+    ("Qwen3", "2025.04", "235B-A22B", ("思考与不思考", "要部署两个模型"), ("合进同一个模型", "小模型改用蒸馏训练"), ("上下文越来越长", "全注意力负担不起")),
+    ("Qwen3-Next–3.8", "2025.09–2026.08", "80B → 2.4T", ("注意力的计算量", "随长度平方增长"), ("3 层线性注意力", "配 1 层全注意力"), ("上下文到了 1M", "剩下的 1/4 又成瓶颈")),
+    ("3.8-Next、Qwen4", "2026.08–12", "125B → 2.4T", ("剩下的全注意力层", "怎样继续省"), ("稀疏注意力、门控残差", "查表嵌入、Muon"), ("预训练的指标", "预测不了最终效果")),
+])
+
+# Token-level vs response-level correction in off-policy RL (illustrative numbers)
+toks = [("设", 1.02), ("x", 0.97), ("=", 1.01), ("3", 0.96), ("，", 1.00), ("等等", 1.60), ("，", 0.99), ("不对", 0.66)]
+f = Fig(720, 268, "GRPO 给每个 token 各算一个比值，GSPO 给整条回答算一个比值")
+import math
+gm = math.exp(sum(math.log(r) for _, r in toks) / len(toks))
+for k, (ttl, note, note2, vals) in enumerate((
+        ("GRPO：每个 token 各用各的比值", "权重忽高忽低", "橙色超过上界，被截断", [r for _, r in toks]),
+        ("GSPO：整条回答共用一个比值", "权重完全相同", "偏离过大时，整条不用", [gm] * len(toks)))):
+    y0 = 14 + k * 130
+    f.text(8, y0 + 8, ttl, "lab")
+    f.text(8, y0 + 28, note, "lab2")
+    f.text(8, y0 + 46, note2, "lab2")
+    base = y0 + 88
+    Y = lambda r: base - r * 46
+    f.raw(f'<line class="ref" x1="230" x2="708" y1="{Y(1):.1f}" y2="{Y(1):.1f}"/>')
+    for i, ((w, _), r) in enumerate(zip(toks, vals)):
+        x = 238 + i * 59
+        hot = r > 1.2
+        f.raw(f'<rect class="{"s2f" if hot else "s1f"}" x="{x}" y="{Y(r):.1f}" width="40" height="{base-Y(r):.1f}" rx="3" style="opacity:{0.85 if hot else 0.75}"/>')
+        f.raw(f'<text class="tick" x="{x+20}" y="{Y(r)-7:.1f}" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round">{r:.2f}</text>')
+        f.text(x + 20, base + 17, w, "lab2", "middle")
+    f.raw(f'<line class="axis" x1="230" x2="708" y1="{base}" y2="{base}"/>')
+f.save(out("qwen-gspo"))
+
+# How a layer reads the four residual lanes: fixed weights vs weights decided by the current token (illustrative)
+f = Fig(720, 218, "固定读取与动态读取：同一层处理两个 token 时，从 4 条残差通道读取的比例")
+panels = (("固定权重", "两个 token 的读法完全一样", "s2", ([.55, .35, .7, .45], [.55, .35, .7, .45])),
+          ("动态权重", "读多少由当前 token 决定", "s1", ([.95, .3, .55, .2], [.08, .2, .35, .8])))
+for k, (ttl, note, c, groups) in enumerate(panels):
+    x0 = 8 + k * 364
+    f.raw(f'<rect x="{x0}" y="4" width="340" height="208" rx="10" style="fill:var(--bg-soft);stroke:var(--line);stroke-width:1.2"/>')
+    f.text(x0 + 170, 28, ttl, "lab", "middle")
+    f.text(x0 + 170, 47, note, "lab2", "middle")
+    for g, (tok, vals) in enumerate(zip(("代词“它”", "一个逗号"), groups)):
+        gx = x0 + 18 + g * 162
+        f.text(gx + 96, 74, tok, "lab2", "middle", weight=600)
+        for j, v in enumerate(vals):
+            y = 86 + j * 30
+            f.text(gx + 42, y + 14, f"通道 {j+1}", "tick", "end")
+            f.raw(f'<rect x="{gx+50}" y="{y+2}" width="92" height="16" rx="3" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>')
+            f.raw(f'<rect class="{c}f" x="{gx+50}" y="{y+2}" width="{92*v:.1f}" height="16" rx="3" style="opacity:.8"/>')
+f.save(out("qwen-grread"))
+
 hbars("qwen-1m", "Qwen2.5-14B-1M 逐阶段扩展上下文时的 RULER 128K 分数",
       [("训练到 32K", 37.6, "s2"), ("训练到 64K", 56.0, "s1"), ("训练到 128K", 83.8, "s1"), ("训练到 256K", 87.6, "s3")],
       0, 100, [0, 25, 50, 75, 100],
@@ -136,9 +186,9 @@ hbars("qwen-1m", "Qwen2.5-14B-1M 逐阶段扩展上下文时的 RULER 128K 分�
 
 # Residual ablation of Qwen3.8-Flash-Next: what each step changes, in loss and downstream (Table 5 of 2608.30320)
 steps = [
-    ("加宽为 4 路", "读写用固定权重", 0.021, 1.58),
-    ("读写改为动态", "权重由输入决定", 0.002, 1.98),
-    ("逐通道读，去掉混合", "即采用的 GR", 0.004, 0.19),
+    ("加宽为 4 条通道", "读写用固定权重", 0.021, 1.58),
+    ("读写改为动态", "权重由当前 token 决定", 0.002, 1.98),
+    ("逐维度读，去掉混合", "即采用的 GR", 0.004, 0.19),
 ]
 f = Fig(720, 206, "Qwen3.8-Flash-Next 残差改动每一步带来的损失下降和下游提升")
 LX, LW, RX, RW, top, rh = 176, 200, 452, 200, 44, 48
