@@ -138,34 +138,78 @@ f.text(RX, yb + 10, "普通残差 50.91 → GR 54.66", "tick")
 f.save(out("qwen-gr"))
 
 # ---------- MiniMax ----------
-f = Fig(720, 250, "lightning attention：块内用左乘，块间用右乘")
+f = Fig(720, 186, "lightning attention：块内用左乘，块间用右乘")
 for i in range(4):
     x = 30 + i * 110
-    f.box(x, 50, 96, 40, f"块 {i+1}", "s1" if i == 3 else "soft", cls="lab2", rx=5)
-f.text(250, 36, "长度为 n 的序列切成大小为 B 的块", "lab2", "middle")
-f.box(470, 30, 230, 62, "块内：(Q Kᵀ ⊙ 掩码) V", "s2", cls="lab2", sub="小块上的普通注意力，O(B²d)")
-f.box(470, 110, 230, 62, "块间：Q · KV", "s3", cls="lab2", sub="KV 是之前所有块累积的 d×d 状态")
-f.arrow(422, 70, 470, 60); f.arrow(422, 80, 470, 140)
-f.box(30, 120, 316, 40, "KV ← KV + K_块ᵀ V_块（每块更新一次状态）", "s3", cls="lab2", rx=6)
-f.arrow(346, 140, 470, 140, dash=True)
-f.text(20, 200, "因果的线性注意力若逐 token 右乘，需要一个前缀累加（cumsum），难以并行，在 GPU 上反而慢。", "lab2")
-f.text(20, 222, "分块后，块内用矩阵乘法并行算掩码注意力，块间只传一个固定大小的状态，总复杂度 O(nd² + nBd)。", "lab2")
+    f.box(x, 46, 96, 40, f"块 {i+1}", "s1" if i == 3 else "soft", cls="lab2", rx=5)
+f.text(250, 32, "长度为 n 的序列切成大小为 B 的块", "lab2", "middle")
+f.box(470, 26, 230, 62, "块内：(Q Kᵀ ⊙ 掩码) V", "s2", cls="lab2", sub="小块上的普通注意力，O(B²d)")
+f.box(470, 106, 230, 62, "块间：Q · KV", "s3", cls="lab2", sub="KV 是之前所有块累积的 d×d 状态")
+f.arrow(456, 62, 470, 57); f.arrow(456, 78, 470, 122)
+f.box(30, 116, 316, 40, "KV ← KV + KᵀV（每块更新一次状态）", "s3", cls="lab2", rx=6)
+f.arrow(346, 136, 470, 136, dash=True)
 f.save(out("minimax-lightning"))
 
-f = Fig(720, 232, "PPO 裁剪与 CISPO 裁剪的区别")
-f.box(20, 30, 330, 120, "", "soft")
-f.text(185, 52, "PPO / GRPO：裁掉 token 的更新", "lab", "middle")
-f.text(40, 80, "重要性比值 r 超出 [1−ε, 1+ε] 且方向有利时，", "lab2")
-f.text(40, 100, "该 token 的梯度直接变成 0。", "lab2")
-f.text(40, 128, "“Wait”“However”等低概率反思词最易被裁掉", "lab2")
-f.box(370, 30, 330, 120, "", "s3")
-f.text(535, 52, "CISPO：只裁权重，不丢梯度", "lab", "middle")
-f.text(390, 80, "梯度为 sg(min(r, 1+ε)) · A · ∇log π，", "lab2")
-f.text(390, 100, "所有 token 都保留梯度，只是权重有上限。", "lab2")
-f.text(390, 128, "sg：停止梯度，权重本身不参与求导", "lab2")
-f.text(20, 186, "M1 发现长推理中关键的反思 token 往往概率低、更新后比值大，在 PPO 式裁剪下最先失去梯度。", "lab2")
-f.text(20, 208, "CISPO 在 Qwen2.5-32B 的对照中用一半步数达到 DAPO 的效果；M2.5 和 M4 继续沿用。", "lab2")
+# gradient weight of a token (positive advantage) as a function of its importance ratio, eps = 0.2
+f = Fig(720, 232, "重要性比值超过上界时，PPO 与 GRPO 的梯度权重归零，CISPO 的停在上界")
+for x0, title, cls in ((56, "PPO / GRPO：越界的 token 不再更新", "s2"), (412, "CISPO：越界的 token 按上界更新", "s1")):
+    ax = f.axes(x0, x0 + 280, 44, 184, (0, 3), (0, 1.6))
+    f.text(x0 + 140, 22, title, "lab", "middle")
+    ax.grid(xticks=(0, 1, 2, 3), yticks=(0, 0.5, 1, 1.5), yfmt=lambda v: f"{v:g}")
+    f.text(x0 + 280, 216, "新旧概率之比 r", "tick", "end")
+    ax.vref(1.2)
+    ax.text(1.2, 1.6, "1+ε", "tick", dx=5, dy=9)
+    if cls == "s2":
+        ax.line([(0, 0), (1.2, 1.2)], cls); ax.line([(1.2, 0), (3, 0)], cls)
+        ax.line([(1.2, 1.2), (1.2, 0)], cls, dash="3 4")
+        ax.dot(2.2, 0, cls, r=5); ax.text(2.2, 0, "Wait 等 token：权重为 0", "lab2", "middle", dy=-14)
+    else:
+        ax.line([(0, 0), (1.2, 1.2), (3, 1.2)], cls)
+        ax.dot(2.2, 1.2, cls, r=5); ax.text(2.2, 1.2, "同一个 token：权重为 1.2", "lab2", "middle", dy=22)
+f.text(56, 36, "梯度权重", "tick", "middle")
+f.text(412, 36, "梯度权重", "tick", "middle")
 f.save(out("minimax-cispo"))
+
+# M2 technical report, Table 2: full attention baseline vs. hybrid sliding-window attention (pretraining evals)
+groups = [
+    ("标准基准", [("MMLU", 85.5, 85.6), ("MATH", 60.3, 60.3)]),
+    ("32K 检索", [("RULER CWE（找常见词）", 99.0, 99.0), ("RULER MQ（多针检索）", 99.0, 99.0)]),
+    ("128K 检索", [("RULER CWE（找常见词）", 90.0, 72.0), ("RULER MQ（多针检索）", 99.0, 93.0)]),
+    ("上下文学习", [("HELMET ICL", 75.8, 72.7), ("MTOB（译成英语）", 60.0, 45.0), ("MTOB（从英语译出）", 44.8, 27.2)]),
+]
+rh, gap, top = 25, 10, 44
+n = sum(len(r) for _, r in groups)
+yb = top + rh * n + gap * (len(groups) - 1)
+f = Fig(720, yb + 30, "全注意力与滑动窗口混合注意力在九项预训练评测上的得分对比")
+X = lambda v: 262 + (v - 20) / 80 * 396
+dot = lambda x, y: f.raw(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" class="s1f" style="stroke:var(--card);stroke-width:1.5"/>')
+dia = lambda x, y: f.raw(f'<path d="M{x:.1f},{y-6:.1f} L{x+6:.1f},{y:.1f} L{x:.1f},{y+6:.1f} L{x-6:.1f},{y:.1f} Z" class="s2f" style="stroke:var(--card);stroke-width:1.5"/>')
+dot(270, 18); f.text(282, 22, "全注意力", "lab2")
+dia(364, 18); f.text(376, 22, "滑动窗口混合", "lab2")
+for v in (20, 40, 60, 80, 100):
+    f.raw(f'<line class="grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top-6}" y2="{yb}"/>')
+    f.text(X(v), yb + 17, str(v), "tick", "middle")
+y = top
+for gi, (g, rows) in enumerate(groups):
+    if gi:
+        f.raw(f'<line class="grid" x1="16" x2="690" y1="{y - gap/2:.1f}" y2="{y - gap/2:.1f}"/>')
+    f.text(16, y + rh / 2 + 4, g, "lab2", weight=600)
+    for name, a, b in rows:
+        cy = y + rh / 2
+        f.text(248, cy + 4, name, "lab2", "end")
+        if abs(a - b) < 0.5:
+            x = X(b)
+            f.raw(f'<path d="M{x:.1f},{cy-9.5:.1f} L{x+9.5:.1f},{cy:.1f} L{x:.1f},{cy+9.5:.1f} L{x-9.5:.1f},{cy:.1f} Z" class="s2f"/>')
+            dot(X(a), cy)
+            f.text(x - 15, cy + 4, f"均为 {a:.1f}" if a == b else f"{a:.1f} / {b:.1f}", "lab2", "end")
+        else:
+            f.raw(f'<line x1="{X(b):.1f}" x2="{X(a):.1f}" y1="{cy}" y2="{cy}" style="stroke:var(--muted);stroke-width:2;opacity:.55"/>')
+            dia(X(b), cy); dot(X(a), cy)
+            f.text(X(b) - 11, cy + 4, f"{b:.1f}", "lab2", "end")
+            f.text(X(a) + 10, cy + 4, f"{a:.1f}", "lab2")
+        y += rh
+    y += gap
+f.save(out("minimax-swa"))
 
 # ---------- outro: who adopted what ----------
 labs = ["DeepSeek", "Kimi", "GLM", "Qwen", "MiniMax"]
