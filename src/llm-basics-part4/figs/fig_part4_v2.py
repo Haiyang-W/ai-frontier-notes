@@ -128,6 +128,23 @@ roadmap("glm-roadmap", "GLM 各版本的问题链：借来部件，解决组合�
     ("5.3-Flash、5.4", "2026.08–11", "320B；同 GLM-5", ("怎样更便宜", "怎样多算而不加参数"), ("线性与稀疏注意力混合", "中间 28 层执行两遍"), "有时陷入过长的思考"),
 ], skip=(3,), stages=["三", "四", "四", "四", "四"])
 
+# Muon on MLA's up-projection: the matrix stacks all heads. Orthogonalised as a whole, the heads share one
+# scale and split a fixed total; split by head, each gets the same share. Bar lengths are illustrative.
+f = Fig(720, 254, "Muon 更新 MLA 还原矩阵的两种方式：整块正交化与按头拆开")
+for x, title, gap, ws, note in (
+        (8, "整块正交化：所有头共用一个尺度", 0, (118, 22, 40, 14, 84, 22), "有的头更新过猛，有的几乎没动"),
+        (380, "按头拆开：每个头各自归一", 5, (50,) * 6, "每个头按自己的梯度归一，互不挤占")):
+    f.text(x, 18, title, "lab")
+    f.text(x + 45, 42, "还原矩阵", "tick", "middle")
+    f.text(x + 112, 42, "这一步的更新幅度（示意）", "tick")
+    for i, w in enumerate(ws):
+        y = 52 + i * (26 + gap)
+        f.raw(f'<rect x="{x}" y="{y}" width="90" height="26" rx="{4 if gap else 0}" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2"/>')
+        f.text(x + 45, y + 17, "……" if i == 4 else f"头 {'n' if i == 5 else i + 1}", "lab2", "middle")
+        f.raw(f'<rect x="{x+112}" y="{y+6}" width="{w}" height="14" rx="3" class="{"s2f" if w > 80 else "s1f"}"/>')
+    f.text(x, 52 + 6 * 26 + 5 * gap + 22, note, "lab2")
+f.save(out("glm-muonsplit"))
+
 # change of RULER 128K relative to each model's own full-attention baseline (GLM-5 report, Tables 5 and 6)
 f = Fig(720, 206, "换用高效注意力后 RULER 128K 成绩相对全注意力基线的变化")
 ax = f.axes(230, 640, 10, 174, (-35, 0), (0, 5))
