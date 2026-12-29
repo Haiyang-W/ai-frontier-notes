@@ -5,31 +5,31 @@ from svgfig import Fig
 here = os.path.dirname(__file__)
 out = lambda n: os.path.join(here, n + ".svg")
 
-# ---- Part 4 intro: timeline of four labs (month of first public report / release) ----
+# ---- Part 5 intro: timeline of seven labs (month of first public report / release) ----
 lanes = [
-    ("DeepSeek", "#4d6bfe", [("V3", 2412), ("R1", 2501), ("V3.1", 2508), ("V3.2", 2512), ("V4", 2604), ("V4.1", 2609)]),
-    ("Qwen", "#8b63d1", [("Qwen2", 2407), ("2.5", 2412), ("Qwen3", 2505), ("3-Next", 2509), ("3.5", 2602), ("3.8", 2608), ("Qwen4", 2612)]),
-    ("Kimi", "#ef7d2d", [("k1.5", 2501), ("Moonlight", 2502), ("K2", 2507), ("Linear", 2510), ("K2 Thinking", 2511), ("K2.5", 2602), ("K3", 2607), ("K3.1", 2610)]),
-    ("GLM", "#2fa36b", [("GLM-4.5", 2507), ("GLM-5", 2602), ("5.1", 2604), ("5.2", 2606), ("5.3", 2608), ("5.4", 2611)]),
-    ("MiniMax", "#d6457a", [("Text-01", 2501), ("M1", 2506), ("M2", 2510), ("M2.5", 2602), ("M2.7", 2603), ("M3", 2606), ("M4", 2612)]),
-    ("MiMo", "#e0a000", [("MiMo-7B", 2505), ("V2-Flash", 2512), ("V2-Pro", 2603), ("V2.5", 2604), ("V2.6", 2609)]),
-    ("StepFun", "#2a9fb8", [("Step 3", 2507), ("3.5 Flash", 2602), ("3.7 Flash", 2605), ("5 Preview", 2609), ("Step 5", 2612)]),
+    ("DeepSeek", "#4d6bfe", [("67B", 2401), ("V2", 2405), ("V3", 2412), ("R1", 2501), ("V3.1", 2508), ("V3.2", 2512), ("V4", 2604), ("V4.1", 2609)]),
+    ("Kimi", "#d9661a", [("k1.5", 2501), ("Moonlight", 2502), ("K2", 2507), ("Linear", 2510), ("K2 Thinking", 2511), ("K2.5", 2601), ("K2.6", 2604), ("K3", 2607), ("K3.1", 2610)]),
+    ("GLM", "#2a9460", [("GLM-4.5", 2507), ("GLM-5", 2602), ("5.1", 2604), ("5.2", 2606), ("5.3", 2608), ("5.4", 2611)]),
+    ("Qwen", "#8b63d1", [("Qwen2", 2406), ("2.5", 2409), ("Qwen3", 2504), ("3-Next", 2509), ("3.5", 2602), ("3.8", 2608), ("Qwen4", 2611)]),
+    ("MiniMax", "#d6457a", [("Text-01", 2501), ("M1", 2506), ("M2", 2510), ("M2.5", 2602), ("M3", 2606), ("M4", 2612)]),
+    ("MiMo", "#b98200", [("MiMo-7B", 2505), ("V2-Flash", 2512), ("V2-Pro", 2603), ("V2.5", 2604), ("V2.6", 2609)]),
+    ("StepFun", "#23879d", [("Step 3", 2507), ("3.5 Flash", 2602), ("3.7 Flash", 2605), ("5 Preview", 2609), ("Step 5", 2612)]),
 ]
 def mo(ym):
     y, m = divmod(ym, 100)
-    return (y - 24) * 12 + m - 6  # months since 2024-06
-X0, X1 = 100, 700
-X = lambda ym: X0 + mo(ym) / 31 * (X1 - X0)
+    return (y - 24) * 12 + m - 1  # months since 2024-01
+X0, X1 = 100, 696
+X = lambda ym: X0 + mo(ym) / 35 * (X1 - X0)
 top, lh = 22, 50
 f = Fig(720, top + lh * len(lanes) + 26, "七家中国大模型团队的发布时间线")
 for y in (2025, 2026):
     x = X((y - 2000) * 100 + 1)
     f.raw(f'<line class="grid" x1="{x:.1f}" x2="{x:.1f}" y1="{top-6}" y2="{top+lh*len(lanes)}"/>')
     f.text(x, top + lh * len(lanes) + 16, str(y), "tick", "middle")
-f.text(X0, top + lh * len(lanes) + 16, "2024.06", "tick", "middle")
+f.text(X0, top + lh * len(lanes) + 16, "2024", "tick", "middle")
 for i, (name, c, pts) in enumerate(lanes):
     y = top + i * lh + 24
-    f.text(X0 - 14, y + 4, name, "lab", "end")
+    f.text(X0 - 22, y + 4, name, "lab", "end")
     f.raw(f'<line class="grid" x1="{X0}" x2="{X1}" y1="{y}" y2="{y}"/>')
     for k, (lab, ym) in enumerate(pts):
         x = X(ym)
@@ -108,21 +108,32 @@ f.text(20, 204, "第三次，稀疏 → 共享 KV 的稀疏：计算量降下来
 f.save(out("minimax-attn"))
 
 # ---- outro: attention routes of the latest flagships ----
-f = Fig(720, 262, "各家最新旗舰的注意力组合")
-cols = [("负责精确选取历史的层", 285), ("负责廉价覆盖全文的层", 555)]
-for t, x in cols:
-    f.text(x, 22, t, "lab", "middle")
-rows = [
-    ("DeepSeek-V4.1-Flash", "CSA2（压缩后稀疏选择）", "HCA（重度压缩后全看）", "s1", "s1"),
-    ("Qwen4", "QSA 稀疏注意力", "Gated DeltaNet 线性", "s1", "s3"),
-    ("Kimi K3", "Gated MLA 全注意力", "KDA 线性", "s2", "s3"),
-    ("GLM-5.2", "DSA 稀疏注意力（全部层）", "—", "s1", "soft"),
-    ("MiniMax M4", "MSA2 稀疏注意力（全部 68 层）", "—", "s1", "soft"),
+groups = [
+    ("每一层都用稀疏注意力", [
+        ("DeepSeek-V4.1-Flash", "SSSSSSSS", "CSA2，每次读 512 个条目"),
+        ("GLM-5.4", "SSSSSSSS", "DSA，每次读 2048 个 token"),
+        ("MiniMax M4", "SSSSSSSS", "MSA2，每次读 2048 个 token"),
+    ]),
+    ("四分之三的层用线性注意力", [
+        ("Qwen4", "LLLSLLLS", "GDN + QSA，读 2048 个 token"),
+        ("GLM-5.3-Flash", "LLLSLLLS", "KDA + DSA，读 2048 个 token"),
+        ("Kimi K3", "LLLFLLLF", "KDA + MLA，读全部历史"),
+    ]),
 ]
-for i, (n, a, b, ka, kb) in enumerate(rows):
-    y = 36 + i * 40
-    f.text(20, y + 22, n, "lab")
-    f.box(185, y, 200, 32, a, ka, cls="lab2", rx=5)
-    f.box(455, y, 200, 32, b, kb, cls="lab2", rx=5)
-f.text(20, 254, "蓝：稀疏或压缩；橙：全注意力；绿：线性。共同点是不再让每层都对全部历史做稠密注意力。", "lab2")
+kind = {"F": ("s2", "全"), "L": ("s3", "线性"), "S": ("s1", "稀疏")}
+f = Fig(720, 344, "五家最新模型的注意力层组合，每家画 8 层")
+y = 20
+for g, rows in groups:
+    f.text(20, y, g, "lab2")
+    y += 10
+    for n, cells, note in rows:
+        f.text(20, y + 21, n, "lab")
+        for j, c in enumerate(cells):
+            k, tx = kind[c]
+            f.box(176 + j * 39, y + 2, 35, 30, tx, k, cls="lab2", rx=5)
+        f.text(500, y + 21, note, "lab2")
+        y += 40
+    y += 24
+for x, k, tx in ((20, "s1", "稀疏注意力：只读索引器选中的部分"), (270, "s3", "线性注意力：历史压成固定大小的状态"), (540, "s2", "全注意力：读全部历史")):
+    f.box(x, 318, 14, 14, "", k, rx=3); f.text(x + 20, 330, tx, "lab2")
 f.save(out("labs-routes"))

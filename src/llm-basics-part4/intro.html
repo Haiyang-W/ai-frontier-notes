@@ -1,18 +1,18 @@
-<blockquote class="lead"><p><strong>第五部分回答</strong>：第二到第四部分讲的原理、训练与 Infra，在真实的模型里怎样组合、取舍？国内五家开源模型团队（DeepSeek、Kimi、GLM、Qwen、MiniMax）各自沿什么路线演进，又在哪些地方殊途同归？</p>
-</blockquote>
-<p>本部分以 DeepSeek 为主线细读，再用四章梳理其他四家。DeepSeek 的论文最完整：从基座、架构、RL 到集群和推理系统，几乎每一步都有公开的报告，多数还附有开源权重或代码。截至 2026 年 12 月，DeepSeek 与 LLM 相关的报告和论文共 35 篇，可以分成七条线（图 五.1）。</p>
-<figure class="viz"><!-- FIG:ch27-map --><figcaption>图 五.1　DeepSeek 论文时间线（按 arXiv 首次提交的月份）。七条线并行推进：方法先在专门的论文里验证，再汇入主干。</figcaption></figure>
-<p>各家的发布节奏见图 五.2，其中小米 MiMo 和阶跃星辰 StepFun 没有单独成章，只作对照。从 2025 年下半年起，多数团队的迭代周期缩短到两到四个月一代，一家的方法很快会被其他几家吸收。</p>
-<figure class="viz"><!-- FIG:labs-map --><figcaption>图 五.2　七家中国大模型团队的发布时间线（按技术报告或官方发布的月份，截至 2026 年 12 月；GLM-5.1、5.3、5.4 的官方页面未写明日期，按公开报道的月份）。</figcaption></figure>
+<p>第二到第四部分讲过的部件，单独看都有充分的理由，装进同一个模型，却会互相妨碍。Muon 让 Kimi 的注意力失控（第 3.2 节），又让 GLM 换上 MLA 之后成绩变差。DSA 做推理时一切正常，进了 GLM 的 RL 训练，几步之内性能就急剧下降（第 4.2 节）。线性注意力被 MiniMax 放弃（第 6.2 节），又被 Kimi 和 Qwen 用进了两万亿参数以上的旗舰。遇到了什么意外，怎样取舍，大多只写在技术报告里。</p>
+<p>本部分读的是国内五家开源模型团队的报告：DeepSeek、Kimi、GLM、Qwen 和 MiniMax。DeepSeek 的资料最完整，从基座、架构、强化学习到集群和推理系统，几乎每一步都有论文。截至 2026 年 12 月，与 LLM 相关的共 35 篇，可以分成七条线（图 五.1），因此用两章来读。主干报告写的是最后的选择，另外六条线记录了这些选择怎样试出来，也包括后来没有采用的方向。</p>
+<figure class="viz"><!-- FIG:ch27-map --><figcaption>图 五.1　DeepSeek 论文时间线，按 arXiv 首次提交的月份。第一行是主干模型的报告，下面六行是专题论文。</figcaption></figure>
+<p>另外四家各用一章，切入的地方各不相同。Kimi 先换掉优化器，GLM 专注 Agent 的强化学习，Qwen 公布了大量对照实验，MiniMax 三次更换注意力。从 2025 年下半年起，各家每两到五个月就有一次更新（图 五.2），一家刚解决的问题，常常成为另一家下一代的起点。</p>
+<figure class="viz"><!-- FIG:labs-map --><figcaption>图 五.2　七家中国大模型团队的发布时间线，按技术报告或官方发布的月份，截至 2026 年 12 月。小米 MiMo 和阶跃星辰 StepFun 没有单独成章，列在这里作对照。GLM-5.1、5.3、5.4 的官方页面没有写明日期，按公开报道的月份。</figcaption></figure>
+<p>每一章都可以单独读。连起来读，会看到同一个问题在不同团队手里反复出现，得到的答案却未必相同，结语会把这些答案放在一起比较。</p>
 <div class="table-wrap"><table>
-<thead><tr><th>章</th><th>内容</th><th>一句话脉络</th></tr></thead>
+<thead><tr><th>章</th><th>读什么</th><th>主线</th></tr></thead>
 <tbody>
-<tr><td class="nw">第 1 章</td><td>DeepSeek 技术报告系列</td><td>六代主干（LLM、V2、V3、R1、V3.1/V3.2、V4/V4.1），每份报告一节，写得最详细</td></tr>
-<tr><td class="nw">第 2 章</td><td>DeepSeek 论文</td><td>其余 27 篇论文按主题合并：主干部件的来历，以及证明、代码、系统、多模态等外延</td></tr>
-<tr><td class="nw">第 3 章</td><td>Kimi 技术报告系列</td><td>押注 Muon 与 token 效率，K2 定型 Agent 训练，Kimi Linear 验证线性注意力，K3 合成 2.8T 的混合架构</td></tr>
-<tr><td class="nw">第 4 章</td><td>GLM 技术报告系列</td><td>架构大量采用已验证的方案（MLA、DSA、mHC），重心放在 Agent RL 基础设施与长程任务的后训练</td></tr>
-<tr><td class="nw">第 5 章</td><td>Qwen 技术报告系列</td><td>先靠数据把稠密模型做大，再统一思考模式，最后彻底改造架构：线性 + 稀疏注意力、查表记忆、宽残差</td></tr>
-<tr><td class="nw">第 6 章</td><td>MiniMax 技术报告系列</td><td>注意力三次转向：线性混合 → 全注意力 → 块稀疏，同时持续放大 RL 的算力占比</td></tr>
-<tr><td class="nw">结语</td><td>横向对比</td><td>五家在架构、优化器、后训练、Agent 基础设施上的共识与分歧</td></tr>
+<tr><td class="nw">第 1 章</td><td class="nw">DeepSeek 主干报告</td><td>每一代省下当时最紧张的资源，下一处瓶颈随即露出来；每个历史 token 留下的 KV cache 从 389,120 字节降到 890 字节</td></tr>
+<tr><td class="nw">第 2 章</td><td class="nw">DeepSeek 专题论文</td><td>一个部件怎样从论文走进主干；27 篇论文里，有的原样采用，有的换了形式，有的至今停在论文中</td></tr>
+<tr><td class="nw">第 3 章</td><td class="nw">Kimi</td><td>怎样从每个训练 token 里学到更多；先换优化器，再依次解决数据、Agent 和长上下文</td></tr>
+<tr><td class="nw">第 4 章</td><td class="nw">GLM</td><td>借来的部件组合起来会出什么错；底座不动，只靠后训练，能力还能提高多少</td></tr>
+<tr><td class="nw">第 5 章</td><td class="nw">Qwen</td><td>方便测量的指标为什么常常误导人；从数据到架构，怎样用对照实验作判断</td></tr>
+<tr><td class="nw">第 6 章</td><td class="nw">MiniMax</td><td>注意力三次转向，每一次的理由都来自当时的瓶颈</td></tr>
+<tr><td class="nw">结语</td><td class="nw">横向比较</td><td>五家在哪里走到了一起，哪些分歧只是条件不同，哪些还没有答案</td></tr>
 </tbody>
 </table></div>

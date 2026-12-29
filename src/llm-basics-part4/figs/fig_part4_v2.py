@@ -210,32 +210,43 @@ for gi, (g, rows) in enumerate(groups):
     y += gap
 f.save(out("minimax-swa"))
 
-# ---------- outro: who adopted what ----------
-labs = ["DeepSeek", "Kimi", "GLM", "Qwen", "MiniMax"]
-ideas = [
-    ("MLA", ["V2 首创", "K2", "GLM-5", "", ""]),
-    ("无辅助损失均衡", ["V3 首创", "K2", "GLM-4.5", "", ""]),
-    ("MTP", ["V3", "K3", "GLM-4.5", "Qwen3-Next", "M2.5"]),
-    ("Muon", ["V4", "Moonlight 首推", "GLM-4.5", "Qwen3.8", ""]),
-    ("规则奖励的推理 RL", ["R1", "k1.5", "GLM-4.5", "Qwen3", "M1"]),
-    ("细粒度稀疏注意力", ["V3.2 首创 DSA", "", "GLM-5 用 DSA", "Qwen3.8 QSA", "M3 MSA"]),
-    ("线性注意力混合", ["", "Kimi Linear", "5.3-Flash", "Qwen3-Next", "01 首用，M2 弃"]),
-    ("宽残差 / 残差注意力", ["V4 mHC", "K3 AttnRes", "5.3-Flash", "Qwen3.8 GR", ""]),
-    ("查表记忆", ["V4.1 Engram", "", "", "Qwen3.8 n-gram", ""]),
-    ("专家 + 在线蒸馏", ["V4", "K3", "GLM-5.2", "Qwen3（小模型）", "M4"]),
+# ---------- outro: how fast each practice spread (month of the first model covered in this part that uses it) ----------
+LAB = {"D": ("DeepSeek", "#4d6bfe"), "K": ("Kimi", "#d9661a"), "G": ("GLM", "#2a9460"), "Q": ("Qwen", "#8b63d1"), "M": ("MiniMax", "#d6457a")}
+spread = [
+    ("MLA", [("D", 2405, "V2"), ("K", 2502, "Moonlight"), ("G", 2602, "GLM-5")]),
+    ("偏置均衡负载", [("D", 2412, "V3"), ("K", 2502, "Moonlight"), ("G", 2507, "GLM-4.5"), ("M", 2510, "M2")]),
+    ("多 token 预测 MTP", [("D", 2412, "V3"), ("G", 2507, "GLM-4.5"), ("Q", 2509, "Qwen3-Next"), ("M", 2510, "M2"), ("K", 2607, "K3")]),
+    ("只看结果的推理 RL", [("D", 2501, "R1"), ("K", 2501, "k1.5"), ("Q", 2504, "Qwen3"), ("M", 2506, "M1"), ("G", 2507, "GLM-4.5")]),
+    ("线性注意力混合", [("M", 2501, "MiniMax-01"), ("Q", 2509, "Qwen3-Next"), ("K", 2510, "Kimi Linear"), ("G", 2608, "GLM-5.3-Flash")]),
+    ("Muon", [("K", 2502, "Moonlight"), ("G", 2507, "GLM-4.5"), ("D", 2604, "V4"), ("Q", 2608, "Qwen3.8-Flash-Next"), ("M", 2612, "M4")]),
+    ("稀疏注意力", [("D", 2509, "V3.2-Exp"), ("G", 2602, "GLM-5"), ("M", 2606, "M3"), ("Q", 2608, "Qwen3.8-Flash-Next")]),
+    ("Muon 按头拆分", [("G", 2602, "GLM-5"), ("K", 2607, "K3"), ("Q", 2608, "Qwen3.8-Flash-Next"), ("D", 2609, "V4.1-Flash"), ("M", 2612, "M4")]),
+    ("多教师在线蒸馏", [("G", 2602, "GLM-5"), ("D", 2604, "V4"), ("K", 2607, "K3"), ("M", 2612, "M4")]),
+    ("改造残差连接", [("D", 2604, "V4"), ("K", 2607, "K3"), ("G", 2608, "GLM-5.3-Flash"), ("Q", 2608, "Qwen3.8-Flash-Next")]),
+    ("查表记忆", [("Q", 2608, "Qwen3.8-Flash-Next"), ("D", 2609, "V4.1-Flash")]),
 ]
-cw, x0, rh, y0 = 118, 140, 30, 40
-f = Fig(720, y0 + rh * len(ideas) + 40, "各家对关键做法的采用情况")
-for j, l in enumerate(labs):
-    f.text(x0 + j * cw + cw / 2, 26, l, "lab", "middle")
-for i, (idea, cells) in enumerate(ideas):
-    y = y0 + i * rh
-    f.text(x0 - 10, y + 19, idea, "lab2", "end")
-    for j, c in enumerate(cells):
-        if not c:
-            f.raw(f'<rect x="{x0+j*cw+3}" y="{y+3}" width="{cw-6}" height="{rh-6}" rx="4" style="fill:none;stroke:var(--line);stroke-dasharray:3 3"/>')
-            continue
-        k = "s2" if "首" in c else "s1"
-        f.box(x0 + j * cw + 3, y + 3, cw - 6, rh - 6, c, k, cls="lab2", rx=4)
-f.text(20, y0 + rh * len(ideas) + 26, "橙色：最早提出并在大模型上验证；蓝色：之后采用；虚线：未公开采用。格中是首次采用的版本。", "lab2")
+mon = lambda ym: (ym // 100 - 24) * 12 + ym % 100 - 1  # months since 2024-01
+x0, x1, rh, y0 = 168, 700, 38, 46
+X = lambda ym: x0 + (mon(ym) - mon(2405)) / (mon(2612) - mon(2405)) * (x1 - x0)
+yb = y0 + rh * len(spread)
+f = Fig(720, yb + 26, "同一个做法在五家之间传开的时间：每行一个做法，圆点是各家首次用上它的月份")
+for k, (c, (name, col)) in enumerate(LAB.items()):
+    lx = 172 + k * 104
+    f.raw(f'<circle cx="{lx}" cy="16" r="8.5" style="fill:{col}"/>')
+    f.raw(f'<text x="{lx}" y="20" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:600">{c}</text>')
+    f.text(lx + 14, 20, name, "lab2")
+for ym, lab in ((2501, "2025"), (2601, "2026")):
+    f.raw(f'<line class="grid" x1="{X(ym):.1f}" x2="{X(ym):.1f}" y1="{y0-6}" y2="{yb}"/>')
+    f.text(X(ym), yb + 17, lab, "tick", "middle")
+f.text(x0, yb + 17, "2024.05", "tick", "middle"); f.text(x1, yb + 17, "2026.12", "tick", "middle")
+for i, (name, pts) in enumerate(spread):
+    cy = y0 + i * rh + rh / 2
+    f.text(x0 - 22, cy + 4.5, name, "lab", "end")
+    f.raw(f'<line x1="{X(pts[0][1]):.1f}" x2="{X(pts[-1][1]):.1f}" y1="{cy}" y2="{cy}" style="stroke:var(--muted);stroke-width:2;opacity:.35"/>')
+    for ym in sorted({p[1] for p in pts}):
+        same = [p for p in pts if p[1] == ym]
+        for k, (c, _, model) in enumerate(same):
+            dy = (k - (len(same) - 1) / 2) * 17.4
+            f.raw(f'<circle cx="{X(ym):.1f}" cy="{cy+dy:.1f}" r="8.5" style="fill:{LAB[c][1]}"><title>{model}，20{ym//100}.{ym%100:02d}</title></circle>')
+            f.raw(f'<text x="{X(ym):.1f}" y="{cy+dy+4:.1f}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:600;pointer-events:none">{c}</text>')
 f.save(out("labs-adopt"))
