@@ -69,7 +69,7 @@ const PARTS = [
     kmapAnchor: ['<section class="kpart"><a class="khead" href="#part-1">', 'before'],
   },
   {
-    key: 'PART4', no: '五', dir: 'src/llm-basics-part4', id: 'part-4',
+    key: 'PART4', no: '五', xref: true, dir: 'src/llm-basics-part4', id: 'part-4',
     title: '第五部分 · 技术报告解读', short: '技术报告解读', toc: '第五部分 · 技术报告解读',
     tocShort: {
       1: 'DeepSeek 技术报告', 2: 'DeepSeek 论文', 3: 'Kimi 技术报告', 4: 'GLM 技术报告',
@@ -179,6 +179,64 @@ function replaceBetween(text, begin, end, content, anchorBefore, where) {
   return text.slice(0, at) + lead + begin + '\n' + content + end + '\n' + text.slice(at);
 }
 
+// Clickable cross-references for the parts with `xref: true`. "第 4.2.1 节", "第三部分第 2 章" and
+// figures of another chapter ("图 五.3") become quiet links whose tooltip is the title they point to.
+// The text itself does not change, so chapter dates are not affected. Runs after every part is in
+// the page, because a reference may point to any of them. scripts/check_page.py reports references
+// without a target; here they simply stay plain text.
+const SKIP = /^(?:a|h[1-4]|svg|script|style|code|pre)$/;
+function mapText(html, fn) {
+  // fn sees text nodes only, outside links, headings, figures' drawings, code and formulas.
+  let depth = 0, tag = '';
+  return html.replace(/<(\/?)([a-zA-Z][\w-]*)([^>]*)>|[^<]+/g, (tok, close, name, attrs) => {
+    if (name === undefined) return depth ? tok : fn(tok);
+    if (depth) {
+      if (name === tag && !attrs.endsWith('/')) depth += close ? -1 : 1;
+    } else if (!close && (SKIP.test(name) || /class="(?:katex|ch-meta)/.test(attrs))) {
+      tag = name; depth = 1;
+    }
+    return tok;
+  });
+}
+
+function linkRefs(page, P) {
+  const plain = (s) => s.replace(/<a class="anchor"[\s\S]*?<\/a>/g, '').replace(/<[^>]+>/g, '').trim();
+  const heads = new Map(); // "五 4.2.1" -> { id, title }
+  let part = '';
+  for (const [, tag, id, inner] of page.matchAll(/<(h[1-4]) id="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
+    const title = plain(inner);
+    if (tag === 'h1') { part = title.match(/^第([一二三四五六])部分/)?.[1] || ''; continue; }
+    const no = title.match(/^第 (\d+) 章/)?.[1] || title.match(/^(\d+(?:\.\d+)+) /)?.[1];
+    if (part && no) heads.set(`${part} ${no}`, { id, title });
+  }
+  const begin = `<!-- ${P.key}:BEGIN -->`, end = `<!-- ${P.key}:END -->`;
+  const s = page.indexOf(begin) + begin.length, e = page.indexOf(end);
+  // Figure ids, by the chapter (or the part, for its introduction and conclusion) in the caption.
+  const figs = new Map();
+  let block = page.slice(s, e).replace(/<figure class="([^"]*)">((?:(?!<\/figure>)[\s\S])*?<figcaption>图 ([\d一二三四五六]+)\.(\d+)\u3000([^<。]*))/g,
+    (_, cls, rest, unit, k, title) => {
+      const id = `fig-${P.id}-${unit === P.no ? 0 : unit}-${k}`;
+      figs.set(`${unit}.${k}`, { id, title: `图 ${unit}.${k} ${title}` });
+      return `<figure id="${id}" class="${cls}">${rest}`;
+    });
+  const link = (t, text) => `<a class="xref" href="#${t.id}" title="${t.title.replace(/"/g, '&quot;')}">${text}</a>`;
+  block = block.split(/(?=<h2 id=)/).map((sec) => {
+    const unit = sec.match(/^<h2 [^>]*>第 (\d+) 章/)?.[1] || P.no;
+    return mapText(sec, (text) => text
+      .replace(/(第([一二三四五六])部分)?第 (\d[\d.]*(?:、\d[\d.]*)*) ([章节])/g, (m, _, no, list, kind) => {
+        const nums = list.split('、'), at = nums.map((n) => heads.get(`${no || P.no} ${n}`));
+        if (at.some((x) => !x)) return m;
+        if (nums.length === 1) return link(at[0], m);
+        return `${no ? `第${no}部分` : ''}第 ${nums.map((n, i) => link(at[i], n)).join('、')} ${kind}`;
+      })
+      .replace(/(?<!部分|论文)图 ([\d一二三四五六]+)\.(\d+)(?!\d|\u3000)/g, (m, u, k) => {
+        const t = figs.get(`${u}.${k}`);
+        return t && u !== unit ? link(t, m) : m;
+      }));
+  }).join('');
+  return page.slice(0, s) + block + page.slice(e);
+}
+
 let page = fs.readFileSync(pagePath, 'utf8');
 let total = 27;
 const report = [];
@@ -274,6 +332,8 @@ for (const key of RETIRED) {
     page = page.slice(0, s) + page.slice(e);
   }
 }
+
+for (const P of PARTS) if (P.xref) page = linkRefs(page, P);
 
 // 4. Header counts.
 page = page.replace(/<span><b>\d+<\/b> 个部分<\/span><span><b>\d+<\/b> 章<\/span>/, `<span><b>${3 + report.length}</b> 个部分</span><span><b>${total}</b> 章</span>`);
