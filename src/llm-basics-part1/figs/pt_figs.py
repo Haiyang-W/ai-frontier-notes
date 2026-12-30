@@ -80,7 +80,7 @@ class Svg:
 
 # ---------- 图 8.1: forward and backward of each module as functions with inputs and outputs ----------
 def io():
-    f = Svg("pt-io", 720, 336, "每个模块的 forward 和 backward 函数的输入与输出。Linear.forward 输入 x=2、w=4、b=-1，输出 z=7，保存 x 和 w；ReLU.forward 输入 z，输出 a=7，保存 a；Loss.forward 输入 a 和 y=4，输出 4.5，保存 a 减 y 等于 3。Loss.backward 输入 1，输出 a 的梯度 3；ReLU.backward 输入 a 的梯度 3，输出 z 的梯度 3；Linear.backward 输入 z 的梯度 3，输出 x 的梯度 12 传给上一层，w 的梯度 6 和 b 的梯度 3 存入 .grad。")
+    f = Svg("pt-io", 720, 359, "每个模块的 forward 和 backward 函数的输入与输出。Linear.forward 输入 x=2、w=4、b=-1，输出 z=7，保存 x 和 w；ReLU.forward 输入 z，输出 a=7，保存 a；Loss.forward 输入 a 和 y=4，输出 4.5，保存 a 减 y 等于 3。Loss.backward 输入 1 和保存的 a 减 y，输出 a 的梯度 3；ReLU.backward 输入 a 的梯度 3 和保存的 a，输出 z 的梯度 3；Linear.backward 输入 z 的梯度 3 和保存的 x、w，输出 x 的梯度 12 传给上一层，w 的梯度 6 和 b 的梯度 3 存入 .grad。")
     d = lambda v: f"∂L/∂{v}"
     mods = [  # name, left, width, forward in, forward out, saved, backward in, backward outputs, note
         ("Linear", 9, 222, "x = 2，w = 4，b = −1", "z = wx + b = 7", "保存 x = 2，w = 4", d("z") + " = 3",
@@ -101,17 +101,19 @@ def io():
         f.text(c, S + 15, sv)
         f.path([(c, F + 87), (c, S - 3)], "sv", "oh")
         f.path([(c, S + 33), (c, B - 3)], "sv", "oh")
-        f.rect("gr", x, B, w, 132)
+        f.rect("gr", x, B, w, 155)
         f.text(c, B + 16, name + ".backward", "mono")
         f.text(x + 10, B + 41, "输入", "sub st")
         f.text(x + 42, B + 41, bi, "g st")
-        f.text(x + 10, B + 64, "输出", "sub st")
+        f.text(x + 42, B + 64, sv.replace("保存 ", ""), "st")
+        f.text(x + w - 8, B + 64, "← 保存的值", "sub en")
+        f.text(x + 10, B + 87, "输出", "sub st")
         for i, (t, to) in enumerate(bo):
-            f.text(x + 42, B + 64 + 23 * i, t, "g st")
+            f.text(x + 42, B + 87 + 23 * i, t, "g st")
             if to:
-                f.text(x + w - 8, B + 64 + 23 * i, to, "sub en")
+                f.text(x + w - 8, B + 87 + 23 * i, to, "sub en")
         if note:
-            f.text(x + 42, B + 87, note, "sub st")
+            f.text(x + 42, B + 110, note, "sub st")
     for l, r, v, g in [(231, 285, "z", d("z")), (457, 511, "a", d("a"))]:
         f.path([(l + 4, F + 53), (r - 4, F + 53)])
         f.text((l + r) / 2, F + 41, v)
