@@ -6210,7 +6210,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-5">第 7 章 模型配置与架构演进<a class="anchor" href="#sec-5" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-30">2026-12-30</time> · 约 17 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-30">2026-12-30</time> · 约 20 分钟</p>
 <p>新模型发布时，最先能看到的往往是权重和一份几十到上千行的 <code>config.json</code>。前几章讨论的选择都写在这份文件里：注意力是哪一种，专家有多少，上下文怎样扩展。读懂它，就能估出模型的大小和运行成本，也能看出它与上一代的差别。</p>
 <h3 id="s-20">7.1 因果 decoder 成为主流<a class="anchor" href="#s-20" aria-label="链接到本节">#</a></h3>
 <p>mask 决定每个位置能看到哪些位置，也就决定了能用什么任务预训练。基于 Transformer 的预训练模型曾有四类并存（图 7.1）：</p>
@@ -6390,6 +6390,15 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>下面按系列列出每一代的关键改动，截至 2026 年 12 月 30 日。闭源模型很少公开结构，只列能力和产品上的变化；开放模型的技术报告解读见第五部分第 1–7 章。A 后面的数字是激活参数。</p>
 <div class="evo">
 <ul>
+<li><strong>BERT 家族</strong><span class="fam-note">双向 encoder，改进集中在预训练任务上。</span>
+<ul>
+<li><strong>BERT</strong>（2018）：MLM 加下一句预测（NSP），取 <code>[CLS]</code> 的向量做分类</li>
+<li><strong>RoBERTa</strong>（2019）：去掉 NSP，加大训练量</li>
+<li><strong>ALBERT</strong>（2019）：分解 embedding，各层共享同一组参数，与第 7.4 节的循环层相近</li>
+<li><strong>Sentence-BERT</strong>（2019）：用孪生网络微调出句向量，是现代 embedding 模型的起点</li>
+<li><strong>ELECTRA</strong>（2020）：判断每个 token 是否被替换过，所有位置都参与训练</li>
+<li><strong>DeBERTa</strong>（2020）：内容和相对位置分开编码</li>
+</ul></li>
 <li><strong>GPT</strong>（OpenAI）<span class="fam-note">确立了先预训练、再对齐的做法，2026 年起按档位划分产品。</span>
 <ul>
 <li><strong>GPT-1 / GPT-2</strong>（2018–2019）：先预训练再微调；GPT-2 有 1.5B 参数，不微调也能完成一些任务</li>
@@ -6398,7 +6407,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>o1</strong>（2024）：用 RL 训练长思考</li>
 <li><strong>gpt-oss</strong>（2025）：开放权重的 MoE，120B 和 20B 两档，全注意力与滑动窗口逐层交替</li>
 <li><strong>GPT-5</strong>（2025）：由路由器（router）按问题选择快速模型或推理模型</li>
-<li><strong>GPT-5.6 / GPT-6</strong>（2026）：5.6 分 Sol、Terra、Luna 三档，6 起增加 Astra；各档单独升级，目前最强的是 GPT-6.3 Astra</li>
+<li><strong>GPT-5.1 – 5.5</strong>（2025–2026）：分 Instant、Thinking、Pro 三档，5.2 起侧重专业工作和长时间运行的 Agent</li>
+<li><strong>GPT-5.6 / GPT-6</strong>（2026）：5.6 分 Sol、Terra、Luna 三档，6 起增加面向最难任务的 Astra；各档单独升级，目前最强的是 GPT-6.3 Astra</li>
 </ul></li>
 <li><strong>Claude</strong>（Anthropic）<span class="fam-note">Claude 3 起分 Haiku、Sonnet、Opus 等档，侧重编程和 Agent。</span>
 <ul>
@@ -6407,6 +6417,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>Claude 3.5 Sonnet</strong>（2024）：10 月的升级版开始支持 computer use（测试版）</li>
 <li><strong>Claude 3.7 Sonnet</strong>（2025）：同一个模型可以选择是否启用扩展思考</li>
 <li><strong>Claude 4</strong>（2025）：Opus 4 和 Sonnet 4，同期正式发布 Claude Code</li>
+<li><strong>Claude 4.5 – 4.8</strong>（2025–2026）：Opus 迭代到 4.8，4.6 加入 agent teams</li>
 <li><strong>Mythos / Fable</strong>（2026）：Mythos Preview 因网络安全能力只向少数机构开放，Fable 5 加上安全防护后面向公众</li>
 <li><strong>Claude 5 系列</strong>（2026）：目前的型号是 Fable 5.2、Opus 5.6、Sonnet 5.6 和 Haiku 5.5</li>
 </ul></li>
@@ -6414,9 +6425,10 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <ul>
 <li><strong>Gemini 1.0</strong>（2023）：图文、音频和视频一起预训练</li>
 <li><strong>Gemini 1.5</strong>（2024）：MoE，百万 token 上下文</li>
+<li><strong>Gemini 2.0</strong>（2024）：面向 Agent，可以直接输出图像和语音</li>
 <li><strong>Gemini 2.5</strong>（2025）：默认先思考再回答</li>
 <li><strong>Gemini 3 – 3.8</strong>（2025–2026）：分 Pro、Flash、Flash-Lite 三档，另有 Deep Think 模式</li>
-<li><strong>Gemini 4</strong>（2026）：分 Carbon、Neon、Hydrogen 等档，均支持百万上下文；12 月由 Gemini Helium 接替 Hydrogen</li>
+<li><strong>Gemini 4</strong>（2026）：Carbon 能力最强，Neon 居中，Hydrogen 成本低、速度快，均支持百万上下文；12 月由 Gemini Helium 接替 Hydrogen</li>
 </ul></li>
 <li><strong>Llama / Muse</strong>（Meta）<span class="fam-note">开放模型的基础结构大多来自 LLaMA。</span>
 <ul>
@@ -6429,10 +6441,11 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul></li>
 <li><strong>Qwen</strong>（阿里巴巴）<span class="fam-note">从沿用 LLaMA 起步，逐步转向混合注意力。</span>
 <ul>
+<li><strong>Qwen</strong>（2023）：结构参考 LLaMA，QKV 带 bias</li>
 <li><strong>Qwen2 / 2.5</strong>（2024）：全系采用 GQA，2.5 用约 18T token 预训练</li>
-<li><strong>Qwen3</strong>（2025）：36T token，加入 QK-Norm，同一个模型可以切换思考与非思考</li>
+<li><strong>Qwen3</strong>（2025）：36T token，去掉 QKV bias，加入 QK-Norm，同一个模型可以切换思考与非思考</li>
 <li><strong>Qwen3-Next</strong>（2025）：80B-A3B，线性注意力与全注意力 3:1 混合</li>
-<li><strong>Qwen3.5</strong>（2026）：397B-A17B，混合注意力成为主线，文本和视觉一起预训练</li>
+<li><strong>Qwen3.5</strong>（2026）：397B-A17B，混合注意力成为主线，图文一起预训练；3.6、3.7 沿用此结构</li>
 <li><strong>Qwen3.8</strong>（2026）：旗舰 2.4T-A95B；Flash-Next 试用稀疏注意力、Gated Residual 和 n-gram 表</li>
 <li><strong>Qwen4</strong>（2026）：把 Flash-Next 的架构放大到 2.4T-A71B</li>
 </ul></li>
@@ -6449,7 +6462,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <ul>
 <li><strong>GLM-4.5</strong>（2025）：355B-A32B，推理、Agent 和代码合进一个模型</li>
 <li><strong>GLM-5</strong>（2026）：744B-A40B，MLA 加 DSA</li>
-<li><strong>GLM-5.2</strong>（2026）：上下文扩展到 1M</li>
+<li><strong>GLM-5.1 / 5.2</strong>（2026）：主攻长程编程任务，5.2 把上下文扩展到 1M</li>
+<li><strong>GLM-5.3</strong>（2026）：基座不变，只靠后训练提升编程和安全攻防能力</li>
 <li><strong>GLM-5.3-Flash</strong>（2026）：320B-A18B，线性注意力与稀疏注意力混合</li>
 <li><strong>GLM-5.4</strong>（2026）：中间 28 层执行两遍，参数不变</li>
 </ul></li>
@@ -6458,14 +6472,15 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>MiniMax-01</strong>（2025）：456B-A46B，线性注意力与全注意力 7:1 混合</li>
 <li><strong>M1</strong>（2025）：在混合架构上做 RL，提出截断重要性权重的 CISPO</li>
 <li><strong>M2</strong>（2025）：230B-A10B，退回全注意力</li>
-<li><strong>M3</strong>（2026）：428B-A23B，改用稀疏注意力 MSA</li>
+<li><strong>M3</strong>（2026）：428B-A23B，改用稀疏注意力 MSA，从预训练的第一步起混合图像和视频</li>
 <li><strong>M4</strong>（2026）：2.74T-A66B，MSA2 加宽头 MQA</li>
 </ul></li>
 <li><strong>Kimi</strong>（月之暗面）<span class="fam-note">较早把 Muon 用到万亿参数，侧重 Agent。</span>
 <ul>
 <li><strong>K2</strong>（2025）：1.04T-A32B，Muon 加 QK-Clip（限制注意力 logit 的大小），合成大量 Agent 轨迹</li>
 <li><strong>Kimi Linear</strong>（2025）：48B-A3B，线性注意力 KDA 与全注意力 3:1 混合</li>
-<li><strong>K2.5 / K2.6</strong>（2026）：加入视觉，多个 Agent 并行</li>
+<li><strong>K2.5 / K2.6</strong>（2026）：在 K2 上用约 15T 图文 token 继续预训练；可以调度多个子 Agent 并行工作，K2.6 最多 300 个</li>
+<li><strong>K2.7 Code</strong>（2026）：专攻编程，思考用的 token 比 K2.6 少约 30%</li>
 <li><strong>K3</strong>（2026）：2.78T-A104B，把 KDA 混合架构放大到旗舰，专家在压缩的空间里计算</li>
 <li><strong>K3.1 Pro</strong>（2026）：全局层从全注意力换成 DSA</li>
 </ul></li>
@@ -6486,10 +6501,12 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tr><td class="nw">归一化、激活函数</td><td>RMSNorm、SwiGLU</td><td>大体沿用，部分给激活值加界，多数再加 QK 归一化</td><td>基本一致</td></tr>
 <tr><td class="nw">FFN</td><td>稠密</td><td>稀疏的 MoE</td><td>一致</td></tr>
 <tr><td class="nw">上下文</td><td>2K</td><td>1M</td><td>一致</td></tr>
-<tr><td class="nw">优化器</td><td>AdamW</td><td>Muon 及其变体</td><td>基本一致</td></tr>
+<tr><td class="nw">输入</td><td>文本</td><td>文本和图像，多数从预训练起就混合训练</td><td>基本一致</td></tr>
+<tr><td class="nw">词表、辅助目标</td><td>32K，无</td><td>128K 以上，多数加 MTP（第 1.3、4.3 节）</td><td>基本一致</td></tr>
+<tr><td class="nw">优化器</td><td>AdamW</td><td>Muon 及其变体（第三部分第 3.4 节）</td><td>基本一致</td></tr>
 <tr><td class="nw">位置编码</td><td>RoPE</td><td>RoPE，大多只旋转部分维度；Kimi K3 全部不加，Muse Spark Open 的全局层不加</td><td>大体一致</td></tr>
 <tr><td class="nw">KV 头</td><td>MHA</td><td>GQA、MLA 或宽头 MQA</td><td>不一致</td></tr>
-<tr><td class="nw">残差</td><td>直接相加</td><td>直接相加、加权相加，或 mHC、Gated Residual、AttnRes（第五部分第 1.6、5.5、3.6 节）</td><td>不一致</td></tr>
+<tr><td class="nw">残差</td><td>直接相加</td><td>直接相加、加权相加、mHC、Gated Residual 或 AttnRes</td><td>不一致</td></tr>
 <tr><td class="nw">注意力</td><td>全注意力</td><td>稀疏注意力，或与线性注意力、滑动窗口混合</td><td>分歧最大</td></tr>
 </tbody></table></div>
 <p>被替换的部件大多有一个共同点：成本或限制会随规模增长。稠密 FFN 的计算随参数增长，注意力的计算和缓存随上下文增长，残差流的范数随层数累积。归一化和激活函数的开销很小，大体保留；但规模放大后激活值容易失控，V4 给 SwiGLU 加了上下界，K3 换成有界的 SiTU-GLU。</p>
@@ -6604,7 +6621,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>分歧之外，也有几家先后走到同一处。Kimi K3（2026 年 7 月）的大多数层用线性注意力，Muse Spark Open（2026 年 10 月）用滑动窗口，两者另有三处相同：注意力的输出加门控，全局层不加位置编码，专家在压缩一半的空间里计算（<a href="https://github.com/huggingface/transformers/tree/main/src/transformers/models/muse_spark" target="_blank" rel="noopener">Meta, 2026</a>）。不同的结构都采用同一种做法，说明它值得优先验证，但不能代替自己的对照实验：Qwen 去掉全局层的位置编码后，模型在后训练之后更容易停不下来，因此保留了 RoPE（<a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">Qwen Team, 2026</a>）。</p>
 <p>被放弃的设计也会回来（图 7.5）。图中六种旧设计都曾输在一个具体的缺点上，重新采用时，要么绕开了这个缺点，要么条件已经不同。</p>
 <figure class="viz pan">
-<svg id="back" viewBox="0 0 720 306" role="img" aria-label="六种旧设计的代表论文和近年重新采用的时间，以及当年的问题和现在的条件：n-gram 查表、门控残差、编码器-解码器、循环层、宽头 MQA、线性注意力。">
+<svg id="back" viewBox="0 0 720 306" role="img" aria-label="六种旧设计的代表论文和近年重新采用的时间，以及当年的问题和现在的条件：n-gram 查表、门控残差、encoder-decoder、循环层、宽头 MQA、线性注意力。">
 <style>
 #back text{font-size:13px;font-weight:400;fill:var(--text);text-anchor:middle}
 #back .tick{font-size:12px;fill:var(--muted)}
@@ -6625,39 +6642,42 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 #back .d{font-weight:600;text-anchor:end}
 #back .sep{stroke:var(--line);stroke-width:1}
 </style>
-<line class="grid" x1="142.5" x2="142.5" y1="24" y2="290"/><text class="tick" x="142.5" y="16">2015</text>
-<line class="grid" x1="254.8" x2="254.8" y1="24" y2="290"/><text class="tick" x="254.8" y="16">2020</text>
-<line class="grid" x1="367.1" x2="367.1" y1="24" y2="290"/><text class="tick" x="367.1" y="16">2025</text>
-<text class="hd" x="452" y="16">当年的问题 / 现在的做法</text>
-<text class="d" x="106" y="56">n-gram 查表</text><line class="ln" x1="126.7" x2="402.6" y1="52" y2="52"/><circle class="a" cx="126.7" cy="52" r="5"/><path d="M174.7 57 l5 -10 M179.7 57 l5 -10" style="fill:none;stroke:var(--text);stroke-width:1.2"/><circle class="b" cx="402.6" cy="52" r="5.5"/>
-<text class="n lab" x="135.7" y="47">2007</text><text class="n end" x="393.6" y="47">Flash-Next</text>
-<text class="was" x="452" y="48">只能记住短词组</text><text class="now" x="452" y="65">只负责固定词组，其余仍由模型计算</text>
+<line class="grid" x1="155.5" x2="155.5" y1="24" y2="290"/><text class="tick" x="155.5" y="16">2015</text>
+<line class="grid" x1="263.2" x2="263.2" y1="24" y2="290"/><text class="tick" x="263.2" y="16">2020</text>
+<line class="grid" x1="370.9" x2="370.9" y1="24" y2="290"/><text class="tick" x="370.9" y="16">2025</text>
+<text class="hd" x="460" y="16">当年的问题 / 现在的做法</text>
+<text class="d" x="120" y="56">n-gram 查表</text><line class="ln" x1="140.5" x2="405.0" y1="52" y2="52"/><circle class="a" cx="140.5" cy="52" r="5"/><path d="M188.5 57 l5 -10 M193.5 57 l5 -10" style="fill:none;stroke:var(--text);stroke-width:1.2"/><circle class="b" cx="405.0" cy="52" r="5.5"/>
+<text class="n lab" x="149.5" y="47">2007</text><text class="n end" x="396.0" y="47">Flash-Next</text>
+<text class="was" x="460" y="48">只能记住短词组</text><text class="now" x="460" y="65">只负责固定词组，其余仍由模型计算</text>
 <line class="sep" x1="10" x2="712" y1="73.0" y2="73.0"/>
-<text class="d" x="106" y="98">门控残差</text><line class="ln" x1="142.5" x2="402.6" y1="94" y2="94"/><circle class="a" cx="142.5" cy="94" r="5"/><circle class="b" cx="402.6" cy="94" r="5.5"/>
-<text class="n lab" x="151.5" y="89">2015</text><text class="n end" x="393.6" y="89">Flash-Next</text>
-<text class="was" x="452" y="90">门挡住残差通路，更难训练</text><text class="now" x="452" y="107">门加在读写处，残差照旧相加</text>
+<text class="d" x="120" y="98">门控残差</text><line class="ln" x1="155.5" x2="405.0" y1="94" y2="94"/><circle class="a" cx="155.5" cy="94" r="5"/><circle class="b" cx="405.0" cy="94" r="5.5"/>
+<text class="n lab" x="164.5" y="89">2015</text><text class="n end" x="396.0" y="89">Flash-Next</text>
+<text class="was" x="460" y="90">门挡住残差通路，更难训练</text><text class="now" x="460" y="107">门加在读写处，残差照旧相加</text>
 <line class="sep" x1="10" x2="712" y1="115.0" y2="115.0"/>
-<text class="d" x="106" y="140">编码器-解码器</text><line class="ln" x1="187.4" x2="404.5" y1="136" y2="136"/><circle class="a" cx="187.4" cy="136" r="5"/><circle class="b" cx="404.5" cy="136" r="5.5"/>
-<text class="n lab" x="196.4" y="131">2017</text><text class="n end" x="395.5" y="131">V4.1-Flash</text>
-<text class="was" x="452" y="132">输入变长，前文就要重算</text><text class="now" x="452" y="149">编码器改为因果，输入只经过前一半层</text>
+<text class="d" x="120" y="140">encoder-decoder</text><line class="ln" x1="198.6" x2="406.8" y1="136" y2="136"/><circle class="a" cx="198.6" cy="136" r="5"/><circle class="b" cx="406.8" cy="136" r="5.5"/>
+<text class="n lab" x="207.6" y="131">2017</text><text class="n end" x="397.8" y="131">V4.1-Flash</text>
+<text class="was" x="460" y="132">输入变长，前文就要重算</text><text class="now" x="460" y="149">encoder 改为因果，输入只经过前一半层</text>
 <line class="sep" x1="10" x2="712" y1="157.0" y2="157.0"/>
-<text class="d" x="106" y="182">循环层</text><line class="ln" x1="209.8" x2="408.3" y1="178" y2="178"/><circle class="a" cx="209.8" cy="178" r="5"/><circle class="b" cx="408.3" cy="178" r="5.5"/>
-<text class="n lab" x="218.8" y="173">2018</text><text class="n end" x="399.3" y="173">GLM-5.4</text>
-<text class="was" x="452" y="174">算力相同时，不如增加参数</text><text class="now" x="452" y="191">从训练好的模型改造，只补充计算</text>
+<text class="d" x="120" y="182">循环层</text><line class="ln" x1="220.2" x2="410.4" y1="178" y2="178"/><circle class="a" cx="220.2" cy="178" r="5"/><circle class="b" cx="410.4" cy="178" r="5.5"/>
+<text class="n lab" x="229.2" y="173">2018</text><text class="n end" x="401.4" y="173">GLM-5.4</text>
+<text class="was" x="460" y="174">算力相同时，不如增加参数</text><text class="now" x="460" y="191">从训练好的模型改造，只补充计算</text>
 <line class="sep" x1="10" x2="712" y1="199.0" y2="199.0"/>
-<text class="d" x="106" y="224">宽头 MQA</text><line class="ln" x1="232.3" x2="395.2" y1="220" y2="220"/><circle class="a" cx="232.3" cy="220" r="5"/><circle class="b" cx="395.2" cy="220" r="5.5"/>
-<text class="n lab" x="241.3" y="215">2019</text><text class="n end" x="386.2" y="215">V4</text>
-<text class="was" x="452" y="216">缓存随之减少，质量下降</text><text class="now" x="452" y="233">KV 头加宽到 512 维</text>
+<text class="d" x="120" y="224">宽头 MQA</text><line class="ln" x1="241.7" x2="397.8" y1="220" y2="220"/><circle class="a" cx="241.7" cy="220" r="5"/><circle class="b" cx="397.8" cy="220" r="5.5"/>
+<text class="n lab" x="250.7" y="215">2019</text><text class="n end" x="388.8" y="215">V4</text>
+<text class="was" x="460" y="216">缓存随之减少，质量下降</text><text class="now" x="460" y="233">KV 头加宽到 512 维</text>
 <line class="sep" x1="10" x2="712" y1="241.0" y2="241.0"/>
-<text class="d" x="106" y="266">线性注意力</text><line class="ln" x1="254.8" x2="367.1" y1="262" y2="262"/><circle class="a" cx="254.8" cy="262" r="5"/><circle class="b" cx="367.1" cy="262" r="5.5"/>
-<text class="n lab" x="263.8" y="257">2020</text><text class="n lab" x="376.1" y="266">MiniMax-01</text>
-<text class="was" x="452" y="258">远处的细节丢失</text><text class="now" x="452" y="275">只替换一部分层，其余看全部历史</text>
+<text class="d" x="120" y="266">线性注意力</text><line class="ln" x1="263.2" x2="370.9" y1="262" y2="262"/><circle class="a" cx="263.2" cy="262" r="5"/><circle class="b" cx="370.9" cy="262" r="5.5"/>
+<text class="n lab" x="272.2" y="257">2020</text><text class="n lab" x="379.9" y="266">MiniMax-01</text>
+<text class="was" x="460" y="258">远处的细节丢失</text><text class="now" x="460" y="275">只替换一部分层，其余看全部历史</text>
 </svg>
 <figcaption>图 7.5　六种旧设计的代表论文（空心圆）和近年重新采用的时间（实心圆）。灰字是当年的问题，黑字是现在的做法。（论文为 <a href="https://aclanthology.org/D07-1090/" target="_blank" rel="noopener">Brants et al., 2007</a>；<a href="https://arxiv.org/abs/1505.00387" target="_blank" rel="noopener">Srivastava et al., 2015</a>；<a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al., 2017</a>；<a href="https://arxiv.org/abs/1807.03819" target="_blank" rel="noopener">Dehghani et al., 2018</a>；<a href="https://arxiv.org/abs/1911.02150" target="_blank" rel="noopener">Shazeer, 2019</a>；<a href="https://arxiv.org/abs/2006.16236" target="_blank" rel="noopener">Katharopoulos et al., 2020</a>）</figcaption>
 </figure>
 <p>门控残差属于前一种。2015 年的 Highway Networks 在残差通路上加门，决定保留多少输入；<a href="https://arxiv.org/abs/1603.05027" target="_blank" rel="noopener">He et al. (2016)</a> 比较后发现，在这条通路上加门或缩放，训练 loss 都会升高，此后近十年，主流模型都直接相加。Qwen3.8-Flash-Next 不再给残差通路加门，而是给读取加逐元素的门，给写入乘一个系数，残差本身仍逐层累加。这道门让训练更稳：在 28 层的模型上把学习率调到最优值的 3 倍，优化器不变，只加这道门，loss spike 就从每 1 万步 32 次降到 3.2 次（<a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">Qwen Team, 2026</a>）。</p>
-<p>Muse Spark Open 则又缩放了残差通路。每层的输出先归一化，再与残差加权相加，两个系数可以学习，平方和固定为 1，残差流的范数因此基本不随层数增长（<a href="https://github.com/huggingface/transformers/tree/main/src/transformers/models/muse_spark" target="_blank" rel="noopener">Meta, 2026</a>）。</p>
-<p>循环层属于后一种。让同一组层多执行几遍，增加的是计算，不是参数。<a href="https://arxiv.org/abs/2609.40316" target="_blank" rel="noopener">Chen et al. (2026)</a> 用同样的训练算力，从头训练了两个 MoE：循环的模型激活 0.3B 参数，训练时执行 5 遍，推理时执行 4 遍；普通模型激活 0.6B。前者的推理类成绩与后者相当（GSM8K 41.5 对 42.9），知识类明显落后（TriviaQA 27.1 对 39.8），14 项平均低 3.5 分，生成时的计算量还多一半。所以从头训练时，除非内存很紧，循环不如增加参数。GLM-5.4 则从训练好的基座改造，知识已经在参数里，循环只用来补充推理所需的计算（第五部分第 4.3 节）。</p>
+<p>其他几家改的也是残差的读写。DeepSeek-V4 的 mHC 同样把残差流加宽成 4 路，由每一层决定从哪几路读、写回哪几路；Kimi K3 的 AttnRes 用注意力直接读取前面各层的输出（第五部分第 2.3、3.6 节）。Muse Spark Open 则又缩放了残差通路：每层的输出先归一化，再与残差加权相加，两个系数可以学习，平方和固定为 1，残差流的范数因此基本不随层数增长（<a href="https://github.com/huggingface/transformers/tree/main/src/transformers/models/muse_spark" target="_blank" rel="noopener">Meta, 2026</a>）。</p>
+<p>n-gram 查表也属于前一种。它以最近两三个 token 为键，从表中取出一个向量，经门控加进残差流，固定词组不必再由模型逐层识别，其余内容仍由模型计算。表可以放在主机内存里提前读取，不占显存（第五部分第 2.3 节）。</p>
+<p>encoder-decoder 的缺点是输入变长后要全部重算，DeepSeek-V4.1-Flash 把 encoder 改为因果，历史就能继续复用缓存。它的 40 层分成两半，输入只经过前 20 层，后 20 层的 KV 由第 20 层的输出直接得到。Agent 的输入远多于输出，而 prefill 只激活 8B 参数，是 decode 的一半（第五部分第 1.7 节）。</p>
+<p>这些设计与 MoE 有同一个思路：把参数量和计算量分开。MoE 和 n-gram 表增加参数，几乎不增加每个 token 的计算；循环层反过来，只增加计算。参数放在哪里更合算，还没有定论。总参数固定时，把一部分参数从专家挪给 n-gram 表，DeepSeek 的 27B 模型 MMLU 和 BBH 提高 3 到 5 分，Qwen 没有看到明显的好处（第五部分第 5.5 节）。</p>
+<p>循环层属于后一种。让同一组层多执行几遍，参数不变，计算增加。<a href="https://arxiv.org/abs/2609.40316" target="_blank" rel="noopener">Chen et al. (2026)</a> 用同样的训练算力，从头训练了两个 MoE：循环的模型激活 0.3B 参数，训练时执行 5 遍，推理时执行 4 遍；普通模型激活 0.6B。前者的推理类成绩与后者相当（GSM8K 41.5 对 42.9），知识类明显落后（TriviaQA 27.1 对 39.8），14 项平均低 3.5 分，生成时的计算量还多一半。所以从头训练时，除非内存很紧，循环不如增加参数。GLM-5.4 则从训练好的基座改造，知识已经在参数里，循环只用来补充推理所需的计算（第五部分第 4.3 节）。</p>
 <blockquote class="key"><p><strong>一个设计被放弃时，要记下它输在什么条件上。</strong>规模、负载、训练方式或硬件变了，旧结论就可能不再成立，值得重新测一次。反过来，新设计报告的收益，也只在作者的条件下成立。</p></blockquote>
 <h4>参考文献</h4>
 <ol type="1">
