@@ -1,7 +1,7 @@
 """Hand-drawn figures of 第二部分第 8 章 (PyTorch 与反向传播).
 
     python3 src/llm-basics-part1/figs/pt_figs.py OUTDIR
-    writes pt-fb.svg (图 8.1), pt-graph.svg (图 8.2), pt-lm.svg (图 8.3) and pt-cut.svg (图 8.5)
+    writes pt-fb.svg (图 8.1), pt-io.svg (图 8.2), pt-graph.svg (图 8.3), pt-lm.svg (图 8.4) and pt-cut.svg (图 8.6)
 
 The SVGs are pasted into index.html, where 第二至四部分 are edited directly. All but pt-lm draw the
 running example, a one-layer MLP with scalars: z = wx + b, a = relu(z), L = (a - y)^2 / 2 with x = 2,
@@ -110,7 +110,52 @@ def fb():
     f.save()
 
 
-# ---------- 图 8.2: what PyTorch records while the three lines run ----------
+# ---------- 图 8.2: inputs, outputs and saved values of each module ----------
+def io():
+    f = Svg("pt-io", 720, 330, "每个模块在前向和反向中的输入、输出和保存的数值。线性层前向输入 x=2、w=4、b=-1，输出 z=7，保存 x 和 w；反向输入 z 的梯度 3，输出 x、w、b 的梯度 12、6、3。ReLU 前向输入 z，输出 a=7，保存 a；反向输入 a 的梯度 3，输出 z 的梯度 3。Loss 前向输入 a 和 y=4，输出 4.5，保存 a 减 y 等于 3；反向输入 1，输出 a 的梯度 3。")
+    d = lambda v, n: f'∂L/∂{v} = {n}'
+    f.rect("frame", 4, 42, 712, 78, 8)
+    f.rect("frame", 4, 208, 712, 78, 8)
+    f.text(16, 57, "前向", "hd st")
+    f.text(16, 223, "反向", "hd st")
+    f.text(16, 164, "保存到反向", "hd st")
+    cx = (212, 398, 584)
+    W = 100
+    names = [("线性层", "z = wx + b"), ("ReLU", "a = ReLU(z)"), ("Loss", "(a − y)² / 2")]
+    backs = [("线性层", "× w，× x，× 1"), ("ReLU", "× 1（a &gt; 0）"), ("Loss", "× (a − y)")]
+    saved = ['x = 2，w = 4', "a = 7", "a − y = 3"]
+    for i, c in enumerate(cx):
+        k = "loss" if i == 2 else "op"
+        f.rect(k, c - W / 2, 60, W, 44)
+        f.text(c, 73, names[i][0])
+        f.text(c, 91, names[i][1], "sub")
+        f.rect("old", c - W / 2, 148, W, 32)
+        f.text(c, 164, saved[i])
+        f.rect("gr", c - W / 2, 226, W, 44)
+        f.text(c, 239, backs[i][0])
+        f.text(c, 257, backs[i][1], "sub")
+        f.path([(c, 107), (c, 145)], "sv", "oh")
+        f.path([(c, 183), (c, 223)], "sv", "oh")
+    # tensors between the modules: forward left to right, gradients right to left
+    xs = [(76, 159), (265, 345), (451, 531), (637, 706)]
+    for (a, b), v, g in zip(xs, ["x = 2", "z = 7", "a = 7", "4.5"], [d("x", 12), d("z", 3), d("a", 3), "1"]):
+        f.path([(a, 82), (b, 82)])
+        f.text((a + b) / 2, 71, v)
+        f.path([(b, 248), (a, 248)], "gl", "gh")
+        f.text((a + b) / 2, 236, g, "g")
+    # parameters and target enter from above, parameter gradients leave below
+    for x, t, k in [(182, "w = 4", "leaf"), (242, "b = −1", "leaf"), (584, "y = 4", "old")]:
+        f.rect(k, x - 27, 4, 54, 26)
+        f.text(x, 17, t)
+        f.path([(x, 33), (x, 57)])
+    for x, tx, t in [(182, 160, d("w", 6)), (242, 264, d("b", 3))]:
+        f.path([(x, 273), (x, 295)], "gl", "gh")
+        f.rect("leaf", tx - 48, 298, 96, 26)
+        f.text(tx, 311, t, "g")
+    f.save()
+
+
+# ---------- 图 8.3: what PyTorch records while the three lines run ----------
 def graph():
     f = Svg("pt-graph", 720, 190, "执行三行代码后记下的计算图：乘法节点保存 x，加法节点不保存数值，ReLU 节点保存 a，loss 节点保存 a 减 y；箭头从每个节点指向它的输入，最后到达 w 和 b 的 AccumulateGrad。")
 
@@ -136,7 +181,7 @@ def graph():
     f.save()
 
 
-# ---------- 图 8.3: forward and backward of a small language model ----------
+# ---------- 图 8.4: forward and backward of a small language model ----------
 def lm():
     f = Svg("pt-lm", 720, 362, "左列从上往下是前向：查表、矩阵乘、ReLU、LM Head、交叉熵；右列从下往上是对应的反向规则；中间的虚线是要从前向保存到反向的数值。")
     bar = lambda s: f'<tspan class="it">{s}\u0304</tspan>'
@@ -174,7 +219,7 @@ def lm():
     f.save()
 
 
-# ---------- 图 8.5: three ways to stop a gradient, on the running example ----------
+# ---------- 图 8.6: three ways to stop a gradient, on the running example ----------
 def cut():
     f = Svg("pt-cut", 720, 226, "同一个例子的三种写法。冻结 w：w 没有梯度，x 的梯度仍是 12，b 是 3。对 u 用 detach：z 到 u 断开，x 和 w 都没有梯度，b 仍是 3。no_grad：没有计算图，不能反向。")
 
@@ -210,6 +255,7 @@ def cut():
 
 if __name__ == "__main__":
     fb()
+    io()
     graph()
     lm()
     cut()
