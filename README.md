@@ -23,6 +23,7 @@
 
 <table>
 <tr><th align="left" width="120">日期</th><th align="left" width="720">内容</th></tr>
+<tr><td nowrap>2026-12-30</td><td>修订 LLM 基础：重写 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-3">Transformer 结构</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-4">MoE</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-8">Scaling</a> 和<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-5">模型配置</a>四章，更新 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-2">Tokenizer</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-6">训练目标</a>和<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-7">解码</a>三章</td></tr>
 <tr><td nowrap>2026-12-29</td><td>新增技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-33">小米 MiMo</a>，并修订了第五部分的其余各章</td></tr>
 <tr><td nowrap>2026-12-29</td><td>更新 LLM 基础：新增 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-pt">PyTorch 与反向传播</a></td></tr>
 <tr><td nowrap>2026-12-26</td><td>更新前沿热点解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-sci">ASI for Sci-Tech</a>（未完成）</td></tr>
