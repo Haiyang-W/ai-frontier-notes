@@ -1,4 +1,4 @@
-"""Data of 第二部分图 8.5: bytes that autograd keeps alive during one forward + backward pass.
+"""Data of 第二部分图 8.4: bytes that autograd keeps alive during one forward + backward pass.
 
 A saved_tensors_hooks pair counts the unique storages saved for the backward pass (weights excluded),
 for a small 8-layer Transformer with and without per-layer checkpointing. The two modes run

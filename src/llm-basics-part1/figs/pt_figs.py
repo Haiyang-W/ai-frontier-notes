@@ -1,7 +1,7 @@
 """Hand-drawn figures of 第二部分第 8 章 (PyTorch 与反向传播).
 
     python3 src/llm-basics-part1/figs/pt_figs.py OUTDIR
-    writes pt-fb.svg (图 8.1), pt-io.svg (图 8.2), pt-graph.svg (图 8.3), pt-lm.svg (图 8.4) and pt-cut.svg (图 8.6)
+    writes pt-io.svg (图 8.1), pt-graph.svg (图 8.2), pt-lm.svg (图 8.3) and pt-cut.svg (图 8.5)
 
 The SVGs are pasted into index.html, where 第二至四部分 are edited directly. All but pt-lm draw the
 running example, a one-layer MLP with scalars: z = wx + b, a = relu(z), L = (a - y)^2 / 2 with x = 2,
@@ -78,39 +78,7 @@ class Svg:
         open(os.path.join(OUT, self.sid + ".svg"), "w", encoding="utf-8").write(s)
 
 
-# ---------- 图 8.1: forward pass and backward pass of a one-layer MLP ----------
-def fb():
-    f = Svg("pt-fb", 720, 372, "单层 MLP 的前向和反向。上：前向从 x=2、w=4、b=-1 算出 z=7、a=7、loss=4.5。下：反向从 loss 的梯度 1 出发，乘 3 得 a 的梯度 3，乘 1 得 z 的梯度 3，再分别乘 4、2、1，得到 x、w、b 的梯度 12、6、3。")
-
-    def panel(oy, title, sub, vals, forward, labels):
-        f.rect("frame", 4, oy, 712, 178, 8)
-        f.text(20, oy + 20, title, "hd st")
-        f.text(700, oy + 20, sub, "sub en")
-        pos = {"x": (92, oy + 54), "w": (92, oy + 101), "b": (92, oy + 148), "z": (304, oy + 101), "a": (466, oy + 101), "l": (628, oy + 101)}
-        cls = {"x": "old", "w": "leaf", "b": "leaf", "z": "op", "a": "op", "l": "loss"}
-        for k, (cx, cy) in pos.items():
-            f.rect(cls[k], cx - 54, cy - 18, 108, 36)
-            f.text(cx, cy, vals[k], "" if forward else "g")
-        ends = {"x": [(149, oy + 54), (247, oy + 90)], "w": [(149, oy + 101), (247, oy + 101)], "b": [(149, oy + 148), (247, oy + 112)],
-                "z": [(361, oy + 101), (409, oy + 101)], "a": [(523, oy + 101), (571, oy + 101)]}
-        at = {"x": (208, oy + 61), "w": (174, oy + 91), "b": (208, oy + 142), "z": (385, oy + 88), "a": (547, oy + 88)}
-        for k, pts in ends.items():
-            f.path(pts if forward else pts[::-1], *(("line", "ah") if forward else ("gl", "gh")))
-            if k in labels:
-                f.text(*at[k], labels[k], "sub")
-        notes = {"z": "wx + b", "a": "ReLU(z)", "l": "(a − y)² / 2，y = 4"} if forward else {"z": "z &gt; 0，ReLU 导数为 1", "a": "a − y = 7 − 4 = 3", "l": "起点"}
-        for k, t in notes.items():
-            f.text(pos[k][0], oy + 132, t, "sub")
-
-    panel(4, "前向：从输入算到 loss", "方框内是变量的数值",
-          {"x": "x = 2", "w": "w = 4", "b": "b = −1", "z": "z = 7", "a": "a = 7", "l": "loss = 4.5"}, True, {})
-    panel(190, "反向：从 loss 算回参数", "方框内的梯度 = 后一个变量的梯度 × 箭头旁的导数",
-          {"x": "x：3 × 4 = 12", "w": "w：3 × 2 = 6", "b": "b：3 × 1 = 3", "z": "z：3 × 1 = 3", "a": "a：1 × 3 = 3", "l": "loss：1"}, False,
-          {"x": "× w", "w": "× x", "b": "× 1", "z": "× 1", "a": "× 3"})
-    f.save()
-
-
-# ---------- 图 8.2: inputs, outputs and saved values of each module ----------
+# ---------- 图 8.1: inputs, outputs and saved values of each module ----------
 def io():
     f = Svg("pt-io", 720, 330, "每个模块在前向和反向中的输入、输出和保存的数值。线性层前向输入 x=2、w=4、b=-1，输出 z=7，保存 x 和 w；反向输入 z 的梯度 3，输出 x、w、b 的梯度 12、6、3。ReLU 前向输入 z，输出 a=7，保存 a；反向输入 a 的梯度 3，输出 z 的梯度 3。Loss 前向输入 a 和 y=4，输出 4.5，保存 a 减 y 等于 3；反向输入 1，输出 a 的梯度 3。")
     d = lambda v, n: f'∂L/∂{v} = {n}'
@@ -138,24 +106,25 @@ def io():
         f.path([(c, 183), (c, 223)], "sv", "oh")
     # tensors between the modules: forward left to right, gradients right to left
     xs = [(76, 159), (265, 345), (451, 531), (637, 706)]
-    for (a, b), v, g in zip(xs, ["x = 2", "z = 7", "a = 7", "4.5"], [d("x", 12), d("z", 3), d("a", 3), "1"]):
+    for (a, b), v, g, how in zip(xs, ["x = 2", "z = 7", "a = 7", "4.5"], [d("x", 12), d("z", 3), d("a", 3), "1"], ["3 × 4", "3 × 1", "1 × 3", "起点"]):
         f.path([(a, 82), (b, 82)])
         f.text((a + b) / 2, 71, v)
         f.path([(b, 248), (a, 248)], "gl", "gh")
         f.text((a + b) / 2, 236, g, "g")
+        f.text((a + b) / 2, 261, how, "sub")
     # parameters and target enter from above, parameter gradients leave below
     for x, t, k in [(182, "w = 4", "leaf"), (242, "b = −1", "leaf"), (584, "y = 4", "old")]:
         f.rect(k, x - 27, 4, 54, 26)
         f.text(x, 17, t)
         f.path([(x, 33), (x, 57)])
-    for x, tx, t in [(182, 160, d("w", 6)), (242, 264, d("b", 3))]:
+    for x, tx, t in [(182, 140, d("w", "3 × 2 = 6")), (242, 284, d("b", "3 × 1 = 3"))]:
         f.path([(x, 273), (x, 295)], "gl", "gh")
-        f.rect("leaf", tx - 48, 298, 96, 26)
+        f.rect("leaf", tx - 67, 298, 134, 26)
         f.text(tx, 311, t, "g")
     f.save()
 
 
-# ---------- 图 8.3: what PyTorch records while the three lines run ----------
+# ---------- 图 8.2: what PyTorch records while the three lines run ----------
 def graph():
     f = Svg("pt-graph", 720, 190, "执行三行代码后记下的计算图：乘法节点保存 x，加法节点不保存数值，ReLU 节点保存 a，loss 节点保存 a 减 y；箭头从每个节点指向它的输入，最后到达 w 和 b 的 AccumulateGrad。")
 
@@ -181,7 +150,7 @@ def graph():
     f.save()
 
 
-# ---------- 图 8.4: forward and backward of a small language model ----------
+# ---------- 图 8.3: forward and backward of a small language model ----------
 def lm():
     f = Svg("pt-lm", 720, 362, "左列从上往下是前向：查表、矩阵乘、ReLU、LM Head、交叉熵；右列从下往上是对应的反向规则；中间的虚线是要从前向保存到反向的数值。")
     bar = lambda s: f'<tspan class="it">{s}\u0304</tspan>'
@@ -219,7 +188,7 @@ def lm():
     f.save()
 
 
-# ---------- 图 8.6: three ways to stop a gradient, on the running example ----------
+# ---------- 图 8.5: three ways to stop a gradient, on the running example ----------
 def cut():
     f = Svg("pt-cut", 720, 226, "同一个例子的三种写法。冻结 w：w 没有梯度，x 的梯度仍是 12，b 是 3。对 u 用 detach：z 到 u 断开，x 和 w 都没有梯度，b 仍是 3。no_grad：没有计算图，不能反向。")
 
@@ -254,7 +223,6 @@ def cut():
 
 
 if __name__ == "__main__":
-    fb()
     io()
     graph()
     lm()
