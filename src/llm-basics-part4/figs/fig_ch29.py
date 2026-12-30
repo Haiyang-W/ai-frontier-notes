@@ -43,16 +43,19 @@ f.arrow(354, rows["r"] + 23, 572, 200)
 f.text(372, 318, "推理时：W^UK 吸收进查询一侧，W^UV 吸收进输出投影 W^O，k^C、v^C 不必显式算出", "lab2", "middle")
 f.save(os.path.join(here, "ch29-mla.svg"))
 
-# --- KV cache per token (elements and bytes), DeepSeek 67B vs V2 ---
-f = Fig(720, 250, "每个 token 的 KV cache：DeepSeek 67B 与 DeepSeek-V2 的对比")
-ax = f.axes(x0=230, x1=640, y0=20, y1=200, xlim=(0, 400), ylim=(0, 4))
-rows = [("67B：GQA，BF16", 389.1, "s1"),
-        ("V2：MLA，BF16", 69.1, "s2"),
-        ("V2：MLA，平均 6 bit", 25.9, "s2")]
-ax.grid(xticks=[0, 100, 200, 300, 400], xfmt=lambda x: f"{x}", xlabel="每个 token 的 KV cache（KB）")
-for i, (name, kb, cls) in enumerate(rows):
-    y = 3.4 - i * 1.15
-    f.raw(f'<rect class="{cls}f" x="{ax.X(0):.1f}" y="{ax.Y(y)-14:.1f}" width="{ax.X(kb)-ax.X(0):.1f}" height="28" rx="3"/>')
-    f.text(ax.X(0) - 10, ax.Y(y) + 4, name, "axl", "end")
-    f.text(ax.X(kb) + 8, ax.Y(y) + 4, f"{kb:.0f} KB", "lab3")
+# --- KV cache per token, from DeepSeek 67B to V2: attention structure, layer count and quantization ---
+# 67B: 95 layers x 2048 values x 2 bytes. V2: 60 layers x 576 values, 2 bytes in BF16, 6 bit on average when served.
+f = Fig(720, 268, "每个 token 的 KV cache 从 DeepSeek 67B 的 389 KB 降到 V2 的 26 KB：注意力结构、层数和量化三项因素")
+ax = f.axes(x0=236, x1=600, y0=16, y1=220, xlim=(0, 400), ylim=(0, 4))
+rows = [("DeepSeek 67B", "95 层，每层 2048 个数，BF16", 389.12, "s1", ""),
+        ("换成 MLA", "每层减到 576 个数", 109.44, "s2", "−72%"),
+        ("减到 60 层", "即 V2，仍为 BF16", 69.12, "s2", "−37%"),
+        ("KV 量化", "平均 6 bit", 25.92, "s2", "−62.5%")]
+ax.grid(xticks=[0, 100, 200, 300, 400], xfmt=lambda x: f"{x}", xlabel="每个 token 的 KV cache（KB，1 KB = 1000 字节）")
+for i, (name, sub, kb, cls, cut) in enumerate(rows):
+    y = 3.5 - i
+    f.raw(f'<rect class="{cls}f" x="{ax.X(0):.1f}" y="{ax.Y(y)-13:.1f}" width="{ax.X(kb)-ax.X(0):.1f}" height="26" rx="3"/>')
+    f.text(ax.X(0) - 10, ax.Y(y) - 3, name, "axl", "end")
+    f.text(ax.X(0) - 10, ax.Y(y) + 13, sub, "lab2", "end")
+    f.text(ax.X(kb) + 8, ax.Y(y) + 4, f"{kb:.0f} KB" + (f"（{cut}）" if cut else ""), "lab3")
 f.save(os.path.join(here, "ch29-kv.svg"))

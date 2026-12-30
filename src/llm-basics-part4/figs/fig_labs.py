@@ -70,43 +70,41 @@ for i, (n, d, t, k) in enumerate(steps):
     f.box(x, 50, 155, 80, n, k, sub=t)
     f.text(x + 77, 40, d, "tick", "middle")
     if i: f.arrow(x - 20, 90, x, 90)
-f.text(20, 160, "第一次，线性 → 全：标准基准上持平，放大后多跳推理和长上下文检索变差；缓存、speculative decoding 等配套也不成熟。", "lab2")
+f.text(20, 160, "第一次，线性 → 全：放大后多跳推理变差，修补到追平也缺少可靠的评测来确认；低精度、缓存等配套当时也不成熟。", "lab2")
 f.text(20, 182, "第二次，全 → 稀疏：1M 上下文下全注意力的成本过高；稀疏注意力读的仍是原始 KV，可以沿用已有的缓存和推理系统。", "lab2")
 f.text(20, 204, "第三次，稀疏 → 共享 KV 的稀疏：计算量下降之后，HBM 的容量和带宽成了新的上限。", "lab2")
 f.save(out("minimax-attn"))
 
-# ---- outro: attention routes of the latest flagships ----
+# ---- outro: attention routes of the latest flagships (sizes and the other changes are in the table of the outro) ----
 groups = [
     ("几乎每一层都用稀疏注意力", [
-        ("DeepSeek-V4.1-Flash", "552B，激活 8–16B", "SSSSSSSS", "CSA2，每次读 512 个条目", "另有 mHC、Engram、CED"),
-        ("GLM-5.4", "744B，激活 40B", "SSSSSSSS", "DSA，每次读 2048 个 token", "中间 28 层执行两遍"),
-        ("MiniMax M4", "2.74T，激活 66B", "SSSSSSSS", "MSA2，每次读 2048 个 token", "K 和 V 合成一个向量"),
+        ("DeepSeek-V4.1-Flash", "SSSSSSSS", "CSA2，每次读 512 个条目"),
+        ("GLM-5.4", "SSSSSSSS", "DSA，每次读 2048 个 token"),
+        ("MiniMax M4", "SSSSSSSS", "MSA2，每次读 2048 个 token"),
     ]),
-    ("四分之三的层用线性注意力", [
-        ("Qwen4-Max", "2.4T，激活 71B", "LLLSLLLS", "GDN + QSA，读 2048 个 token", "另有 GR、n-gram embedding"),
-        ("GLM-5.3-Flash", "320B，激活 18B", "LLLSLLLS", "KDA + DSA，读 2048 个 token", "另有 mHC"),
-        ("Kimi K3", "2.78T，激活 104B", "LLLFLLLF", "KDA + MLA，读全部历史", "另有 AttnRes"),
+    ("四分之三的层用线性注意力，其余用稀疏注意力", [
+        ("Kimi K3.1 Pro", "LLLSLLLS", "KDA + DSA，读 2048 个 token"),
+        ("Qwen4-Max", "LLLSLLLS", "GDN + QSA，读 2048 个 token"),
+        ("GLM-5.3-Flash", "LLLSLLLS", "KDA + DSA，读 2048 个 token"),
     ]),
-    ("七分之六的层用滑动窗口", [
-        ("MiMo-V2.6-Pro", "1.02T，激活 42B", "WWWFWWWW", "窗口 128 + GQA，读全部历史", "每个头另有一个偏置"),
+    ("七分之六的层用滑动窗口，其余用全注意力", [
+        ("MiMo-V2.6-Pro", "WWWFWWWW", "窗口 128 个 token + 全注意力"),
     ]),
 ]
 kind = {"F": ("s2", "全"), "L": ("s3", "线性"), "S": ("s1", "稀疏"), "W": ("soft", "窗口")}
-f = Fig(720, 500, "六家最新模型的注意力层组合，每个模型画 8 层")
-y = 20
+f = Fig(720, 420, "六家最新模型的注意力层组合，每个模型画 8 层")
+y = 18
 for g, rows in groups:
     f.text(20, y, g, "lab2")
-    y += 10
-    for n, size, cells, note, extra in rows:
-        f.text(20, y + 18, n, "lab")
-        f.text(20, y + 35, size, "tick")
+    y += 8
+    for n, cells, note in rows:
+        f.text(20, y + 24, n, "lab")
         for j, c in enumerate(cells):
             k, tx = kind[c]
-            f.box(176 + j * 39, y + 6, 35, 30, tx, k, cls="lab2", rx=5)
-        f.text(502, y + 18, note, "lab2")
-        f.text(502, y + 35, extra, "tick")
-        y += 48
-    y += 26
-for x, yy, k, tx in ((20, 454, "s1", "稀疏注意力：只读 indexer 选中的部分"), (330, 454, "s3", "线性注意力：历史压成固定大小的状态"), (20, 478, "soft", "滑动窗口：只看最近一段，更早的不看也不存"), (330, 478, "s2", "全注意力：读全部历史")):
+            f.box(176 + j * 39, y + 4, 35, 30, tx, k, cls="lab2", rx=5)
+        f.text(502, y + 24, note, "lab2")
+        y += 38
+    y += 24
+for x, yy, k, tx in ((20, 372, "s1", "稀疏注意力：只读 indexer 选中的部分"), (330, 372, "s3", "线性注意力：历史压成固定大小的状态"), (20, 396, "soft", "滑动窗口：只看最近一段，更早的不看也不存"), (330, 396, "s2", "全注意力：读全部历史")):
     f.box(x, yy, 14, 14, "", k, rx=3); f.text(x + 20, yy + 12, tx, "lab2")
 f.save(out("labs-routes"))

@@ -79,13 +79,12 @@ const PARTS = [
     subToc: {
       1: {
         '1.1': 'DeepSeek LLM', '1.2': 'DeepSeek-V2', '1.3': 'DeepSeek-V3', '1.4': 'DeepSeek-R1',
-        '1.5': 'DeepSeek-V3.1 与 V3.2', '1.6': 'DeepSeek-V4 与 V4.1',
+        '1.5': 'DeepSeek-V3.1 与 V3.2', '1.6': 'DeepSeek-V4', '1.7': 'DeepSeek-V4.1-Flash',
       },
       2: {
-        '2.1': 'MoE 与负载均衡', '2.2': 'NSA 稀疏注意力', '2.3': 'mHC 与 Engram', '2.4': 'Math-Shepherd 与 GRPO',
-        '2.5': 'GRM 与 Math-V2', '2.6': 'Prover 三代', '2.7': 'Coder 与 CodeI/O', '2.8': 'Fire-Flyer 集群',
-        '2.9': 'DualPath 与 DSpark', '2.10': 'DSec 沙箱', '2.11': 'DeepSeek-VL 与 VL2', '2.12': 'Janus 系列',
-        '2.13': 'DeepSeek-OCR 与 OCR 2', '2.14': '总结：背后的认知',
+        '2.1': 'MoE 与负载均衡', '2.2': 'NSA 稀疏注意力', '2.3': 'mHC 与 Engram', '2.4': '奖励：四篇论文',
+        '2.5': 'Prover 与 Coder', '2.6': 'DualPath 与 DSpark', '2.7': 'Fire-Flyer 与 DSec', '2.8': 'VL、Janus 与 OCR',
+        '2.9': '从论文到主干',
       },
       3: {
         '3.1': 'k1.5 与 Moonlight', '3.2': 'K2：MuonClip', '3.3': 'K2 Thinking', '3.4': 'Kimi Linear',
@@ -96,7 +95,7 @@ const PARTS = [
       6: { '6.1': 'MiniMax-01 与 M1', '6.2': 'M2', '6.3': 'M2.1 到 M2.7', '6.4': 'M3：MSA', '6.5': 'M4' },
       7: { '7.1': 'MiMo-7B 与 MiMo-VL', '7.2': 'MiMo-V2-Flash', '7.3': 'V2-Pro 与 V2.5', '7.4': 'HySparse 两代', '7.5': 'MiMo-V2.6' },
     },
-    outroToc: '结语：横向对比',
+    outroToc: '结语：演进、分歧与经验',
     contentAnchor: ['<h2 id="sec-31">', 'before'],
     tocAnchor: ['<li class="toc-ch"><a href="#sec-26" title="第 12 章 RL 训练系统"><span class="tn">12</span><span class="tt">RL 训练系统</span></a></li>\n</ul></li>\n', 'after'],
     kmapAnchor: ['<li><a href="#sec-26"><b>12</b>RL 训练系统</a></li>\n</ul></section>\n', 'after'],
