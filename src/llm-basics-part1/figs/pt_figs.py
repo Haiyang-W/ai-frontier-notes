@@ -98,15 +98,15 @@ def fb():
             f.path(pts if forward else pts[::-1], *(("line", "ah") if forward else ("gl", "gh")))
             if k in labels:
                 f.text(*at[k], labels[k], "sub")
-        if forward:
-            for k, t in {"z": "wx + b", "a": "ReLU(z)", "l": "(a − y)² / 2，y = 4"}.items():
-                f.text(pos[k][0], oy + 132, t, "sub")
+        notes = {"z": "wx + b", "a": "ReLU(z)", "l": "(a − y)² / 2，y = 4"} if forward else {"z": "z &gt; 0，ReLU 导数为 1", "a": "a − y = 7 − 4 = 3", "l": "起点"}
+        for k, t in notes.items():
+            f.text(pos[k][0], oy + 132, t, "sub")
 
     panel(4, "前向：从输入算到 loss", "方框内是变量的数值",
           {"x": "x = 2", "w": "w = 4", "b": "b = −1", "z": "z = 7", "a": "a = 7", "l": "loss = 4.5"}, True, {})
-    panel(190, "反向：从 loss 算回参数", "方框内是 loss 对该变量的梯度，箭头旁是每一步乘上的导数",
-          {"x": "x：12", "w": "w：6", "b": "b：3", "z": "z：3", "a": "a：3", "l": "loss：1"}, False,
-          {"x": "× 4", "w": "× 2", "b": "× 1", "z": "× 1", "a": "× 3"})
+    panel(190, "反向：从 loss 算回参数", "方框内的梯度 = 后一个变量的梯度 × 箭头旁的导数",
+          {"x": "x：3 × 4 = 12", "w": "w：3 × 2 = 6", "b": "b：3 × 1 = 3", "z": "z：3 × 1 = 3", "a": "a：1 × 3 = 3", "l": "loss：1"}, False,
+          {"x": "× w", "w": "× x", "b": "× 1", "z": "× 1", "a": "× 3"})
     f.save()
 
 
