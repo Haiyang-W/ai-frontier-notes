@@ -78,49 +78,45 @@ class Svg:
         open(os.path.join(OUT, self.sid + ".svg"), "w", encoding="utf-8").write(s)
 
 
-# ---------- 图 8.1: inputs, outputs and saved values of each module ----------
+# ---------- 图 8.1: forward and backward of each module as functions with inputs and outputs ----------
 def io():
-    f = Svg("pt-io", 720, 330, "每个模块在前向和反向中的输入、输出和保存的数值。线性层前向输入 x=2、w=4、b=-1，输出 z=7，保存 x 和 w；反向输入 z 的梯度 3，输出 x、w、b 的梯度 12、6、3。ReLU 前向输入 z，输出 a=7，保存 a；反向输入 a 的梯度 3，输出 z 的梯度 3。Loss 前向输入 a 和 y=4，输出 4.5，保存 a 减 y 等于 3；反向输入 1，输出 a 的梯度 3。")
-    d = lambda v, n: f'∂L/∂{v} = {n}'
-    f.rect("frame", 4, 42, 712, 78, 8)
-    f.rect("frame", 4, 208, 712, 78, 8)
-    f.text(16, 57, "前向", "hd st")
-    f.text(16, 223, "反向", "hd st")
-    f.text(16, 164, "保存到反向", "hd st")
-    cx = (212, 398, 584)
-    W = 100
-    names = [("线性层", "z = wx + b"), ("ReLU", "a = ReLU(z)"), ("Loss", "(a − y)² / 2")]
-    backs = [("线性层", "× w，× x，× 1"), ("ReLU", "× 1（a &gt; 0）"), ("Loss", "× (a − y)")]
-    saved = ['x = 2，w = 4', "a = 7", "a − y = 3"]
-    for i, c in enumerate(cx):
-        k = "loss" if i == 2 else "op"
-        f.rect(k, c - W / 2, 60, W, 44)
-        f.text(c, 73, names[i][0])
-        f.text(c, 91, names[i][1], "sub")
-        f.rect("old", c - W / 2, 148, W, 32)
-        f.text(c, 164, saved[i])
-        f.rect("gr", c - W / 2, 226, W, 44)
-        f.text(c, 239, backs[i][0])
-        f.text(c, 257, backs[i][1], "sub")
-        f.path([(c, 107), (c, 145)], "sv", "oh")
-        f.path([(c, 183), (c, 223)], "sv", "oh")
-    # tensors between the modules: forward left to right, gradients right to left
-    xs = [(76, 159), (265, 345), (451, 531), (637, 706)]
-    for (a, b), v, g, how in zip(xs, ["x = 2", "z = 7", "a = 7", "4.5"], [d("x", 12), d("z", 3), d("a", 3), "1"], ["3 × 4", "3 × 1", "1 × 3", "起点"]):
-        f.path([(a, 82), (b, 82)])
-        f.text((a + b) / 2, 71, v)
-        f.path([(b, 248), (a, 248)], "gl", "gh")
-        f.text((a + b) / 2, 236, g, "g")
-        f.text((a + b) / 2, 261, how, "sub")
-    # parameters and target enter from above, parameter gradients leave below
-    for x, t, k in [(182, "w = 4", "leaf"), (242, "b = −1", "leaf"), (584, "y = 4", "old")]:
-        f.rect(k, x - 27, 4, 54, 26)
-        f.text(x, 17, t)
-        f.path([(x, 33), (x, 57)])
-    for x, tx, t in [(182, 140, d("w", "3 × 2 = 6")), (242, 284, d("b", "3 × 1 = 3"))]:
-        f.path([(x, 273), (x, 295)], "gl", "gh")
-        f.rect("leaf", tx - 67, 298, 134, 26)
-        f.text(tx, 311, t, "g")
+    f = Svg("pt-io", 720, 336, "每个模块的 forward 和 backward 函数的输入与输出。Linear.forward 输入 x=2、w=4、b=-1，输出 z=7，保存 x 和 w；ReLU.forward 输入 z，输出 a=7，保存 a；Loss.forward 输入 a 和 y=4，输出 4.5，保存 a 减 y 等于 3。Loss.backward 输入 1，输出 a 的梯度 3；ReLU.backward 输入 a 的梯度 3，输出 z 的梯度 3；Linear.backward 输入 z 的梯度 3，输出 x 的梯度 12 传给上一层，w 的梯度 6 和 b 的梯度 3 存入 .grad。")
+    d = lambda v: f"∂L/∂{v}"
+    mods = [  # name, left, width, forward in, forward out, saved, backward in, backward outputs, note
+        ("Linear", 9, 222, "x = 2，w = 4，b = −1", "z = wx + b = 7", "保存 x = 2，w = 4", d("z") + " = 3",
+         [(d("x") + " = 3 × w = 12", "→ 上一层"), (d("w") + " = 3 × x = 6", "→ w.grad"), (d("b") + " = 3 × 1 = 3", "→ b.grad")], ""),
+        ("ReLU", 285, 172, "z = 7", "a = ReLU(z) = 7", "保存 a = 7", d("a") + " = 3", [(d("z") + " = 3 × 1 = 3", "")], "a &gt; 0，所以导数为 1"),
+        ("Loss", 511, 200, "a = 7，y = 4", "L = (a − y)² / 2 = 4.5", "保存 a − y = 3", d("L") + " = 1", [(d("a") + " = 1 × (a − y) = 3", "")], "导数为 a − y"),
+    ]
+    F, S, B = 6, 126, 196  # top of the forward cards, saved values, backward cards
+    for name, x, w, fi, fo, sv, bi, bo, note in mods:
+        c = x + w / 2
+        f.rect("loss" if name == "Loss" else "op", x, F, w, 84)
+        f.text(c, F + 16, name + ".forward", "mono")
+        f.text(x + 10, F + 41, "输入", "sub st")
+        f.text(x + 42, F + 41, fi, "st")
+        f.text(x + 10, F + 64, "输出", "sub st")
+        f.text(x + 42, F + 64, fo, "st")
+        f.rect("old", c - 68, S, 136, 30)
+        f.text(c, S + 15, sv)
+        f.path([(c, F + 87), (c, S - 3)], "sv", "oh")
+        f.path([(c, S + 33), (c, B - 3)], "sv", "oh")
+        f.rect("gr", x, B, w, 132)
+        f.text(c, B + 16, name + ".backward", "mono")
+        f.text(x + 10, B + 41, "输入", "sub st")
+        f.text(x + 42, B + 41, bi, "g st")
+        f.text(x + 10, B + 64, "输出", "sub st")
+        for i, (t, to) in enumerate(bo):
+            f.text(x + 42, B + 64 + 23 * i, t, "g st")
+            if to:
+                f.text(x + w - 8, B + 64 + 23 * i, to, "sub en")
+        if note:
+            f.text(x + 42, B + 87, note, "sub st")
+    for l, r, v, g in [(231, 285, "z", d("z")), (457, 511, "a", d("a"))]:
+        f.path([(l + 4, F + 53), (r - 4, F + 53)])
+        f.text((l + r) / 2, F + 41, v)
+        f.path([(r - 4, B + 53), (l + 4, B + 53)], "gl", "gh")
+        f.text((l + r) / 2, B + 41, g, "g")
     f.save()
 
 
