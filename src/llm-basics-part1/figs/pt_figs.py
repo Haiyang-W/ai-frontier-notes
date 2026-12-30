@@ -124,7 +124,7 @@ def io():
 
 # ---------- 图 8.2: what PyTorch records while the three lines run ----------
 def graph():
-    f = Svg("pt-graph", 720, 190, "执行三行代码后记下的计算图：乘法节点保存 x，加法节点不保存数值，ReLU 节点保存 a，loss 节点保存 a 减 y；箭头从每个节点指向它的输入，最后到达 w 和 b 的 AccumulateGrad。")
+    f = Svg("pt-graph", 720, 190, "执行三行代码后记下的计算图：乘法节点保存 x，加法节点不保存数值，ReLU 节点保存 a，loss 节点保存 a 减 y；箭头从每个节点指向它的输入，最后到达 w 和 b 的 AccumulateGrad。沿箭头传递的梯度依次为 3、3、3，到 w 为 6，到 b 为 3。")
 
     def node(cls, x, y, w, code, fn, saved, h=66):
         f.rect(cls, x, y, w, h)
@@ -138,13 +138,15 @@ def graph():
     node("op", 434, 12, 112, "③ relu(z)", "ReluBackward0", "保存 a = 7")
     node("loss", 578, 12, 136, "④ (a - y)**2 / 2", "DivBackward0 等", "保存 a − y = 3")
     node("leaf", 292, 114, 108, "b", "AccumulateGrad", "累加到 b.grad")
-    for x0, x1 in [(575, 550), (431, 406), (287, 262), (143, 118)]:
+    for x0, x1, g in [(575, 550, 3), (431, 406, 3), (287, 262, 3), (143, 118, 6)]:
         f.path([(x0, 45), (x1, 45)], "gl", "gh")
+        f.text((x0 + x1) / 2, 32, g, "g")
     f.path([(346, 81), (346, 111)], "gl", "gh")
+    f.text(358, 95, 3, "g")
     f.text(646, 94, "loss.grad_fn 指向这里", "sub")
     f.path([(494, 148), (464, 148)], "gl", "gh")
     f.text(504, 139, "next_functions", "mono st")
-    f.text(504, 157, "反向沿它执行", "sub st")
+    f.text(504, 157, "旁边是传递的梯度", "sub st")
     f.save()
 
 
