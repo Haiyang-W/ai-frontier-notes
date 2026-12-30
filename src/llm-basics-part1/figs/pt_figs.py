@@ -1,15 +1,13 @@
 """Hand-drawn figures of 第二部分第 8 章 (PyTorch 与反向传播).
 
     python3 src/llm-basics-part1/figs/pt_figs.py OUTDIR
-    writes pt-chain.svg (图 8.1), pt-back.svg (图 8.2), pt-graph.svg (图 8.3), pt-linear.svg (图 8.4)
-    and pt-lm.svg (图 8.6)
+    writes pt-modes.svg (图 8.1), pt-graph.svg (图 8.2), pt-lm.svg (图 8.3) and pt-cut.svg (图 8.5)
 
-The SVGs are pasted into index.html, where 第二至四部分 are edited directly. The first three share
-one layout: x top left, w bottom left, u below h, loss on the right. Colours: green = parameter,
-blue = intermediate result, purple = loss, orange = gradient or local derivative, blue line = a
-change travelling forward. The numbers are those of the running example x = 2, w = 4, target 7, in
-which every number has one meaning (2 = x, 4 = w, 3 = gradient of h); pt-linear puts the same x, w
-and gradient 3 into a matrix.
+The SVGs are pasted into index.html, where 第二至四部分 are edited directly. All but pt-lm draw the
+running example u = wx, h = x + u, L = (h - 7)^2 / 2 with x = 2, w = 4 in one layout: x top left,
+w bottom left, u below h, loss on the right. Colours: green = parameter, blue = intermediate result,
+purple = loss, orange = gradient (in the forward-mode panel of pt-modes: orange = derivative with
+respect to w, blue = with respect to x). pt-lm is the matrix version and keeps the names x, W and h.
 """
 import os
 import sys
@@ -41,6 +39,7 @@ CSS = """
 #ID .gl{fill:none;stroke:#e06a17;stroke-width:1.7;stroke-linejoin:round}
 #ID .gh{fill:#e06a17}
 #ID .sv{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4}
+#ID .cut{fill:none;stroke:#d6455d;stroke-width:2.4;stroke-linecap:round}
 #ID .g{fill:#c2540a;font-weight:600}
 #ID .b{fill:#2563b0;font-weight:600}
 [data-theme="dark"] #ID .g{fill:#ff9d57}
@@ -80,81 +79,41 @@ class Svg:
         open(os.path.join(OUT, self.sid + ".svg"), "w", encoding="utf-8").write(s)
 
 
-# ---------- 图 8.1: a small change travels from a parameter to the loss ----------
-def chain():
-    f = Svg("pt-chain", 720, 226, "左：w 增加 0.001，经过 u、h 传到 loss，倍数 2、1、3 相乘得 6。右：x 增加 0.001，沿直连和经过 u 的两条路传到 h，相加后乘 3，得 15。")
+# ---------- 图 8.1: forward mode and reverse mode on the same graph ----------
+def modes():
+    f = Svg("pt-modes", 720, 232, "同一个例子的两种求导顺序。左：前向模式从参数推向 loss，每个节点记录对 w 和 x 的导数，loss 处得到 6 和 15。右：反向模式从 loss 推向参数，每个节点只记录 loss 对它的导数，w 处得到 6，x 处得到 3 加 12 等于 15。")
 
-    def panel(ox, title, dx, dw, du, dh, dl, on, result):
-        f.rect("frame", ox, 4, 354, 218, 8)
+    def panel(ox, title, sub, vals, forward, result):
+        f.rect("frame", ox, 4, 354, 224, 8)
         f.text(ox + 177, 22, title, "hd")
-        X, W, U, H, L = (ox + 50, 78), (ox + 50, 160), (ox + 186, 160), (ox + 186, 78), (ox + 303, 78)
-        bw = {"x": 72, "w": 72, "u": 84, "h": 84, "l": 76}
-        for (cx, cy), k, kind, name, d in ((X, "x", "leaf", "x = 2", dx), (W, "w", "leaf", "w = 4", dw),
-                                           (U, "u", "op", "u = 8", du), (H, "h", "op", "h = 10", dh), (L, "l", "loss", "loss = 4.5", dl)):
-            f.rect(kind if d else "old", cx - bw[k] / 2, cy - 22, bw[k], 44)
-            if d:
-                f.text(cx, cy - 9, name)
-                f.text(cx, cy + 10, d, "b")
-            else:
-                f.text(cx, cy, name)
-        edges = {  # name: (points, multiplier, label position)
-            "xh": ([(X[0] + 39, 78), (H[0] - 45, 78)], "× 1", (ox + 115, 66)),
-            "xu": ([(X[0] + 39, 94), (U[0] - 45, 144)], "× 4", (ox + 104, 128)),
-            "wu": ([(W[0] + 39, 166), (U[0] - 45, 166)], "× 2", (ox + 115, 180)),
-            "uh": ([(U[0], 135), (H[0], 103)], "× 1", (ox + 206, 119)),
-            "hl": ([(H[0] + 45, 78), (L[0] - 41, 78)], "× 3", (ox + 246, 66)),
+        f.text(ox + 177, 42, sub, "sub")
+        pos = {"x": (ox + 54, 90, 88), "w": (ox + 54, 168, 88), "u": (ox + 188, 168, 88), "h": (ox + 188, 90, 88), "l": (ox + 306, 90, 78)}
+        name = {"x": "x = 2", "w": "w = 4", "u": "u = 8", "h": "h = 10", "l": "loss = 4.5"}
+        for k, (cx, cy, bw) in pos.items():
+            f.rect("leaf" if k in "xw" else "loss" if k == "l" else "op", cx - bw / 2, cy - 22, bw, 44)
+            f.text(cx, cy - 9, name[k])
+            f.text(cx, cy + 10, vals[k], "g")
+        edges = {  # points in forward direction, local derivative, label position
+            "xh": ([(ox + 101, 90), (ox + 141, 90)], "× 1", (ox + 121, 79)),
+            "xu": ([(ox + 101, 106), (ox + 141, 152)], "× 4", (ox + 107, 133)),
+            "wu": ([(ox + 101, 174), (ox + 141, 174)], "× 2", (ox + 121, 187)),
+            "uh": ([(ox + 188, 143), (ox + 188, 115)], "× 1", (ox + 207, 129)),
+            "hl": ([(ox + 235, 90), (ox + 264, 90)], "× 3", (ox + 249, 79)),
         }
-        for k, (pts, m, (lx, ly)) in edges.items():
-            if k in on:
-                f.path(pts, "fl", "fh")
-                f.text(lx, ly, m, "g")
-            else:
-                f.path(pts, "off", "oh")
-        f.text(ox + 177, 206, result, "g")
+        for pts, m, (lx, ly) in edges.values():
+            f.path(pts if forward else pts[::-1], *(("line", "ah") if forward else ("gl", "gh")))
+            f.text(lx, ly, m, "sub")
+        f.text(ox + 177, 212, result, "hd")
 
-    panel(4, "改动 w：一条路，倍数相乘", None, "+0.001", "+0.002", "+0.002", "+0.006", ("wu", "uh", "hl"),
-          "loss 对 w 的梯度 = 2 × 1 × 3 = 6")
-    panel(362, "改动 x：两条路，结果相加", "+0.001", None, "+0.004", "+0.005", "+0.015", ("xh", "xu", "uh", "hl"),
-          "loss 对 x 的梯度 = (1 + 4 × 1) × 3 = 15")
+    two = lambda a, b: f'{a}<tspan class="sub">，</tspan><tspan class="b">{b}</tspan>'
+    panel(4, "前向模式：从参数推向 loss", '方框内是该变量对 <tspan class="g">w</tspan>、<tspan class="b">x</tspan> 的导数',
+          {"x": two(0, 1), "w": two(1, 0), "u": two(2, 4), "h": two(2, 5), "l": two(6, 15)}, True, "有多少个参数，每个节点就记多少个数")
+    panel(362, "反向模式：从 loss 推向参数", '方框内是 loss 对该变量的<tspan class="g">导数</tspan>',
+          {"x": "3 + 12 = 15", "w": "6", "u": "3", "h": "3", "l": "1"}, False, "无论多少个参数，每个节点只记一个数")
     f.save()
 
 
-# ---------- 图 8.2: the same graph walked backwards ----------
-def back():
-    f = Svg("pt-back", 720, 212, "在同一个例子上反向传播：loss 传回 3，加法把 3 原样分给 x 和 u，乘法给 w 传回 6、给 x 传回 12，x 的梯度是 3 加 12 等于 15。")
-
-    def node(cls, x, y, name, grad, w=130):
-        f.rect(cls, x, y, w, 50)
-        f.text(x + w / 2, y + 15, name)
-        f.text(x + w / 2, y + 36, grad, "g")
-
-    node("leaf", 14, 12, "x = 2", "梯度 3 + 12 = 15")
-    node("leaf", 14, 142, "w = 4", "梯度 6")
-    node("op", 290, 142, "u = w · x = 8", "梯度 3")
-    node("op", 290, 12, "h = x + u = 10", "梯度 3")
-    node("loss", 576, 12, "loss = 4.5", "梯度 1")
-    # x – h, w – u, h – loss: forward above, backward below
-    for (x0, x1, y, t) in ((147, 287, 28, "3 × 1 = 3"), (147, 287, 158, "3 × x = 6"), (423, 573, 28, "1 × (h − 7) = 3")):
-        f.path([(x0, y), (x1, y)], "line", "ah")
-        f.path([(x1, y + 18), (x0, y + 18)], "gl", "gh")
-        f.text((x0 + x1) / 2, y + 33, t, "g")
-    # u – h
-    f.path([(346, 139), (346, 65)], "line", "ah")
-    f.path([(366, 65), (366, 139)], "gl", "gh")
-    f.text(374, 102, "3 × 1 = 3", "g st")
-    # x – u
-    f.path([(66, 65), (66, 98), (322, 98), (322, 139)], "line", "ah")
-    f.path([(306, 139), (306, 114), (50, 114), (50, 65)], "gl", "gh")
-    f.text(217, 129, "3 × w = 12", "g")
-    # legend, in the empty corner below loss
-    f.path([(584, 158), (612, 158)], "line", "ah")
-    f.text(622, 158, "前向：算出值", "sub st")
-    f.path([(612, 180), (584, 180)], "gl", "gh")
-    f.text(622, 180, "反向：传回梯度", "sub st")
-    f.save()
-
-
-# ---------- 图 8.3: what PyTorch records while the three lines run ----------
+# ---------- 图 8.2: what PyTorch records while the three lines run ----------
 def graph():
     f = Svg("pt-graph", 720, 216, "执行三行代码后记下的计算图：乘法节点保存 w 和 x，加法节点不保存数值，loss 节点保存 h 减 7；箭头从每个节点指向它的输入，最后到达 x 和 w 的 AccumulateGrad。")
 
@@ -164,8 +123,8 @@ def graph():
         f.text(x + w / 2, y + 34, fn, "sub")
         f.text(x + w / 2, y + 52, saved)
 
-    node("leaf", 14, 12, 126, "x", "AccumulateGrad", "写入 x.grad")
-    node("leaf", 14, 138, 126, "w", "AccumulateGrad", "写入 w.grad")
+    node("leaf", 14, 12, 126, "x", "AccumulateGrad", "累加到 x.grad")
+    node("leaf", 14, 138, 126, "w", "AccumulateGrad", "累加到 w.grad")
     node("op", 268, 138, 158, "① u = w * x", "MulBackward0", "保存 w = 4，x = 2")
     node("op", 268, 12, 158, "② h = x + u", "AddBackward0", "无须保存数值")
     node("loss", 500, 12, 208, "③ loss = (h - 7) ** 2 / 2", "DivBackward0 等", "保存 h − 7 = 3")
@@ -176,74 +135,24 @@ def graph():
     f.path([(265, 152), (204, 152), (204, 62), (144, 62)], "gl", "gh")
     f.text(604, 94, "loss.grad_fn 指向这里", "sub")
     f.path([(554, 172), (524, 172)], "gl", "gh")
-    f.text(564, 172, "backward() 行走的方向", "sub st")
+    f.text(564, 163, "next_functions", "mono st")
+    f.text(564, 181, "反向沿它执行", "sub st")
     f.save()
 
 
-# ---------- 图 8.4: a linear layer with numbers, one matmul forward and two backward ----------
-def linear():
-    X, W, dY = [[2, 1]], [[4, 5], [1, -2]], [[3, 1]]
-    T = lambda m: [list(r) for r in zip(*m)]
-    mul = lambda a, b: [[sum(p * q for p, q in zip(r, c)) for c in zip(*b)] for r in a]
-    Y, dW, dX = mul(X, W), mul(T(X), dY), mul(dY, T(W))
-    assert (Y, dW, dX) == ([[9, 8]], [[6, 2], [3, 1]], [[17, 1]])
-    f = Svg("pt-linear", 720, 208, "一个 token、两进两出的线性层。前向 X 乘 W 得到 9 和 8；反向 X 的转置乘 Y 的梯度得到 W 的梯度，左上角是 2 乘 3 等于 6；Y 的梯度乘 W 的转置得到 X 的梯度 17 和 1。")
-    cw, ch, ym = 29, 26, 107
-    d = lambda s: f'd<tspan dy="3" style="font-size:9px">{s}</tspan><tspan dy="-3">\u200b</tspan>'
-    name = lambda s, bar=False, t=False: (s + ("\u0304" if bar else "")
-                                          + ('<tspan dy="-6" style="font-size:11px">⊤</tspan>' if t else ""))
-
-    def mat(x, m, cls, title, shape, hot):
-        r, c = len(m), len(m[0])
-        y = ym - r * ch / 2
-        for i in range(r):
-            for j in range(c):
-                f.rect(cls + (" hot" if (i, j) in hot else ""), x + j * cw, y + i * ch, cw, ch, 2)
-                f.text(x + (j + .5) * cw, y + (i + .5) * ch, str(m[i][j]).replace("-", "\u2212"), "hd" if (i, j) in hot else "")
-        f.text(x + c * cw / 2, 67, title, "it")
-        f.text(x + c * cw / 2, 147, shape, "sub")
-        return x + c * cw
-
-    def panel(ox, head, sub, mats, result):
-        f.rect("frame", ox, 4, 232, 200, 8)
-        f.text(ox + 116, 21, head, "hd")
-        f.text(ox + 116, 39, sub, "sub")
-        width = sum(len(m[0][0]) * cw for m in mats) + 2 * 20
-        x = ox + 116 - width / 2
-        for k, m in enumerate(mats):
-            x = mat(x, *m)
-            if k < 2:
-                f.text(x + 10, ym, "·" if k == 0 else "=")
-                x += 20
-        f.text(ox + 116, 179, result, "g")
-
-    td, dd = f"T × {d('in')}", f"{d('in')} × {d('out')}"
-    to = f"T × {d('out')}"
-    panel(4, "前向", "算出输出", [(X, "op", name("X"), td, {(0, 0)}), (W, "leaf", name("W"), dd, {(0, 0)}), (Y, "op", name("Y"), to, ())],
-          "第一格：2 × 4 + 1 × 1 = 9")
-    panel(244, "反向 ①", "权重的梯度，用来更新 W", [(T(X), "op", name("X", t=True), f"{d('in')} × T", {(0, 0)}), (dY, "gr", name("Y", True), to, {(0, 0)}),
-          (dW, "gr", name("W", True), dd, {(0, 0)})], "左上角：2 × 3 = 6")
-    panel(484, "反向 ②", "输入的梯度，传给前一层", [(dY, "gr", name("Y", True), to, {(0, 0)}), (T(W), "leaf", name("W", t=True), f"{d('out')} × {d('in')}", {(0, 0)}),
-          (dX, "gr", name("X", True), td, ())], "第一格：3 × 4 + 1 × 5 = 17")
-    f.save()
-
-
-# ---------- 图 8.6: forward and backward of a small language model ----------
+# ---------- 图 8.3: forward and backward of a small language model ----------
 def lm():
     f = Svg("pt-lm", 720, 418, "左列从上往下是前向：查表、矩阵乘、ReLU、残差相加、LM Head、交叉熵；右列从下往上是对应的反向规则；中间的虚线是要从前向保存到反向的数值。")
     bar = lambda s: f'<tspan class="it">{s}\u0304</tspan>'
     it = lambda s: f'<tspan class="it">{s}</tspan>'
-    sb = lambda s: f'<tspan style="font-size:11px" dy="4">{s}</tspan><tspan dy="-4">\u200b</tspan>'
     sp = lambda s: f'<tspan style="font-size:11px" dy="-5">{s}</tspan><tspan dy="5">\u200b</tspan>'
-    h0, h1 = it("h") + sb("0"), it("h") + sb("1")
-    bh0, bh1 = bar("h") + sb("0"), bar("h") + sb("1")
     rows = [
-        ("查表", f"{h0} = {it('E')}[ids]", "ids", f"两份相加得 {bh0}，逐行加回 {bar('E')} 的对应行", True),
-        ("矩阵乘", f"{it('a')} = {h0}{it('W')}", f"{h0}，{it('W')}", f"{bar('W')} = {h0}{sp('⊤')}{bar('a')}，  {bar('a')}{it('W')}{sp('⊤')} 传给 {h0}", True),
-        ("ReLU", f"{it('r')} = relu({it('a')})", f"{it('r')}，判断 {it('a')} &gt; 0", f"{bar('a')} = {bar('r')} ⊙ [{it('a')} &gt; 0]", False),
-        ("残差相加", f"{h1} = {h0} + {it('r')}", "", f"{bh1} 原样传给 {it('r')} 和 {h0}", False),
-        ("LM Head", f"{it('z')} = {h1}{it('U')}", f"{h1}，{it('U')}", f"{bar('U')} = {h1}{sp('⊤')}{bar('z')}，  {bh1} = {bar('z')}{it('U')}{sp('⊤')}", True),
-        ("交叉熵", "loss", "log-softmax 结果，标签", f"{bar('z')} = (softmax({it('z')}) − onehot) / {it('T')}", False),
+        ("查表", f"{it('x')} = {it('E')}[ids]", "ids", f"两份相加得 {bar('x')}，加回 {bar('E')} 中对应的行", True),
+        ("矩阵乘", f"{it('a')} = {it('x')}{it('W')}", f"{it('x')}，{it('W')}", f"{bar('W')} = {it('x')}{sp('⊤')}{bar('a')}，  {bar('a')}{it('W')}{sp('⊤')} 传给 {it('x')}", True),
+        ("ReLU", f"{it('r')} = relu({it('a')})", it("r"), f"{bar('a')} = {bar('r')} ⊙ [{it('r')} &gt; 0]", False),
+        ("残差相加", f"{it('h')} = {it('x')} + {it('r')}", "", f"{bar('h')} 原样传给 {it('r')} 和 {it('x')}", False),
+        ("LM Head", f"{it('z')} = {it('h')}{it('U')}", f"{it('h')}，{it('U')}", f"{bar('U')} = {it('h')}{sp('⊤')}{bar('z')}，  {bar('h')} = {bar('z')}{it('U')}{sp('⊤')}", True),
+        ("交叉熵", "loss", f"log {it('p')}，{it('y')}", f"{bar('z')} = ({it('p')} − onehot({it('y')})) / {it('n')}", False),
     ]
     lx, lw, rx, rw, y0, P, H = 34, 204, 420, 266, 42, 56, 38
     f.text(lx + lw / 2, 18, "前向：从上往下", "hd")
@@ -273,9 +182,47 @@ def lm():
     f.save()
 
 
+# ---------- 图 8.5: three ways to stop a gradient, on the running example ----------
+def cut():
+    f = Svg("pt-cut", 720, 226, "同一个例子的三种写法。冻结 w：w 没有梯度，x 的梯度仍是 15。对 u 用 detach：h 到 u 断开，x 的梯度只剩 3，w 没有梯度。no_grad：没有计算图，不能反向。")
+
+    def panel(ox, title, code, grads, edges, cuts, dashed, result):
+        f.rect("frame", ox, 4, 232, 218, 8)
+        f.text(ox + 116, 22, title, "hd")
+        f.text(ox + 116, 42, code, "mono")
+        pos = {"x": (ox + 38, 88), "w": (ox + 38, 164), "u": (ox + 125, 164), "h": (ox + 125, 88), "loss": (ox + 199, 88)}
+        kind = {"x": "leaf", "w": "leaf", "u": "op", "h": "op", "loss": "loss"}
+        for k, (cx, cy) in pos.items():
+            bw = 50 if k == "loss" else 58
+            f.rect(kind[k] if k in grads else "old", cx - bw / 2, cy - 20, bw, 40)
+            f.text(cx, cy - 9, k)
+            f.text(cx, cy + 9, f"梯度 {grads[k]}" if k in grads else "无梯度", "g" if k in grads else "sub")
+        line = {"lh": [(ox + 173, 88), (ox + 156, 88)], "hx": [(ox + 95, 88), (ox + 69, 88)], "hu": [(ox + 125, 110), (ox + 125, 142)],
+                "ux": [(ox + 95, 148), (ox + 58, 110)], "uw": [(ox + 95, 170), (ox + 69, 170)]}
+        label = {"hx": (ox + 82, 77), "hu": (ox + 135, 126), "ux": (ox + 89, 125)}
+        for k, t in edges.items():
+            f.path(line[k], "gl", "gh")
+            if t:
+                f.text(*label[k], t, "g")
+        for k in dashed:
+            f.seg(line[k], "sv")
+        for k in cuts:
+            (x0, y0), (x1, y1) = line[k]
+            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            f.seg([(mx - 5, my - 5), (mx + 5, my + 5)], "cut")
+            f.seg([(mx - 5, my + 5), (mx + 5, my - 5)], "cut")
+        f.text(ox + 116, 206, result, "g")
+
+    panel(4, "冻结参数", "w.requires_grad_(False)", {"loss": 1, "h": 3, "u": 3, "x": 15},
+          {"lh": "", "hx": "3", "hu": "3", "ux": "12"}, ("uw",), ("uw",), "x 的梯度不变，仍是 15")
+    panel(244, "切断一条边", "h = x + u.detach()", {"loss": 1, "h": 3, "x": 3},
+          {"lh": "", "hx": "3"}, ("hu",), ("hu", "ux", "uw"), "x 只剩直接来自 h 的 3")
+    panel(484, "整段不建图", "with torch.no_grad():", {}, {}, (), (), "没有图，不能反向")
+    f.save()
+
+
 if __name__ == "__main__":
-    chain()
-    back()
+    modes()
     graph()
-    linear()
     lm()
+    cut()
