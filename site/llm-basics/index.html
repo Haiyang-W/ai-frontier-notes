@@ -3640,7 +3640,7 @@ for (let f = 0; f &lt; 90; f++) {
 <!-- PART5:END -->
 <h1 id="part-1" class="part-title"><span>第二部分 · 模型与架构基础</span></h1>
 <h2 id="sec-2">第 1 章 Tokenizer：文本怎么变成数字<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-30">2026-12-30</time> · 约 12 分钟</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-30">2026-12-30</time> · 约 13 分钟</p>
 <p>语言模型的输入是整数序列：tokenizer 把文本切成 token，每个 token 在词表中有一个 id，模型的第一层按 id 从 embedding 矩阵中取出一行向量。</p>
 <figure class="viz">
 <svg id="tok-pipe" viewBox="0 0 720 248" role="img" aria-label="文本 Tokenizers are useful 被切成 4 个 token，映射为 4 个 token id，再查表得到 4 个向量。"><style>
@@ -3738,7 +3738,7 @@ for (let f = 0; f &lt; 90; f++) {
   </svg>
   <figcaption>图 1.2　本书用 tiktoken 实测，cl100k、o200k 分别是 GPT-4 和 GPT-4o 的 tokenizer。差距来自 o200k 把“决定”“模型”等常用词收为单个 token。</figcaption>
 </figure>
-<p>这种差别影响三件事。推理计费和上下文窗口都按 token 计算，切得越细，同样的文本越贵，窗口里装下的内容越少。单词以 id 进入模型，模型看不到其中的字母，这常被用来解释模型为什么数不准 strawberry 里有几个 r。数字的切分方式还会影响算术准确率（第 1.1 节）。</p>
+<p>切分方式的影响贯穿训练和使用。推理计费和上下文窗口都按 token 计算，切得越细，同样的文本越贵，窗口里装下的内容越少。单词以 id 进入模型，模型看不到其中的字母，这常被用来解释模型为什么数不准 strawberry 里有几个 r。数字的切分方式还会影响算术准确率（第 1.1 节）。</p>
 <h3 id="s-1">1.1 子词与 BPE<a class="anchor" href="#s-1" aria-label="链接到本节">#</a></h3>
 <p>切分粒度是序列长度和词表大小之间的取舍。按字符切，词表小但序列长，模型还要自己学会把字母拼成词；按整词切，序列最短，但 run、runs、running 各占一个条目，训练时没见过的词只能记为未登录词（OOV）。子词（subword）取两者之间：高频词保留为整体，低频词拆成高频片段，词表大小可控，任何词也都能拼出来（<a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener">Sennrich et al., 2016</a>）。代价是切分边界未必符合构词规律，拼写和算术这类需要看清字符的任务因此受到影响。</p>
 <figure class="viz">
@@ -3919,11 +3919,11 @@ for (let f = 0; f &lt; 90; f++) {
 </figure>
 <p><a href="https://arxiv.org/abs/2402.14903" target="_blank" rel="noopener">Singh &amp; Strouse (2024)</a> 发现，同为 3 位一组，从右向左分组的算术准确率明显高于从左向右：GPT-3.5 做 8-shot 加法，前者 97.8%，后者只有 75.6%。从右向左时每组恰好是一个千分位段，与数位对齐；从左向右时，同一组对应哪几位会随数字长度变化。</p>
 <h3 id="s-3">1.2 其他子词算法<a class="anchor" href="#s-3" aria-label="链接到本节">#</a></h3>
-<p>GPT 系列、Llama 3、Qwen 和 DeepSeek 都用 BPE。另外两种算法与它的区别在于怎样选择片段，SentencePiece 则是支持多种算法的工具库：</p>
+<p>GPT 系列、Llama 3、Qwen 和 DeepSeek 都用 BPE。读较早的模型时，还会遇到另外两种算法和一个工具库：</p>
 <ul>
-<li><strong>WordPiece</strong>（<a href="https://research.google/pubs/japanese-and-korean-voice-search/" target="_blank" rel="noopener">Schuster &amp; Nakajima, 2012</a>；<a href="https://arxiv.org/abs/1609.08144" target="_blank" rel="noopener">Wu et al., 2016</a>）：同样逐步合并，但每步选让语料似然提升最大的一对，而不是共现次数最多的一对。词内片段带 <code>##</code> 前缀，以区别于词首片段，用于 BERT。</li>
-<li><strong>Unigram LM</strong>（<a href="https://arxiv.org/abs/1804.10959" target="_blank" rel="noopener">Kudo, 2018</a>）：方向相反，从很大的候选词表出发，每轮删去对语料似然影响最小的 token；编码时用 Viterbi 求概率最大的切分，训练时还可按概率采样切分作为正则化（subword regularization）。T5 和 ALBERT 使用它。</li>
-<li><strong>SentencePiece</strong>（<a href="https://arxiv.org/abs/1808.06226" target="_blank" rel="noopener">Kudo &amp; Richardson, 2018</a>）：把空格当作普通字符（记作 ▁），不依赖按空格预切分，因此适合中文和日文，可训练 BPE 和 Unigram 两种模型。</li>
+<li><strong>WordPiece</strong>（<a href="https://research.google/pubs/japanese-and-korean-voice-search/" target="_blank" rel="noopener">Schuster &amp; Nakajima, 2012</a>；<a href="https://arxiv.org/abs/1609.08144" target="_blank" rel="noopener">Wu et al., 2016</a>）：同样逐步合并，但每步选让语料似然提升最大的一对，用于 BERT。词内片段带 <code>##</code> 前缀。</li>
+<li><strong>Unigram LM</strong>（<a href="https://arxiv.org/abs/1804.10959" target="_blank" rel="noopener">Kudo, 2018</a>）：从很大的候选词表出发，每轮删去对语料似然影响最小的 token，用于 T5 和 ALBERT。同一段文本可以按概率采样出不同的切法，用作正则化。</li>
+<li><strong>SentencePiece</strong>（<a href="https://arxiv.org/abs/1808.06226" target="_blank" rel="noopener">Kudo &amp; Richardson, 2018</a>）：工具库，可训练 BPE 和 Unigram。它把空格当作普通字符（记作 ▁），不依赖按空格预切分，因此适合中文和日文。</li>
 </ul>
 <h3 id="s-4">1.3 词表大小与扩充<a class="anchor" href="#s-4" aria-label="链接到本节">#</a></h3>
 <p>词表越大，常用词越可能成为单个 token，同一文本切出的 token 越少，生成更快，固定长度的上下文也能装下更多内容。代价有三方面：embedding 和 LM Head 共有 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span></span></span></span> 个参数（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 为词表大小，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> 为 hidden size）；低频 token 在训练中出现得少，向量难以学好；输出层 softmax 的计算量随 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 线性增长（第 4.3 节）。</p>
@@ -4009,7 +4009,9 @@ for (let f = 0; f &lt; 90; f++) {
   </svg>
   <figcaption>图 1.7　近期主流开源模型的词表大小（各模型 <code>config.json</code> 中的 <code>vocab_size</code>，按千取整，部分含对齐填充，统计截至 2026 年 12 月）。</figcaption>
 </figure>
-<p>模型越大，大词表的相对代价越小。Llama 3 70B 的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128256</span></span></span></span>、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2.1</span><span class="mord text"><span class="mord">B</span></span></span></span></span>，约占总参数的 3%（第 2.2 节）。<a href="https://arxiv.org/abs/2407.13623" target="_blank" rel="noopener">Tao et al. (2024)</a> 的 scaling 分析也表明，最优词表大小随模型规模增长，多数现有模型的词表偏小。</p>
+<p>模型越大，大词表的相对代价越小。Llama 3 70B 的 <span style="white-space:nowrap"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128256</span></span></span></span>、</span><span style="white-space:nowrap"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8192</span></span></span></span>，</span><span style="white-space:nowrap"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2.1</span><span class="mord text"><span class="mord">B</span></span></span></span></span>，</span>约占总参数的 3%（第 2.2 节）。<a href="https://arxiv.org/abs/2407.13623" target="_blank" rel="noopener">Tao et al. (2024)</a> 的 scaling 分析也表明，最优词表大小随模型规模增长，多数现有模型的词表偏小。</p>
+<p>是否值得继续扩大，可以用计算量估算。embedding 只是查表，新增的计算几乎都在 LM Head。词表从 128K 扩大到 200K，LM Head 多出 72K 行：对 Llama 3 70B，每个 token 的计算量增加约 0.8%，只要同样的文本能少切 1% 的 token，就能收回；对隐藏维度为 1024、参数量 0.6B 的小模型，计算量增加约 12%，序列也要缩短这么多才划算。</p>
+<p>所以大模型的词表可以偏大，取舍主要看目标语言和代码能否切得更短；小模型的词表过大，参数和计算都会被它占去一大块。Qwen3-0.6B 沿用大模型的 15 万词表，即使输入和输出共享权重，embedding 仍占全部参数的约四分之一。这样做的好处是与同系列的大模型共用数据和工具，也便于蒸馏。</p>
 <p>tokenizer 在预训练前确定，之后只能靠扩充词表来补救覆盖不足。LLaMA 和 Llama 2 的词表只有 32K，中文覆盖有限，Chinese-LLaMA（<a href="https://arxiv.org/abs/2304.08177" target="_blank" rel="noopener">Cui et al., 2023</a>）用 SentencePiece 在中文语料上训练新词表并与原词表合并，词表从 32000 扩大到 49953，扩展 embedding 和 LM Head 的行数后继续预训练。原有 token 的 id 不变，但同一段中文会切成不同的 token，按旧词表处理好的数据要重新分词；如今主流词表已在 128K 以上，一般不需要扩充。</p>
 <h3 id="s-5">1.4 特殊 token<a class="anchor" href="#s-5" aria-label="链接到本节">#</a></h3>
 <p>特殊 token 不来自文本切分，而是由程序显式插入，用来标记序列的结构。按用途大致分为六类：</p>
@@ -4042,7 +4044,7 @@ for (let f = 0; f &lt; 90; f++) {
 <tr><td>Qwen3.5、MiMo-V2.6</td><td>32×32</td><td>1,024</td><td>2,040</td></tr>
 <tr><td>DeepSeek-V4.1-Flash</td><td>42×42</td><td>652</td><td>968（先缩小）</td></tr>
 </tbody></table></div>
-<p>表中数字按各模型公开的预处理代码计算。DeepSeek-V4.1-Flash 还为每行图像加一个换行 token，并把每张图限制在 1024 个 token 以内。每个 token 覆盖的面积越大，图像越省，但小字越难看清。操作电脑的 Agent 每一步都要看一张截图，按 2,040 个计算，50 步就占用约 10 万 token，因此常要丢掉较早的截图。</p>
+<p>表中数字按各模型公开的预处理代码计算。DeepSeek-V4.1-Flash 还为每行图像加一个换行 token，并把每张图限制在 1024 个 token 以内。每个 token 覆盖的面积越大，图像越省，但小字越难看清。操作电脑的 Agent 每一步都要看一张截图，按 2,040 个计算，50 步就占用约 10 万 token，因此常要丢掉较早的截图。上下文的长度由此成为架构的主要约束，第 2 章的注意力设计大多围绕它展开。</p>
 <h3 id="s-5c">1.6 使用中的常见错误<a class="anchor" href="#s-5c" aria-label="链接到本节">#</a></h3>
 <p>训练和推理使用的 token 序列只要有一处不同，模型看到的就是训练中少见的输入。这类错误不会报错，只表现为效果变差：</p>
 <ul>
