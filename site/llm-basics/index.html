@@ -6492,8 +6492,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <hr />
 <h2 id="sec-5">第 7 章 模型配置与架构演进<a class="anchor" href="#sec-5" aria-label="链接到本节">#</a></h2>
-<p class="ch-meta">更新于 <time datetime="2026-12-30">2026-12-30</time> · 约 20 分钟</p>
-<p>新模型发布时，最先能看到的往往是权重和一份几十到上千行的 <code>config.json</code>。前几章讨论的选择都写在这份文件里：注意力是哪一种，专家有多少，上下文怎样扩展。读懂它，就能估出模型的大小和运行成本，也能看出它与上一代的差别。</p>
+<p class="ch-meta">更新于 <time datetime="2026-12-30">2026-12-30</time> · 约 28 分钟</p>
+<p>新模型发布时，最先能看到的往往是权重和一份几十到上千行的 <code>config.json</code>。前几章讨论的选择都写在这份文件里：注意力是哪一种，专家有多少，上下文怎样扩展。读懂它，就能估出模型的大小和运行成本，也能看出它与上一代的差别。更难的是反过来：给定算力、显存和使用场景，怎样定出这样一份配置。</p>
 <h3 id="s-20">7.1 因果 decoder 成为主流<a class="anchor" href="#s-20" aria-label="链接到本节">#</a></h3>
 <p>mask 决定每个位置能看到哪些位置，也就决定了能用什么任务预训练。基于 Transformer 的预训练模型曾有四类并存（图 7.1）：</p>
 <figure class="viz pan">
@@ -6516,7 +6516,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>Prefix LM。</strong> 只有一套参数，前缀双向可见，生成部分因果。代表是 UniLM 和 GLM-1，现在已很少使用。</li>
 <li><strong>因果 decoder。</strong> 每个位置只看左侧，预测下一个 token。代表是 GPT、Llama、Qwen 和 DeepSeek。</li>
 </ul>
-<p>因果 decoder 成为几乎所有生成式大模型的架构，有三个原因。预训练目标与生成方式一致，任何任务都能写成续写。每个位置都提供训练信号（第 2.3 节），MLM 只有被遮住的那 15%。多轮对话的历史可以直接复用 KV cache（第 2.4 节），双向的 encoder 在输入变长后要全部重算。</p>
+<p>因果 decoder 成为几乎所有生成式大模型的架构，原因在训练和推理两头。预训练目标与生成方式一致，任何任务都能写成续写。每个位置都提供训练信号（第 2.3 节），MLM 只有被遮住的那 15%。多轮对话的历史可以直接复用 KV cache（第 2.4 节），双向的 encoder 在输入变长后要全部重算。</p>
 <p>它并非在所有条件下都最好。<a href="https://arxiv.org/abs/2204.05832" target="_blank" rel="noopener">Wang et al. (2022)</a> 比较了预训练算力相近的两类模型（decoder 有 48 亿参数，encoder-decoder 有 110 亿）：只做预训练时，因果 decoder 的零样本成绩最好；再做多任务微调，最好的则是用 MLM 训练的 encoder-decoder。但训练规模后来都投向了因果 decoder，连 embedding 模型也开始用它作底座：Qwen3 Embedding 在 Qwen3 上训练，取末尾 <code>[EOS]</code> 的隐藏状态作为整段文本的向量（<a href="https://arxiv.org/abs/2506.05176" target="_blank" rel="noopener">Zhang et al., 2025</a>）。</p>
 <h3 id="s-21b">7.2 从配置文件读懂一个模型<a class="anchor" href="#s-21b" aria-label="链接到本节">#</a></h3>
 <p>DeepSeek-V3（2024 年 12 月）和 V4-Pro（2026 年 4 月）的隐藏维度、层数和词表完全相同，改动都写在其他字段里（<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>；<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）：</p>
@@ -6587,7 +6587,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <text class="ax" x="345" y="262">V4-Pro 相对 V3 的倍数（对数刻度）</text></svg>
 <figcaption>图 7.2　DeepSeek-V4-Pro 相对 V3 的变化。新增的参数几乎全部在专家里，权重文件和 KV cache 则靠降低精度和压缩控制住。（按公开的配置和权重文件计算）</figcaption>
 </figure>
-<p>这样一比，V4-Pro 的取舍就很清楚：模型变大靠增加和加宽专家，显存由 FP4 抵消大半；上下文扩展到 1M，靠的是更换注意力的结构，把每个 token 的缓存压到 1/7。</p>
+<p>这样一比，V4-Pro 的取舍就很清楚：模型变大靠增加和加宽专家，显存由 FP4 抵消大半；上下文扩展到 1M，靠的是更换注意力的结构，把每个 token 缓存的个数压到 V3 的 1/7。报告所说的约 10% 是另一个口径：与 V3.2 相比，按 1M 时的字节数计算，而 V3.2 比 V3 还多存一份索引。每一项改动的理由见第 7.5 节。</p>
 <p>V4-Pro 没有加宽隐藏维度，这是 MoE 的普遍做法（图 7.3）。稠密模型变大就要加宽，Llama 3 从 8B 到 405B，隐藏维度从 4096 增加到 16384；MoE 从 671B 增加到 2.78T，隐藏维度一直在 6144 到 8192 之间。隐藏维度增加，注意力、专家和跨卡传输的开销都会增加；增加专家主要多占显存，单个 token 的计算不变。假如把 Kimi K3 的 2.78T 参数放进 93 层的稠密模型，隐藏维度要接近 5 万（按 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">12</span><span class="mord mathnormal">L</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> 估算；<a href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener">Kimi Team, 2026</a>）。</p>
 <figure class="viz pan">
 <svg id="hid" viewBox="0 0 720 324" role="img" aria-label="隐藏维度与总参数。稠密模型从 8B 到 405B，隐藏维度由 4096 增加到 16384；MoE 模型总参数超过 600B 之后，隐藏维度一直在 6144 到 8192 之间。">
@@ -6660,63 +6660,46 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <text class="ax" x="378.0" y="288">总参数（对数刻度）</text><text class="ax" transform="translate(16 133.0) rotate(-90)">隐藏维度</text><circle class="d" cx="226" cy="310" r="5"/><text class="lab n" x="237" y="314">稠密模型（虚线连接 Llama 3）</text><circle class="m" cx="440" cy="310" r="5"/><text class="lab n" x="451" y="314">MoE 模型</text></svg>
 <figcaption>图 7.3　隐藏维度与总参数。稠密模型越大越宽；MoE 超过 600B 之后，隐藏维度留在阴影所示的 6144–8192 之间。（取自各模型公开的配置和论文；V4.1-Flash 按主干参数计）</figcaption>
 </figure>
-<p>有四个字段容易误读：</p>
+<p>有些字段容易误读：</p>
 <ul>
 <li><strong><code>num_key_value_heads</code>。</strong> V3 写的是 128，看起来像 MHA，实际是 MLA，缓存的大小要看 <code>kv_lora_rank</code>。</li>
 <li><strong><code>intermediate_size</code>。</strong> 在 MoE 的配置里，它通常只是稠密层的宽度，专家的宽度看 <code>moe_intermediate_size</code>。</li>
 <li><strong><code>max_position_embeddings</code>。</strong> 只是位置编码的上限，不代表模型在这个长度上可靠。V3 的 163,840 是 YaRN 的 4096 × 40，模型卡标注的上下文是 128K。</li>
 <li><strong><code>torch_dtype</code>。</strong> V3 和 V4-Pro 都写 bfloat16，权重实际以 FP8 和 FP4 存放，要看 <code>quantization_config</code> 和 <code>expert_dtype</code>。</li>
 </ul>
+<p>有些数值能反映模型针对什么限制做过调整：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>现象</th><th>很可能的原因</th><th>接着查什么</th></tr></thead>
+<tbody>
+<tr><td>头数乘头宽远大于隐藏维度</td><td>K、V 合一或 KV 头很少，每个头需要更宽</td><td>Q 和输出投影是否低秩，否则激活参数会明显增加</td></tr>
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 超过 50</td><td>面向高并发的服务</td><td>显存能否装下，并发能否用满算力（第 3.4 节）</td></tr>
+<tr><td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 达到 3000 以上</td><td>减少跨卡通信</td><td>专家的输入是否经过压缩</td></tr>
+<tr><td>位置上限是原始训练长度的很多倍</td><td>长上下文是后来扩展的</td><td>YaRN 的倍数，以及接近上限时的检索成绩</td></tr>
+<tr><td>按公式估算的总参数明显偏小</td><td>有大块参数在专家之外</td><td>n-gram 表（第 7.4 节）、视觉编码器、多个 MTP 模块</td></tr>
+</tbody></table></div>
 <p>配置里没有数据和训练方法。V3 和 R1 的配置除了 <code>transformers</code> 的版本号完全相同，AIME 2024 的成绩却是 39.2% 和 79.8%（<a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener">DeepSeek-AI, 2025</a>）。配置能说明一个模型要花多少成本，不能说明它有多强。</p>
 <h3 id="s-21">7.3 代表模型的演进<a class="anchor" href="#s-21" aria-label="链接到本节">#</a></h3>
-<p>下面按系列列出每一代的关键改动，截至 2026 年 12 月 30 日。闭源模型很少公开结构，只列能力和产品上的变化；开放模型的技术报告解读见第五部分第 1–7 章。A 后面的数字是激活参数。</p>
+<p>按系列看，每次结构改动大多是在解决上一代留下的具体限制。闭源模型很少公开结构，只列能力上的转折；开放模型的技术报告解读见第五部分第 1–7 章。内容截至 2026 年 12 月 30 日，A 后面的数字是激活参数。</p>
 <div class="evo">
 <ul>
 <li><strong>BERT 家族</strong><span class="fam-note">双向 encoder，改进集中在预训练任务上。</span>
 <ul>
-<li><strong>BERT</strong>（2018）：MLM 加下一句预测（NSP），取 <code>[CLS]</code> 的向量做分类</li>
-<li><strong>RoBERTa</strong>（2019）：去掉 NSP，加大训练量</li>
-<li><strong>ALBERT</strong>（2019）：分解 embedding，各层共享同一组参数，与第 7.4 节的循环层相近</li>
-<li><strong>Sentence-BERT</strong>（2019）：用孪生网络微调出句向量，是现代 embedding 模型的起点</li>
-<li><strong>ELECTRA</strong>（2020）：判断每个 token 是否被替换过，所有位置都参与训练</li>
-<li><strong>DeBERTa</strong>（2020）：内容和相对位置分开编码</li>
+<li><strong>BERT / RoBERTa</strong>（2018–2019）：用 MLM 预训练；RoBERTa 去掉下一句预测，加大训练量，效果更好</li>
+<li><strong>Sentence-BERT</strong>（2019）：BERT 的向量不适合直接比较相似度，用孪生网络微调出句向量，是现代 embedding 模型的起点</li>
+<li><strong>ELECTRA</strong>（2020）：MLM 只有约 15% 的位置有监督，改为判断每个 token 是否被替换过，所有位置都参与训练</li>
 </ul></li>
-<li><strong>GPT</strong>（OpenAI）<span class="fam-note">确立了先预训练、再对齐的做法，2026 年起按档位划分产品。</span>
+<li><strong>闭源系列</strong><span class="fam-note">结构大多不公开，转折主要在训练方法和产品形态。</span>
 <ul>
-<li><strong>GPT-1 / GPT-2</strong>（2018–2019）：先预训练再微调；GPT-2 有 1.5B 参数，不微调也能完成一些任务</li>
-<li><strong>GPT-3</strong>（2020）：175B 参数，在 prompt 里给几个例子就能做新任务</li>
-<li><strong>InstructGPT / ChatGPT</strong>（2022）：SFT 加 RLHF，模型开始按指令回答</li>
-<li><strong>o1</strong>（2024）：用 RL 训练长思考</li>
-<li><strong>gpt-oss</strong>（2025）：开放权重的 MoE，120B 和 20B 两档，全注意力与滑动窗口逐层交替</li>
-<li><strong>GPT-5</strong>（2025）：由路由器（router）按问题选择快速模型或推理模型</li>
-<li><strong>GPT-5.1 – 5.5</strong>（2025–2026）：分 Instant、Thinking、Pro 三档，5.2 起侧重专业工作和长时间运行的 Agent</li>
-<li><strong>GPT-5.6 / GPT-6</strong>（2026）：5.6 分 Sol、Terra、Luna 三档，6 起增加面向最难任务的 Astra；各档单独升级，目前最强的是 GPT-6.3 Astra</li>
-</ul></li>
-<li><strong>Claude</strong>（Anthropic）<span class="fam-note">Claude 3 起分 Haiku、Sonnet、Opus 等档，侧重编程和 Agent。</span>
-<ul>
-<li><strong>Claude 2</strong>（2023）：首次向公众开放，2.1 把上下文扩展到 200K</li>
-<li><strong>Claude 3</strong>（2024）：Haiku、Sonnet、Opus 三档</li>
-<li><strong>Claude 3.5 Sonnet</strong>（2024）：10 月的升级版开始支持 computer use（测试版）</li>
-<li><strong>Claude 3.7 Sonnet</strong>（2025）：同一个模型可以选择是否启用扩展思考</li>
-<li><strong>Claude 4</strong>（2025）：Opus 4 和 Sonnet 4，同期正式发布 Claude Code</li>
-<li><strong>Claude 4.5 – 4.8</strong>（2025–2026）：Opus 迭代到 4.8，4.6 加入 agent teams</li>
-<li><strong>Mythos / Fable</strong>（2026）：Mythos Preview 因网络安全能力只向少数机构开放，Fable 5 加上安全防护后面向公众</li>
-<li><strong>Claude 5 系列</strong>（2026）：目前的型号是 Fable 5.2、Opus 5.6、Sonnet 5.6 和 Haiku 5.5</li>
-</ul></li>
-<li><strong>Gemini</strong>（Google）<span class="fam-note">从第一代起就是原生多模态。</span>
-<ul>
-<li><strong>Gemini 1.0</strong>（2023）：图文、音频和视频一起预训练</li>
-<li><strong>Gemini 1.5</strong>（2024）：MoE，百万 token 上下文</li>
-<li><strong>Gemini 2.0</strong>（2024）：面向 Agent，可以直接输出图像和语音</li>
-<li><strong>Gemini 2.5</strong>（2025）：默认先思考再回答</li>
-<li><strong>Gemini 3 – 3.8</strong>（2025–2026）：分 Pro、Flash、Flash-Lite 三档，另有 Deep Think 模式</li>
-<li><strong>Gemini 4</strong>（2026）：Carbon 能力最强，Neon 居中，Hydrogen 成本低、速度快，均支持百万上下文；12 月由 Gemini Helium 接替 Hydrogen</li>
+<li><strong>GPT</strong>（OpenAI）：GPT-3（2020）在 prompt 里给几个例子就能做新任务；ChatGPT（2022）用 SFT 加 RLHF 学会按指令回答；o1（2024）用 RL 训练长思考；GPT-5（2025）按问题选择快速模型或推理模型，目前最强的是 GPT-6.3 Astra</li>
+<li><strong>gpt-oss</strong>（OpenAI，2025）：少有的开放权重，120B 和 20B 两档 MoE，全注意力与滑动窗口逐层交替</li>
+<li><strong>Claude</strong>（Anthropic）：3.5 Sonnet（2024）开始操作电脑；3.7（2025）让同一个模型可以选择是否思考；4 系列（2025–2026）侧重编程和 Agent；目前的型号是 Fable 5.2、Opus 5.6、Sonnet 5.6 和 Haiku 5.5</li>
+<li><strong>Gemini</strong>（Google）：1.0（2023）从预训练起混合图文、音频和视频；1.5（2024）用 MoE 把上下文扩展到百万 token；2.5（2025）默认先思考再回答；4（2026）分 Carbon、Neon 和 Helium 三档</li>
 </ul></li>
 <li><strong>Llama / Muse</strong>（Meta）<span class="fam-note">开放模型的基础结构大多来自 LLaMA。</span>
 <ul>
-<li><strong>LLaMA</strong>（2023）：确立 Pre-RMSNorm、SwiGLU 和 RoPE 的组合</li>
-<li><strong>Llama 2</strong>（2023）：34B 和 70B 采用 GQA</li>
-<li><strong>Llama 3</strong>（2024）：最大 405B，约 15T token，128K 词表</li>
+<li><strong>LLaMA</strong>（2023）：确立 Pre-RMSNorm、SwiGLU 和 RoPE 的组合，此后的开放模型大多从它改起</li>
+<li><strong>Llama 2</strong>（2023）：34B 和 70B 采用 GQA，减小推理时的 KV cache</li>
+<li><strong>Llama 3</strong>（2024）：结构几乎不变，靠约 15T token 的数据和 405B 的规模提升；词表扩大到 128K，兼顾多语种</li>
 <li><strong>Llama 4</strong>（2025）：转向 MoE 和原生多模态，每 4 层有 1 层不加位置编码</li>
 <li><strong>Muse Spark / Muse Wonder</strong>（2026）：转为闭源，目前的旗舰是 10 月发布的 Muse Wonder</li>
 <li><strong>Muse Spark Open</strong>（2026）：旗舰级模型重新开放权重（8 月先开放了 30B 的 Muse Glimmer），816B-A42B，滑动窗口层与全局层 3:1 混合</li>
@@ -6726,19 +6709,19 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>Qwen</strong>（2023）：结构参考 LLaMA，QKV 带 bias</li>
 <li><strong>Qwen2 / 2.5</strong>（2024）：全系采用 GQA，2.5 用约 18T token 预训练</li>
 <li><strong>Qwen3</strong>（2025）：36T token，去掉 QKV bias，加入 QK-Norm，同一个模型可以切换思考与非思考</li>
-<li><strong>Qwen3-Next</strong>（2025）：80B-A3B，线性注意力与全注意力 3:1 混合</li>
+<li><strong>Qwen3-Next</strong>（2025）：80B-A3B，为降低长上下文的缓存和计算，线性注意力与全注意力 3:1 混合</li>
 <li><strong>Qwen3.5</strong>（2026）：397B-A17B，混合注意力成为主线，图文一起预训练；3.6、3.7 沿用此结构</li>
 <li><strong>Qwen3.8</strong>（2026）：旗舰 2.4T-A95B；Flash-Next 试用稀疏注意力、Gated Residual 和 n-gram 表</li>
 <li><strong>Qwen4</strong>（2026）：把 Flash-Next 的架构放大到 2.4T-A71B</li>
 </ul></li>
 <li><strong>DeepSeek</strong><span class="fam-note">改动集中在降低训练和推理成本。</span>
 <ul>
-<li><strong>V2</strong>（2024）：236B-A21B，提出 MLA，细粒度专家加共享专家</li>
-<li><strong>V3</strong>（2024）：671B-A37B，用偏置均衡负载，加入多 token 预测（MTP），FP8 训练</li>
+<li><strong>V2</strong>（2024）：236B-A21B，用 MLA 压缩 KV cache，用细粒度专家降低训练算力</li>
+<li><strong>V3</strong>（2024）：671B-A37B，用偏置代替辅助损失来均衡负载，用 FP8 训练节省算力，加入多 token 预测（MTP）</li>
 <li><strong>R1</strong>（2025）：在 V3 上用 GRPO 做大规模 RL</li>
-<li><strong>V3.2</strong>（2025）：稀疏注意力 DSA</li>
-<li><strong>V4</strong>（2026）：1.6T-A49B，先压缩再选择的稀疏注意力，mHC，Muon</li>
-<li><strong>V4.1-Flash</strong>（2026）：主干 552B，因果的 encoder-decoder，每个 token 的 KV cache 降到 V4-Flash 的约 1/4</li>
+<li><strong>V3.2</strong>（2025）：缓存已经很小，长上下文的计算成为瓶颈，改用稀疏注意力 DSA（DeepSeek Sparse Attention）</li>
+<li><strong>V4</strong>（2026）：1.6T-A49B，DSA 不减少缓存，因此先压缩再选择，把上下文扩展到 1M（第 7.5 节）</li>
+<li><strong>V4.1-Flash</strong>（2026）：主干 552B，Agent 的输入远多于输出，因此用因果的 encoder-decoder 降低 prefill 的计算，KV cache 也降到 V4-Flash 的约 1/4</li>
 </ul></li>
 <li><strong>GLM</strong>（智谱）<span class="fam-note">GLM-5 之后旗舰的基座不变，靠后训练和循环层提升。</span>
 <ul>
@@ -6753,9 +6736,9 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <ul>
 <li><strong>MiniMax-01</strong>（2025）：456B-A46B，线性注意力与全注意力 7:1 混合</li>
 <li><strong>M1</strong>（2025）：在混合架构上做 RL，提出截断重要性权重的 CISPO</li>
-<li><strong>M2</strong>（2025）：230B-A10B，退回全注意力</li>
+<li><strong>M2</strong>（2025）：230B-A10B，混合架构在多跳推理上不足，退回全注意力</li>
 <li><strong>M3</strong>（2026）：428B-A23B，改用稀疏注意力 MSA，从预训练的第一步起混合图像和视频</li>
-<li><strong>M4</strong>（2026）：2.74T-A66B，MSA2 加宽头 MQA</li>
+<li><strong>M4</strong>（2026）：2.74T-A66B，改用宽头 MQA，让读出的 K、V 供更多查询头使用</li>
 </ul></li>
 <li><strong>Kimi</strong>（月之暗面）<span class="fam-note">较早把 Muon 用到万亿参数，侧重 Agent。</span>
 <ul>
@@ -6763,7 +6746,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>Kimi Linear</strong>（2025）：48B-A3B，线性注意力 KDA 与全注意力 3:1 混合</li>
 <li><strong>K2.5 / K2.6</strong>（2026）：在 K2 上用约 15T 图文 token 继续预训练；可以调度多个子 Agent 并行工作，K2.6 最多 300 个</li>
 <li><strong>K2.7 Code</strong>（2026）：专攻编程，思考用的 token 比 K2.6 少约 30%</li>
-<li><strong>K3</strong>（2026）：2.78T-A104B，把 KDA 混合架构放大到旗舰，专家在压缩的空间里计算</li>
+<li><strong>K3</strong>（2026）：2.78T-A104B，把 KDA 混合架构放大到旗舰；专家在压缩的空间里计算，激活更多专家而不增加通信</li>
 <li><strong>K3.1 Pro</strong>（2026）：全局层从全注意力换成 DSA</li>
 </ul></li>
 <li><strong>MiMo</strong>（小米）<span class="fam-note">滑动窗口与少量全局层混合。</span>
@@ -6784,7 +6767,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <tr><td class="nw">FFN</td><td>稠密</td><td>稀疏的 MoE</td><td>一致</td></tr>
 <tr><td class="nw">上下文</td><td>2K</td><td>1M</td><td>一致</td></tr>
 <tr><td class="nw">输入</td><td>文本</td><td>文本和图像，多数从预训练起就混合训练</td><td>基本一致</td></tr>
-<tr><td class="nw">词表、辅助目标</td><td>32K，无</td><td>128K 以上，多数加 MTP（第 1.3、4.3 节）</td><td>基本一致</td></tr>
+<tr><td class="nw">词表、辅助目标</td><td>32K，无</td><td>128K 以上，多数加 MTP（第 1.3、4.4 节）</td><td>基本一致</td></tr>
 <tr><td class="nw">优化器</td><td>AdamW</td><td>Muon 及其变体（第三部分第 3.4 节）</td><td>基本一致</td></tr>
 <tr><td class="nw">位置编码</td><td>RoPE</td><td>RoPE，大多只旋转部分维度；Kimi K3 全部不加，Muse Spark Open 的全局层不加</td><td>大体一致</td></tr>
 <tr><td class="nw">KV 头</td><td>MHA</td><td>GQA、MLA 或宽头 MQA</td><td>不一致</td></tr>
@@ -6900,7 +6883,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </svg>
 <figcaption>图 7.4　七个系列旗舰模型的注意力。上下两色表示两种层混合使用。只画各家当时的旗舰模型，Qwen3-Next、Kimi Linear 和 GLM-5.3-Flash 等没有画出。（按各家公开的配置和报告整理）</figcaption>
 </figure>
-<p>分歧之外，也有几家先后走到同一处。Kimi K3（2026 年 7 月）的大多数层用线性注意力，Muse Spark Open（2026 年 10 月）用滑动窗口，两者另有三处相同：注意力的输出加门控，全局层不加位置编码，专家在压缩一半的空间里计算（<a href="https://github.com/huggingface/transformers/tree/main/src/transformers/models/muse_spark" target="_blank" rel="noopener">Meta, 2026</a>）。不同的结构都采用同一种做法，说明它值得优先验证，但不能代替自己的对照实验：Qwen 去掉全局层的位置编码后，模型在后训练之后更容易停不下来，因此保留了 RoPE（<a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">Qwen Team, 2026</a>）。</p>
+<p>分歧之外，也有几家先后走到同一处。Kimi K3（2026 年 7 月）的大多数层用线性注意力，Muse Spark Open（2026 年 10 月）用滑动窗口，两者另有三处相同：注意力的输出加门控，全局层不加位置编码，专家在压缩一半的空间里计算（<a href="https://github.com/huggingface/transformers/tree/main/src/transformers/models/muse_spark" target="_blank" rel="noopener">Meta, 2026</a>）。不同的结构都采用同一种做法，说明它值得优先验证，但不能代替自己的对照实验：Qwen 也试过去掉全局层的位置编码，最后保留了 RoPE（第 2.5.4 节）。</p>
 <p>被放弃的设计也会回来（图 7.5）。图中六种旧设计都曾输在一个具体的缺点上，重新采用时，要么绕开了这个缺点，要么条件已经不同。</p>
 <figure class="viz pan">
 <svg id="back" viewBox="0 0 720 306" role="img" aria-label="六种旧设计的代表论文和近年重新采用的时间，以及当年的问题和现在的条件：n-gram 查表、门控残差、encoder-decoder、循环层、宽头 MQA、线性注意力。">
@@ -6954,13 +6937,134 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </svg>
 <figcaption>图 7.5　六种旧设计的代表论文（空心圆）和近年重新采用的时间（实心圆）。灰字是当年的问题，黑字是现在的做法。（论文为 <a href="https://aclanthology.org/D07-1090/" target="_blank" rel="noopener">Brants et al., 2007</a>；<a href="https://arxiv.org/abs/1505.00387" target="_blank" rel="noopener">Srivastava et al., 2015</a>；<a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al., 2017</a>；<a href="https://arxiv.org/abs/1807.03819" target="_blank" rel="noopener">Dehghani et al., 2018</a>；<a href="https://arxiv.org/abs/1911.02150" target="_blank" rel="noopener">Shazeer, 2019</a>；<a href="https://arxiv.org/abs/2006.16236" target="_blank" rel="noopener">Katharopoulos et al., 2020</a>）</figcaption>
 </figure>
-<p>门控残差属于前一种。2015 年的 Highway Networks 在残差通路上加门，决定保留多少输入；<a href="https://arxiv.org/abs/1603.05027" target="_blank" rel="noopener">He et al. (2016)</a> 比较后发现，在这条通路上加门或缩放，训练 loss 都会升高，此后近十年，主流模型都直接相加。Qwen3.8-Flash-Next 不再给残差通路加门，而是给读取加逐元素的门，给写入乘一个系数，残差本身仍逐层累加。这道门让训练更稳：在 28 层的模型上把学习率调到最优值的 3 倍，优化器不变，只加这道门，loss spike 就从每 1 万步 32 次降到 3.2 次（<a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">Qwen Team, 2026</a>）。</p>
-<p>其他几家改的也是残差的读写。DeepSeek-V4 的 mHC 同样把残差流加宽成 4 路，由每一层决定从哪几路读、写回哪几路；Kimi K3 的 AttnRes 用注意力直接读取前面各层的输出（第五部分第 2.3、3.6 节）。Muse Spark Open 则又缩放了残差通路：每层的输出先归一化，再与残差加权相加，两个系数可以学习，平方和固定为 1，残差流的范数因此基本不随层数增长（<a href="https://github.com/huggingface/transformers/tree/main/src/transformers/models/muse_spark" target="_blank" rel="noopener">Meta, 2026</a>）。</p>
+<p>门控残差属于前一种。2015 年的 Highway Networks 在残差通路上加门，决定保留多少输入；<a href="https://arxiv.org/abs/1603.05027" target="_blank" rel="noopener">He et al. (2016)</a> 比较后发现，在这条通路上加门或缩放，训练 loss 都会升高，此后近十年，主流模型都直接相加。Qwen3.8-Flash-Next 不再给残差通路加门，而是给读取加逐元素的门，给写入乘一个系数，残差本身仍逐层累加。这道门让训练更稳：用 AdamW 和偏大的学习率训练时，loss spike 减少到十分之一（第 2.7 节；<a href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener">Qwen Team, 2026</a>）。同一份报告里，把 AdamW 换成 Muon 也能大幅减少 spike，所以门控的收益有多大，要看用的是哪种优化器。</p>
+<p>其他几家改的也是残差的读写。DeepSeek-V4 的 mHC 把残差流加宽成 4 路，由每一层决定从哪几路读、写回哪几路；Kimi K3 的 AttnRes 用注意力直接读取前面各层的输出（第五部分第 2.3、3.6 节）。Muse Spark Open 则又缩放了残差通路：每层的输出先归一化，再与残差加权相加，两个系数可以学习，平方和固定为 1，残差流的范数因此基本不随层数增长（<a href="https://github.com/huggingface/transformers/tree/main/src/transformers/models/muse_spark" target="_blank" rel="noopener">Meta, 2026</a>）。He 等人当年缩放残差时 loss 升高，现在为什么可行，Meta 没有说明；与当年相比，至少多了归一化和对系数的约束。</p>
+<p>宽头 MQA 则是绕开缺点的例子。2019 年的 MQA 让所有头共用一份窄的 K、V，信息不够用；现在把这一份加宽到 256 或 512 维，共用的好处保留下来，质量也不再下降（第 2.4 节）。</p>
 <p>n-gram 查表也属于前一种。它以最近两三个 token 为键，从表中取出一个向量，经门控加进残差流，固定词组不必再由模型逐层识别，其余内容仍由模型计算。表可以放在主机内存里提前读取，不占显存（第五部分第 2.3 节）。</p>
 <p>encoder-decoder 的缺点是输入变长后要全部重算，DeepSeek-V4.1-Flash 把 encoder 改为因果，历史就能继续复用缓存。它的 40 层分成两半，输入只经过前 20 层，后 20 层的 KV 由第 20 层的输出直接得到。Agent 的输入远多于输出，而 prefill 只激活 8B 参数，是 decode 的一半（第五部分第 1.7 节）。</p>
 <p>这些设计与 MoE 有同一个思路：把参数量和计算量分开。MoE 和 n-gram 表增加参数，几乎不增加每个 token 的计算；循环层反过来，只增加计算。参数放在哪里更合算，还没有定论。总参数固定时，把一部分参数从专家挪给 n-gram 表，DeepSeek 的 27B 模型 MMLU 和 BBH 提高 3 到 5 分，Qwen 没有看到明显的好处（第五部分第 5.5 节）。</p>
-<p>循环层属于后一种。让同一组层多执行几遍，参数不变，计算增加。<a href="https://arxiv.org/abs/2609.40316" target="_blank" rel="noopener">Chen et al. (2026)</a> 用同样的训练算力，从头训练了两个 MoE：循环的模型激活 0.3B 参数，训练时执行 5 遍，推理时执行 4 遍；普通模型激活 0.6B。前者的推理类成绩与后者相当（GSM8K 41.5 对 42.9），知识类明显落后（TriviaQA 27.1 对 39.8），14 项平均低 3.5 分，生成时的计算量还多一半。所以从头训练时，除非内存很紧，循环不如增加参数。GLM-5.4 则从训练好的基座改造，知识已经在参数里，循环只用来补充推理所需的计算（第五部分第 4.3 节）。</p>
+<p>循环层则属于条件已经不同。让同一组层多执行几遍，参数不变，计算增加。<a href="https://arxiv.org/abs/2609.40316" target="_blank" rel="noopener">Chen et al. (2026)</a> 用同样的训练算力，从头训练了两个 MoE：循环的模型激活 0.3B 参数，训练时执行 5 遍，推理时执行 4 遍；普通模型激活 0.6B。前者的推理类成绩与后者相当（GSM8K 41.5 对 42.9），知识类明显落后（TriviaQA 27.1 对 39.8），14 项平均低 3.5 分，生成时的计算量还多一半。所以从头训练时，除非内存很紧，循环不如增加参数。GLM-5.4 则从训练好的基座改造，知识已经在参数里，循环只用来补充推理所需的计算（第五部分第 4.3 节）。</p>
+<p>判断一个新设计是否适合自己的模型，可以依次检查：它节省的开销，在自己的负载里是不是瓶颈；对照中的两个方案是否各自调过超参数（第 6.5 节）；收益在两个以上的规模上是否保持；它最可能损失的能力，如单 token 检索、多跳推理或冷门知识，有没有单独测过。许多报告只回答了其中一两项。</p>
 <blockquote class="key"><p><strong>一个设计被放弃时，要记下它输在什么条件上。</strong>规模、负载、训练方式或硬件变了，旧结论就可能不再成立，值得重新测一次。反过来，新设计报告的收益，也只在作者的条件下成立。</p></blockquote>
+<h3 id="s-v34">7.5 案例：从 DeepSeek-V3 到 V4<a class="anchor" href="#s-v34" aria-label="链接到本节">#</a></h3>
+<p>DeepSeek 在 V4 中保留了 V3 的隐藏维度、层数和词表，注意力、残差、优化器和专家的形状都改了，正好可以用来复盘一份配置是怎样定出来的。改动的内容取自配置和权重文件；报告没有给出理由的地方，下文标明是推测。</p>
+<h4>7.5.1 约束的变化</h4>
+<p>V3 首先要训练得起。它用 2048 块 H800 训练了约 279 万 GPU 小时，互联带宽受限，上下文是 128K（<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-AI, 2024</a>）。V4 的目标换成了 1M 上下文（<a href="https://arxiv.org/abs/2606.19348" target="_blank" rel="noopener">DeepSeek-AI, 2026</a>）。沿用 V3 的 MLA，一个 1M 的请求要占约 70 GB 缓存（按 BF16），处理最后一个 token 时，注意力分数的计算量是其余部分的约 70 倍。每项约束引出的改动见图 7.6。</p>
+<figure class="viz pan">
+<svg id="v34-chain" viewBox="0 0 720 300" role="img" aria-label="从 V3 到 V4 的约束传递：1M 上下文要求压缩缓存，合一的 K、V 要求加宽头，加宽的头又要求低秩投影；扩大总参数要求降低专家精度；选更少更宽的专家减少通信；加宽残差和更大规模带来训练不稳定。">
+<style>
+#v34-chain text{font-size:13px;font-weight:400;fill:var(--text);text-anchor:middle}
+#v34-chain .sub{font-size:12px;fill:var(--muted)}
+#v34-chain .l{text-anchor:start}
+#v34-chain .e{text-anchor:end}
+#v34-chain .b{font-weight:600}
+#v34-chain .m{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:15px}
+#v34-chain .or{fill:#ef7d2d;fill-opacity:.15;stroke:#e06a17;stroke-width:1.3}
+#v34-chain .bl{fill:#3b82d6;fill-opacity:.15;stroke:#2f74c6;stroke-width:1.3}
+#v34-chain .gr{fill:#2fa36b;fill-opacity:.15;stroke:#279160;stroke-width:1.3}
+#v34-chain .ye{fill:#d9a400;fill-opacity:.15;stroke:#c29300;stroke-width:1.3}
+#v34-chain .pu{fill:#8b63d1;fill-opacity:.15;stroke:#7a52c2;stroke-width:1.3}
+#v34-chain .pk{fill:#d6457a;fill-opacity:.1;stroke:#d6457a;stroke-width:1.3}
+#v34-chain .no{fill:none;stroke:var(--muted);stroke-opacity:.6;stroke-width:1;stroke-dasharray:3 3}
+#v34-chain .ar{fill:none;stroke:var(--text);stroke-opacity:.65;stroke-width:1.4}
+#v34-chain .dl{fill:none;stroke:#d6457a;stroke-opacity:.8;stroke-width:1.2;stroke-dasharray:3 3}
+#v34-chain .ah{fill:var(--text);fill-opacity:.7}
+#v34-chain .pt{fill:#d6457a}
+</style>
+<text x="90.0" y="18" class="sub">新的要求</text>
+<text x="270.0" y="18" class="sub">先遇到的限制</text>
+<text x="450.0" y="18" class="sub">改动</text>
+<text x="630.0" y="18" class="sub">改动带来的新问题</text>
+<rect class="bl" x="12" y="30" width="156" height="48" rx="5"/>
+<text x="90.0" y="50" class="b">上下文 1M</text>
+<text x="90.0" y="68" class="sub">V3 为 128K</text>
+<path class="ar" d="M171,54H183"/><path class="ah" d="M189,54l-8,-4v8z"/>
+<rect class="ye" x="192" y="30" width="156" height="48" rx="5"/>
+<text x="270.0" y="50" class="b">每个请求约 70 GB 缓存</text>
+<text x="270.0" y="68" class="sub">按 V3 的 MLA 计算</text>
+<path class="ar" d="M351,54H363"/><path class="ah" d="M369,54l-8,-4v8z"/>
+<rect class="gr" x="372" y="30" width="156" height="48" rx="5"/>
+<text x="450.0" y="50" class="b">先压缩，K、V 合一</text>
+<text x="450.0" y="68" class="sub">缓存降到约 1/7</text>
+<path class="ar" d="M531,54H543"/><path class="ah" d="M549,54l-8,-4v8z"/>
+<rect class="pk" x="552" y="30" width="156" height="48" rx="5"/>
+<text x="630.0" y="50" class="b">头要宽，投影变大</text>
+<text x="630.0" y="68" class="sub">改用低秩和分组投影</text>
+<rect class="bl" x="12" y="98" width="156" height="48" rx="5"/>
+<text x="90.0" y="118" class="b">总参数 2.3 倍</text>
+<text x="90.0" y="136" class="sub">激活参数只有 1.3 倍</text>
+<path class="ar" d="M171,122H183"/><path class="ah" d="M189,122l-8,-4v8z"/>
+<rect class="ye" x="192" y="98" width="156" height="48" rx="5"/>
+<text x="270.0" y="118" class="b">显存</text>
+<text x="270.0" y="136" class="sub">FP8 约需 1.6 TB</text>
+<path class="ar" d="M351,122H363"/><path class="ah" d="M369,122l-8,-4v8z"/>
+<rect class="gr" x="372" y="98" width="156" height="48" rx="5"/>
+<text x="450.0" y="118" class="b">专家降到 FP4</text>
+<text x="450.0" y="136" class="sub">权重文件 865 GB</text>
+<path class="ar" d="M531,122H543"/><path class="ah" d="M549,122l-8,-4v8z"/>
+<rect class="pk" x="552" y="98" width="156" height="48" rx="5"/>
+<text x="630.0" y="118" class="b">需要更大的并发</text>
+<text x="630.0" y="136" class="sub">N/k 从 32 升到 64</text>
+<rect class="bl" x="12" y="166" width="156" height="48" rx="5"/>
+<text x="90.0" y="186" class="b">激活宽度略增</text>
+<text x="90.0" y="204" class="sub">16,384 → 18,432</text>
+<path class="ar" d="M171,190H183"/><path class="ah" d="M189,190l-8,-4v8z"/>
+<rect class="ye" x="192" y="166" width="156" height="48" rx="5"/>
+<text x="270.0" y="186" class="b">跨卡带宽</text>
+<text x="270.0" y="204" class="sub">分发量随 k 增长</text>
+<path class="ar" d="M351,190H363"/><path class="ah" d="M369,190l-8,-4v8z"/>
+<rect class="gr" x="372" y="166" width="156" height="48" rx="5"/>
+<text x="450.0" y="186" class="b">更少、更宽的专家</text>
+<text x="450.0" y="204" class="sub">8 × 2048 → 6 × 3072</text>
+<path class="ar" d="M531,190H543"/><path class="ah" d="M549,190l-8,-4v8z"/>
+<rect class="pk" x="552" y="166" width="156" height="48" rx="5"/>
+<text x="630.0" y="186" class="b">可选的组合变少</text>
+<text x="630.0" y="204" class="sub">靠增加专家弥补</text>
+<rect class="bl" x="12" y="234" width="156" height="48" rx="5"/>
+<text x="90.0" y="254" class="b">更大规模、新结构</text>
+<text x="90.0" y="272" class="sub">Muon、mHC、稀疏注意力</text>
+<path class="ar" d="M171,258H183"/><path class="ah" d="M189,258l-8,-4v8z"/>
+<rect class="ye" x="192" y="234" width="156" height="48" rx="5"/>
+<text x="270.0" y="254" class="b">loss spike</text>
+<text x="270.0" y="272" class="sub">与 MoE 异常值有关</text>
+<path class="ar" d="M351,258H363"/><path class="ah" d="M369,258l-8,-4v8z"/>
+<rect class="gr" x="372" y="234" width="156" height="48" rx="5"/>
+<text x="450.0" y="254" class="b">截断与提前路由</text>
+<text x="450.0" y="272" class="sub">平时几乎不增加开销</text>
+<path class="ar" d="M531,258H543"/><path class="ah" d="M549,258l-8,-4v8z"/>
+<rect class="pk" x="552" y="234" width="156" height="48" rx="5"/>
+<text x="630.0" y="254" class="b">原理不清</text>
+<text x="630.0" y="272" class="sub">报告列为待研究问题</text>
+</svg>
+<figcaption>图 7.6　从 V3 到 V4，约束怎样逐项传递。从左到右读每一行，最右一列是改动带来的新问题。第三行的动机是推测。</figcaption>
+</figure>
+<h4>7.5.2 参数加在哪里</h4>
+<p>总参数增加到 2.3 倍，激活参数只增加到 1.3 倍。训练算力和每个输出 token 的成本都由激活参数决定，事实知识则主要随总参数增长（第 6.4 节），所以优先扩大总参数。备选做法是加宽隐藏维度，但注意力、专家和通信的开销会一起增加。</p>
+<p>代价在显存和并发。1.6T 参数全部用 FP8 存放约需 1.6 TB，把路由专家降到 FP4 之后，权重文件是 865 GB。稀疏度从 32 升到 64，权重精度相同时，用满算力所需的 token 数约翻一倍；专家降到 FP4 后读取量减半，又能抵消大半（第 3.4 节）。DeepSeek 有大量线上请求，容易凑够；并发不足时算力会闲置，模型能开多大则由显存决定（第 3.4 节）。</p>
+<h4>7.5.3 专家的形状</h4>
+<p>每个 token 激活的专家从 8 个减到 6 个，每个专家从 2048 加宽到 3072，激活的总宽度从 16,384 增加到 18,432。这与“专家应当切细”的小规模实验结论相反，报告只说 MoE 部分相对 V3 改动很小，没有解释。</p>
+<p>很可能是为了通信。激活同样的总宽度，如果保留 2048 的专家，就要选 9 个，每层的分发量是 64,512 个数，现在只有 43,008，少三分之一。报告在另一处给出了宽度与带宽的关系：3072 宽的专家，每 1 GB/s 的带宽能配合约 6.1 TFLOP/s 的算力，按同一公式，2048 只有约 4.1。专家变宽，可选的组合会减少，专家数从 256 增加到 384 可以弥补一部分。带宽充足的集群没有这个限制，可以选更细的专家。</p>
+<h4>7.5.4 注意力与缓存</h4>
+<p>V3.2 先换上稀疏注意力，长上下文的计算降了下来，缓存却没有减少，还多出一份索引。V4 因此必须减少历史的条数：一半的层每 4 个 token 存一条，再选取其中一部分；另一半每 128 个存一条，全部读取。备选做法是线性注意力，缓存更小，但前缀缓存难以复用（第 2.6.4 节）；报告没有说明是否比较过。</p>
+<p>压缩之后，每条历史只剩一个 512 维的向量，同时充当 K 和 V。第 2.4 节的对照说明，两者合一要求头足够宽，V4 用 512 维很可能也是这个原因。128 个这样的头拼起来有 65,536 维，是隐藏维度的 9 倍，直接投影一次就要 4.7 亿个参数。V4 沿用 V3 的低秩 Q 投影，又把输出投影分成 16 组再合并，才控制住规模。</p>
+<p>即便如此，注意力仍然变重了。按权重文件中的矩阵形状计算，V4-Pro 平均每层的注意力有约 3.2 亿个参数，V3 是 1.9 亿。激活参数从 37B 增加到 49B，其中约 8B 来自注意力，只有约 4B 来自专家。也就是说，V4 用短上下文也要承担的固定开销，换取了长上下文时几乎不再增长的开销。请求大多只有几千 token 时，这笔交换并不划算。</p>
+<h4>7.5.5 训练的稳定性</h4>
+<p>V3 训练全程没有出现无法恢复的 loss spike，V4 却反复出现，回滚也不能根治。同时改变的因素太多：规模更大，优化器从 AdamW 换成 Muon，残差换成 mHC，专家也更宽。报告认为 Muon 本身有助于稳定，但没有逐项排查，只发现 spike 与 MoE 层的异常值有关。应对的办法是全程截断 SwiGLU，并在出现 spike 时暂时改用较早参数算出的路由，后者会让这一段训练慢约 20%。</p>
+<p>稀疏注意力也不是从头就用。Flash 先用全注意力训练 1T token，序列长度增加到 64K 时才引入稀疏，Pro 的全注意力阶段更长。indexer 要学会挑选，先得有训练好的注意力可以模仿（第 2.6.3 节）。</p>
+<h4>7.5.6 结果，以及今天怎样重新选择</h4>
+<p>成本目标达到了：1M 上下文时，V4-Pro 单个 token 的计算量是 V3.2 的 27%，KV cache 约为 10%。基座模型的能力也大多提高，MMLU-Pro 从 65.5 升到 73.5，SimpleQA-Verified 从 28.3 升到 55.2，LongBench-V2 从 40.2 升到 51.5；BigCodeBench 却从 63.9 降到 59.2。这些变化不能归功于某一项结构：训练 token 约为 V3 的两倍多，数据和优化器都不同，报告也没有做架构上的消融实验。</p>
+<p>报告在结论中承认，为了降低风险，他们保留了许多初步验证过的部件，架构因此偏复杂，以后要精简。五个月后的 V4.1-Flash 就去掉了每 128 个 token 存一条的层，只保留一种稀疏注意力，再让多个层共用同一份缓存（<a href="https://arxiv.org/abs/2609.19969" target="_blank" rel="noopener">DeepSeek-AI, 2026b</a>）。所以 V4 的配置不宜整套照搬，条件不同时，可以这样调整：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>条件</th><th>建议的改动</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td>请求大多只有几千 token</td><td>保留 GQA 或 MLA，不做压缩</td><td>按整段平均，注意力分数只占一到两成，加宽的投影反而增加开销</td></tr>
+<tr><td>并发只有几十到几百</td><td>按显存确定专家总数，用投机解码利用闲置的算力</td><td>速度受读取限制，减少专家只能少读一部分（第 3.4 节）</td></tr>
+<tr><td>互联带宽充足</td><td>专家切细</td><td>loss 偏好较窄的专家</td></tr>
+<tr><td>输入远多于输出的 Agent</td><td>减少 prefill 激活的层，跨层共用缓存</td><td>V4.1-Flash 的 prefill 只激活 8B，是 decode 的一半</td></tr>
+<tr><td>必须准确定位单个 token</td><td>打分不合并 token</td><td>合并打分后，单 token 检索明显下降（第 2.6.3 节）</td></tr>
+<tr><td>没有条件逐项做大规模验证</td><td>一次只改一两处，其余沿用</td><td>同时改动太多，出现 spike 时难以定位</td></tr>
+</tbody></table></div>
+<blockquote class="key"><p><strong>先确定最紧的约束，再判断代价是否值得。</strong>V4 的每项改动都有明显的代价：固定计算增加、结构变复杂、训练不如 V3 稳定。它们之所以值得，是因为 1M 上下文下的缓存和计算更紧。约束换了，同样的改动就可能变成负担。</p></blockquote>
 <h4>参考文献</h4>
 <ol type="1">
 <li>Devlin et al. <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</a>. NAACL 2019.</li>
@@ -6981,6 +7085,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>Katharopoulos et al. <a href="https://arxiv.org/abs/2006.16236" target="_blank" rel="noopener">Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention</a>. ICML 2020.</li>
 <li>He et al. <a href="https://arxiv.org/abs/1603.05027" target="_blank" rel="noopener">Identity Mappings in Deep Residual Networks</a>. ECCV 2016.</li>
 <li>Chen et al. <a href="https://arxiv.org/abs/2609.40316" target="_blank" rel="noopener">Scaling Laws for Looped Mixture of Experts</a>. 2026.</li>
+<li>DeepSeek-AI. <a href="https://arxiv.org/abs/2609.19969" target="_blank" rel="noopener">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression</a>. 2026b.</li>
 </ol>
 <hr />
 <h2 id="sec-pt">第 8 章 PyTorch 与反向传播：loss.backward() 做了什么<a class="anchor" href="#sec-pt" aria-label="链接到本节">#</a></h2>
