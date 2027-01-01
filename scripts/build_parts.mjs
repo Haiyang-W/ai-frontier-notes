@@ -238,7 +238,7 @@ function linkRefs(page, P) {
 }
 
 let page = fs.readFileSync(pagePath, 'utf8');
-let total = 28;
+let total = 30;
 const report = [];
 
 for (const P of PARTS) {

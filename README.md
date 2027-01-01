@@ -23,6 +23,7 @@
 
 <table>
 <tr><th align="left" width="120">日期</th><th align="left" width="720">内容</th></tr>
+<tr><td nowrap>2027-01-01</td><td>修订 LLM 基础：强化学习一章拆为 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-15">RL 基础与偏好对齐</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rrl">Reasoning RL</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-arl">Agentic RL</a> 三章并重写，更新 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-16">On-Policy 蒸馏</a>和第三部分其余六章；新增 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#s-env">Agent 环境与任务构造</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#s-hack">reward hacking</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#s-rlcost">RL 的规模与成本</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#s-case">DeepSeek 与 MiMo 的后训练链路对照</a>等小节</td></tr>
 <tr><td nowrap>2026-12-30</td><td>修订 LLM 基础：重写 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-3">Transformer 结构</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-4">MoE</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-8">Scaling</a> 和<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-5">模型配置</a>四章，更新 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-2">Tokenizer</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-6">训练目标</a>和<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-7">解码</a>三章；新增<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#s-stab">训练稳定性</a>、<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#s-25c">多 token 预测</a>和 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#s-v34">DeepSeek-V3 到 V4 的案例</a></td></tr>
 <tr><td nowrap>2026-12-29</td><td>新增技术报告解读：<a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-ds-33">小米 MiMo</a>，并修订了第五部分的其余各章</td></tr>
 <tr><td nowrap>2026-12-29</td><td>更新 LLM 基础：新增 <a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-pt">PyTorch 与反向传播</a></td></tr>
@@ -77,7 +78,9 @@
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-12">数值精度与训练稳定性</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-13">Mid-training 与长上下文</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-14">SFT 与参数高效微调</a></li>
-<li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-15">强化学习</a></li>
+<li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-15">RL 基础与偏好对齐</a></li>
+<li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-rrl">Reasoning RL</a></li>
+<li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-arl">Agentic RL</a></li>
 <li><a href="https://haiyang-w.github.io/ai-frontier-notes/llm-basics/#sec-16">On-Policy 蒸馏</a></li>
 </ol>
 </td>
